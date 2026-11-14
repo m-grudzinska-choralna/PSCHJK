@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:KsztalcenieSluchu.ViewModels"
              xmlns:controls="using:KsztalcenieSluchu.Controls"
@@ -51,31 +51,31 @@
                 </Canvas>
                 <Grid Grid.ColumnSpan="2" Height="112" VerticalAlignment="Center" IsHitTestVisible="False" ClipToBounds="True"
                       ColumnDefinitions="444*,Auto,196*,Auto,140*,Auto,122*,Auto,166*,Auto">
-                    <TextBlock Grid.Column="1" Margin="0,12,0,0" VerticalAlignment="Top" Text="♪" FontFamily="Segoe UI Symbol" FontSize="46" FontWeight="Bold" Foreground="#0A3F86" RenderTransformOrigin="0.5,0.5">
-                        <TextBlock.RenderTransform>
+                    <Path Grid.Column="1" Margin="0,12,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#0A3F86" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
                             <RotateTransform Angle="-11" />
-                        </TextBlock.RenderTransform>
-                    </TextBlock>
-                    <TextBlock Grid.Column="3" Margin="0,28,0,0" VerticalAlignment="Top" Text="♩" FontFamily="Segoe UI Symbol" FontSize="50" FontWeight="Bold" Foreground="#0E4B95" RenderTransformOrigin="0.5,0.5">
-                        <TextBlock.RenderTransform>
+                        </Path.RenderTransform>
+                    </Path>
+                    <Path Grid.Column="3" Margin="0,28,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#0E4B95" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
                             <RotateTransform Angle="-8" />
-                        </TextBlock.RenderTransform>
-                    </TextBlock>
-                    <TextBlock Grid.Column="5" Margin="0,22,0,0" VerticalAlignment="Top" Text="♫" FontFamily="Segoe UI Symbol" FontSize="48" FontWeight="Bold" Foreground="#0C4590" RenderTransformOrigin="0.5,0.5">
-                        <TextBlock.RenderTransform>
+                        </Path.RenderTransform>
+                    </Path>
+                    <Path Grid.Column="5" Margin="0,22,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#0C4590" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
                             <RotateTransform Angle="-4" />
-                        </TextBlock.RenderTransform>
-                    </TextBlock>
-                    <TextBlock Grid.Column="7" Margin="0,8,0,0" VerticalAlignment="Top" Text="♪" FontFamily="Segoe UI Symbol" FontSize="46" FontWeight="Bold" Foreground="#1458A5" RenderTransformOrigin="0.5,0.5">
-                        <TextBlock.RenderTransform>
+                        </Path.RenderTransform>
+                    </Path>
+                    <Path Grid.Column="7" Margin="0,8,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#1458A5" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
                             <RotateTransform Angle="7" />
-                        </TextBlock.RenderTransform>
-                    </TextBlock>
-                    <TextBlock Grid.Column="9" Margin="0,20,0,0" VerticalAlignment="Top" Text="♩" FontFamily="Segoe UI Symbol" FontSize="44" FontWeight="Bold" Foreground="#165FAF" RenderTransformOrigin="0.5,0.5">
-                        <TextBlock.RenderTransform>
+                        </Path.RenderTransform>
+                    </Path>
+                    <Path Grid.Column="9" Margin="0,20,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#165FAF" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
                             <RotateTransform Angle="9" />
-                        </TextBlock.RenderTransform>
-                    </TextBlock>
+                        </Path.RenderTransform>
+                    </Path>
                 </Grid>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
                     <Image Source="avares://KsztalcenieSluchu.Core/Assets/klucz__g.png" Width="52" Height="82" Stretch="Uniform" />
@@ -217,7 +217,7 @@
                         </StackPanel>
 
                         <Separator Margin="0,2" />
-                        <TextBlock Text="♫   ♬" FontFamily="Segoe UI Symbol" FontSize="25" Foreground="#438FE4"
+                        <TextBlock Text="" FontSize="25" Foreground="#438FE4"
                                    HorizontalAlignment="Right" Margin="0,0,6,0" />
                     </StackPanel>
                 </ScrollViewer>
