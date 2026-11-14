@@ -53,6 +53,6 @@ public partial class App : Application
             }
         }
 
-        base
+        base.OnFrameworkInitializationCompleted();
     }
 }

@@ -4,7 +4,6 @@
 	<Nullable>enable</Nullable>
 	<AssemblyName>KsztalcenieSluchu.Core</AssemblyName>
 	<RootNamespace>KsztalcenieSluchu</RootNamespace>
-	<AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
   <ItemGroup>

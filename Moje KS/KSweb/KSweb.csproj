@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+	<TargetFramework>net8.0-browser</TargetFramework>
+	<Nullable>enable</Nullable>
+	<AssemblyName>KSweb</AssemblyName>
+	<RootNamespace>KSweb</RootNamespace>
+	<WasmMainJSPath>AppBundle\main.js</WasmMainJSPath>
+	<OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<WasmExtraFilesToDeploy Include="AppBundle\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<PackageReference Include="Avalonia.Browser" Version="11.2.0" />
+	<PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\Core\Core.csproj" />
+  </ItemGroup>
+</Project>
