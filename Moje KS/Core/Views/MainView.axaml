@@ -192,7 +192,7 @@
                         <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding RangePresets}"
                                   SelectedItem="{Binding SelectedRangePreset}">
                             <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:RangePresetOption">
+                                <DataTemplate x:DataType="vm:RangePresetOption" x:CompileBindings="True">
                                     <TextBlock Text="{Binding Label}" />
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>

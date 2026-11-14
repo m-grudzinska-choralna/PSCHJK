@@ -10,6 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+	<TrimmerRootAssembly Include="KsztalcenieSluchu.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
 	<WasmExtraFilesToDeploy Include="AppBundle\**" />
   </ItemGroup>
 
@@ -18,6 +22,10 @@
 	  <AppBundleFiles Include="$(MSBuildProjectDirectory)\AppBundle\**\*.*" />
 	</ItemGroup>
 	<Copy SourceFiles="@(AppBundleFiles)" DestinationFolder="$(PublishDir)wwwroot\%(RecursiveDir)" SkipUnchangedFiles="false" />
+	<ItemGroup>
+	  <FrameworkJsFiles Include="$(PublishDir)wwwroot\_framework\avalonia.js;$(PublishDir)wwwroot\_framework\avalonia.js.map;$(PublishDir)wwwroot\_framework\storage.js;$(PublishDir)wwwroot\_framework\storage.js.map;$(PublishDir)wwwroot\_framework\sw.js;$(PublishDir)wwwroot\_framework\sw.js.map" />
+	</ItemGroup>
+	<Copy SourceFiles="@(FrameworkJsFiles)" DestinationFolder="$(PublishDir)wwwroot" SkipUnchangedFiles="false" />
   </Target>
 
   <ItemGroup>
