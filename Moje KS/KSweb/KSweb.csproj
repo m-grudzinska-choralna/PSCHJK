@@ -6,11 +6,19 @@
 	<RootNamespace>KSweb</RootNamespace>
 	<WasmMainJSPath>AppBundle\main.js</WasmMainJSPath>
 	<OutputType>Exe</OutputType>
+	<WasmBuildNative>true</WasmBuildNative>
   </PropertyGroup>
 
   <ItemGroup>
 	<WasmExtraFilesToDeploy Include="AppBundle\**" />
   </ItemGroup>
+
+  <Target Name="CopyAppBundleToPublish" AfterTargets="Publish">
+	<ItemGroup>
+	  <AppBundleFiles Include="$(MSBuildProjectDirectory)\AppBundle\**\*.*" />
+	</ItemGroup>
+	<Copy SourceFiles="@(AppBundleFiles)" DestinationFolder="$(PublishDir)wwwroot\%(RecursiveDir)" SkipUnchangedFiles="false" />
+  </Target>
 
   <ItemGroup>
 	<PackageReference Include="Avalonia.Browser" Version="11.2.0" />
