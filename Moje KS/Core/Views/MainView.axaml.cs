@@ -1,28 +1,43 @@
-﻿using System;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
-using Avalonia.Media;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
 using KsztalcenieSluchu.ViewModels;
 
 namespace KsztalcenieSluchu.Views;
 
-public partial class MainWindow : Window
+/// <summary>
+/// Wspólny widok aplikacji (desktop + przeglądarka). Nie zawiera niczego zależnego od okna systemowego.
+/// </summary>
+public partial class MainView : UserControl
 {
-    public MainWindow()
+    private bool _noticeShown;
+
+    public MainView()
     {
         InitializeComponent();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
-        Opened += OnOpened;
+        Loaded += OnLoaded;
     }
 
-    private async void OnOpened(object? sender, EventArgs e)
+    private void OnLoaded(object? sender, RoutedEventArgs e)
     {
-        Opened -= OnOpened;
+        Focus();
 
+        if (_noticeShown)
+        {
+            return;
+        }
+
+        _noticeShown = true;
+        ShowNotice();
+    }
+
+    private void ShowNotice()
+    {
         var okButton = new Button
         {
             Content = "OK",
@@ -91,47 +106,32 @@ public partial class MainWindow : Window
             }
         };
 
-        var dialog = new Window
+        var card = new Border
         {
-            Title = "Uwaga",
             Width = 560,
-            SizeToContent = SizeToContent.Height,
-            CanResize = false,
-            SystemDecorations = SystemDecorations.BorderOnly,
-            ExtendClientAreaToDecorationsHint = true,
-            ExtendClientAreaChromeHints = Avalonia.Platform.ExtendClientAreaChromeHints.NoChrome,
-            ExtendClientAreaTitleBarHeightHint = -1,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            MaxWidth = 560,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            CornerRadius = new CornerRadius(12),
+            ClipToBounds = true,
             Background = new SolidColorBrush(Color.Parse("#FFEBEE")),
-            Content = new StackPanel { Children = { header, body } }
+            Child = new StackPanel { Children = { header, body } }
         };
 
-        okButton.Click += (_, _) => dialog.Close();
-        header.PointerPressed += (_, args) =>
+        var overlay = new Grid
         {
-            if (args.GetCurrentPoint(dialog).Properties.IsLeftButtonPressed)
-            {
-                dialog.BeginMoveDrag(args);
-            }
+            Background = new SolidColorBrush(Color.Parse("#80000000")),
+            Children = { card }
         };
-        await dialog.ShowDialog(this);
-    }
 
-    private void OnMinimizeClick(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
-
-    private void OnMaximizeClick(object? sender, RoutedEventArgs e) =>
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-
-    private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
-
-    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (e.Source is Button || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        okButton.Click += (_, _) =>
         {
-            return;
-        }
+            RootPanel.Children.Remove(overlay);
+            Focus();
+        };
 
-        BeginMoveDrag(e);
+        RootPanel.Children.Add(overlay);
+        okButton.Focus();
     }
 
     private void OnKeyUp(object? sender, KeyEventArgs e)
@@ -164,8 +164,13 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 break;
             case Key.Escape:
-                Close();
-                e.Handled = true;
+                // W przeglądarce nie ma okna do zamknięcia.
+                if (TopLevel.GetTopLevel(this) is Window window)
+                {
+                    window.Close();
+                    e.Handled = true;
+                }
+
                 break;
         }
     }

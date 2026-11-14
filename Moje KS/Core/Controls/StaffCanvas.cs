@@ -359,7 +359,7 @@ public sealed class StaffCanvas : Control
     {
         if (!Images.TryGetValue(file, out var image))
         {
-            using var stream = AssetLoader.Open(new Uri($"avares://KsztalcenieSluchu/Assets/{file}.png"));
+            using var stream = AssetLoader.Open(new Uri($"avares://KsztalcenieSluchu.Core/Assets/{file}.png"));
             image = new Bitmap(stream);
             Images[file] = image;
         }
