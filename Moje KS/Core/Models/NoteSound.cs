@@ -126,7 +126,6 @@ public static class NoteSound
         {
             tones.Add(new Tone(67, NoteTimbre.Vibraphone, 0.3));
         }
-
         else
         {
             tones.AddRange(notes.Select(note => new Tone(note.MidiKey, Timbre, Duration)));
