@@ -45,6 +45,8 @@ public partial class MainViewModel : ViewModelBase
         SelectedRangePreset = RangePresets[1];
         UpdateRangePresetLabels();
         CurrentQuestion = _questionGenerator.Create(_noteRange, ShowSequential);
+        SelectedTimbre = Timbres[1];
+        NoteSound.Volume = SoundVolume / 100.0;
         _isInitialized = true;
         StatusMessage = "Gotowe do rozpoczęcia ćwiczenia.";
     }
@@ -402,6 +404,25 @@ public partial class MainViewModel : ViewModelBase
     public string SoundButtonText => IsSoundEnabled ? "Dźwięk: wł." : "Dźwięk: wył.";
 
     partial void OnIsSoundEnabledChanged(bool value) => OnPropertyChanged(nameof(SoundButtonText));
+
+    public IReadOnlyList<TimbreOption> Timbres => NoteSound.Timbres;
+
+    [ObservableProperty]
+    private double _soundVolume = 30;
+
+    [ObservableProperty]
+    private TimbreOption _selectedTimbre;
+
+    partial void OnSoundVolumeChanged(double value) => NoteSound.Volume = value / 100.0;
+
+    partial void OnSelectedTimbreChanged(TimbreOption value) => NoteSound.Timbre = value.Timbre;
+
+    [RelayCommand]
+    private void PlayTestNote()
+    {
+        // Próbka: a mała (A4 = 440 Hz), niezależnie od bieżącej nuty
+        NoteSound.Play(new MusicNote(21));
+    }
 
     partial void OnCurrentQuestionChanged(NoteQuestion value)
     {

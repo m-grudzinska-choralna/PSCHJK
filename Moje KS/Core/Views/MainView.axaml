@@ -138,6 +138,24 @@
                     FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
                     Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11"
                     ToolTip.Tip="Włącza lub wyłącza odtwarzanie nut" />
+            <Button Content="Ustawienia dźwięku" FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
+                    Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11">
+                <Button.Flyout>
+                    <Flyout Placement="Bottom">
+                        <StackPanel Width="300" Spacing="10" Margin="6">
+                            <TextBlock Text="Głośność" FontWeight="SemiBold" FontSize="15" />
+                            <Slider Minimum="0" Maximum="100" TickFrequency="5" Value="{Binding SoundVolume, Mode=TwoWay}" />
+                            <TextBlock FontSize="13" Foreground="#5A6B85"
+                                       Text="{Binding SoundVolume, StringFormat='{}{0:F0} %'}" />
+                            <TextBlock Text="Barwa" FontWeight="SemiBold" FontSize="15" Margin="0,6,0,0" />
+                            <ComboBox ItemsSource="{Binding Timbres}" SelectedItem="{Binding SelectedTimbre, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch" />
+                            <Button Content="Zagraj próbkę" Command="{Binding PlayTestNoteCommand}"
+                                    HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
         </StackPanel>
 
         <Grid Grid.Row="3" ColumnDefinitions="286,*" Margin="4,4,0,0">

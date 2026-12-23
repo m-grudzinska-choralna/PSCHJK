@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -6,16 +7,28 @@ using System.Text;
 
 namespace KsztalcenieSluchu.Models;
 
+public enum NoteTimbre
+{
+    Sine,
+    Piano,
+    Organ,
+    Flute
+}
+
+public sealed record TimbreOption(string Label, NoteTimbre Timbre)
+{
+    public override string ToString() => Label;
+}
+
 /// <summary>
 /// Odtwarza nutę, gdy pojawia się na ekranie. Dźwięk jest generowany w pamięci jako WAV
-/// (sinusoida z dwoma harmonicznymi). Odtwarzanie działa na Windows (winmm.dll);
+/// (suma harmonicznych z obwiednią zależną od barwy). Odtwarzanie działa na Windows (winmm.dll);
 /// na pozostałych systemach jest pomijane.
 /// </summary>
 public static class NoteSound
 {
     private const int SampleRate = 22050;
     private const double NoteSeconds = 0.6;
-    private const double Volume = 0.3;
 
     private const uint SndAsync = 0x0001;
     private const uint SndNoDefault = 0x0002;
@@ -23,6 +36,30 @@ public static class NoteSound
 
     // Półtony od toniki dla c, d, e, f, g, a, h (indeks = NumberInOctave)
     private static readonly int[] SemitonesInLetter = { 0, 2, 4, 5, 7, 9, 11 };
+
+    public static IReadOnlyList<TimbreOption> Timbres { get; } = new[]
+    {
+        new TimbreOption("Czysty ton", NoteTimbre.Sine),
+        new TimbreOption("Fortepian", NoteTimbre.Piano),
+        new TimbreOption("Organy", NoteTimbre.Organ),
+        new TimbreOption("Flet", NoteTimbre.Flute)
+    };
+
+    private static double _volume = 0.3;
+    private static NoteTimbre _timbre = NoteTimbre.Piano;
+
+    /// <summary>Głośność w zakresie 0..1.</summary>
+    public static double Volume
+    {
+        get => _volume;
+        set => _volume = Math.Clamp(value, 0.0, 1.0);
+    }
+
+    public static NoteTimbre Timbre
+    {
+        get => _timbre;
+        set => _timbre = value;
+    }
 
     private static readonly object Gate = new();
     private static GCHandle _pinnedBuffer;
@@ -35,7 +72,7 @@ public static class NoteSound
             return;
         }
 
-        PlayWindows(BuildWav(FrequencyOf(note)));
+        PlayWindows(BuildWav(FrequencyOf(note), ShapeOf(Timbre)));
     }
 
     /// <summary>
@@ -56,6 +93,18 @@ public static class NoteSound
         int midi = 12 * (note.OctaveNumber + 2) + SemitonesInLetter[note.NumberInOctave] + alteration;
         return 440.0 * Math.Pow(2.0, (midi - 69) / 12.0);
     }
+
+    private readonly record struct Shape(double[] Harmonics, double Attack, double Decay);
+
+    /// <summary>Amplitudy kolejnych harmonicznych, czas narastania i tempo wygaszania dla barwy.</summary>
+    private static Shape ShapeOf(NoteTimbre timbre) => timbre switch
+    {
+        NoteTimbre.Sine => new Shape(new[] { 1.0 }, 0.01, 1.5),
+        NoteTimbre.Piano => new Shape(new[] { 1.0, 0.5, 0.25, 0.12 }, 0.01, 3.0),
+        NoteTimbre.Organ => new Shape(new[] { 1.0, 0.6, 0.4, 0.2 }, 0.03, 0.0),
+        NoteTimbre.Flute => new Shape(new[] { 1.0, 0.08, 0.04 }, 0.08, 0.8),
+        _ => new Shape(new[] { 1.0 }, 0.01, 1.5)
+    };
 
     [SupportedOSPlatform("windows")]
     private static void PlayWindows(byte[] wav)
@@ -80,10 +129,26 @@ public static class NoteSound
     [DllImport("winmm.dll", EntryPoint = "PlaySoundW")]
     private static extern bool PlaySoundWin(IntPtr pszSound, IntPtr hmod, uint fdwSound);
 
-    private static byte[] BuildWav(double frequency)
+    private static byte[] BuildWav(double frequency, Shape shape)
     {
         int sampleCount = (int)(NoteSeconds * SampleRate);
         int dataBytes = sampleCount * 2;
+
+        // Harmoniczne powyżej częstotliwości Nyquista pomijamy, żeby nie powodować aliasingu
+        var usable = new List<(double Amplitude, int Multiple)>();
+        for (int h = 0; h < shape.Harmonics.Length; h++)
+        {
+            int multiple = h + 1;
+            if (frequency * multiple < SampleRate / 2.0)
+            {
+                usable.Add((shape.Harmonics[h], multiple));
+            }
+        }
+        double amplitudeSum = 0;
+        foreach (var (amplitude, _) in usable)
+        {
+            amplitudeSum += amplitude;
+        }
 
         using var stream = new MemoryStream(44 + dataBytes);
         using (var writer = new BinaryWriter(stream, Encoding.ASCII, leaveOpen: true))
@@ -108,16 +173,19 @@ public static class NoteSound
             {
                 double t = (double)i / SampleRate;
 
-                // Szybki atak, wygaszanie i krótki fade-out, żeby nie było trzasku
-                double envelope = Math.Min(1.0, t / 0.01)
-                                * Math.Exp(-3.0 * t)
-                                * Math.Min(1.0, (NoteSeconds - t) / 0.02);
+                double wave = 0;
+                foreach (var (amplitude, multiple) in usable)
+                {
+                    wave += amplitude * Math.Sin(2 * Math.PI * frequency * multiple * t);
+                }
+                wave /= amplitudeSum;
 
-                double wave = Math.Sin(2 * Math.PI * frequency * t)
-                            + 0.5 * Math.Sin(2 * Math.PI * 2 * frequency * t)
-                            + 0.25 * Math.Sin(2 * Math.PI * 3 * frequency * t);
+                // Narastanie, wygaszanie barwy i krótki fade-out, żeby nie było trzasku
+                double envelope = Math.Min(1.0, t / shape.Attack)
+                                * Math.Exp(-shape.Decay * t)
+                                * Math.Min(1.0, (NoteSeconds - t) / 0.03);
 
-                writer.Write((short)(Volume * envelope * wave / 1.75 * short.MaxValue));
+                writer.Write((short)(Volume * envelope * wave * short.MaxValue));
             }
         }
 
