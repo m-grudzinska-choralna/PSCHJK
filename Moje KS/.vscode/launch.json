@@ -5,16 +5,6 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Kształcenie Słuchu (Avalonia, F5)",
-            "type": "coreclr",
-            "request": "launch",
-            "preLaunchTask": "build Kształcenie Słuchu",
-            "program": "${workspaceFolder}/Kształcenie Słuchu/bin/Debug/net8.0/KsztalcenieSluchu.dll",
-            "cwd": "${workspaceFolder}/Kształcenie Słuchu/bin/Debug/net8.0",
-            "console": "internalConsole",
-            "stopAtEntry": false
-        },
-        {
             "type": "editor-browser",
             "request": "launch",
             "name": "Launch Integrated Browser against localhost",
