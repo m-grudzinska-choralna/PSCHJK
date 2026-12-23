@@ -206,6 +206,24 @@
                             <TextBlock Text="Opcje" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
                         </StackPanel>
 
+                        <ToggleButton Classes="review" IsVisible="{Binding IsRecognition}" IsChecked="{Binding IsReview, Mode=TwoWay}"
+                                      Focusable="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                      CornerRadius="18" Padding="8,6" BorderThickness="2" BorderBrush="#F0B429">
+                            <ToggleButton.Styles>
+                                <Style Selector="ToggleButton.review /template/ ContentPresenter#PART_ContentPresenter">
+                                    <Setter Property="Background" Value="#FFF4D1" />
+                                    <Setter Property="Foreground" Value="#5A3D00" />
+                                </Style>
+                                <Style Selector="ToggleButton.review:checked /template/ ContentPresenter#PART_ContentPresenter">
+                                    <Setter Property="Background" Value="#FFD257" />
+                                </Style>
+                            </ToggleButton.Styles>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <controls:MascotCanvas Width="40" Height="40" Mood="Happy" />
+                                <TextBlock Text="Nauka z sową" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+
                         <StackPanel IsVisible="{Binding IsTonalityMaterials}" Spacing="6">
                             <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Tonality.Tonalities}"
@@ -379,11 +397,11 @@
 
                         <CheckBox Content="Pokaż kolejno" IsVisible="{Binding IsSequentialOptionVisible}" IsChecked="{Binding ShowSequential}" FontSize="16" Margin="4,0" />
 
-                        <CheckBox Content="Pokazuj odpowiedzi" IsVisible="{Binding IsSymbolExercise}" IsChecked="{Binding ShowAnswers}" FontSize="16" Margin="4,0" />
+                        <CheckBox Content="Pokazuj odpowiedzi" IsVisible="{Binding IsShowAnswersOptionVisible}" IsChecked="{Binding ShowAnswers}" FontSize="16" Margin="4,0" />
 
                         <TextBlock Text="Nazwy nut" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding AreNoteNamesVisible}" />
                         <StackPanel Spacing="4" IsVisible="{Binding AreNoteNamesVisible}">
-                            <RadioButton Content="Nie pokazuj" GroupName="NoteNames" IsVisible="{Binding !IsStudentMode}"
+                            <RadioButton Content="Nie pokazuj" GroupName="NoteNames" IsVisible="{Binding IsNoNamesOptionVisible}"
                                          IsChecked="{Binding IsNoNamesSelected, Mode=TwoWay}" FontSize="16" />
                             <RadioButton Content="Nazwy literowe"
                                          IsChecked="{Binding IsLetterNamesSelected, Mode=TwoWay}" FontSize="16" />
@@ -505,6 +523,7 @@
                                                  Notes="{Binding Editor.KeyboardNotes}" Labels="{Binding Editor.SelectedKeyLabels.Value}" />
                     </Grid>
                 </ScrollViewer>
+                <Panel IsVisible="{Binding IsQuestionVisible}">
                 <Grid IsVisible="{Binding IsIntervalExercise}">
                     <TextBlock Text="Wybierz interwały w panelu „Opcje”." IsVisible="{Binding IsIntervalMissing}"
                                FontSize="22" Foreground="#C62828" TextWrapping="Wrap"
@@ -564,6 +583,197 @@
                         </StackPanel>
                     </Border>
                             </Grid>
+                </Panel>
+                <Panel IsVisible="{Binding IsReviewVisible}">
+                    <Panel.Styles>
+                        <Style Selector="Button.tile">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            <Setter Property="VerticalAlignment" Value="Stretch" />
+                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                            <Setter Property="Margin" Value="6,0" />
+                            <Setter Property="Padding" Value="8,6" />
+                            <Setter Property="CornerRadius" Value="20" />
+                        </Style>
+                        <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#E3EEFF" />
+                            <Setter Property="Foreground" Value="#123F7D" />
+                            <Setter Property="BorderBrush" Value="#8DB8F0" />
+                            <Setter Property="BorderThickness" Value="3" />
+                        </Style>
+                        <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#CFE2FF" />
+                        </Style>
+                        <Style Selector="Button.tile.faded">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Style>
+                        <Style Selector="Button.tile.mistake">
+                            <Setter Property="Opacity" Value="1" />
+                        </Style>
+                        <Style Selector="Button.tile.mistake /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#FFD6D6" />
+                            <Setter Property="Foreground" Value="#8E1B1B" />
+                            <Setter Property="BorderBrush" Value="#D32F2F" />
+                        </Style>
+                        <Style Selector="Button.tile.right /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#D5F3D8" />
+                            <Setter Property="Foreground" Value="#14532D" />
+                            <Setter Property="BorderBrush" Value="#35A853" />
+                        </Style>
+                        <Style Selector="Button.go">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="FontSize" Value="22" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                            <Setter Property="CornerRadius" Value="20" />
+                            <Setter Property="Padding" Value="28,14" />
+                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                        </Style>
+                        <Style Selector="Button.go /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#1F7A3D" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Style>
+                        <Style Selector="Button.go:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#17632F" />
+                        </Style>
+                        <Style Selector="Button.album">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="CornerRadius" Value="20" />
+                            <Setter Property="Padding" Value="14,6" />
+                        </Style>
+                        <Style Selector="Button.album /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#FFF4D1" />
+                            <Setter Property="Foreground" Value="#5A3D00" />
+                            <Setter Property="BorderBrush" Value="#F0B429" />
+                            <Setter Property="BorderThickness" Value="2" />
+                        </Style>
+                        <Style Selector="Button.album:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#FFE7A3" />
+                        </Style>
+                    </Panel.Styles>
+
+                    <ScrollViewer x:Name="ReviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid RowDefinitions="Auto,*,Auto" MinHeight="{Binding #ReviewScroll.Bounds.Height}">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <controls:MascotCanvas Width="96" Height="96" Mood="{Binding Review.Mood}" />
+                                <Border Grid.Column="1" Margin="10,0,16,0" Background="#F1F6FF" BorderBrush="#C7DDFB" BorderThickness="2"
+                                        CornerRadius="20" Padding="18,10" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Review.Message}" FontSize="24" FontWeight="SemiBold" Foreground="#102A50" TextWrapping="Wrap" />
+                                        <TextBlock Text="Uwaga: ta przeglądarka nie zapisuje postępów." IsVisible="{Binding Review.IsSaveFailing}"
+                                                   FontSize="14" Foreground="#A33A00" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Button Grid.Column="2" Classes="album" Command="{Binding Review.ToggleAlbumCommand}" VerticalAlignment="Center"
+                                        ToolTip.Tip="{Binding Review.StarsHint}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <controls:StickerCanvas Code="gwiazdka" Width="44" Height="44" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Review.Stars}" FontSize="24" FontWeight="Bold" />
+                                            <TextBlock Text="Naklejki" FontSize="14" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <Panel Grid.Row="1" MinHeight="118" Margin="0,8">
+                                <controls:StaffCanvas MinHeight="0" Notes="{Binding Review.Question.Notes}" Clef="{Binding Review.Clef}"
+                                                      NameMode="{Binding Review.NameMode}" ShowAnswers="{Binding Review.IsAnswered}"
+                                                      IsVisible="{Binding Review.IsStaffQuestion}" />
+                                <controls:KeyboardCanvas MinHeight="190" HeaderHeight="56" FromNumber="{Binding Review.KeyboardFrom}" ToNumber="{Binding Review.KeyboardTo}"
+                                                         Note="{Binding Review.KeyNote}" IsVisible="{Binding Review.IsKeyQuestion}" />
+                                <controls:SymbolCanvas MinHeight="0" Symbol="{Binding Review.Question.Symbol}" IsVisible="{Binding Review.IsSymbolQuestion}" />
+                                <Button Classes="go" Content="Ćwicz dalej" Command="{Binding Review.ContinueCommand}"
+                                        IsVisible="{Binding Review.IsFinished}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Panel>
+
+                            <Grid Grid.Row="2" ColumnDefinitions="*,150" Height="92">
+                                <ItemsControl ItemsSource="{Binding Review.Choices}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ReviewChoice">
+                                            <Button Classes="tile" Classes.right="{Binding IsHighlighted}" Classes.mistake="{Binding IsMistake}" HorizontalContentAlignment="Stretch"
+                                                    Classes.faded="{Binding IsFaded}" Command="{Binding SelectCommand}">
+                                                <Panel>
+                                                    <Viewbox StretchDirection="DownOnly">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <StackPanel HorizontalAlignment="Center">
+                                                                <ItemsControl ItemsSource="{Binding TitleLines}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <TextBlock Text="{Binding}" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                                <Border Height="3" Background="#123F7D" IsVisible="{Binding HasFirstLowLine}" />
+                                                                <Border Height="3" Margin="0,2,0,0" Background="#123F7D" IsVisible="{Binding HasSecondLowLine}" />
+                                                            </StackPanel>
+                                                            <TextBlock Text="{Binding Answer.Subtitle}" IsVisible="{Binding HasSubtitle}" FontSize="16" FontWeight="SemiBold"
+                                                                       HorizontalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Viewbox>
+                                                    <Path Data="M 0,8 L 6,14 L 18,0" Stroke="#1F7A3D" StrokeThickness="4" StrokeLineCap="Round" StrokeJoin="Round"
+                                                          HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsHighlighted}" />
+                                                </Panel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Grid.Column="1" Classes="go" Content="Dalej" Command="{Binding Review.NextCommand}" IsVisible="{Binding Review.IsAnswered}"
+                                        Margin="8,0,0,0" Padding="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <Border IsVisible="{Binding Review.IsAlbumOpen}" Background="#FFFEFC">
+                        <Grid RowDefinitions="Auto,*">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Moje naklejki" FontSize="28" FontWeight="Bold" Foreground="#102A50" />
+                                    <TextBlock Text="{Binding Review.StarsHint}" FontSize="18" Foreground="#263B59" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="go" Content="Wróć" Command="{Binding Review.ToggleAlbumCommand}" />
+                            </Grid>
+                            <ScrollViewer Grid.Row="1" Margin="0,12,0,0">
+                                <ItemsControl ItemsSource="{Binding Review.Album}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel HorizontalAlignment="Center" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:StickerSlot">
+                                            <StackPanel Width="108" Margin="4,6">
+                                                <Panel>
+                                                    <controls:StickerCanvas Code="{Binding Code}" IsCollected="{Binding IsCollected}" Width="84" Height="84" />
+                                                    <Border IsVisible="{Binding HasMany}" Background="#1257A8" CornerRadius="12" Padding="8,2"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                                        <TextBlock Text="{Binding Count, StringFormat='×{0}'}" Foreground="White" FontWeight="Bold" FontSize="14" />
+                                                    </Border>
+                                                </Panel>
+                                                <TextBlock Text="{Binding Name}" IsVisible="{Binding IsCollected}" FontSize="15" Foreground="#102A50" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <Border IsVisible="{Binding Review.HasReward}" Background="#F2FFFEFC">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                            <TextBlock Text="Nowa naklejka!" FontSize="32" FontWeight="Bold" Foreground="#102A50" HorizontalAlignment="Center" />
+                            <controls:StickerCanvas Code="{Binding Review.Reward.Code}" Width="200" Height="200" />
+                            <TextBlock Text="{Binding Review.Reward.Name}" FontSize="24" FontWeight="SemiBold" Foreground="#263B59" HorizontalAlignment="Center" />
+                            <Button Classes="go" Content="Hurra!" Command="{Binding Review.CloseRewardCommand}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Panel>
                         </Panel>
                         </Border>
                     </Grid>

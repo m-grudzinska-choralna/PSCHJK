@@ -1,0 +1,382 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using KsztalcenieSluchu.Controls;
+using KsztalcenieSluchu.Models;
+
+namespace KsztalcenieSluchu.ViewModels;
+
+public enum ReviewKind
+{
+    Notes,
+    Keys,
+    Intervals,
+    Symbols
+}
+
+/// <summary>Kafelek z odpowiedzią.</summary>
+public partial class ReviewChoice : ObservableObject
+{
+    private readonly Action<ReviewChoice> _select;
+
+    public ReviewChoice(ReviewAnswer answer, bool isCorrect, Action<ReviewChoice> select)
+    {
+        Answer = answer;
+        IsCorrect = isCorrect;
+        _select = select;
+    }
+
+    public ReviewAnswer Answer { get; }
+    public bool IsCorrect { get; }
+
+    /// <summary>Nazwy z dwóch słów (np. „pauza ósemkowa”) zajmują dwa wiersze, żeby zmieścić się na kafelku.</summary>
+    public IReadOnlyList<string> TitleLines => Answer.Title.Split(' ', 2);
+
+    public bool HasSubtitle => Answer.Subtitle.Length > 0;
+    public bool HasFirstLowLine => Answer.LowLines >= 1;
+    public bool HasSecondLowLine => Answer.LowLines >= 2;
+
+    [ObservableProperty]
+    private bool _isHighlighted;
+
+    [ObservableProperty]
+    private bool _isMistake;
+
+    [ObservableProperty]
+    private bool _isFaded;
+
+    [RelayCommand]
+    private void Select() => _select(this);
+}
+
+/// <summary>Miejsce na naklejkę w albumie.</summary>
+public sealed record StickerSlot(string Code, string Name, int Count)
+{
+    public bool IsCollected => Count > 0;
+    public bool HasMany => Count > 1;
+}
+
+/// <summary>Nauka z sową: pytania z kafelkami, powtórki w rosnących odstępach, gwiazdki i naklejki.</summary>
+public partial class ReviewViewModel : ViewModelBase
+{
+    private const int StarsPerSticker = 10;
+    private const int StarsForMastered = 3;
+
+    private static readonly string[] Praises = { "Brawo!", "Świetnie!", "Super!", "Doskonale!", "Tak jest!" };
+    private static readonly string[] Comforts = { "Nic nie szkodzi.", "Prawie!", "Spokojnie, to trudne.", "Tak się uczymy." };
+
+    private readonly Random _random = new();
+    private readonly ReviewProgress _progress;
+    private readonly Queue<Sticker> _rewards = new();
+    private ReviewSession? _session;
+    private ReviewKind _kind;
+    private bool _hasAnswered;
+
+    // Po „Ćwicz dalej” pytania nie kończą się razem z planem na dziś
+    private bool _isPracticing;
+
+    public ReviewViewModel()
+    {
+        _progress = ReviewProgress.Load();
+        _stars = _progress.Stars;
+        _album = CreateAlbum();
+    }
+
+    public bool IsSoundEnabled { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StarsHint))]
+    private int _stars;
+
+    public string StarsHint
+    {
+        get
+        {
+            var left = StarsPerSticker - Stars % StarsPerSticker;
+            var noun = left switch { 1 => "gwiazdka", 2 or 3 or 4 => "gwiazdki", _ => "gwiazdek" };
+            return $"Do następnej naklejki: {left} {noun}";
+        }
+    }
+
+    [ObservableProperty]
+    private IReadOnlyList<StickerSlot> _album;
+
+    [ObservableProperty]
+    private bool _isAlbumOpen;
+
+    /// <summary>Świeżo zdobyta naklejka pokazywana na wierzchu.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReward))]
+    private Sticker? _reward;
+
+    public bool HasReward => Reward is not null;
+
+    [ObservableProperty]
+    private string _message = string.Empty;
+
+    [ObservableProperty]
+    private MascotMood _mood;
+
+    [ObservableProperty]
+    private IReadOnlyList<ReviewChoice> _choices = Array.Empty<ReviewChoice>();
+
+    [ObservableProperty]
+    private bool _isAnswered;
+
+    [ObservableProperty]
+    private bool _isFinished;
+
+    /// <summary>W opcjach nie wybrano nic, o co można zapytać.</summary>
+    [ObservableProperty]
+    private bool _isEmpty;
+
+    [ObservableProperty]
+    private bool _isSaveFailing;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStaffQuestion), nameof(IsKeyQuestion), nameof(IsSymbolQuestion), nameof(KeyNote))]
+    private ReviewQuestion? _question;
+
+    public bool IsStaffQuestion => Question is not null && _kind is ReviewKind.Notes or ReviewKind.Intervals;
+    public bool IsKeyQuestion => Question is not null && _kind == ReviewKind.Keys;
+    public bool IsSymbolQuestion => Question is not null && _kind == ReviewKind.Symbols;
+    public MusicNote? KeyNote => Question?.Notes.FirstOrDefault();
+
+    [ObservableProperty]
+    private string _clef = "wiolinowy";
+
+    [ObservableProperty]
+    private int _keyboardFrom;
+
+    [ObservableProperty]
+    private int _keyboardTo;
+
+    [ObservableProperty]
+    private NoteNameMode _nameMode;
+
+    /// <summary>Zaczyna powtórki materiału wybranego w opcjach.</summary>
+    public void Reset(ReviewKind kind, IReadOnlyList<ReviewCard> cards, NoteRangeSettings range)
+    {
+        _kind = kind;
+        _hasAnswered = false;
+        _isPracticing = false;
+        Reward = null;
+        IsAlbumOpen = false;
+        Question = null;
+        Clef = range.Clef;
+        KeyboardFrom = range.FromNumber;
+        KeyboardTo = range.ToNumber;
+        IsEmpty = cards.Count == 0;
+        _session = new ReviewSession(_progress, cards);
+        if (IsEmpty)
+        {
+            IsFinished = false;
+            IsAnswered = false;
+            Choices = Array.Empty<ReviewChoice>();
+            Mood = MascotMood.Asking;
+            Message = kind == ReviewKind.Intervals
+                ? "Najpierw wybierz interwały w panelu „Opcje”."
+                : "Najpierw wybierz coś do nauki w panelu „Opcje”.";
+            return;
+        }
+
+        ShowNext();
+    }
+
+    public bool CanAdvance => HasReward || IsAlbumOpen || IsAnswered;
+
+    /// <summary>Przejście dalej z klawiatury: zamyka naklejkę albo pokazuje następne pytanie.</summary>
+    public void Advance()
+    {
+        if (HasReward)
+        {
+            CloseReward();
+        }
+        else if (IsAlbumOpen)
+        {
+            IsAlbumOpen = false;
+        }
+        else if (IsAnswered)
+        {
+            Next();
+        }
+    }
+
+    /// <summary>Wybór kafelka klawiszem 1–4.</summary>
+    public void SelectChoice(int index)
+    {
+        if (!HasReward && !IsAlbumOpen && index < Choices.Count)
+        {
+            Select(Choices[index]);
+        }
+    }
+
+    [RelayCommand]
+    private void Next()
+    {
+        ShowNext();
+        ShowReward();
+    }
+
+    [RelayCommand]
+    private void Continue()
+    {
+        _isPracticing = true;
+        ShowNext();
+    }
+
+    [RelayCommand]
+    private void CloseReward()
+    {
+        Reward = null;
+        ShowReward();
+    }
+
+    [RelayCommand]
+    private void ToggleAlbum() => IsAlbumOpen = !IsAlbumOpen;
+
+    partial void OnNameModeChanged(NoteNameMode value)
+    {
+        if (Question is not null && !IsAnswered)
+        {
+            CreateChoices();
+        }
+    }
+
+    private void ShowNext()
+    {
+        IsAnswered = false;
+        var card = _session?.Next(_isPracticing);
+        IsFinished = card is null;
+        if (card is null)
+        {
+            Question = null;
+            Choices = Array.Empty<ReviewChoice>();
+            Finish();
+            return;
+        }
+
+        Question = card.CreateQuestion();
+        CreateChoices();
+        Mood = MascotMood.Asking;
+        Message = _kind switch
+        {
+            ReviewKind.Notes => "Jaka to nuta?",
+            ReviewKind.Keys => "Jak nazywa się ten klawisz?",
+            ReviewKind.Intervals => "Jaki to interwał?",
+            _ => "Co to za znak?"
+        };
+    }
+
+    private void CreateChoices()
+    {
+        if (_session?.Current is not { } card)
+        {
+            return;
+        }
+
+        // Nowe karty mają trzy kafelki, a znane cztery
+        var correct = card.Answer(NameMode);
+        Choices = card.CreateChoices(_session.IsCurrentNew ? 3 : 4, NameMode, _random)
+            .Select(answer => new ReviewChoice(answer, answer == correct, Select))
+            .ToList();
+    }
+
+    private void Select(ReviewChoice choice)
+    {
+        if (IsAnswered || _session is null || Question is not { } question)
+        {
+            return;
+        }
+
+        IsAnswered = true;
+        _hasAnswered = true;
+        foreach (var other in Choices)
+        {
+            other.IsHighlighted = other.IsCorrect;
+            other.IsMistake = other == choice && !choice.IsCorrect;
+            other.IsFaded = !other.IsCorrect;
+        }
+
+        var isMastered = _session.Answer(choice.IsCorrect);
+        if (choice.IsCorrect)
+        {
+            Mood = MascotMood.Happy;
+            Message = isMastered
+                ? $"Umiesz to już na pamięć! Dostajesz {1 + StarsForMastered} gwiazdki!"
+                : Praises[_random.Next(Praises.Length)];
+            AddStars(isMastered ? 1 + StarsForMastered : 1);
+        }
+        else
+        {
+            var answer = Choices.First(item => item.IsCorrect).Answer;
+            var name = answer.Subtitle.Length == 0
+                ? answer.Title
+                : NameMode == NoteNameMode.Solmization ? $"{answer.Title} {answer.Subtitle}" : answer.Subtitle;
+            Mood = MascotMood.Comforting;
+            Message = $"{Comforts[_random.Next(Comforts.Length)]} To jest {name}.";
+        }
+
+        Save();
+        if (IsSoundEnabled)
+        {
+            // Składanie dźwięku chwilę trwa, więc najpierw pokazują się kolory kafelków
+            Avalonia.Threading.Dispatcher.UIThread.Post(
+                () => NoteSound.PlayFeedback(choice.IsCorrect, question.Notes), Avalonia.Threading.DispatcherPriority.Background);
+        }
+    }
+
+    private void Finish()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var days = (_session?.NextDue?.DayNumber ?? today.DayNumber + 1) - today.DayNumber;
+        Mood = MascotMood.Happy;
+        Message = "Na dziś wszystko umiesz! Sowa zaprasza " + (days <= 1 ? "jutro." : $"za {days} dni.");
+
+        var kind = _kind.ToString();
+        if (_hasAnswered && _progress.Finished.GetValueOrDefault(kind) != today)
+        {
+            _progress.Finished[kind] = today;
+            AddSticker();
+            Save();
+        }
+    }
+
+    private void AddStars(int count)
+    {
+        var stickers = (Stars + count) / StarsPerSticker - Stars / StarsPerSticker;
+        Stars += count;
+        _progress.Stars = Stars;
+        for (var index = 0; index < stickers; index++)
+        {
+            AddSticker();
+        }
+    }
+
+    // Najpierw naklejki, których jest najmniej, więc album zapełnia się bez powtórek
+    private void AddSticker()
+    {
+        var fewest = Sticker.All.Min(sticker => _progress.Stickers.GetValueOrDefault(sticker.Code));
+        var candidates = Sticker.All.Where(sticker => _progress.Stickers.GetValueOrDefault(sticker.Code) == fewest).ToList();
+        var won = candidates[_random.Next(candidates.Count)];
+        _progress.Stickers[won.Code] = fewest + 1;
+        _rewards.Enqueue(won);
+        Album = CreateAlbum();
+    }
+
+    private void ShowReward()
+    {
+        if (Reward is null && _rewards.TryDequeue(out var sticker))
+        {
+            Reward = sticker;
+        }
+    }
+
+    private IReadOnlyList<StickerSlot> CreateAlbum() => Sticker.All
+        .Select(sticker => new StickerSlot(sticker.Code, sticker.Name, _progress.Stickers.GetValueOrDefault(sticker.Code)))
+        .ToList();
+
+    private void Save() => IsSaveFailing = !_progress.Save();
+}

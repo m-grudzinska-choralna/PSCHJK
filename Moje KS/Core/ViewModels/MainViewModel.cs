@@ -61,6 +61,7 @@ public partial class MainViewModel : ViewModelBase
         CurrentQuestion = _questionGenerator.Create(_noteRange, ShowSequential);
         SelectedTimbre = Timbres[1];
         NoteSound.Volume = SoundVolume / 100.0;
+        Review.NameMode = NameMode;
         _isInitialized = true;
         StatusMessage = "Gotowe do rozpoczęcia ćwiczenia.";
     }
@@ -210,6 +211,7 @@ public partial class MainViewModel : ViewModelBase
             if (SetProperty(ref _useFullNames, value))
             {
                 OnPropertyChanged(nameof(NameMode));
+                Review.NameMode = NameMode;
                 OnPropertyChanged(nameof(IntervalAnswer));
                 OnPropertyChanged(nameof(SymbolicNote));
                 OnPropertyChanged(nameof(SymbolicNoteFontSize));
@@ -230,6 +232,7 @@ public partial class MainViewModel : ViewModelBase
             if (SetProperty(ref _useLetterNames, value))
             {
                 OnPropertyChanged(nameof(NameMode));
+                Review.NameMode = NameMode;
                 OnPropertyChanged(nameof(SymbolicNote));
                 OnPropertyChanged(nameof(HasFirstLowLine));
                 OnPropertyChanged(nameof(HasSecondLowLine));
@@ -480,7 +483,11 @@ public partial class MainViewModel : ViewModelBase
 
     public string SoundButtonText => IsSoundEnabled ? "Dźwięk: wł." : "Dźwięk: wył.";
 
-    partial void OnIsSoundEnabledChanged(bool value) => OnPropertyChanged(nameof(SoundButtonText));
+    partial void OnIsSoundEnabledChanged(bool value)
+    {
+        Review.IsSoundEnabled = value;
+        OnPropertyChanged(nameof(SoundButtonText));
+    }
 
     public IReadOnlyList<TimbreOption> Timbres => NoteSound.Timbres;
 
@@ -545,7 +552,50 @@ public partial class MainViewModel : ViewModelBase
 
     public NoteEditorViewModel Editor { get; } = new();
 
-    public bool IsSequentialOptionVisible => IsNoteNameExercise || IsSymbolExercise;
+    public ReviewViewModel Review { get; } = new();
+
+    /// <summary>Włączona „Nauka z sową”; działa we wszystkich ćwiczeniach rozpoznawania.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReviewVisible), nameof(IsQuestionVisible), nameof(IsSequentialOptionVisible), nameof(IsShowAnswersOptionVisible), nameof(IsNoNamesOptionVisible))]
+    private bool _isReview;
+
+    private bool _showAnswersBeforeReview;
+
+    public bool IsRecognition => IsNoteNameExercise || IsSymbolExercise || IsIntervalExercise;
+
+    public bool IsReviewVisible => IsReview && IsRecognition;
+
+    /// <summary>Zwykłe pytanie ćwiczenia, zasłonięte podczas nauki z sową.</summary>
+    public bool IsQuestionVisible => !IsReviewVisible;
+
+    partial void OnIsReviewChanged(bool value)
+    {
+        // Podczas nauki nazwy są na kafelkach, więc wybór „Nie pokazuj” nie ma sensu
+        if (value)
+        {
+            _showAnswersBeforeReview = ShowAnswers;
+            ShowAnswers = true;
+        }
+        else
+        {
+            ShowAnswers = _showAnswersBeforeReview;
+        }
+
+        if (IsSymbolExercise)
+        {
+            CreateNewSymbolQuestion();
+        }
+        else if (IsRecognition)
+        {
+            CreateNewQuestionForExercise();
+        }
+    }
+
+    public bool IsShowAnswersOptionVisible => IsSymbolExercise && !IsReviewVisible;
+
+    public bool IsNoNamesOptionVisible => !IsStudentMode && !IsReviewVisible;
+
+    public bool IsSequentialOptionVisible => (IsNoteNameExercise || IsSymbolExercise) && !IsReviewVisible;
 
     public bool AreNoteNamesVisible => IsNoteNameExercise || IsIntervalExercise;
 
@@ -567,7 +617,7 @@ public partial class MainViewModel : ViewModelBase
     private int _keyboardTo;
 
     public string RecognitionButtonText =>
-        IsNoteNameExercise || IsSymbolExercise || IsIntervalExercise ? SelectedExercise : "Rozpoznawanie";
+        IsRecognition ? SelectedExercise : "Rozpoznawanie";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSymbolMissing))]
@@ -660,6 +710,12 @@ public partial class MainViewModel : ViewModelBase
 
     private void CreateNewKeyQuestion()
     {
+        if (IsReviewVisible)
+        {
+            Review.Reset(ReviewKind.Keys, ReviewDeck.ForKeys(_noteRange), _noteRange);
+            return;
+        }
+
         KeyboardFrom = _noteRange.FromNumber;
         KeyboardTo = _noteRange.ToNumber;
         _keyGenerator.Reset(_noteRange, ShowSequential);
@@ -678,6 +734,12 @@ public partial class MainViewModel : ViewModelBase
 
     private void CreateNewSymbolQuestion()
     {
+        if (IsReviewVisible)
+        {
+            Review.Reset(ReviewKind.Symbols, ReviewDeck.ForSymbols(SymbolQuestionGenerator.CreateSymbols(_rhythmicValues, _rests, _chromaticSigns)), _noteRange);
+            return;
+        }
+
         _symbolGenerator.Reset(_rhythmicValues, _rests, _chromaticSigns, ShowSequential);
         ShowSymbolQuestion();
     }
@@ -695,7 +757,14 @@ public partial class MainViewModel : ViewModelBase
             option.Count = IntervalQuestionGenerator.CountPairs(option.Interval, _noteRange);
         }
 
-        _intervalGenerator.Reset(_noteRange, Intervals.Where(option => option.IsSelected).Select(option => option.Interval));
+        var selected = Intervals.Where(option => option.IsSelected).Select(option => option.Interval);
+        if (IsReviewVisible)
+        {
+            Review.Reset(ReviewKind.Intervals, ReviewDeck.ForIntervals(_noteRange, selected), _noteRange);
+            return;
+        }
+
+        _intervalGenerator.Reset(_noteRange, selected);
         ShowIntervalQuestion();
     }
 
@@ -864,6 +933,11 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsEditor));
         OnPropertyChanged(nameof(AreChromaticSignsVisible));
         OnPropertyChanged(nameof(AreRhythmicValuesVisible));
+        OnPropertyChanged(nameof(IsRecognition));
+        OnPropertyChanged(nameof(IsReviewVisible));
+        OnPropertyChanged(nameof(IsQuestionVisible));
+        OnPropertyChanged(nameof(IsShowAnswersOptionVisible));
+        OnPropertyChanged(nameof(IsNoNamesOptionVisible));
         OnPropertyChanged(nameof(IsSequentialOptionVisible));
         OnPropertyChanged(nameof(AreNoteNamesVisible));
         OnPropertyChanged(nameof(IsTrebleCustomRange));
@@ -923,6 +997,16 @@ public partial class MainViewModel : ViewModelBase
     private void MoveQuestion(bool previous)
     {
         IsIntroVisible = false;
+        if (IsReviewVisible)
+        {
+            if (!previous)
+            {
+                Review.Advance();
+            }
+
+            return;
+        }
+
         if (IsTonalityMaterials)
         {
             Tonality.Move(previous);
@@ -1000,6 +1084,12 @@ public partial class MainViewModel : ViewModelBase
 
     private void CreateNewQuestion()
     {
+        if (IsReviewVisible)
+        {
+            Review.Reset(ReviewKind.Notes, ReviewDeck.ForNotes(_noteRange), _noteRange);
+            return;
+        }
+
         CurrentQuestion = _questionGenerator.Create(_noteRange, ShowSequential);
         IsAnswerVisible = false;
     }

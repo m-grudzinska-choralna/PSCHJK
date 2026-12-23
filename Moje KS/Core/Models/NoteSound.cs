@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
@@ -105,11 +106,68 @@ public static class NoteSound
     public static Action<byte[]>? BrowserPlayer { get; set; }
 
     /// <summary>Odtwarza nuty jedna po drugiej.</summary>
-    public static void Play(params MusicNote[] notes)
+    public static void Play(params MusicNote[] notes) =>
+        PlayTones(notes.Select(note => new Tone(note.MidiKey, Timbre, Duration)).ToList());
+
+    /// <summary>
+    /// Dźwięk po odpowiedzi w powtórkach: po dobrej sama krótka, wesoła melodyjka.
+    /// Pomyłka nie ma przykrego dźwięku: słychać nuty z pytania, a gdy ich nie ma, jeden ton.
+    /// </summary>
+    public static void PlayFeedback(bool isCorrect, IReadOnlyList<MusicNote> notes)
+    {
+        var tones = new List<Tone>();
+        if (isCorrect)
+        {
+            // Kolejne odpowiedzi mają różne melodyjki, żeby się nie znudziły
+            AddMelody(tones, Melodies[_nextMelody]);
+            _nextMelody = (_nextMelody + 1) % Melodies.Length;
+        }
+        else if (notes.Count == 0)
+        {
+            tones.Add(new Tone(67, NoteTimbre.Vibraphone, 0.3));
+        }
+
+        else
+        {
+            tones.AddRange(notes.Select(note => new Tone(note.MidiKey, Timbre, Duration)));
+        }
+
+        PlayTones(tones);
+    }
+
+    /// <summary>Melodyjki w C-dur (numery MIDI). Każda kończy się akordem <see cref="FinalChord"/>.</summary>
+    private static readonly int[][] Melodies =
+    {
+        new[] { 72, 76, 79 },
+        new[] { 79, 76, 79, 81 },
+        new[] { 76, 79, 81, 79 },
+        new[] { 67, 72, 74, 76 }
+    };
+
+    private static readonly int[] FinalChord = { 72, 76, 79, 84 };
+    private static int _nextMelody;
+
+    private static void AddMelody(List<Tone> tones, int[] melody)
+    {
+        const double step = 0.13;
+
+        // Suma dźwięków akordu mieści się w skali także przy pełnej głośności
+        const double gain = 0.3;
+        tones.AddRange(melody.Select(key => new Tone(key, NoteTimbre.Harp, 0.35, step, gain)));
+
+        // Akord lekko rozłożony, jak na harfie
+        tones.AddRange(FinalChord.Select((key, index) =>
+            new Tone(key, NoteTimbre.Vibraphone, 0.6, 0.03, gain)));
+    }
+
+    /// <param name="Advance">Po ilu sekundach zaczyna się następny dźwięk; null oznacza, że dopiero po wybrzmieniu tego.</param>
+    private readonly record struct Tone(int MidiKey, NoteTimbre Timbre, double Seconds, double? Advance = null, double Gain = 1);
+
+    private static void PlayTones(IReadOnlyList<Tone> tones)
     {
         if (OperatingSystem.IsBrowser())
         {
-            BrowserPlayer?.Invoke(BuildNotes(notes));
+            BrowserPlayer?.Invoke(BuildTones(tones));
             return;
         }
 
@@ -118,30 +176,47 @@ public static class NoteSound
             return;
         }
 
-        PlayWindows(BuildNotes(notes));
+        PlayWindows(BuildTones(tones));
     }
 
-    private static byte[] BuildNotes(MusicNote[] notes)
+    private static byte[] BuildTones(IReadOnlyList<Tone> tones)
     {
-        // Wszystkie nuty mają tę samą barwę, więc wszystkie są albo z próbek, albo z syntezy
-        int sampleRate = SampleRate;
-        var samples = new List<short>();
-        foreach (var note in notes)
+        // Próbki i synteza mają różną częstotliwość próbkowania, więc nie mogą się mieszać w jednym nagraniu
+        var sampled = tones.Select(tone => SampledInstruments.Render(tone.Timbre, tone.MidiKey, tone.Seconds, Volume)).ToList();
+        if (sampled.All(samples => samples is not null))
         {
-            short[]? sampled = SampledInstruments.Render(Timbre, note.MidiKey, Duration, Volume);
-            if (sampled != null)
+            return ToWav(Mix(tones, sampled!, SampledInstruments.SampleRate), SampledInstruments.SampleRate);
+        }
+
+        var synthesized = tones
+            .Select(tone => Synthesize(440.0 * Math.Pow(2.0, (tone.MidiKey - 69) / 12.0), ShapeOf(tone.Timbre), tone.Seconds))
+            .ToList();
+        return ToWav(Mix(tones, synthesized, SampleRate), SampleRate);
+    }
+
+    // Układa dźwięki w czasie; nakładające się sumuje
+    private static short[] Mix(IReadOnlyList<Tone> tones, IReadOnlyList<short[]> samples, int sampleRate)
+    {
+        var starts = new int[tones.Count];
+        var position = 0;
+        var length = 0;
+        for (var index = 0; index < tones.Count; index++)
+        {
+            starts[index] = position;
+            length = Math.Max(length, position + samples[index].Length);
+            position += tones[index].Advance is { } advance ? (int)(advance * sampleRate) : samples[index].Length;
+        }
+
+        var sum = new double[length];
+        for (var index = 0; index < tones.Count; index++)
+        {
+            for (var offset = 0; offset < samples[index].Length; offset++)
             {
-                sampleRate = SampledInstruments.SampleRate;
-                samples.AddRange(sampled);
-            }
-            else
-            {
-                double frequency = 440.0 * Math.Pow(2.0, (note.MidiKey - 69) / 12.0);
-                samples.AddRange(Synthesize(frequency, ShapeOf(Timbre)));
+                sum[starts[index] + offset] += samples[index][offset] * tones[index].Gain;
             }
         }
 
-        return ToWav(samples.ToArray(), sampleRate);
+        return Array.ConvertAll(sum, value => (short)Math.Clamp(value, short.MinValue, short.MaxValue));
     }
 
     /// <param name="Ratios">Krotności częstotliwości podstawowej; null oznacza kolejne harmoniczne 1, 2, 3…</param>
@@ -197,9 +272,8 @@ public static class NoteSound
     [DllImport("winmm.dll", EntryPoint = "PlaySoundW")]
     private static extern bool PlaySoundWin(IntPtr pszSound, IntPtr hmod, uint fdwSound);
 
-    private static short[] Synthesize(double frequency, Shape shape)
+    private static short[] Synthesize(double frequency, Shape shape, double seconds)
     {
-        double seconds = Duration;
         int sampleCount = (int)(seconds * SampleRate);
         var samples = new short[sampleCount];
 

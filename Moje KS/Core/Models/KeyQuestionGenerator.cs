@@ -32,7 +32,7 @@ public sealed class KeyQuestionGenerator
 
     public void Previous(bool showAnswers) => _navigator?.Previous(showAnswers);
 
-    private static List<MusicNote> CreateNotes(NoteRangeSettings settings)
+    internal static List<MusicNote> CreateNotes(NoteRangeSettings settings)
     {
         var from = settings.FromNumber;
         var to = settings.ToNumber;

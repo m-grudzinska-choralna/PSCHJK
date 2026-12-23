@@ -25,8 +25,8 @@ public sealed class KeyboardCanvas : Control
 
     private const double LineThickness = 3;
 
-    /// <summary>Miejsce nad klawiaturą na znak chromatyczny i odpowiedź.</summary>
-    private const double HeaderHeight = 96;
+    public static readonly StyledProperty<double> HeaderHeightProperty =
+        AvaloniaProperty.Register<KeyboardCanvas, double>(nameof(HeaderHeight), 96);
 
     public static readonly StyledProperty<int> FromNumberProperty =
         AvaloniaProperty.Register<KeyboardCanvas, int>(nameof(FromNumber));
@@ -50,13 +50,20 @@ public sealed class KeyboardCanvas : Control
     static KeyboardCanvas()
     {
         AffectsRender<KeyboardCanvas>(
-            FromNumberProperty, ToNumberProperty, NoteProperty, ShowAnswersProperty, NotesProperty, LabelsProperty);
+            FromNumberProperty, ToNumberProperty, NoteProperty, ShowAnswersProperty, NotesProperty, LabelsProperty, HeaderHeightProperty);
     }
 
     public KeyboardCanvas()
     {
         ClipToBounds = true;
         MinHeight = 260;
+    }
+
+    /// <summary>Miejsce nad klawiaturą na znak chromatyczny i odpowiedź.</summary>
+    public double HeaderHeight
+    {
+        get => GetValue(HeaderHeightProperty);
+        set => SetValue(HeaderHeightProperty, value);
     }
 
     /// <summary>Numer nuty pierwszego białego klawisza.</summary>

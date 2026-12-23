@@ -184,6 +184,25 @@ public partial class MainView : UserControl
             return;
         }
 
+        if (viewModel.IsReviewVisible && e.KeyModifiers == KeyModifiers.None
+            && e.Key is >= Key.D1 and <= Key.D4 or >= Key.NumPad1 and <= Key.NumPad4)
+        {
+            viewModel.Review.SelectChoice(e.Key - (e.Key >= Key.NumPad1 ? Key.NumPad1 : Key.D1));
+            e.Handled = true;
+            return;
+        }
+
+        // Po wyborze ćwiczenia z menu fokus zostaje na przycisku menu, a Enter ma wtedy znaczyć „Dalej”
+        if (viewModel.IsReviewVisible && viewModel.Review.CanAdvance && e.Key == Key.Enter
+            && (e.Source as Visual)?.FindAncestorOfType<ComboBox>(includeSelf: true) is null
+            && (e.Source as Visual)?.FindAncestorOfType<ComboBoxItem>(includeSelf: true) is null
+            && (e.Source as Visual)?.FindAncestorOfType<MenuItem>(includeSelf: true) is null)
+        {
+            viewModel.Review.Advance();
+            e.Handled = true;
+            return;
+        }
+
         switch (e.Key)
         {
             case Key.Left:

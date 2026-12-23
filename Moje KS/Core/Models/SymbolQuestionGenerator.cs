@@ -62,7 +62,13 @@ public sealed class SymbolQuestionGenerator
 
     public void Previous(bool showAnswers) => _navigator?.Previous(showAnswers);
 
-    private static List<MusicSymbol> CreateSymbols(
+    /// <summary>Wszystkie symbole, o które można pytać.</summary>
+    public static IReadOnlyList<MusicSymbol> AllSymbols { get; } = CreateSymbols(
+        RhythmicValues.Select(item => item.Value).ToList(),
+        Rests.Select(item => item.Value).ToList(),
+        ChromaticSigns.Select(item => item.Value).ToList());
+
+    internal static List<MusicSymbol> CreateSymbols(
         IReadOnlyCollection<string> rhythmicValues,
         IReadOnlyCollection<string> rests,
         IReadOnlyCollection<string> chromaticSigns)
