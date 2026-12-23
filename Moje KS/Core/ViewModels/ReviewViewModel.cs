@@ -286,7 +286,7 @@ public partial class ReviewViewModel : ViewModelBase
 
     private void Select(ReviewChoice choice)
     {
-        if (IsAnswered || _session is null || Question is not { } question)
+        if (IsAnswered || _session is null || Question is null)
         {
             return;
         }
@@ -324,7 +324,7 @@ public partial class ReviewViewModel : ViewModelBase
         {
             // Składanie dźwięku chwilę trwa, więc najpierw pokazują się kolory kafelków
             Avalonia.Threading.Dispatcher.UIThread.Post(
-                () => NoteSound.PlayFeedback(choice.IsCorrect, question.Notes), Avalonia.Threading.DispatcherPriority.Background);
+                () => NoteSound.PlayFeedback(choice.IsCorrect), Avalonia.Threading.DispatcherPriority.Background);
         }
     }
 

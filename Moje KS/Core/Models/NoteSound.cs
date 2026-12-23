@@ -110,32 +110,23 @@ public static class NoteSound
         PlayTones(notes.Select(note => new Tone(note.MidiKey, Timbre, Duration)).ToList());
 
     /// <summary>
-    /// Dźwięk po odpowiedzi w powtórkach: po dobrej sama krótka, wesoła melodyjka.
-    /// Pomyłka nie ma przykrego dźwięku: słychać nuty z pytania, a gdy ich nie ma, jeden ton.
+    /// Melodyjka po odpowiedzi w powtórkach: po dobrej wesoła, po pomyłce spokojna i trochę smutna.
+    /// Kolejne odpowiedzi mają różne melodyjki, żeby się nie znudziły.
     /// </summary>
-    public static void PlayFeedback(bool isCorrect, IReadOnlyList<MusicNote> notes)
+    public static void PlayFeedback(bool isCorrect)
     {
-        var tones = new List<Tone>();
         if (isCorrect)
         {
-            // Kolejne odpowiedzi mają różne melodyjki, żeby się nie znudziły
-            AddMelody(tones, Melodies[_nextMelody]);
-            _nextMelody = (_nextMelody + 1) % Melodies.Length;
-        }
-        else if (notes.Count == 0)
-        {
-            tones.Add(new Tone(67, NoteTimbre.Vibraphone, 0.3));
+            PlayTones(CreateMelody(HappyMelodies[_nextHappy++ % HappyMelodies.Length], HappyChord, step: 0.13, spread: 0.03));
         }
         else
         {
-            tones.AddRange(notes.Select(note => new Tone(note.MidiKey, Timbre, Duration)));
+            PlayTones(CreateMelody(SadMelodies[_nextSad++ % SadMelodies.Length], SadChord, step: 0.22, spread: 0.06));
         }
-
-        PlayTones(tones);
     }
 
-    /// <summary>Melodyjki w C-dur (numery MIDI). Każda kończy się akordem <see cref="FinalChord"/>.</summary>
-    private static readonly int[][] Melodies =
+    // Numery MIDI: wesołe w C-dur wznoszą się, a smutne w a-moll opadają
+    private static readonly int[][] HappyMelodies =
     {
         new[] { 72, 76, 79 },
         new[] { 79, 76, 79, 81 },
@@ -143,20 +134,27 @@ public static class NoteSound
         new[] { 67, 72, 74, 76 }
     };
 
-    private static readonly int[] FinalChord = { 72, 76, 79, 84 };
-    private static int _nextMelody;
-
-    private static void AddMelody(List<Tone> tones, int[] melody)
+    private static readonly int[][] SadMelodies =
     {
-        const double step = 0.13;
+        new[] { 76, 74, 72 },
+        new[] { 72, 74, 71 },
+        new[] { 77, 76, 72 }
+    };
 
+    private static readonly int[] HappyChord = { 72, 76, 79, 84 };
+    private static readonly int[] SadChord = { 69, 64, 60, 57 };
+    private static int _nextHappy;
+    private static int _nextSad;
+
+    /// <param name="step">Odstęp między dźwiękami melodii w sekundach.</param>
+    /// <param name="spread">Odstęp między dźwiękami końcowego akordu, rozłożonego jak na harfie.</param>
+    private static List<Tone> CreateMelody(int[] melody, int[] chord, double step, double spread)
+    {
         // Suma dźwięków akordu mieści się w skali także przy pełnej głośności
         const double gain = 0.3;
-        tones.AddRange(melody.Select(key => new Tone(key, NoteTimbre.Harp, 0.35, step, gain)));
-
-        // Akord lekko rozłożony, jak na harfie
-        tones.AddRange(FinalChord.Select((key, index) =>
-            new Tone(key, NoteTimbre.Vibraphone, 0.6, 0.03, gain)));
+        return melody.Select(key => new Tone(key, NoteTimbre.Harp, 0.35, step, gain))
+            .Concat(chord.Select(key => new Tone(key, NoteTimbre.Vibraphone, 0.6, spread, gain)))
+            .ToList();
     }
 
     /// <param name="Advance">Po ilu sekundach zaczyna się następny dźwięk; null oznacza, że dopiero po wybrzmieniu tego.</param>
