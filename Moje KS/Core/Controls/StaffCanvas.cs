@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -11,14 +12,19 @@ using KsztalcenieSluchu.Models;
 namespace KsztalcenieSluchu.Controls;
 
 /// <summary>
-/// Rysuje pięciolinię z jedną nutą według algorytmu KS2 (Rysowanie.RysujNute, RysujSymbol, RysujPodpisNuty).
+/// Rysuje pięciolinię z jedną nutą albo z kilkoma nutami i podpisami (<see cref="Notes"/>) według algorytmu KS2 (Rysowanie.RysujNute, RysujSymbol, RysujPodpisNuty).
 /// Numer linii: linia 1 = dolna linia pięciolinii, linia 5 = górna.
 /// </summary>
 public sealed class StaffCanvas : Control
 {
     private const double SignatureGapAfterAccidental = 0.3;
-    private const double SignatureFontFactor = 1.1;
+    private const double FirstNotePosition = 6;
+    private const double NoteDistance = 7;
+    private const double SignatureFontFactor = 1.7;
+    private const double SignatureHeight = 2.4;
     private const double PointsToPixels = 96d / 72d;
+
+    private static readonly IBrush SignatureBrush = new SolidColorBrush(Color.Parse("#1257A8")).ToImmutable();
 
     private static readonly Dictionary<string, Bitmap> Images = new();
 
@@ -66,8 +72,12 @@ public sealed class StaffCanvas : Control
     public static readonly StyledProperty<bool> ShowAnswersProperty =
         AvaloniaProperty.Register<StaffCanvas, bool>(nameof(ShowAnswers));
 
-    public static readonly StyledProperty<bool> UseLetterNamesProperty =
-        AvaloniaProperty.Register<StaffCanvas, bool>(nameof(UseLetterNames), true);
+    public static readonly StyledProperty<NoteNameMode> NameModeProperty =
+        AvaloniaProperty.Register<StaffCanvas, NoteNameMode>(nameof(NameMode));
+
+    /// <summary>Nuty rysowane jedna za drugą, podpisane przy włączonym <see cref="ShowAnswers"/>. Zastępują <see cref="Note"/>.</summary>
+    public static readonly StyledProperty<IReadOnlyList<MusicNote>?> NotesProperty =
+        AvaloniaProperty.Register<StaffCanvas, IReadOnlyList<MusicNote>?>(nameof(Notes));
 
     public string Clef
     {
@@ -111,10 +121,16 @@ public sealed class StaffCanvas : Control
         set => SetValue(ShowAnswersProperty, value);
     }
 
-    public bool UseLetterNames
+    public NoteNameMode NameMode
     {
-        get => GetValue(UseLetterNamesProperty);
-        set => SetValue(UseLetterNamesProperty, value);
+        get => GetValue(NameModeProperty);
+        set => SetValue(NameModeProperty, value);
+    }
+
+    public IReadOnlyList<MusicNote>? Notes
+    {
+        get => GetValue(NotesProperty);
+        set => SetValue(NotesProperty, value);
     }
 
     public StaffCanvas()
@@ -127,7 +143,8 @@ public sealed class StaffCanvas : Control
             PreviousAccidentalProperty,
             RhythmProperty,
             ShowAnswersProperty,
-            UseLetterNamesProperty);
+            NameModeProperty,
+            NotesProperty);
         ClipToBounds = true;
         MinHeight = 260;
     }
@@ -171,11 +188,7 @@ public sealed class StaffCanvas : Control
 
         var bounds = Bounds;
         var isBassClef = Clef == "basowy";
-        var noteNumber = NoteRangeSettings.NoteNumber(Note);
-        if (noteNumber < 0)
-        {
-            noteNumber = NoteRangeSettings.NoteNumber("C4");
-        }
+        var notes = Notes;
 
         var supportedNotes = isBassClef ? NoteRangeSettings.BassNotes : NoteRangeSettings.TrebleNotes;
         var lowestNumber = NoteRangeSettings.NoteNumber(supportedNotes[0]);
@@ -208,6 +221,23 @@ public sealed class StaffCanvas : Control
         topLine = Math.Max(topLine, clefInfo.Offset);
         bottomLine = Math.Min(bottomLine, clefInfo.Offset - clefInfo.Factor);
 
+        // Miejsce na podpisy (KS2 wysokosc_podpisow_l): pod nutami w kluczu wiolinowym, nad nutami w basowym.
+        // Rezerwowane także przed odpowiedzią, żeby pięciolinia nie zmieniała skali.
+        var signatureLine = 0d;
+        if (notes is not null)
+        {
+            if (isBassClef)
+            {
+                topLine += SignatureHeight;
+                signatureLine = topLine;
+            }
+            else
+            {
+                signatureLine = bottomLine;
+                bottomLine -= SignatureHeight;
+            }
+        }
+
         var topExtent = topLine - 3 + 0.3;
         var bottomExtent = 3 - bottomLine + 0.3;
         var spacing = Math.Max(6, Math.Min((bounds.Width - 40) / 18, bounds.Height / (topExtent + bottomExtent)));
@@ -225,26 +255,62 @@ public sealed class StaffCanvas : Control
 
         DrawSymbol(context, clefInfo, left, LineY(clefInfo.Offset), spacing, out _);
 
-        var position = left + spacing * 6;
-        var numberLine = EffectiveLineNumber(noteNumber, isBassClef, out var transfer);
+        var position = left + spacing * FirstNotePosition;
+        if (notes is null)
+        {
+            var noteNumber = NoteRangeSettings.NoteNumber(Note);
+            if (noteNumber < 0)
+            {
+                noteNumber = NoteRangeSettings.NoteNumber("C4");
+            }
 
-        var ks2Sign = ToKs2Sign(Accidental);
-        var effectiveSign = Ks2AccidentalState.Effective(ks2Sign, ToKs2Sign(PreviousAccidental));
+            var sign = Ks2AccidentalState.Effective(ToKs2Sign(Accidental), ToKs2Sign(PreviousAccidental));
+            DrawNote(context, noteNumber, sign, Rhythm, isBassClef, position, spacing, LineY, linePen);
+            return;
+        }
+
+        var accidentals = new Ks2AccidentalState();
+        foreach (var note in notes)
+        {
+            var sign = accidentals.Resolve(note.Number, note.Ks2ChromaticSign);
+            var width = DrawNote(context, note.Number, sign, note.RhythmicValue.Name, isBassClef, position, spacing, LineY, linePen);
+            if (ShowAnswers)
+            {
+                DrawSignature(context, note, position + width / 2, LineY(signatureLine), spacing);
+            }
+
+            position += spacing * NoteDistance;
+        }
+    }
+
+    // KS2 RysunekWierszaNutowego.RysujNute; zwraca szerokość nuty ze znakiem chromatycznym
+    private static double DrawNote(
+        DrawingContext context,
+        int noteNumber,
+        string effectiveSign,
+        string rhythm,
+        bool isBassClef,
+        double position,
+        double spacing,
+        Func<double, double> lineY,
+        IPen linePen)
+    {
+        var numberLine = EffectiveLineNumber(noteNumber, isBassClef, out var transfer);
 
         var signWidth = 0d;
         var gapAfterSign = 0d;
         if (effectiveSign != "brak")
         {
-            DrawSymbol(context, ImageInfos[effectiveSign], position, LineY(numberLine + ImageInfos[effectiveSign].Offset), spacing, out signWidth);
+            DrawSymbol(context, ImageInfos[effectiveSign], position, lineY(numberLine + ImageInfos[effectiveSign].Offset), spacing, out signWidth);
             gapAfterSign = SignatureGapAfterAccidental * spacing;
         }
 
-        var noteKey = Rhythm == "cala_nuta"
+        var noteKey = rhythm == "cala_nuta"
             ? "cala_nuta"
-            : Rhythm + (numberLine < 3 ? "_w_gore" : "_w_dol");
+            : rhythm + (numberLine < 3 ? "_w_gore" : "_w_dol");
         var noteInfo = ImageInfos[noteKey];
         var noteX = position + signWidth + gapAfterSign;
-        DrawSymbol(context, noteInfo, noteX, LineY(numberLine + noteInfo.Offset), spacing, out var noteWidth);
+        DrawSymbol(context, noteInfo, noteX, lineY(numberLine + noteInfo.Offset), spacing, out var noteWidth);
         var totalWidth = signWidth + gapAfterSign + noteWidth;
 
         if (numberLine > 5 || numberLine <= 0)
@@ -274,15 +340,15 @@ public sealed class StaffCanvas : Control
             {
                 context.DrawLine(
                     linePen,
-                    new Point(position + signWidth - extensionLeft, LineY(line)),
-                    new Point(position + totalWidth + extensionRight, LineY(line)));
+                    new Point(position + signWidth - extensionLeft, lineY(line)),
+                    new Point(position + totalWidth + extensionRight, lineY(line)));
             }
         }
 
         if (transfer != 0)
         {
             var x = position - 2 * spacing;
-            var y = transfer == 1 ? LineY(9.5) : LineY(-4.5);
+            var y = transfer == 1 ? lineY(9.5) : lineY(-4.5);
             var eight = new FormattedText("8", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Arial"), spacing * PointsToPixels, Brushes.Black);
             context.DrawText(eight, new Point(x, transfer == 1 ? y - 0.4 * spacing : y - 1.1 * spacing));
 
@@ -292,6 +358,8 @@ public sealed class StaffCanvas : Control
             context.DrawLine(linePen, new Point(x + 4.4 * spacing, y), new Point(x + 4.8 * spacing, y));
             context.DrawLine(linePen, new Point(x + 4.8 * spacing, y), new Point(x + 4.8 * spacing, y + 0.3 * spacing * transfer));
         }
+
+        return totalWidth;
     }
 
     // KS2 Rysowanie.RysujSymbol
@@ -303,57 +371,46 @@ public sealed class StaffCanvas : Control
         context.DrawImage(image, new Rect(image.Size), new Rect(x, y, width, height));
     }
 
-    // KS2 Rysowanie.RysujPodpisNuty
-    private void DrawSignature(DrawingContext context, int noteNumber, double centerX, double y, double spacing)
+    // KS2 Rysowanie.RysujPodpisNuty; nazwa pełna (tylko w tej wersji) ma oktawę w drugim wierszu
+    private void DrawSignature(DrawingContext context, MusicNote note, double centerX, double y, double spacing)
     {
-        var note = new MusicNote(noteNumber, Accidental, Rhythm);
         var octave = note.OctaveNumber;
-        var heightPt = SignatureFontFactor * spacing;
-        var fontSize = heightPt * PointsToPixels;
-        var smallFontSize = fontSize * 0.65;
-        var typeface = new Typeface("Courier New", FontStyle.Normal, FontWeight.Bold);
-
-        string text1;
-        var text2 = string.Empty;
-        if (UseLetterNames)
+        var fontSize = SignatureFontFactor * spacing;
+        if (NameMode == NoteNameMode.Full)
         {
-            text1 = octave > 2 ? note.LetterName : note.LetterName.ToUpperInvariant();
-            if (octave >= 4)
-            {
-                text2 = (octave - 3).ToString(CultureInfo.InvariantCulture);
-            }
-        }
-        else
-        {
-            text1 = note.SolmizationName;
+            var name = CreateSignatureText(note.LetterName, fontSize * 0.65);
+            var octaveName = CreateSignatureText(note.Octave.NoteName, fontSize * 0.5);
+            context.DrawText(name, new Point(centerX - name.Width / 2, y));
+            context.DrawText(octaveName, new Point(centerX - octaveName.Width / 2, y + name.Height));
+            return;
         }
 
-        var underline = octave <= 1;
-        var first = new FormattedText(text1, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, fontSize, Brushes.Black);
-        if (underline)
-        {
-            first.SetTextDecorations(TextDecorations.Underline);
-        }
-
-        var second = new FormattedText(text2, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, smallFontSize, Brushes.Black);
-        var length1 = first.WidthIncludingTrailingWhitespace;
-        var length2 = second.WidthIncludingTrailingWhitespace;
-        var totalLength = length1 + length2 * 0.75;
-        var startX = centerX - totalLength / 2;
-
+        var isLetter = NameMode == NoteNameMode.Letter;
+        var letterName = octave > 2 ? note.LetterName : note.LetterName.ToUpperInvariant();
+        var first = CreateSignatureText(isLetter ? letterName : note.SolmizationName, fontSize);
+        var second = CreateSignatureText(
+            isLetter && octave >= 4 ? (octave - 3).ToString(CultureInfo.InvariantCulture) : string.Empty,
+            fontSize * 0.65);
+        var startX = centerX - (first.Width + second.Width) / 2;
         context.DrawText(first, new Point(startX, y));
-        if (text2.Length > 0)
-        {
-            context.DrawText(second, new Point(startX + length1 + heightPt * 0.2, y));
-        }
+        context.DrawText(second, new Point(startX + first.Width, y));
 
-        if (octave == 0)
+        // Oktawa kontra: jedno podkreślenie, subkontra: dwa
+        var underlinePen = new Pen(SignatureBrush, Math.Max(1, spacing * 0.12));
+        for (var line = 0; line < 2 - octave; line++)
         {
-            var spaces = new FormattedText(new string(' ', text1.Length), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, fontSize, Brushes.Black);
-            spaces.SetTextDecorations(TextDecorations.Underline);
-            context.DrawText(spaces, new Point(startX, y + heightPt / 4));
+            var lineY = y + first.Baseline + spacing * (0.25 + 0.3 * line);
+            context.DrawLine(underlinePen, new Point(startX, lineY), new Point(startX + first.Width, lineY));
         }
     }
+
+    private FormattedText CreateSignatureText(string text, double fontSize) => new(
+        text,
+        CultureInfo.CurrentCulture,
+        FlowDirection.LeftToRight,
+        new Typeface(TextElement.GetFontFamily(this), FontStyle.Normal, FontWeight.Bold),
+        fontSize,
+        SignatureBrush);
 
     private static Bitmap GetImage(string file)
     {

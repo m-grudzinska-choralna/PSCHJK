@@ -35,6 +35,7 @@ public sealed class MusicNote
     private static readonly string[] DoubleFlatLetterNames = { "ceses", "deses", "eses", "feses", "geses", "asas", "heses" };
     private static readonly string[] SharpLetterNames = { "cis", "dis", "eis", "fis", "gis", "ais", "his" };
     private static readonly string[] DoubleSharpLetterNames = { "cisis", "disis", "eisis", "fisis", "gisis", "aisis", "hisis" };
+    private static readonly int[] SemitonesInLetter = { 0, 2, 4, 5, 7, 9, 11 };
     private static readonly string[] SolmizationNames = { "do", "re", "mi", "fa", "sol", "la", "si" };
 
     public static IReadOnlyList<NoteOctave> Octaves { get; } =
@@ -64,6 +65,13 @@ public sealed class MusicNote
     public int NumberInOctave { get; }
     public int DistanceToNext { get; }
     public int DistanceToPrevious { get; }
+
+    /// <summary>
+    /// Wysokość dźwięku jako numer MIDI (C4 = 60): oktawa o indeksie k zawiera c..h w oktawie C(k+2),
+    /// np. oktawa „mała” (3) to c1 = C4 = 261,6 Hz.
+    /// </summary>
+    public int MidiKey { get; }
+
     public float SignatureSize { get; set; } = 1.1f;
     public string SignatureType { get; set; } = "brak";
     public string? OtherSignature { get; set; }
@@ -92,6 +100,16 @@ public sealed class MusicNote
 
         DistanceToNext = NumberInOctave is 2 or 6 ? 1 : 2;
         DistanceToPrevious = NumberInOctave is 0 or 3 ? 1 : 2;
+
+        var alteration = ChromaticSign switch
+        {
+            "sharp" => 1,
+            "flat" => -1,
+            "double-sharp" => 2,
+            "double-flat" => -2,
+            _ => 0
+        };
+        MidiKey = 12 * (OctaveNumber + 2) + SemitonesInLetter[NumberInOctave] + alteration;
     }
 
     public static MusicNote FromDisplayName(string note, string chromaticSign = "none", string rhythmicValueName = "cala_nuta")

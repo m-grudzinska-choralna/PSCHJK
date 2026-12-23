@@ -10,19 +10,23 @@ namespace KsztalcenieSluchu.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
+    private const string NoteExercise = "Rozpoznawanie nut";
+    private const string IntervalExercise = "Rozpoznawanie interwałów";
+
     private readonly ExerciseSession _session;
     private readonly NoteRangeSettings _noteRange;
     private readonly NoteQuestionGenerator _questionGenerator = new();
+    private readonly IntervalQuestionGenerator _intervalGenerator = new();
     private bool _isInitialized;
 
     public MainViewModel()
     {
         var exerciseModes = new[]
         {
-            "Rozpoznawanie nut",
+            NoteExercise,
             "Rozpoznawanie symboli",
             "Rozpoznawanie klawiszy",
-            "Rozpoznawanie interwałów",
+            IntervalExercise,
             "Losowe nuty",
             "Losowe interwały",
             "Tonacje",
@@ -35,6 +39,7 @@ public partial class MainViewModel : ViewModelBase
         Notes = new ObservableCollection<string>(NoteRangeSettings.Notes);
         TrebleNotes = new ObservableCollection<string>(NoteRangeSettings.TrebleNotes);
         BassNotes = new ObservableCollection<string>(NoteRangeSettings.BassNotes);
+        Intervals = MusicInterval.All.Select(interval => new IntervalOption(interval, CreateNewIntervalQuestion)).ToList();
         SelectedExercise = _session.SelectedExercise;
         CurrentRound = _session.CurrentRound;
         SelectedClef = _noteRange.Clef;
@@ -166,12 +171,13 @@ public partial class MainViewModel : ViewModelBase
     {
         get
         {
-            var mode = UseFullNames
-                ? NoteNameMode.Full
-                : UseLetterNames ? NoteNameMode.Letter : NoteNameMode.Solmization;
-            return NoteRangeSettings.ToDisplayName(CurrentQuestion.Note, CurrentQuestion.Accidental, mode);
+            return NoteRangeSettings.ToDisplayName(CurrentQuestion.Note, CurrentQuestion.Accidental, NameMode);
         }
     }
+
+    public NoteNameMode NameMode => UseFullNames
+        ? NoteNameMode.Full
+        : UseLetterNames ? NoteNameMode.Letter : NoteNameMode.Solmization;
 
     public double SymbolicNoteFontSize => UseFullNames ? 26 : 48;
 
@@ -190,6 +196,8 @@ public partial class MainViewModel : ViewModelBase
         {
             if (SetProperty(ref _useFullNames, value))
             {
+                OnPropertyChanged(nameof(NameMode));
+                OnPropertyChanged(nameof(IntervalAnswer));
                 OnPropertyChanged(nameof(SymbolicNote));
                 OnPropertyChanged(nameof(SymbolicNoteFontSize));
                 OnPropertyChanged(nameof(HasFirstLowLine));
@@ -208,6 +216,7 @@ public partial class MainViewModel : ViewModelBase
         {
             if (SetProperty(ref _useLetterNames, value))
             {
+                OnPropertyChanged(nameof(NameMode));
                 OnPropertyChanged(nameof(SymbolicNote));
                 OnPropertyChanged(nameof(HasFirstLowLine));
                 OnPropertyChanged(nameof(HasSecondLowLine));
@@ -441,16 +450,62 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasSecondLowLine));
     }
 
+    public IReadOnlyList<IntervalOption> Intervals { get; }
+
+    public bool IsIntervalExercise => SelectedExercise == IntervalExercise;
+
+    public string RecognitionButtonText => IsIntervalExercise ? IntervalExercise : NoteExercise;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IntervalAnswer), nameof(IsIntervalMissing))]
+    private IntervalQuestion? _currentIntervalQuestion;
+
+    /// <summary>Żaden wybrany interwał nie ma dostępnych nut, więc nie ma o co pytać.</summary>
+    public bool IsIntervalMissing => CurrentIntervalQuestion is null;
+
+    public string IntervalAnswer => CurrentIntervalQuestion is not { } question
+        ? string.Empty
+        : UseFullNames ? $"{question.Interval.Symbol} ({question.Interval.FullName})" : question.Interval.Symbol;
+
     [RelayCommand]
     private void SelectExercise(string exercise)
     {
         IsIntroVisible = false;
+        var showAnswers = ShowAnswers || exercise == IntervalExercise;
+        SelectedExercise = exercise;
         _session.SelectExercise(exercise);
-        if (exercise == "Rozpoznawanie nut")
+        _session.SetShowAnswers(showAnswers);
+        if (exercise == NoteExercise)
         {
             CreateNewQuestion();
         }
+        else if (exercise == IntervalExercise)
+        {
+            CreateNewIntervalQuestion();
+        }
+
         RefreshSessionState($"Wybrano tryb: {exercise}.");
+    }
+
+    private void CreateNewIntervalQuestion()
+    {
+        foreach (var option in Intervals)
+        {
+            option.Count = IntervalQuestionGenerator.CountPairs(option.Interval, _noteRange);
+        }
+
+        _intervalGenerator.Reset(_noteRange, Intervals.Where(option => option.IsSelected).Select(option => option.Interval));
+        ShowIntervalQuestion();
+    }
+
+    private void ShowIntervalQuestion()
+    {
+        CurrentIntervalQuestion = _intervalGenerator.Current;
+        IsAnswerVisible = ShowAnswers && _intervalGenerator.IsAnswerShown;
+        if (IsSoundEnabled && CurrentIntervalQuestion is { } question)
+        {
+            NoteSound.Play(question.Notes.ToArray());
+        }
     }
 
     private void ApplyNoteRange()
@@ -459,7 +514,14 @@ public partial class MainViewModel : ViewModelBase
         {
             IsIntroVisible = false;
             _noteRange.Update(SelectedClef, TrebleFrom, TrebleTo, BassFrom, BassTo, _chromaticSigns.ToList(), _rhythmicValues.ToList());
-            CreateNewQuestion();
+            if (IsIntervalExercise)
+            {
+                CreateNewIntervalQuestion();
+            }
+            else
+            {
+                CreateNewQuestion();
+            }
         }
         catch (ArgumentException exception)
         {
@@ -525,6 +587,8 @@ public partial class MainViewModel : ViewModelBase
     partial void OnSelectedExerciseChanged(string value)
     {
         OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(IsIntervalExercise));
+        OnPropertyChanged(nameof(RecognitionButtonText));
 
         if (_session.ExerciseModes.Contains(value, StringComparer.Ordinal))
         {
@@ -539,6 +603,7 @@ public partial class MainViewModel : ViewModelBase
     {
         _session.SetShowAnswers(value);
         OnPropertyChanged(nameof(IsNoNamesSelected));
+        OnPropertyChanged(nameof(IsFullNamesSelected));
         OnPropertyChanged(nameof(IsLetterNamesSelected));
         OnPropertyChanged(nameof(IsSolmizationNamesSelected));
         if (!value)
@@ -562,6 +627,21 @@ public partial class MainViewModel : ViewModelBase
     private void MoveQuestion(bool previous)
     {
         IsIntroVisible = false;
+        if (IsIntervalExercise)
+        {
+            if (previous)
+            {
+                _intervalGenerator.Previous(ShowAnswers);
+            }
+            else
+            {
+                _intervalGenerator.Next(ShowAnswers);
+            }
+
+            ShowIntervalQuestion();
+            return;
+        }
+
         CurrentQuestion = previous
             ? _questionGenerator.Previous(_noteRange, ShowSequential, ShowAnswers)
             : _questionGenerator.Next(_noteRange, ShowSequential, ShowAnswers);

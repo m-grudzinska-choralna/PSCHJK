@@ -7,7 +7,7 @@ namespace KsztalcenieSluchu.Models;
 public sealed class NoteQuestionGenerator
 {
     private string _ks2SessionKey = string.Empty;
-    private Ks2ScreenNavigator? _navigator;
+    private Ks2ScreenNavigator<Ks2Screen>? _navigator;
 
     public NoteQuestion Create(NoteRangeSettings settings, bool sequential)
     {
@@ -26,14 +26,15 @@ public sealed class NoteQuestionGenerator
 
     public bool IsAnswerShown => _navigator?.IsAnswerShown ?? false;
 
-    private NoteQuestion Build(NoteRangeSettings settings, bool sequential, Action<Ks2ScreenNavigator> move)
+    private NoteQuestion Build(NoteRangeSettings settings, bool sequential, Action<Ks2ScreenNavigator<Ks2Screen>> move)
     {
         var parameters = BuildKs2Parameters(settings, sequential);
         var key = parameters.BuildKey();
         if (!string.Equals(_ks2SessionKey, key, StringComparison.Ordinal) || _navigator is null)
         {
             _ks2SessionKey = key;
-            _navigator = new Ks2ScreenNavigator(new Ks2RecognizeNotesData(parameters), sequential);
+            var data = new Ks2RecognizeNotesData(parameters);
+            _navigator = new Ks2ScreenNavigator<Ks2Screen>(data.NextScreen, sequential ? data.SequentialScreens : null);
         }
 
         move(_navigator);

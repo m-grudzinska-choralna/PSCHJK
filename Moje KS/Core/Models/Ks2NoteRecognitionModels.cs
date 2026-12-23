@@ -53,6 +53,7 @@ public sealed class Ks2NoteElementGenerator
 {
     private readonly Random _random = new();
     private readonly IReadOnlyList<string> _rhythmicValueNames;
+    private Ks2ElementPicker<MusicNote>? _picker;
 
     public Ks2NoteElementGenerator(IReadOnlyList<int> noteNumbers, IReadOnlyList<string> chromaticSigns, IReadOnlyList<string> rhythmicValueNames)
     {
@@ -70,66 +71,11 @@ public sealed class Ks2NoteElementGenerator
     }
 
     public List<Ks2Element<MusicNote>> AllElements { get; } = new();
-    public List<Ks2Element<MusicNote>> DrawnElements { get; } = new();
 
-    public Ks2Element<MusicNote> DrawNextElement(Ks2Element<MusicNote>? keepDistanceFrom = null)
+    public Ks2Element<MusicNote> DrawNextElement()
     {
-        if (AllElements.Count == 0)
-        {
-            throw new InvalidOperationException("No elements available.");
-        }
-
-        var minAskedCount = AllElements.Min(element => element.AskedCount);
-        var previousElementNumber = DrawnElements.Count > 0 ? DrawnElements[^1].ElementNumber : -1;
-        var candidateIndexes = new List<int>();
-
-        for (var index = 0; index < AllElements.Count; index++)
-        {
-            var element = AllElements[index];
-            if (element.AskedCount == minAskedCount
-                && DrawnElements.Count - element.LastDrawIndex >= AllElements.Count / 2
-                && index != previousElementNumber)
-            {
-                candidateIndexes.Add(index);
-            }
-        }
-
-        var farCandidateIndexes = new List<int>();
-        if ((DrawnElements.Count > 0 || keepDistanceFrom is not null) && candidateIndexes.Count > 0)
-        {
-            var referenceElement = keepDistanceFrom ?? DrawnElements[^1];
-            var maxDistance = 0f;
-            foreach (var index in candidateIndexes)
-            {
-                maxDistance = Math.Max(maxDistance, Distance(AllElements[index], referenceElement));
-            }
-
-            foreach (var index in candidateIndexes)
-            {
-                if (Distance(AllElements[index], referenceElement) > maxDistance / 2)
-                {
-                    farCandidateIndexes.Add(index);
-                }
-            }
-        }
-
-        Ks2Element<MusicNote> selected;
-        if (farCandidateIndexes.Count > 1)
-        {
-            selected = AllElements[farCandidateIndexes[_random.Next(0, farCandidateIndexes.Count)]];
-        }
-        else if (candidateIndexes.Count >= 1)
-        {
-            selected = AllElements[candidateIndexes[_random.Next(0, candidateIndexes.Count)]];
-        }
-        else
-        {
-            selected = AllElements[_random.Next(0, AllElements.Count)];
-        }
-
-        selected.AskedCount++;
-        selected.LastDrawIndex = DrawnElements.Count + 1;
-        DrawnElements.Add(selected);
+        _picker ??= new Ks2ElementPicker<MusicNote>(AllElements, (left, right) => Math.Abs(right.Number - left.Number));
+        var selected = _picker.PickNext();
         var rhythm = RandomRhythmicValueName();
         var note = new MusicNote(selected.Element.Number, selected.Element.ChromaticSign, rhythm);
         return new Ks2Element<MusicNote>(selected.ElementKind, selected.ElementNumber, note, note)
@@ -142,11 +88,6 @@ public sealed class Ks2NoteElementGenerator
     public string RandomRhythmicValueName()
     {
         return _rhythmicValueNames[_random.Next(0, _rhythmicValueNames.Count)];
-    }
-
-    private static float Distance(Ks2Element<MusicNote> left, Ks2Element<MusicNote> right)
-    {
-        return Math.Abs(right.Element.Number - left.Element.Number);
     }
 }
 
@@ -164,22 +105,23 @@ public sealed class Ks2RecognizeNotesParameters
     }
 }
 
-public sealed class Ks2ScreenNavigator
+public sealed class Ks2ScreenNavigator<TScreen>
 {
-    private readonly Ks2RecognizeNotesData _data;
+    private readonly Func<TScreen> _nextScreen;
     private readonly bool _sequential;
-    private readonly List<Ks2Screen> _screens;
+    private readonly List<TScreen> _screens;
     private int _index;
 
-    public Ks2ScreenNavigator(Ks2RecognizeNotesData data, bool sequential)
+    /// <param name="sequentialScreens">Ekrany pokazywane po kolei; null oznacza losowanie kolejnych przez <paramref name="nextScreen"/>.</param>
+    public Ks2ScreenNavigator(Func<TScreen> nextScreen, IReadOnlyList<TScreen>? sequentialScreens = null)
     {
-        _data = data;
-        _sequential = sequential;
-        _screens = sequential ? new List<Ks2Screen>(data.SequentialScreens) : new List<Ks2Screen> { data.NextScreen() };
+        _nextScreen = nextScreen;
+        _sequential = sequentialScreens is not null;
+        _screens = sequentialScreens is not null ? new List<TScreen>(sequentialScreens) : new List<TScreen> { nextScreen() };
     }
 
     public bool IsAnswerShown { get; private set; }
-    public Ks2Screen Current => _screens[_index];
+    public TScreen Current => _screens[_index];
 
     public void Next(bool showAnswers)
     {
@@ -206,7 +148,7 @@ public sealed class Ks2ScreenNavigator
         }
         else
         {
-            _screens.Add(_data.NextScreen());
+            _screens.Add(_nextScreen());
             _index = _screens.Count - 1;
         }
     }

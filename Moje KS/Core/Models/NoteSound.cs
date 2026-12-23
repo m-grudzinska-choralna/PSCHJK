@@ -49,9 +49,6 @@ public static class NoteSound
     private const uint SndNoDefault = 0x0002;
     private const uint SndMemory = 0x0004;
 
-    // Półtony od toniki dla c, d, e, f, g, a, h (indeks = NumberInOctave)
-    private static readonly int[] SemitonesInLetter = { 0, 2, 4, 5, 7, 9, 11 };
-
     public static IReadOnlyList<TimbreOption> Timbres { get; } = new[]
     {
         new TimbreOption("Czysty ton", NoteTimbre.Sine),
@@ -107,11 +104,12 @@ public static class NoteSound
     /// </summary>
     public static Action<byte[]>? BrowserPlayer { get; set; }
 
-    public static void Play(MusicNote note)
+    /// <summary>Odtwarza nuty jedna po drugiej.</summary>
+    public static void Play(params MusicNote[] notes)
     {
         if (OperatingSystem.IsBrowser())
         {
-            BrowserPlayer?.Invoke(BuildNote(note));
+            BrowserPlayer?.Invoke(BuildNotes(notes));
             return;
         }
 
@@ -120,39 +118,30 @@ public static class NoteSound
             return;
         }
 
-        PlayWindows(BuildNote(note));
+        PlayWindows(BuildNotes(notes));
     }
 
-    private static byte[] BuildNote(MusicNote note)
+    private static byte[] BuildNotes(MusicNote[] notes)
     {
-        int midi = MidiKeyOf(note);
-        short[]? sampled = SampledInstruments.Render(Timbre, midi, Duration, Volume);
-        if (sampled != null)
+        // Wszystkie nuty mają tę samą barwę, więc wszystkie są albo z próbek, albo z syntezy
+        int sampleRate = SampleRate;
+        var samples = new List<short>();
+        foreach (var note in notes)
         {
-            return ToWav(sampled, SampledInstruments.SampleRate);
+            short[]? sampled = SampledInstruments.Render(Timbre, note.MidiKey, Duration, Volume);
+            if (sampled != null)
+            {
+                sampleRate = SampledInstruments.SampleRate;
+                samples.AddRange(sampled);
+            }
+            else
+            {
+                double frequency = 440.0 * Math.Pow(2.0, (note.MidiKey - 69) / 12.0);
+                samples.AddRange(Synthesize(frequency, ShapeOf(Timbre)));
+            }
         }
 
-        double frequency = 440.0 * Math.Pow(2.0, (midi - 69) / 12.0);
-        return ToWav(Synthesize(frequency, ShapeOf(Timbre)), SampleRate);
-    }
-
-    /// <summary>
-    /// Wysokość dźwięku: oktawa o indeksie k zawiera c..h w oktawie C(k+2), np. oktawa „mała” (3)
-    /// to c1 = C4 = 261,6 Hz. Numer MIDI: C4 = 60.
-    /// </summary>
-    private static int MidiKeyOf(MusicNote note)
-    {
-        int alteration = note.ChromaticSign switch
-        {
-            "sharp" => 1,
-            "flat" => -1,
-            "double-sharp" => 2,
-            "double-flat" => -2,
-            _ => 0
-        };
-
-        int midi = 12 * (note.OctaveNumber + 2) + SemitonesInLetter[note.NumberInOctave] + alteration;
-        return midi;
+        return ToWav(samples.ToArray(), sampleRate);
     }
 
     /// <param name="Ratios">Krotności częstotliwości podstawowej; null oznacza kolejne harmoniczne 1, 2, 3…</param>
