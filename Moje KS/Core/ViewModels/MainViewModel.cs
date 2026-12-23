@@ -413,7 +413,12 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private TimbreOption _selectedTimbre;
 
+    [ObservableProperty]
+    private double _soundDuration = NoteSound.DefaultNoteSeconds;
+
     partial void OnSoundVolumeChanged(double value) => NoteSound.Volume = value / 100.0;
+
+    partial void OnSoundDurationChanged(double value) => NoteSound.Duration = value;
 
     partial void OnSelectedTimbreChanged(TimbreOption value) => NoteSound.Timbre = value.Timbre;
 

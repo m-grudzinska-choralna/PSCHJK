@@ -12,7 +12,20 @@ public enum NoteTimbre
     Sine,
     Piano,
     Organ,
-    Flute
+    Flute,
+    Violin,
+    Cello,
+    Clarinet,
+    Oboe,
+    Saxophone,
+    Trumpet,
+    Horn,
+    Guitar,
+    Harp,
+    Harpsichord,
+    Vibraphone,
+    Xylophone,
+    Bells
 }
 
 public sealed record TimbreOption(string Label, NoteTimbre Timbre)
@@ -28,7 +41,9 @@ public sealed record TimbreOption(string Label, NoteTimbre Timbre)
 public static class NoteSound
 {
     private const int SampleRate = 22050;
-    private const double NoteSeconds = 0.6;
+    public const double DefaultNoteSeconds = 0.6;
+    public const double MinNoteSeconds = 0.2;
+    public const double MaxNoteSeconds = 3.0;
 
     private const uint SndAsync = 0x0001;
     private const uint SndNoDefault = 0x0002;
@@ -42,10 +57,24 @@ public static class NoteSound
         new TimbreOption("Czysty ton", NoteTimbre.Sine),
         new TimbreOption("Fortepian", NoteTimbre.Piano),
         new TimbreOption("Organy", NoteTimbre.Organ),
-        new TimbreOption("Flet", NoteTimbre.Flute)
+        new TimbreOption("Flet", NoteTimbre.Flute),
+        new TimbreOption("Skrzypce", NoteTimbre.Violin),
+        new TimbreOption("Wiolonczela", NoteTimbre.Cello),
+        new TimbreOption("Klarnet", NoteTimbre.Clarinet),
+        new TimbreOption("Obój", NoteTimbre.Oboe),
+        new TimbreOption("Saksofon", NoteTimbre.Saxophone),
+        new TimbreOption("Trąbka", NoteTimbre.Trumpet),
+        new TimbreOption("Waltornia", NoteTimbre.Horn),
+        new TimbreOption("Gitara", NoteTimbre.Guitar),
+        new TimbreOption("Harfa", NoteTimbre.Harp),
+        new TimbreOption("Klawesyn", NoteTimbre.Harpsichord),
+        new TimbreOption("Wibrafon", NoteTimbre.Vibraphone),
+        new TimbreOption("Ksylofon", NoteTimbre.Xylophone),
+        new TimbreOption("Dzwony", NoteTimbre.Bells)
     };
 
     private static double _volume = 0.3;
+    private static double _duration = DefaultNoteSeconds;
     private static NoteTimbre _timbre = NoteTimbre.Piano;
 
     /// <summary>Głośność w zakresie 0..1.</summary>
@@ -53,6 +82,13 @@ public static class NoteSound
     {
         get => _volume;
         set => _volume = Math.Clamp(value, 0.0, 1.0);
+    }
+
+    /// <summary>Długość dźwięku w sekundach.</summary>
+    public static double Duration
+    {
+        get => _duration;
+        set => _duration = Math.Clamp(value, MinNoteSeconds, MaxNoteSeconds);
     }
 
     public static NoteTimbre Timbre
@@ -106,15 +142,33 @@ public static class NoteSound
         return 440.0 * Math.Pow(2.0, (midi - 69) / 12.0);
     }
 
-    private readonly record struct Shape(double[] Harmonics, double Attack, double Decay);
+    /// <param name="Ratios">Krotności częstotliwości podstawowej; null oznacza kolejne harmoniczne 1, 2, 3…</param>
+    /// <param name="Vibrato">Względne wychylenie częstotliwości (0 = bez wibrata).</param>
+    private readonly record struct Shape(
+        double[] Harmonics, double Attack, double Decay, double[]? Ratios = null, double Vibrato = 0);
 
-    /// <summary>Amplitudy kolejnych harmonicznych, czas narastania i tempo wygaszania dla barwy.</summary>
+    private const double VibratoRate = 5.5;
+
+    /// <summary>Amplitudy składowych, czas narastania i tempo wygaszania dla barwy.</summary>
     private static Shape ShapeOf(NoteTimbre timbre) => timbre switch
     {
         NoteTimbre.Sine => new Shape(new[] { 1.0 }, 0.01, 1.5),
         NoteTimbre.Piano => new Shape(new[] { 1.0, 0.5, 0.25, 0.12 }, 0.01, 3.0),
         NoteTimbre.Organ => new Shape(new[] { 1.0, 0.6, 0.4, 0.2 }, 0.03, 0.0),
         NoteTimbre.Flute => new Shape(new[] { 1.0, 0.08, 0.04 }, 0.08, 0.8),
+        NoteTimbre.Violin => new Shape(new[] { 1.0, 0.7, 0.5, 0.35, 0.25, 0.18, 0.12, 0.08 }, 0.09, 0.3, Vibrato: 0.006),
+        NoteTimbre.Cello => new Shape(new[] { 1.0, 0.9, 0.6, 0.5, 0.2, 0.15, 0.1 }, 0.12, 0.5, Vibrato: 0.004),
+        NoteTimbre.Clarinet => new Shape(new[] { 1.0, 0.04, 0.75, 0.05, 0.5, 0.05, 0.25 }, 0.04, 0.3),
+        NoteTimbre.Oboe => new Shape(new[] { 0.5, 0.8, 1.0, 0.6, 0.4, 0.25, 0.15 }, 0.04, 0.4),
+        NoteTimbre.Saxophone => new Shape(new[] { 1.0, 0.8, 0.55, 0.45, 0.3, 0.2, 0.1 }, 0.05, 0.6, Vibrato: 0.005),
+        NoteTimbre.Trumpet => new Shape(new[] { 0.8, 1.0, 0.85, 0.7, 0.45, 0.3, 0.2, 0.1 }, 0.04, 0.5),
+        NoteTimbre.Horn => new Shape(new[] { 1.0, 0.5, 0.3, 0.15, 0.06 }, 0.08, 0.4),
+        NoteTimbre.Guitar => new Shape(new[] { 1.0, 0.7, 0.45, 0.2, 0.15, 0.08 }, 0.005, 5.0),
+        NoteTimbre.Harp => new Shape(new[] { 1.0, 0.35, 0.15, 0.06 }, 0.005, 4.0),
+        NoteTimbre.Harpsichord => new Shape(new[] { 1.0, 0.85, 0.7, 0.6, 0.45, 0.35, 0.25, 0.18 }, 0.002, 4.5),
+        NoteTimbre.Vibraphone => new Shape(new[] { 1.0, 0.25, 0.08 }, 0.005, 2.5, new[] { 1.0, 4.0, 10.0 }, 0.004),
+        NoteTimbre.Xylophone => new Shape(new[] { 1.0, 0.4, 0.15 }, 0.002, 9.0, new[] { 1.0, 3.0, 6.0 }),
+        NoteTimbre.Bells => new Shape(new[] { 1.0, 0.6, 0.35, 0.2 }, 0.002, 3.5, new[] { 1.0, 2.76, 5.4, 8.93 }),
         _ => new Shape(new[] { 1.0 }, 0.01, 1.5)
     };
 
@@ -143,14 +197,15 @@ public static class NoteSound
 
     private static byte[] BuildWav(double frequency, Shape shape)
     {
-        int sampleCount = (int)(NoteSeconds * SampleRate);
+        double seconds = Duration;
+        int sampleCount = (int)(seconds * SampleRate);
         int dataBytes = sampleCount * 2;
 
-        // Harmoniczne powyżej częstotliwości Nyquista pomijamy, żeby nie powodować aliasingu
-        var usable = new List<(double Amplitude, int Multiple)>();
+        // Składowe powyżej częstotliwości Nyquista pomijamy, żeby nie powodować aliasingu
+        var usable = new List<(double Amplitude, double Multiple)>();
         for (int h = 0; h < shape.Harmonics.Length; h++)
         {
-            int multiple = h + 1;
+            double multiple = shape.Ratios?[h] ?? h + 1;
             if (frequency * multiple < SampleRate / 2.0)
             {
                 usable.Add((shape.Harmonics[h], multiple));
@@ -161,6 +216,9 @@ public static class NoteSound
         {
             amplitudeSum += amplitude;
         }
+
+        // Przy dłuższych nutach wygaszanie jest proporcjonalnie wolniejsze, żeby dźwięk nie zanikł przed końcem
+        double decay = shape.Decay * Math.Min(1.0, DefaultNoteSeconds / seconds);
 
         using var stream = new MemoryStream(44 + dataBytes);
         using (var writer = new BinaryWriter(stream, Encoding.ASCII, leaveOpen: true))
@@ -185,17 +243,21 @@ public static class NoteSound
             {
                 double t = (double)i / SampleRate;
 
+                // Wibrato jako przesunięcie czasu, dzięki temu faza pozostaje ciągła
+                double phaseTime = t + shape.Vibrato * (1 - Math.Cos(2 * Math.PI * VibratoRate * t))
+                                       / (2 * Math.PI * VibratoRate);
+
                 double wave = 0;
                 foreach (var (amplitude, multiple) in usable)
                 {
-                    wave += amplitude * Math.Sin(2 * Math.PI * frequency * multiple * t);
+                    wave += amplitude * Math.Sin(2 * Math.PI * frequency * multiple * phaseTime);
                 }
                 wave /= amplitudeSum;
 
                 // Narastanie, wygaszanie barwy i krótki fade-out, żeby nie było trzasku
                 double envelope = Math.Min(1.0, t / shape.Attack)
-                                * Math.Exp(-shape.Decay * t)
-                                * Math.Min(1.0, (NoteSeconds - t) / 0.03);
+                                * Math.Exp(-decay * t)
+                                * Math.Min(1.0, (seconds - t) / 0.03);
 
                 writer.Write((short)(Volume * envelope * wave * short.MaxValue));
             }

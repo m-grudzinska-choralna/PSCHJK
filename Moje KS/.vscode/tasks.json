@@ -33,6 +33,9 @@
             ],
             "isBackground": true,
             "dependsOn": "publish KSweb",
+            "runOptions": {
+                "instanceLimit": 2
+            },
             "problemMatcher": {
                 "owner": "ksweb-server",
                 "pattern": {

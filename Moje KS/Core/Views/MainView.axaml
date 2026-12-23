@@ -147,6 +147,11 @@
                             <Slider Minimum="0" Maximum="100" TickFrequency="5" Value="{Binding SoundVolume, Mode=TwoWay}" />
                             <TextBlock FontSize="13" Foreground="#5A6B85"
                                        Text="{Binding SoundVolume, StringFormat='{}{0:F0} %'}" />
+                            <TextBlock Text="Długość dźwięku" FontWeight="SemiBold" FontSize="15" Margin="0,6,0,0" />
+                            <Slider Minimum="0.2" Maximum="3" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                    Value="{Binding SoundDuration, Mode=TwoWay}" />
+                            <TextBlock FontSize="13" Foreground="#5A6B85"
+                                       Text="{Binding SoundDuration, StringFormat='{}{0:F1} s'}" />
                             <TextBlock Text="Barwa" FontWeight="SemiBold" FontSize="15" Margin="0,6,0,0" />
                             <ComboBox ItemsSource="{Binding Timbres}" SelectedItem="{Binding SelectedTimbre, Mode=TwoWay}"
                                       HorizontalAlignment="Stretch" />

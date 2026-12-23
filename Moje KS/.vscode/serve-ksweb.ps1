@@ -28,6 +28,21 @@ $types = @{
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 
+$scriptPath = [IO.Path]::GetFullPath($PSCommandPath)
+$scriptArgument = '(?i)(?:^|\s)-(?:file|f)\s+["'']?' + [regex]::Escape($scriptPath) + '["'']?(?:\s|$)'
+$previousServers = Get-CimInstance -ClassName Win32_Process -Filter "Name = 'powershell.exe' OR Name = 'pwsh.exe'" |
+	Where-Object {
+		$_.ProcessId -ne $PID -and
+		$_.CommandLine -and
+		$_.CommandLine -match $scriptArgument
+	}
+
+foreach ($previousServer in $previousServers) {
+	Write-Output "KSWEB_STOP poprzedni serwer (PID $($previousServer.ProcessId))"
+	Stop-Process -Id $previousServer.ProcessId -Force
+	Wait-Process -Id $previousServer.ProcessId -Timeout 5 -ErrorAction SilentlyContinue
+}
+
 Write-Output "KSWEB_START serwer z katalogu: $root"
 $listener.Start()
 Write-Output "KSWEB_READY http://localhost:$Port/"
