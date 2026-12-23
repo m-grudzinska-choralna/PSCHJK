@@ -24,6 +24,11 @@
 	<AvaloniaResource Include="..\KS2\Resources\osemka_w_dol.png" Link="Assets/osemka_w_dol.png" />
 	<AvaloniaResource Include="..\KS2\Resources\szesnastka_w_gore.png" Link="Assets/szesnastka_w_gore.png" />
 	<AvaloniaResource Include="..\KS2\Resources\szesnastka_w_dol.png" Link="Assets/szesnastka_w_dol.png" />
+	<AvaloniaResource Include="..\KS2\Resources\pauza_calonutowa_z_linia.png" Link="Assets/pauza_calonutowa_z_linia.png" />
+	<AvaloniaResource Include="..\KS2\Resources\pauza_polnutowa_z_linia.png" Link="Assets/pauza_polnutowa_z_linia.png" />
+	<AvaloniaResource Include="..\KS2\Resources\pauza_cwiercnutowa.png" Link="Assets/pauza_cwiercnutowa.png" />
+	<AvaloniaResource Include="..\KS2\Resources\pauza_osemkowa.png" Link="Assets/pauza_osemkowa.png" />
+	<AvaloniaResource Include="..\KS2\Resources\pauza_szesnastkowa.png" Link="Assets/pauza_szesnastkowa.png" />
   </ItemGroup>
 
   <ItemGroup>

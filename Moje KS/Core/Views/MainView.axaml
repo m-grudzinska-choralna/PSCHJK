@@ -99,6 +99,8 @@
                     <MenuFlyout Placement="BottomEdgeAlignedLeft">
                         <MenuItem Header="Rozpoznawanie nut" FontSize="16"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie nut" />
+                        <MenuItem Header="Rozpoznawanie symboli" FontSize="16"
+                                  Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie symboli" />
                         <MenuItem Header="Rozpoznawanie interwałów" FontSize="16"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie interwałów" />
                     </MenuFlyout>
@@ -227,8 +229,10 @@
 
                         <CheckBox Content="Pokaż kolejno" IsVisible="{Binding !IsIntervalExercise}" IsChecked="{Binding ShowSequential}" FontSize="16" Margin="4,0" />
 
-                        <TextBlock Text="Nazwy nut" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
-                        <StackPanel Spacing="4">
+                        <CheckBox Content="Pokazuj odpowiedzi" IsVisible="{Binding IsSymbolExercise}" IsChecked="{Binding ShowAnswers}" FontSize="16" Margin="4,0" />
+
+                        <TextBlock Text="Nazwy nut" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding !IsSymbolExercise}" />
+                        <StackPanel Spacing="4" IsVisible="{Binding !IsSymbolExercise}">
                             <RadioButton Content="Nie pokazuj" GroupName="NoteNames" IsVisible="{Binding !IsStudentMode}"
                                          IsChecked="{Binding IsNoNamesSelected, Mode=TwoWay}" FontSize="16" />
                             <RadioButton Content="Nazwy literowe"
@@ -241,7 +245,7 @@
 
                         <TextBlock Text="Znaki chromatyczne" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsNoAccidentalSelected, Mode=TwoWay}"></ToggleButton>
+                            <ToggleButton Width="30" Height="30" Padding="0" IsVisible="{Binding !IsSymbolExercise}" IsChecked="{Binding IsNoAccidentalSelected, Mode=TwoWay}"></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsFlatSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/bemol.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsSharpSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/krzyzyk.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsDoubleFlatSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/podwojny_bemol.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
@@ -256,6 +260,19 @@
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsEighthNoteSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/osemka_w_gore.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsSixteenthNoteSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/szesnastka_w_gore.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                         </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsSymbolExercise}" Spacing="11">
+                            <TextBlock Text="Pauzy" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsWholeRestSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/pauza_calonutowa_z_linia.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
+                                <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsHalfRestSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/pauza_polnutowa_z_linia.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
+                                <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsQuarterRestSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/pauza_cwiercnutowa.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
+                                <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsEighthRestSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/pauza_osemkowa.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
+                                <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsSixteenthRestSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/pauza_szesnastkowa.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding !IsSymbolExercise}" Spacing="11">
                         <TextBlock Text="Klucz" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                         <StackPanel Spacing="4">
                             <RadioButton Content="Wiolinowy" GroupName="ExerciseClef"
@@ -292,6 +309,8 @@
                             <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding BassNotes}" SelectedItem="{Binding BassTo}" />
                         </StackPanel>
 
+                        </StackPanel>
+
                         <Separator Margin="0,2" />
                         <TextBlock Text="" FontSize="25" Foreground="#438FE4"
                                    HorizontalAlignment="Right" Margin="0,0,6,0" />
@@ -318,7 +337,19 @@
                         <TextBlock Text="{Binding IntervalAnswer}" FontSize="{Binding SymbolicNoteFontSize}" />
                     </Border>
                 </Grid>
-                <Grid IsVisible="{Binding !IsIntervalExercise}">
+                <Grid IsVisible="{Binding IsSymbolExercise}">
+                    <TextBlock Text="Wybierz symbole w panelu „Opcje”." IsVisible="{Binding IsSymbolMissing}"
+                               FontSize="22" Foreground="#C62828" TextWrapping="Wrap"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <controls:SymbolCanvas Symbol="{Binding CurrentSymbol}"
+                                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Top"
+                            IsVisible="{Binding IsAnswerVisible}"
+                            Background="#DFECFF" CornerRadius="24" Padding="18,6">
+                        <TextBlock Text="{Binding CurrentSymbol.Name}" FontSize="36" />
+                    </Border>
+                </Grid>
+                <Grid IsVisible="{Binding IsNoteExercise}">
                     <controls:StaffCanvas Rhythm="{Binding CurrentQuestion.NoteData.RhythmicValue.Name}"
                                                               Clef="{Binding CurrentQuestion.Clef}"
                                           Note="{Binding CurrentQuestion.Note}"

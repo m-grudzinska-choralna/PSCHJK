@@ -11,12 +11,14 @@ namespace KsztalcenieSluchu.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     private const string NoteExercise = "Rozpoznawanie nut";
+    private const string SymbolExercise = "Rozpoznawanie symboli";
     private const string IntervalExercise = "Rozpoznawanie interwałów";
 
     private readonly ExerciseSession _session;
     private readonly NoteRangeSettings _noteRange;
     private readonly NoteQuestionGenerator _questionGenerator = new();
     private readonly IntervalQuestionGenerator _intervalGenerator = new();
+    private readonly SymbolQuestionGenerator _symbolGenerator = new();
     private bool _isInitialized;
 
     public MainViewModel()
@@ -24,7 +26,7 @@ public partial class MainViewModel : ViewModelBase
         var exerciseModes = new[]
         {
             NoteExercise,
-            "Rozpoznawanie symboli",
+            SymbolExercise,
             "Rozpoznawanie klawiszy",
             IntervalExercise,
             "Losowe nuty",
@@ -161,6 +163,7 @@ public partial class MainViewModel : ViewModelBase
 
     private readonly HashSet<string> _chromaticSigns = new(StringComparer.Ordinal) { "none" };
     private readonly HashSet<string> _rhythmicValues = new(StringComparer.Ordinal) { "cala_nuta" };
+    private readonly HashSet<string> _rests = new(StringComparer.Ordinal) { "calonutowa" };
 
     [ObservableProperty]
     private bool _isIntroVisible = true;
@@ -286,6 +289,45 @@ public partial class MainViewModel : ViewModelBase
         set => SetRhythmicValue("szesnastka", value, nameof(IsSixteenthNoteSelected));
     }
 
+    public bool IsWholeRestSelected
+    {
+        get => _rests.Contains("calonutowa");
+        set => SetRest("calonutowa", value, nameof(IsWholeRestSelected));
+    }
+
+    public bool IsHalfRestSelected
+    {
+        get => _rests.Contains("polnutowa");
+        set => SetRest("polnutowa", value, nameof(IsHalfRestSelected));
+    }
+
+    public bool IsQuarterRestSelected
+    {
+        get => _rests.Contains("cwiercnutowa");
+        set => SetRest("cwiercnutowa", value, nameof(IsQuarterRestSelected));
+    }
+
+    public bool IsEighthRestSelected
+    {
+        get => _rests.Contains("osemkowa");
+        set => SetRest("osemkowa", value, nameof(IsEighthRestSelected));
+    }
+
+    public bool IsSixteenthRestSelected
+    {
+        get => _rests.Contains("szesnastkowa");
+        set => SetRest("szesnastkowa", value, nameof(IsSixteenthRestSelected));
+    }
+
+    private void SetRest(string rest, bool selected, string propertyName)
+    {
+        if (selected ? _rests.Add(rest) : _rests.Remove(rest))
+        {
+            OnPropertyChanged(propertyName);
+            CreateNewSymbolQuestion();
+        }
+    }
+
     private void SetChromaticSign(string sign, bool selected, string propertyName)
     {
         if (SetSelection(_chromaticSigns, sign, selected, "Wybierz co najmniej jeden znak chromatyczny."))
@@ -319,7 +361,8 @@ public partial class MainViewModel : ViewModelBase
             return set.Add(item);
         }
 
-        if (set.Count == 1 && set.Contains(item))
+        // W symbolach wystarczy, że wybrano cokolwiek: wartość rytmiczną, pauzę albo znak
+        if (!IsSymbolExercise && set.Count == 1 && set.Contains(item))
         {
             StatusMessage = lastItemMessage;
             return false;
@@ -454,7 +497,18 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsIntervalExercise => SelectedExercise == IntervalExercise;
 
-    public string RecognitionButtonText => IsIntervalExercise ? IntervalExercise : NoteExercise;
+    public bool IsSymbolExercise => SelectedExercise == SymbolExercise;
+
+    /// <summary>Widok jednej nuty; pokazywany też w trybach, które nie są jeszcze przeniesione z KS2.</summary>
+    public bool IsNoteExercise => !IsIntervalExercise && !IsSymbolExercise;
+
+    public string RecognitionButtonText => IsNoteExercise ? NoteExercise : SelectedExercise;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSymbolMissing))]
+    private MusicSymbol? _currentSymbol;
+
+    public bool IsSymbolMissing => CurrentSymbol is null;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IntervalAnswer), nameof(IsIntervalMissing))]
@@ -471,20 +525,62 @@ public partial class MainViewModel : ViewModelBase
     private void SelectExercise(string exercise)
     {
         IsIntroVisible = false;
-        var showAnswers = ShowAnswers || exercise == IntervalExercise;
+        var showAnswers = ShowAnswers || exercise is IntervalExercise or SymbolExercise;
         SelectedExercise = exercise;
         _session.SelectExercise(exercise);
         _session.SetShowAnswers(showAnswers);
-        if (exercise == NoteExercise)
+        if (exercise == SymbolExercise)
         {
-            CreateNewQuestion();
+            CreateNewSymbolQuestion();
         }
-        else if (exercise == IntervalExercise)
+        else if (exercise is NoteExercise or IntervalExercise)
         {
-            CreateNewIntervalQuestion();
+            RestoreRequiredSelections();
+            UpdateNoteRange();
+            CreateNewQuestionForExercise();
         }
 
         RefreshSessionState($"Wybrano tryb: {exercise}.");
+    }
+
+    // Symbole pozwalają odznaczyć wszystkie znaki lub wartości, a pozostałe ćwiczenia wymagają co najmniej jednej pozycji
+    private void RestoreRequiredSelections()
+    {
+        if (_chromaticSigns.Count == 0)
+        {
+            _chromaticSigns.Add("none");
+            OnPropertyChanged(nameof(IsNoAccidentalSelected));
+        }
+
+        if (_rhythmicValues.Count == 0)
+        {
+            _rhythmicValues.Add("cala_nuta");
+            OnPropertyChanged(nameof(IsWholeNoteSelected));
+        }
+    }
+
+    private void CreateNewQuestionForExercise()
+    {
+        if (IsIntervalExercise)
+        {
+            CreateNewIntervalQuestion();
+        }
+        else
+        {
+            CreateNewQuestion();
+        }
+    }
+
+    private void CreateNewSymbolQuestion()
+    {
+        _symbolGenerator.Reset(_rhythmicValues, _rests, _chromaticSigns, ShowSequential);
+        ShowSymbolQuestion();
+    }
+
+    private void ShowSymbolQuestion()
+    {
+        CurrentSymbol = _symbolGenerator.Current;
+        IsAnswerVisible = ShowAnswers && _symbolGenerator.IsAnswerShown;
     }
 
     private void CreateNewIntervalQuestion()
@@ -510,22 +606,28 @@ public partial class MainViewModel : ViewModelBase
 
     private void ApplyNoteRange()
     {
+        IsIntroVisible = false;
+        if (IsSymbolExercise)
+        {
+            CreateNewSymbolQuestion();
+        }
+        else if (UpdateNoteRange())
+        {
+            CreateNewQuestionForExercise();
+        }
+    }
+
+    private bool UpdateNoteRange()
+    {
         try
         {
-            IsIntroVisible = false;
             _noteRange.Update(SelectedClef, TrebleFrom, TrebleTo, BassFrom, BassTo, _chromaticSigns.ToList(), _rhythmicValues.ToList());
-            if (IsIntervalExercise)
-            {
-                CreateNewIntervalQuestion();
-            }
-            else
-            {
-                CreateNewQuestion();
-            }
+            return true;
         }
         catch (ArgumentException exception)
         {
             StatusMessage = exception.Message;
+            return false;
         }
     }
 
@@ -588,6 +690,8 @@ public partial class MainViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(IsIntervalExercise));
+        OnPropertyChanged(nameof(IsSymbolExercise));
+        OnPropertyChanged(nameof(IsNoteExercise));
         OnPropertyChanged(nameof(RecognitionButtonText));
 
         if (_session.ExerciseModes.Contains(value, StringComparer.Ordinal))
@@ -615,6 +719,12 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnShowSequentialChanged(bool value)
     {
+        if (IsSymbolExercise)
+        {
+            CreateNewSymbolQuestion();
+            return;
+        }
+
         if (!value)
         {
             return;
@@ -639,6 +749,21 @@ public partial class MainViewModel : ViewModelBase
             }
 
             ShowIntervalQuestion();
+            return;
+        }
+
+        if (IsSymbolExercise)
+        {
+            if (previous)
+            {
+                _symbolGenerator.Previous(ShowAnswers);
+            }
+            else
+            {
+                _symbolGenerator.Next(ShowAnswers);
+            }
+
+            ShowSymbolQuestion();
             return;
         }
 

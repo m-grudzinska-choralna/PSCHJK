@@ -47,7 +47,12 @@ public sealed class StaffCanvas : Control
         ["krzyzyk"] = new("krzyzyk", 2.4, 1.2),
         ["podwojny_bemol"] = new("podwojny_bemol", 2.4, 1.8),
         ["podwojny_krzyzyk"] = new("podwojny_krzyzyk", 1, 0.5),
-        ["kasownik"] = new("kasownik", 2.4, 1.2)
+        ["kasownik"] = new("kasownik", 2.4, 1.2),
+        ["pauza_calonutowa_z_linia"] = new("pauza_calonutowa_z_linia", 0.75, 4),
+        ["pauza_polnutowa_z_linia"] = new("pauza_polnutowa_z_linia", 0.75, 3.75),
+        ["pauza_cwiercnutowa"] = new("pauza_cwiercnutowa", 2.9, 4.6),
+        ["pauza_osemkowa"] = new("pauza_osemkowa", 1.8, 3.8),
+        ["pauza_szesnastkowa"] = new("pauza_szesnastkowa", 2.8, 3.77)
     };
 
     public static readonly StyledProperty<string> ClefProperty =
@@ -411,6 +416,13 @@ public sealed class StaffCanvas : Control
         new Typeface(TextElement.GetFontFamily(this), FontStyle.Normal, FontWeight.Bold),
         fontSize,
         SignatureBrush);
+
+    /// <summary>Obrazek symbolu o kodzie KS2 i jego wysokość w odstępach między liniami.</summary>
+    internal static (Bitmap Image, double Factor) GetSymbolImage(string code)
+    {
+        var info = ImageInfos[code];
+        return (GetImage(info.File), info.Factor);
+    }
 
     private static Bitmap GetImage(string file)
     {
