@@ -8,7 +8,7 @@ public static class Parametry
         public static string edycjaProgramu = "uczniowie";
         */
 
-        public static string edycjaProgramu = "uczniowie";
+        public static string edycjaProgramu = "";
 
         public static int max_rok = 2060;
         public static int max_miesiac = 2;

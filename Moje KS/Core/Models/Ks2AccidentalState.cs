@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace KsztalcenieSluchu.Models;
 
@@ -10,9 +11,15 @@ namespace KsztalcenieSluchu.Models;
 public sealed class Ks2AccidentalState
 {
     private readonly Dictionary<int, string> _current = new();
+    private readonly Func<MusicNote, string>? _keySign;
+
+    /// <param name="keySign">Znak przykluczowy obowiązujący dla nuty, dopóki nie zmieni go znak przy nucie.</param>
+    public Ks2AccidentalState(Func<MusicNote, string>? keySign = null) => _keySign = keySign;
 
     public string GetCurrent(int noteNumber) =>
-        _current.TryGetValue(noteNumber, out var sign) ? sign : "brak";
+        _current.TryGetValue(noteNumber, out var sign)
+            ? sign
+            : _keySign?.Invoke(new MusicNote(noteNumber)) ?? "brak";
 
     public string Resolve(int noteNumber, string ks2Sign)
     {

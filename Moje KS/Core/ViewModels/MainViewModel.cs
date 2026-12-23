@@ -12,13 +12,16 @@ public partial class MainViewModel : ViewModelBase
 {
     private const string NoteExercise = "Rozpoznawanie nut";
     private const string SymbolExercise = "Rozpoznawanie symboli";
+    private const string KeyExercise = "Rozpoznawanie klawiszy";
     private const string IntervalExercise = "Rozpoznawanie interwałów";
+    private const string TonalityMaterials = "Tonacje";
 
     private readonly ExerciseSession _session;
     private readonly NoteRangeSettings _noteRange;
     private readonly NoteQuestionGenerator _questionGenerator = new();
     private readonly IntervalQuestionGenerator _intervalGenerator = new();
     private readonly SymbolQuestionGenerator _symbolGenerator = new();
+    private readonly KeyQuestionGenerator _keyGenerator = new();
     private bool _isInitialized;
 
     public MainViewModel()
@@ -27,11 +30,11 @@ public partial class MainViewModel : ViewModelBase
         {
             NoteExercise,
             SymbolExercise,
-            "Rozpoznawanie klawiszy",
+            KeyExercise,
             IntervalExercise,
             "Losowe nuty",
             "Losowe interwały",
-            "Tonacje",
+            TonalityMaterials,
             "Edytor nut",
             "Edytor interwałów"
         };
@@ -335,9 +338,9 @@ public partial class MainViewModel : ViewModelBase
             OnPropertyChanged(propertyName);
             ApplyNoteRangeIfInitialized();
         }
-        else
+        else if (!selected)
         {
-            OnPropertyChanged(propertyName);
+            RestoreToggle(_chromaticSigns, sign, propertyName);
         }
     }
 
@@ -348,11 +351,24 @@ public partial class MainViewModel : ViewModelBase
             OnPropertyChanged(propertyName);
             ApplyNoteRangeIfInitialized();
         }
-        else
+        else if (!selected)
         {
-            OnPropertyChanged(propertyName);
+            RestoreToggle(_rhythmicValues, value, propertyName);
         }
     }
+
+    // Wiązanie pomija powiadomienie w trakcie zapisu z przycisku oraz powtórzoną wartość,
+    // więc przycisk zaznaczy się ponownie dopiero po rzeczywistej zmianie wartości
+    private void RestoreToggle(HashSet<string> set, string item, string propertyName) =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (set.Remove(item))
+            {
+                OnPropertyChanged(propertyName);
+                set.Add(item);
+                OnPropertyChanged(propertyName);
+            }
+        });
 
     private bool SetSelection(HashSet<string> set, string item, bool selected, string lastItemMessage)
     {
@@ -362,7 +378,9 @@ public partial class MainViewModel : ViewModelBase
         }
 
         // W symbolach wystarczy, że wybrano cokolwiek: wartość rytmiczną, pauzę albo znak
-        if (!IsSymbolExercise && set.Count == 1 && set.Contains(item))
+        // Klawisze nie używają podwójnych znaków, więc te nie liczą się jako wybrane
+        var selectedCount = IsKeyExercise ? set.Count(KeyQuestionGenerator.IsSupportedSign) : set.Count;
+        if (!IsSymbolExercise && selectedCount == 1 && set.Contains(item))
         {
             StatusMessage = lastItemMessage;
             return false;
@@ -500,9 +518,28 @@ public partial class MainViewModel : ViewModelBase
     public bool IsSymbolExercise => SelectedExercise == SymbolExercise;
 
     /// <summary>Widok jednej nuty; pokazywany też w trybach, które nie są jeszcze przeniesione z KS2.</summary>
-    public bool IsNoteExercise => !IsIntervalExercise && !IsSymbolExercise;
+    public bool IsNoteExercise => !IsIntervalExercise && !IsSymbolExercise && !IsKeyExercise && !IsTonalityMaterials;
 
-    public string RecognitionButtonText => IsNoteExercise ? NoteExercise : SelectedExercise;
+    public bool IsKeyExercise => SelectedExercise == KeyExercise;
+
+    public bool IsTonalityMaterials => SelectedExercise == TonalityMaterials;
+
+    public TonalityViewModel Tonality { get; } = new();
+
+    /// <summary>Ćwiczenia z pytaniem w <see cref="CurrentQuestion"/>, w których odpowiedzią jest nazwa nuty.</summary>
+    public bool IsNoteNameExercise => IsNoteExercise || IsKeyExercise;
+
+    /// <summary>Podwójne znaki chromatyczne są dostępne wszędzie poza klawiszami.</summary>
+    public bool AreDoubleAccidentalsVisible => !IsKeyExercise;
+
+    [ObservableProperty]
+    private int _keyboardFrom;
+
+    [ObservableProperty]
+    private int _keyboardTo;
+
+    public string RecognitionButtonText =>
+        IsTonalityMaterials ? "Rozpoznawanie" : IsNoteExercise ? NoteExercise : SelectedExercise;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSymbolMissing))]
@@ -525,7 +562,7 @@ public partial class MainViewModel : ViewModelBase
     private void SelectExercise(string exercise)
     {
         IsIntroVisible = false;
-        var showAnswers = ShowAnswers || exercise is IntervalExercise or SymbolExercise;
+        var showAnswers = ShowAnswers || exercise is IntervalExercise or SymbolExercise or KeyExercise;
         SelectedExercise = exercise;
         _session.SelectExercise(exercise);
         _session.SetShowAnswers(showAnswers);
@@ -533,7 +570,7 @@ public partial class MainViewModel : ViewModelBase
         {
             CreateNewSymbolQuestion();
         }
-        else if (exercise is NoteExercise or IntervalExercise)
+        else if (exercise is NoteExercise or IntervalExercise or KeyExercise)
         {
             RestoreRequiredSelections();
             UpdateNoteRange();
@@ -546,7 +583,7 @@ public partial class MainViewModel : ViewModelBase
     // Symbole pozwalają odznaczyć wszystkie znaki lub wartości, a pozostałe ćwiczenia wymagają co najmniej jednej pozycji
     private void RestoreRequiredSelections()
     {
-        if (_chromaticSigns.Count == 0)
+        if (_chromaticSigns.Count == 0 || (IsKeyExercise && !_chromaticSigns.Any(KeyQuestionGenerator.IsSupportedSign)))
         {
             _chromaticSigns.Add("none");
             OnPropertyChanged(nameof(IsNoAccidentalSelected));
@@ -565,10 +602,32 @@ public partial class MainViewModel : ViewModelBase
         {
             CreateNewIntervalQuestion();
         }
+        else if (IsKeyExercise)
+        {
+            CreateNewKeyQuestion();
+        }
         else
         {
             CreateNewQuestion();
         }
+    }
+
+    private void CreateNewKeyQuestion()
+    {
+        KeyboardFrom = _noteRange.FromNumber;
+        KeyboardTo = _noteRange.ToNumber;
+        _keyGenerator.Reset(_noteRange, ShowSequential);
+        ShowKeyQuestion();
+    }
+
+    private void ShowKeyQuestion()
+    {
+        if (_keyGenerator.Current is { } note)
+        {
+            CurrentQuestion = new NoteQuestion(note, _noteRange.Clef);
+        }
+
+        IsAnswerVisible = ShowAnswers && _keyGenerator.IsAnswerShown;
     }
 
     private void CreateNewSymbolQuestion()
@@ -692,6 +751,10 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsIntervalExercise));
         OnPropertyChanged(nameof(IsSymbolExercise));
         OnPropertyChanged(nameof(IsNoteExercise));
+        OnPropertyChanged(nameof(IsKeyExercise));
+        OnPropertyChanged(nameof(IsTonalityMaterials));
+        OnPropertyChanged(nameof(IsNoteNameExercise));
+        OnPropertyChanged(nameof(AreDoubleAccidentalsVisible));
         OnPropertyChanged(nameof(RecognitionButtonText));
 
         if (_session.ExerciseModes.Contains(value, StringComparer.Ordinal))
@@ -725,6 +788,12 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
+        if (IsKeyExercise)
+        {
+            CreateNewKeyQuestion();
+            return;
+        }
+
         if (!value)
         {
             return;
@@ -737,6 +806,12 @@ public partial class MainViewModel : ViewModelBase
     private void MoveQuestion(bool previous)
     {
         IsIntroVisible = false;
+        if (IsTonalityMaterials)
+        {
+            Tonality.Move(previous);
+            return;
+        }
+
         if (IsIntervalExercise)
         {
             if (previous)
@@ -764,6 +839,21 @@ public partial class MainViewModel : ViewModelBase
             }
 
             ShowSymbolQuestion();
+            return;
+        }
+
+        if (IsKeyExercise)
+        {
+            if (previous)
+            {
+                _keyGenerator.Previous(ShowAnswers);
+            }
+            else
+            {
+                _keyGenerator.Next(ShowAnswers);
+            }
+
+            ShowKeyQuestion();
             return;
         }
 

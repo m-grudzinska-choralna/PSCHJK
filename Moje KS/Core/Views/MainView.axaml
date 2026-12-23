@@ -101,6 +101,8 @@
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie nut" />
                         <MenuItem Header="Rozpoznawanie symboli" FontSize="16"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie symboli" />
+                        <MenuItem Header="Rozpoznawanie klawiszy" FontSize="16"
+                                  Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie klawiszy" />
                         <MenuItem Header="Rozpoznawanie interwałów" FontSize="16"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie interwałów" />
                     </MenuFlyout>
@@ -186,6 +188,26 @@
                             <TextBlock Text="Opcje" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
                         </StackPanel>
 
+                        <StackPanel IsVisible="{Binding IsTonalityMaterials}" Spacing="6">
+                            <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Tonality.Tonalities}"
+                                      SelectedItem="{Binding Tonality.SelectedTonality}" />
+                            <TextBlock Text="Klucz" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Tonality.Clefs}"
+                                      SelectedItem="{Binding Tonality.SelectedClef}" />
+                            <CheckBox Content="Tytuły" IsChecked="{Binding Tonality.ShowTitles}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Tetrachordy" IsChecked="{Binding Tonality.ShowTetrachords}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Dziubki półtonowe" IsChecked="{Binding Tonality.ShowSemitones}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Podpisy nut" IsChecked="{Binding Tonality.ShowNames}" FontSize="16" Margin="4,0" />
+                            <Separator Margin="0,2" />
+                            <CheckBox Content="Znaki przykluczowe" IsChecked="{Binding Tonality.ShowKeySigns}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Odmiana naturalna" IsChecked="{Binding Tonality.ShowNatural}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Odmiana harmoniczna" IsChecked="{Binding Tonality.ShowHarmonic}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Odmiana dorycka" IsChecked="{Binding Tonality.ShowDorian}" IsVisible="{Binding Tonality.AreMinorVariantsVisible}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Odmiana melodyczna" IsChecked="{Binding Tonality.ShowMelodic}" IsVisible="{Binding Tonality.AreMinorVariantsVisible}" FontSize="16" Margin="4,0" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding !IsTonalityMaterials}" Spacing="11">
                         <StackPanel IsVisible="{Binding IsIntervalExercise}" Spacing="6">
                             <TextBlock Text="Interwały" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                             <ItemsControl ItemsSource="{Binding Intervals}">
@@ -248,12 +270,12 @@
                             <ToggleButton Width="30" Height="30" Padding="0" IsVisible="{Binding !IsSymbolExercise}" IsChecked="{Binding IsNoAccidentalSelected, Mode=TwoWay}"></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsFlatSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/bemol.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsSharpSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/krzyzyk.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
-                            <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsDoubleFlatSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/podwojny_bemol.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
-                            <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsDoubleSharpSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/podwojny_krzyzyk.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
+                            <ToggleButton Width="30" Height="30" Padding="0" IsVisible="{Binding AreDoubleAccidentalsVisible}" IsChecked="{Binding IsDoubleFlatSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/podwojny_bemol.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
+                            <ToggleButton Width="30" Height="30" Padding="0" IsVisible="{Binding AreDoubleAccidentalsVisible}" IsChecked="{Binding IsDoubleSharpSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/podwojny_krzyzyk.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                         </StackPanel>
 
-                        <TextBlock Text="Wartości rytmiczne" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
-                        <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="Wartości rytmiczne" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding !IsKeyExercise}" />
+                        <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding !IsKeyExercise}">
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsWholeNoteSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/cala_nuta.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsHalfNoteSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/polnuta_w_gore.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsQuarterNoteSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/cwiercnuta_w_gore.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
@@ -310,6 +332,7 @@
                         </StackPanel>
 
                         </StackPanel>
+                        </StackPanel>
 
                         <Separator Margin="0,2" />
                         <TextBlock Text="" FontSize="25" Foreground="#438FE4"
@@ -321,6 +344,11 @@
             <Border Grid.Column="1" Background="#FFFEFC" BorderBrush="#C7DDFB" BorderThickness="2"
                     CornerRadius="24" Padding="22" BoxShadow="0 6 16 0 #405A86">
                 <Panel>
+                <ScrollViewer x:Name="TonalityScroll" IsVisible="{Binding IsTonalityMaterials}"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <controls:TonalityCanvas Rows="{Binding Tonality.Rows}" ShowNames="{Binding Tonality.ShowNames}"
+                                             ViewportHeight="{Binding #TonalityScroll.Bounds.Height}" />
+                </ScrollViewer>
                 <Grid IsVisible="{Binding IsIntervalExercise}">
                     <TextBlock Text="Wybierz interwały w panelu „Opcje”." IsVisible="{Binding IsIntervalMissing}"
                                FontSize="22" Foreground="#C62828" TextWrapping="Wrap"
@@ -349,8 +377,15 @@
                         <TextBlock Text="{Binding CurrentSymbol.Name}" FontSize="36" />
                     </Border>
                 </Grid>
-                <Grid IsVisible="{Binding IsNoteExercise}">
-                    <controls:StaffCanvas Rhythm="{Binding CurrentQuestion.NoteData.RhythmicValue.Name}"
+                <Grid IsVisible="{Binding IsNoteNameExercise}">
+                    <controls:KeyboardCanvas FromNumber="{Binding KeyboardFrom}"
+                                             ToNumber="{Binding KeyboardTo}"
+                                             Note="{Binding CurrentQuestion.NoteData}"
+                                             ShowAnswers="{Binding IsAnswerVisible}"
+                                             IsVisible="{Binding IsKeyExercise}"
+                                             HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                    <controls:StaffCanvas IsVisible="{Binding IsNoteExercise}"
+                                          Rhythm="{Binding CurrentQuestion.NoteData.RhythmicValue.Name}"
                                                               Clef="{Binding CurrentQuestion.Clef}"
                                           Note="{Binding CurrentQuestion.Note}"
                                           Answer="{Binding CurrentQuestion.Answer}"

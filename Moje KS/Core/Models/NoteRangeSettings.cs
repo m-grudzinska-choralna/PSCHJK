@@ -72,6 +72,12 @@ public sealed class NoteRangeSettings
 
     public string BassTo { get; private set; } = FormatNote(20);
 
+    /// <summary>Numer najniższej nuty zakresu dla wybranego klucza.</summary>
+    public int FromNumber => NoteNumber(Clef == "basowy" ? BassFrom : TrebleFrom);
+
+    /// <summary>Numer najwyższej nuty zakresu dla wybranego klucza.</summary>
+    public int ToNumber => NoteNumber(Clef == "basowy" ? BassTo : TrebleTo);
+
     public IReadOnlyList<string> SelectedChromaticSigns { get; private set; } = new[] { ChromaticSigns[0] };
 
     public IReadOnlyList<string> SelectedRhythmicValues { get; private set; } = new[] { RhythmicValueNames[0] };

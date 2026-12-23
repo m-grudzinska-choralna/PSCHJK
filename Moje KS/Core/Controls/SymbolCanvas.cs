@@ -45,10 +45,6 @@ public sealed class SymbolCanvas : Control
 
         // Obrazek całej nuty ma nad główką puste miejsce, więc zaczyna się wyżej
         var top = symbol.Code == "cala_nuta" ? Bounds.Height / 40 : Bounds.Height / 3;
-        var target = new Rect((Bounds.Width - width) / 2, top, width, height);
-        using (context.PushOpacityMask(new ImageBrush(image) { Stretch = Stretch.Fill }, target))
-        {
-            context.FillRectangle(Brushes.Green, target);
-        }
+        StaffCanvas.DrawTintedSymbol(context, symbol.Code, Brushes.Green, new Point((Bounds.Width - width) / 2, top), height);
     }
 }

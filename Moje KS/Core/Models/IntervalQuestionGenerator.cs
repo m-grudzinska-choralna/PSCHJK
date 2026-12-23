@@ -84,12 +84,9 @@ public sealed class IntervalQuestionGenerator
 
     private static List<NotePair> CreatePairs(MusicInterval interval, NoteRangeSettings settings)
     {
-        var isBass = settings.Clef == "basowy";
-        var from = NoteRangeSettings.NoteNumber(isBass ? settings.BassFrom : settings.TrebleFrom);
-        var to = NoteRangeSettings.NoteNumber(isBass ? settings.BassTo : settings.TrebleTo);
-
+        var to = settings.ToNumber;
         var pairs = new List<NotePair>();
-        for (var number = from; number <= to - interval.Degrees + 1; number++)
+        for (var number = settings.FromNumber; number <= to - interval.Degrees + 1; number++)
         {
             foreach (var sign in settings.SelectedChromaticSigns)
             {

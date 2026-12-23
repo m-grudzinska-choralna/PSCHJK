@@ -155,7 +155,7 @@ public sealed class StaffCanvas : Control
     }
 
     // KS2 Nuta.NumerLinii
-    private static double LineNumber(int noteNumber, bool bass) =>
+    internal static double LineNumber(int noteNumber, bool bass) =>
         bass ? (noteNumber - 23) / 2d + 6 : (noteNumber - 23) / 2d;
 
     // KS2 Nuta.NumerLiniiEfektywny
@@ -281,7 +281,9 @@ public sealed class StaffCanvas : Control
             var width = DrawNote(context, note.Number, sign, note.RhythmicValue.Name, isBassClef, position, spacing, LineY, linePen);
             if (ShowAnswers)
             {
-                DrawSignature(context, note, position + width / 2, LineY(signatureLine), spacing);
+                DrawSignature(
+                    context, note, NameMode, TextElement.GetFontFamily(this), SignatureBrush,
+                    position + width / 2, LineY(signatureLine), SignatureFontFactor * spacing, spacing);
             }
 
             position += spacing * NoteDistance;
@@ -289,7 +291,7 @@ public sealed class StaffCanvas : Control
     }
 
     // KS2 RysunekWierszaNutowego.RysujNute; zwraca szerokość nuty ze znakiem chromatycznym
-    private static double DrawNote(
+    internal static double DrawNote(
         DrawingContext context,
         int noteNumber,
         string effectiveSign,
@@ -376,12 +378,39 @@ public sealed class StaffCanvas : Control
         context.DrawImage(image, new Rect(image.Size), new Rect(x, y, width, height));
     }
 
-    // KS2 Rysowanie.RysujPodpisNuty; nazwa pełna (tylko w tej wersji) ma oktawę w drugim wierszu
-    private void DrawSignature(DrawingContext context, MusicNote note, double centerX, double y, double spacing)
+    /// <summary>Rysuje symbol o kodzie KS2 na wysokości podanej linii.</summary>
+    internal static void DrawSymbol(DrawingContext context, string code, double x, double line, double spacing, Func<double, double> lineY) =>
+        DrawSymbol(context, ImageInfos[code], x, lineY(line + ImageInfos[code].Offset), spacing, out _);
+
+    /// <summary>Szerokość symbolu o kodzie KS2 w odstępach między liniami.</summary>
+    internal static double GetSymbolWidth(string code)
     {
+        var (image, factor) = GetSymbolImage(code);
+        return image.Size.Width * factor / image.Size.Height;
+    }
+
+    // KS2 Rysowanie.RysujPodpisNuty; nazwa pełna (tylko w tej wersji) ma oktawę w drugim wierszu
+    internal static void DrawSignature(
+        DrawingContext context,
+        MusicNote note,
+        NoteNameMode nameMode,
+        FontFamily fontFamily,
+        IBrush brush,
+        double centerX,
+        double y,
+        double fontSize,
+        double spacing)
+    {
+        FormattedText CreateSignatureText(string text, double size) => new(
+            text,
+            CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            new Typeface(fontFamily, FontStyle.Normal, FontWeight.Bold),
+            size,
+            brush);
+
         var octave = note.OctaveNumber;
-        var fontSize = SignatureFontFactor * spacing;
-        if (NameMode == NoteNameMode.Full)
+        if (nameMode == NoteNameMode.Full)
         {
             var name = CreateSignatureText(note.LetterName, fontSize * 0.65);
             var octaveName = CreateSignatureText(note.Octave.NoteName, fontSize * 0.5);
@@ -390,7 +419,7 @@ public sealed class StaffCanvas : Control
             return;
         }
 
-        var isLetter = NameMode == NoteNameMode.Letter;
+        var isLetter = nameMode == NoteNameMode.Letter;
         var letterName = octave > 2 ? note.LetterName : note.LetterName.ToUpperInvariant();
         var first = CreateSignatureText(isLetter ? letterName : note.SolmizationName, fontSize);
         var second = CreateSignatureText(
@@ -401,7 +430,7 @@ public sealed class StaffCanvas : Control
         context.DrawText(second, new Point(startX + first.Width, y));
 
         // Oktawa kontra: jedno podkreślenie, subkontra: dwa
-        var underlinePen = new Pen(SignatureBrush, Math.Max(1, spacing * 0.12));
+        var underlinePen = new Pen(brush, Math.Max(1, spacing * 0.12));
         for (var line = 0; line < 2 - octave; line++)
         {
             var lineY = y + first.Baseline + spacing * (0.25 + 0.3 * line);
@@ -409,19 +438,22 @@ public sealed class StaffCanvas : Control
         }
     }
 
-    private FormattedText CreateSignatureText(string text, double fontSize) => new(
-        text,
-        CultureInfo.CurrentCulture,
-        FlowDirection.LeftToRight,
-        new Typeface(TextElement.GetFontFamily(this), FontStyle.Normal, FontWeight.Bold),
-        fontSize,
-        SignatureBrush);
-
     /// <summary>Obrazek symbolu o kodzie KS2 i jego wysokość w odstępach między liniami.</summary>
     internal static (Bitmap Image, double Factor) GetSymbolImage(string code)
     {
         var info = ImageInfos[code];
         return (GetImage(info.File), info.Factor);
+    }
+
+    /// <summary>Rysuje symbol o podanej wysokości w wybranym kolorze.</summary>
+    internal static void DrawTintedSymbol(DrawingContext context, string code, IBrush brush, Point topLeft, double height)
+    {
+        var (image, _) = GetSymbolImage(code);
+        var target = new Rect(topLeft, new Size(image.Size.Width * height / image.Size.Height, height));
+        using (context.PushOpacityMask(new ImageBrush(image) { Stretch = Stretch.Fill }, target))
+        {
+            context.FillRectangle(brush, target);
+        }
     }
 
     private static Bitmap GetImage(string file)
