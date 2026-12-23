@@ -29,24 +29,10 @@
                 "-Root",
                 "${workspaceFolder}/KSweb/publish-debug/wwwroot",
                 "-Port",
-                "8080"
+                "8080",
+                "-Restart"
             ],
-            "isBackground": true,
-            "dependsOn": "publish KSweb",
-            "runOptions": {
-                "instanceLimit": 2
-            },
-            "problemMatcher": {
-                "owner": "ksweb-server",
-                "pattern": {
-                    "regexp": "^__NEVER_MATCHES__$"
-                },
-                "background": {
-                    "activeOnStart": true,
-                    "beginsPattern": "^KSWEB_START",
-                    "endsPattern": "^KSWEB_READY"
-                }
-            }
+            "dependsOn": "publish KSweb"
         }
     ]
 }

@@ -35,7 +35,7 @@ public sealed record TimbreOption(string Label, NoteTimbre Timbre)
 
 /// <summary>
 /// Odtwarza nutę, gdy pojawia się na ekranie. Dźwięk jest generowany w pamięci jako WAV
-/// (suma harmonicznych z obwiednią zależną od barwy). Odtwarzanie działa na Windows (winmm.dll);
+/// z próbek (<see cref="SampledInstruments"/>), a bez banku brzmień jako suma harmonicznych. Odtwarzanie działa na Windows (winmm.dll);
 /// na pozostałych systemach jest pomijane.
 /// </summary>
 public static class NoteSound
@@ -111,7 +111,7 @@ public static class NoteSound
     {
         if (OperatingSystem.IsBrowser())
         {
-            BrowserPlayer?.Invoke(BuildWav(FrequencyOf(note), ShapeOf(Timbre)));
+            BrowserPlayer?.Invoke(BuildNote(note));
             return;
         }
 
@@ -120,14 +120,27 @@ public static class NoteSound
             return;
         }
 
-        PlayWindows(BuildWav(FrequencyOf(note), ShapeOf(Timbre)));
+        PlayWindows(BuildNote(note));
+    }
+
+    private static byte[] BuildNote(MusicNote note)
+    {
+        int midi = MidiKeyOf(note);
+        short[]? sampled = SampledInstruments.Render(Timbre, midi, Duration, Volume);
+        if (sampled != null)
+        {
+            return ToWav(sampled, SampledInstruments.SampleRate);
+        }
+
+        double frequency = 440.0 * Math.Pow(2.0, (midi - 69) / 12.0);
+        return ToWav(Synthesize(frequency, ShapeOf(Timbre)), SampleRate);
     }
 
     /// <summary>
     /// Wysokość dźwięku: oktawa o indeksie k zawiera c..h w oktawie C(k+2), np. oktawa „mała” (3)
     /// to c1 = C4 = 261,6 Hz. Numer MIDI: C4 = 60.
     /// </summary>
-    private static double FrequencyOf(MusicNote note)
+    private static int MidiKeyOf(MusicNote note)
     {
         int alteration = note.ChromaticSign switch
         {
@@ -139,7 +152,7 @@ public static class NoteSound
         };
 
         int midi = 12 * (note.OctaveNumber + 2) + SemitonesInLetter[note.NumberInOctave] + alteration;
-        return 440.0 * Math.Pow(2.0, (midi - 69) / 12.0);
+        return midi;
     }
 
     /// <param name="Ratios">Krotności częstotliwości podstawowej; null oznacza kolejne harmoniczne 1, 2, 3…</param>
@@ -195,11 +208,11 @@ public static class NoteSound
     [DllImport("winmm.dll", EntryPoint = "PlaySoundW")]
     private static extern bool PlaySoundWin(IntPtr pszSound, IntPtr hmod, uint fdwSound);
 
-    private static byte[] BuildWav(double frequency, Shape shape)
+    private static short[] Synthesize(double frequency, Shape shape)
     {
         double seconds = Duration;
         int sampleCount = (int)(seconds * SampleRate);
-        int dataBytes = sampleCount * 2;
+        var samples = new short[sampleCount];
 
         // Składowe powyżej częstotliwości Nyquista pomijamy, żeby nie powodować aliasingu
         var usable = new List<(double Amplitude, double Multiple)>();
@@ -220,6 +233,36 @@ public static class NoteSound
         // Przy dłuższych nutach wygaszanie jest proporcjonalnie wolniejsze, żeby dźwięk nie zanikł przed końcem
         double decay = shape.Decay * Math.Min(1.0, DefaultNoteSeconds / seconds);
 
+        for (int i = 0; i < sampleCount; i++)
+        {
+            double t = (double)i / SampleRate;
+
+            // Wibrato jako przesunięcie czasu, dzięki temu faza pozostaje ciągła
+            double phaseTime = t + shape.Vibrato * (1 - Math.Cos(2 * Math.PI * VibratoRate * t))
+                                   / (2 * Math.PI * VibratoRate);
+
+            double wave = 0;
+            foreach (var (amplitude, multiple) in usable)
+            {
+                wave += amplitude * Math.Sin(2 * Math.PI * frequency * multiple * phaseTime);
+            }
+            wave /= amplitudeSum;
+
+            // Narastanie, wygaszanie barwy i krótki fade-out, żeby nie było trzasku
+            double envelope = Math.Min(1.0, t / shape.Attack)
+                            * Math.Exp(-decay * t)
+                            * Math.Min(1.0, (seconds - t) / 0.03);
+
+            samples[i] = (short)(Volume * envelope * wave * short.MaxValue);
+        }
+
+        return samples;
+    }
+
+    private static byte[] ToWav(short[] samples, int sampleRate)
+    {
+        int dataBytes = samples.Length * 2;
+
         using var stream = new MemoryStream(44 + dataBytes);
         using (var writer = new BinaryWriter(stream, Encoding.ASCII, leaveOpen: true))
         {
@@ -231,35 +274,17 @@ public static class NoteSound
             writer.Write(16);
             writer.Write((short)1);              // PCM
             writer.Write((short)1);              // mono
-            writer.Write(SampleRate);
-            writer.Write(SampleRate * 2);        // bajty na sekundę
+            writer.Write(sampleRate);
+            writer.Write(sampleRate * 2);        // bajty na sekundę
             writer.Write((short)2);              // bajty na próbkę
             writer.Write((short)16);             // bity na próbkę
 
             writer.Write(Encoding.ASCII.GetBytes("data"));
             writer.Write(dataBytes);
 
-            for (int i = 0; i < sampleCount; i++)
+            foreach (short sample in samples)
             {
-                double t = (double)i / SampleRate;
-
-                // Wibrato jako przesunięcie czasu, dzięki temu faza pozostaje ciągła
-                double phaseTime = t + shape.Vibrato * (1 - Math.Cos(2 * Math.PI * VibratoRate * t))
-                                       / (2 * Math.PI * VibratoRate);
-
-                double wave = 0;
-                foreach (var (amplitude, multiple) in usable)
-                {
-                    wave += amplitude * Math.Sin(2 * Math.PI * frequency * multiple * phaseTime);
-                }
-                wave /= amplitudeSum;
-
-                // Narastanie, wygaszanie barwy i krótki fade-out, żeby nie było trzasku
-                double envelope = Math.Min(1.0, t / shape.Attack)
-                                * Math.Exp(-decay * t)
-                                * Math.Min(1.0, (seconds - t) / 0.03);
-
-                writer.Write((short)(Volume * envelope * wave * short.MaxValue));
+                writer.Write(sample);
             }
         }
 

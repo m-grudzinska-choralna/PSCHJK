@@ -1,7 +1,9 @@
 param(
 	[Parameter(Mandatory = $true)]
 	[string] $Root,
-	[int] $Port = 8080
+	[int] $Port = 8080,
+	[switch] $Restart,
+	[switch] $Child
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,18 +31,57 @@ $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 
 $scriptPath = [IO.Path]::GetFullPath($PSCommandPath)
-$scriptArgument = '(?i)(?:^|\s)-(?:file|f)\s+["'']?' + [regex]::Escape($scriptPath) + '["'']?(?:\s|$)'
-$previousServers = Get-CimInstance -ClassName Win32_Process -Filter "Name = 'powershell.exe' OR Name = 'pwsh.exe'" |
-	Where-Object {
-		$_.ProcessId -ne $PID -and
-		$_.CommandLine -and
-		$_.CommandLine -match $scriptArgument
+$scriptPattern = [regex]::Escape($scriptPath).Replace('\\', '[\\/]')
+$scriptArgument = '(?i)(?:^|\s)-(?:file|f)\s+["'']?' + $scriptPattern + '["'']?(?:\s|$)'
+$portArgument = '(?i)(?:^|\s)-Port\s+["'']?' + $Port + '["'']?(?:\s|$)'
+if (-not $Child) {
+	$previousServers = Get-CimInstance -ClassName Win32_Process -Filter "Name = 'powershell.exe' OR Name = 'pwsh.exe'" |
+		Where-Object {
+			$_.ProcessId -ne $PID -and
+			$_.CommandLine -and
+			$_.CommandLine -match $scriptArgument -and
+			$_.CommandLine -match $portArgument
+		}
+
+	foreach ($previousServer in $previousServers) {
+		Write-Output "KSWEB_STOP poprzedni serwer (PID $($previousServer.ProcessId))"
+		Stop-Process -Id $previousServer.ProcessId -Force
+		Wait-Process -Id $previousServer.ProcessId -Timeout 5 -ErrorAction SilentlyContinue
+	}
+}
+
+if ($Restart) {
+	$arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Root "{1}" -Port {2} -Child' -f $scriptPath, $root, $Port
+	$server = Start-Process -FilePath 'powershell.exe' -ArgumentList $arguments -WindowStyle Hidden -PassThru
+	$deadline = [DateTime]::UtcNow.AddSeconds(15)
+	$ready = $false
+
+	while ([DateTime]::UtcNow -lt $deadline) {
+		if (-not (Get-Process -Id $server.Id -ErrorAction SilentlyContinue)) {
+			throw "KSweb server exited before listening on port $Port."
+		}
+
+		$client = New-Object System.Net.Sockets.TcpClient
+		try {
+			$client.Connect('localhost', $Port)
+			$ready = $true
+			break
+		}
+		catch {
+			Start-Sleep -Milliseconds 200
+		}
+		finally {
+			$client.Dispose()
+		}
 	}
 
-foreach ($previousServer in $previousServers) {
-	Write-Output "KSWEB_STOP poprzedni serwer (PID $($previousServer.ProcessId))"
-	Stop-Process -Id $previousServer.ProcessId -Force
-	Wait-Process -Id $previousServer.ProcessId -Timeout 5 -ErrorAction SilentlyContinue
+	if (-not $ready) {
+		Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+		throw "Timed out waiting for KSweb server on port $Port."
+	}
+
+	Write-Output "KSWEB_READY http://localhost:$Port/"
+	exit 0
 }
 
 Write-Output "KSWEB_START serwer z katalogu: $root"
