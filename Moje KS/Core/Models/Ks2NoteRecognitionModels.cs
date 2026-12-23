@@ -179,6 +179,14 @@ public sealed class Ks2ScreenNavigator<TScreen>
         }
     }
 
+    /// <summary>Dodaje ekran na końcu losowanych i od razu go pokazuje.</summary>
+    public void AddNew()
+    {
+        _screens.Add(_nextScreen());
+        _index = _screens.Count - 1;
+        IsAnswerShown = false;
+    }
+
     public void HideAnswer()
     {
         IsAnswerShown = false;

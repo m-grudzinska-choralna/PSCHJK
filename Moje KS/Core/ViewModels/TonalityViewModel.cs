@@ -18,7 +18,7 @@ public partial class TonalityViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Rows), nameof(AreMinorVariantsVisible))]
-    private Tonality _selectedTonality = Tonality.All.First(tonality => tonality.Name == "C-dur");
+    private Tonality _selectedTonality = Tonality.CMajor;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Rows))]

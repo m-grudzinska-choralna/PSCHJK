@@ -19,6 +19,8 @@ public sealed class Tonality
     public static IReadOnlyList<Tonality> All { get; } =
         CreateGroup(FlatMajor, "C-dur", SharpMajor).Concat(CreateGroup(FlatMinor, "a-moll", SharpMinor)).ToList();
 
+    public static Tonality CMajor { get; } = All.First(tonality => tonality.Name == "C-dur");
+
     private readonly MusicNote _tonic;
 
     private Tonality(string name, string keySign, int keySignCount)

@@ -159,7 +159,7 @@ public sealed class StaffCanvas : Control
         bass ? (noteNumber - 23) / 2d + 6 : (noteNumber - 23) / 2d;
 
     // KS2 Nuta.NumerLiniiEfektywny
-    private static double EffectiveLineNumber(int noteNumber, bool bass, out int transfer)
+    internal static double EffectiveLineNumber(int noteNumber, bool bass, out int transfer)
     {
         var line = LineNumber(noteNumber, bass);
         transfer = 0;
@@ -290,6 +290,10 @@ public sealed class StaffCanvas : Control
         }
     }
 
+    /// <summary>Kod symbolu nuty; laska w górę poniżej środkowej linii, od niej wzwyż w dół.</summary>
+    internal static string GetNoteSymbol(string rhythm, double line) =>
+        rhythm == "cala_nuta" ? rhythm : rhythm + (line < 3 ? "_w_gore" : "_w_dol");
+
     // KS2 RysunekWierszaNutowego.RysujNute; zwraca szerokość nuty ze znakiem chromatycznym
     internal static double DrawNote(
         DrawingContext context,
@@ -312,10 +316,7 @@ public sealed class StaffCanvas : Control
             gapAfterSign = SignatureGapAfterAccidental * spacing;
         }
 
-        var noteKey = rhythm == "cala_nuta"
-            ? "cala_nuta"
-            : rhythm + (numberLine < 3 ? "_w_gore" : "_w_dol");
-        var noteInfo = ImageInfos[noteKey];
+        var noteInfo = ImageInfos[GetNoteSymbol(rhythm, numberLine)];
         var noteX = position + signWidth + gapAfterSign;
         DrawSymbol(context, noteInfo, noteX, lineY(numberLine + noteInfo.Offset), spacing, out var noteWidth);
         var totalWidth = signWidth + gapAfterSign + noteWidth;

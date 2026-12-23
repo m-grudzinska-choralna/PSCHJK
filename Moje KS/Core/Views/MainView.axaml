@@ -249,12 +249,29 @@
                             </ItemsControl>
                         </StackPanel>
 
-                        <CheckBox Content="Pokaż kolejno" IsVisible="{Binding !IsIntervalExercise}" IsChecked="{Binding ShowSequential}" FontSize="16" Margin="4,0" />
+                        <StackPanel IsVisible="{Binding IsRandomNotes}" Spacing="6">
+                            <TextBlock Text="Liczba nut" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <Grid ColumnDefinitions="*,84" RowDefinitions="Auto,6,Auto">
+                                <TextBlock Text="Klucz wiolinowy" FontSize="16" VerticalAlignment="Center" Margin="4,0,0,0" />
+                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding RandomNotes.NoteCounts}"
+                                          SelectedItem="{Binding RandomNotes.TrebleCount}" />
+                                <TextBlock Grid.Row="2" Text="Klucz basowy" FontSize="16" VerticalAlignment="Center" Margin="4,0,0,0" />
+                                <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding RandomNotes.NoteCounts}"
+                                          SelectedItem="{Binding RandomNotes.BassCount}" />
+                            </Grid>
+                            <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding RandomNotes.Tonalities}"
+                                      SelectedItem="{Binding RandomNotes.SelectedTonality}" />
+                            <CheckBox Content="Pokaż nutę" IsChecked="{Binding RandomNotes.ShowNotes}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Pokaż podpis" IsChecked="{Binding RandomNotes.ShowNames}" FontSize="16" Margin="4,0" />
+                        </StackPanel>
+
+                        <CheckBox Content="Pokaż kolejno" IsVisible="{Binding IsSequentialOptionVisible}" IsChecked="{Binding ShowSequential}" FontSize="16" Margin="4,0" />
 
                         <CheckBox Content="Pokazuj odpowiedzi" IsVisible="{Binding IsSymbolExercise}" IsChecked="{Binding ShowAnswers}" FontSize="16" Margin="4,0" />
 
-                        <TextBlock Text="Nazwy nut" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding !IsSymbolExercise}" />
-                        <StackPanel Spacing="4" IsVisible="{Binding !IsSymbolExercise}">
+                        <TextBlock Text="Nazwy nut" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding AreNoteNamesVisible}" />
+                        <StackPanel Spacing="4" IsVisible="{Binding AreNoteNamesVisible}">
                             <RadioButton Content="Nie pokazuj" GroupName="NoteNames" IsVisible="{Binding !IsStudentMode}"
                                          IsChecked="{Binding IsNoNamesSelected, Mode=TwoWay}" FontSize="16" />
                             <RadioButton Content="Nazwy literowe"
@@ -295,8 +312,8 @@
                         </StackPanel>
 
                         <StackPanel IsVisible="{Binding !IsSymbolExercise}" Spacing="11">
-                        <TextBlock Text="Klucz" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
-                        <StackPanel Spacing="4">
+                        <TextBlock Text="Klucz" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding !IsRandomNotes}" />
+                        <StackPanel Spacing="4" IsVisible="{Binding !IsRandomNotes}">
                             <RadioButton Content="Wiolinowy" GroupName="ExerciseClef"
                                          IsChecked="{Binding IsTrebleClefSelected, Mode=TwoWay}" FontSize="16" />
                             <RadioButton Content="Basowy" GroupName="ExerciseClef"
@@ -314,17 +331,23 @@
                         </ComboBox>
                         <Border IsVisible="{Binding IsPresetRangeSelected}" Background="#F3F7FD" BorderBrush="#DFE9F7" BorderThickness="1"
                                 CornerRadius="10" Padding="12,9">
-                            <TextBlock Text="{Binding SelectedRangeText}" FontSize="13" FontWeight="SemiBold"
-                                       HorizontalAlignment="Center" TextWrapping="Wrap" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding SelectedRangeText}" FontSize="13" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding BassRangeText}" FontSize="13" FontWeight="SemiBold" IsVisible="{Binding IsRandomNotes}"
+                                           HorizontalAlignment="Center" TextWrapping="Wrap" />
+                            </StackPanel>
                         </Border>
 
                         <StackPanel IsVisible="{Binding IsTrebleCustomRange}" Spacing="6">
+                            <TextBlock Text="Klucz wiolinowy" FontSize="14" FontWeight="SemiBold" Margin="4,0,0,0" IsVisible="{Binding IsRandomNotes}" />
                             <TextBlock Text="OD" FontSize="11" FontWeight="SemiBold" Foreground="#5B6B85" Margin="4,0,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding TrebleNotes}" SelectedItem="{Binding TrebleFrom}" />
                             <TextBlock Text="DO" FontSize="11" FontWeight="SemiBold" Foreground="#5B6B85" Margin="4,0,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding TrebleNotes}" SelectedItem="{Binding TrebleTo}" />
                         </StackPanel>
                         <StackPanel IsVisible="{Binding IsBassCustomRange}" Spacing="6">
+                            <TextBlock Text="Klucz basowy" FontSize="14" FontWeight="SemiBold" Margin="4,0,0,0" IsVisible="{Binding IsRandomNotes}" />
                             <TextBlock Text="OD" FontSize="11" FontWeight="SemiBold" Foreground="#5B6B85" Margin="4,0,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding BassNotes}" SelectedItem="{Binding BassFrom}" />
                             <TextBlock Text="DO" FontSize="11" FontWeight="SemiBold" Foreground="#5B6B85" Margin="4,0,0,0" />
@@ -346,8 +369,14 @@
                 <Panel>
                 <ScrollViewer x:Name="TonalityScroll" IsVisible="{Binding IsTonalityMaterials}"
                               VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <controls:TonalityCanvas Rows="{Binding Tonality.Rows}" ShowNames="{Binding Tonality.ShowNames}"
+                    <controls:SheetCanvas Rows="{Binding Tonality.Rows}" ShowNames="{Binding Tonality.ShowNames}"
                                              ViewportHeight="{Binding #TonalityScroll.Bounds.Height}" />
+                </ScrollViewer>
+                <ScrollViewer x:Name="RandomNotesScroll" IsVisible="{Binding IsRandomNotes}"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <controls:SheetCanvas Rows="{Binding RandomNotes.Rows}" ShowNames="{Binding RandomNotes.ShowNames}"
+                                          ShowNotes="{Binding RandomNotes.ShowNotes}"
+                                          ViewportHeight="{Binding #RandomNotesScroll.Bounds.Height}" />
                 </ScrollViewer>
                 <Grid IsVisible="{Binding IsIntervalExercise}">
                     <TextBlock Text="Wybierz interwały w panelu „Opcje”." IsVisible="{Binding IsIntervalMissing}"

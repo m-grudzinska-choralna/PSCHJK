@@ -15,6 +15,7 @@ public partial class MainViewModel : ViewModelBase
     private const string KeyExercise = "Rozpoznawanie klawiszy";
     private const string IntervalExercise = "Rozpoznawanie interwałów";
     private const string TonalityMaterials = "Tonacje";
+    private const string RandomNotesSheet = "Losowe nuty";
 
     private readonly ExerciseSession _session;
     private readonly NoteRangeSettings _noteRange;
@@ -32,7 +33,7 @@ public partial class MainViewModel : ViewModelBase
             SymbolExercise,
             KeyExercise,
             IntervalExercise,
-            "Losowe nuty",
+            RandomNotesSheet,
             "Losowe interwały",
             TonalityMaterials,
             "Edytor nut",
@@ -82,14 +83,16 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private RangePresetOption _selectedRangePreset;
 
-    public bool IsTrebleCustomRange => IsTrebleClefSelected && SelectedRangePreset?.IsCustom == true;
-    public bool IsBassCustomRange => IsBassClefSelected && SelectedRangePreset?.IsCustom == true;
+    public bool IsTrebleCustomRange => (IsTrebleClefSelected || IsRandomNotes) && SelectedRangePreset?.IsCustom == true;
+    public bool IsBassCustomRange => (IsBassClefSelected || IsRandomNotes) && SelectedRangePreset?.IsCustom == true;
 
     public bool IsPresetRangeSelected => SelectedRangePreset?.IsCustom == false;
 
-    public string SelectedRangeText => IsTrebleClefSelected
+    public string SelectedRangeText => IsTrebleClefSelected || IsRandomNotes
         ? $"{TrebleFrom} — {TrebleTo}"
-        : $"{BassFrom} — {BassTo}";
+        : BassRangeText;
+
+    public string BassRangeText => $"{BassFrom} — {BassTo}";
 
     partial void OnSelectedRangePresetChanged(RangePresetOption value)
     {
@@ -116,6 +119,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         OnPropertyChanged(nameof(SelectedRangeText));
+        OnPropertyChanged(nameof(BassRangeText));
         ApplyNoteRange();
     }
 
@@ -518,13 +522,22 @@ public partial class MainViewModel : ViewModelBase
     public bool IsSymbolExercise => SelectedExercise == SymbolExercise;
 
     /// <summary>Widok jednej nuty; pokazywany też w trybach, które nie są jeszcze przeniesione z KS2.</summary>
-    public bool IsNoteExercise => !IsIntervalExercise && !IsSymbolExercise && !IsKeyExercise && !IsTonalityMaterials;
+    public bool IsNoteExercise => !IsIntervalExercise && !IsSymbolExercise && !IsKeyExercise && !IsTonalityMaterials && !IsRandomNotes;
 
     public bool IsKeyExercise => SelectedExercise == KeyExercise;
 
     public bool IsTonalityMaterials => SelectedExercise == TonalityMaterials;
 
     public TonalityViewModel Tonality { get; } = new();
+
+    /// <summary>„Losowe nuty” używają obu kluczy naraz, więc nie mają wyboru klucza.</summary>
+    public bool IsRandomNotes => SelectedExercise == RandomNotesSheet;
+
+    public RandomNotesViewModel RandomNotes { get; } = new();
+
+    public bool IsSequentialOptionVisible => !IsIntervalExercise && !IsRandomNotes;
+
+    public bool AreNoteNamesVisible => !IsSymbolExercise && !IsRandomNotes;
 
     /// <summary>Ćwiczenia z pytaniem w <see cref="CurrentQuestion"/>, w których odpowiedzią jest nazwa nuty.</summary>
     public bool IsNoteNameExercise => IsNoteExercise || IsKeyExercise;
@@ -539,7 +552,7 @@ public partial class MainViewModel : ViewModelBase
     private int _keyboardTo;
 
     public string RecognitionButtonText =>
-        IsTonalityMaterials ? "Rozpoznawanie" : IsNoteExercise ? NoteExercise : SelectedExercise;
+        IsTonalityMaterials || IsRandomNotes ? "Rozpoznawanie" : IsNoteExercise ? NoteExercise : SelectedExercise;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSymbolMissing))]
@@ -570,7 +583,7 @@ public partial class MainViewModel : ViewModelBase
         {
             CreateNewSymbolQuestion();
         }
-        else if (exercise is NoteExercise or IntervalExercise or KeyExercise)
+        else if (exercise is NoteExercise or IntervalExercise or KeyExercise or RandomNotesSheet)
         {
             RestoreRequiredSelections();
             UpdateNoteRange();
@@ -605,6 +618,10 @@ public partial class MainViewModel : ViewModelBase
         else if (IsKeyExercise)
         {
             CreateNewKeyQuestion();
+        }
+        else if (IsRandomNotes)
+        {
+            RandomNotes.Reset(_noteRange);
         }
         else
         {
@@ -705,6 +722,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsTrebleCustomRange));
         OnPropertyChanged(nameof(IsBassCustomRange));
         OnPropertyChanged(nameof(SelectedRangeText));
+        OnPropertyChanged(nameof(BassRangeText));
         UpdateRangePresetLabels();
         if (_isInitialized)
         {
@@ -719,6 +737,7 @@ public partial class MainViewModel : ViewModelBase
     private void ApplyNoteRangeIfInitialized()
     {
         OnPropertyChanged(nameof(SelectedRangeText));
+        OnPropertyChanged(nameof(BassRangeText));
         if (_isInitialized && !_isApplyingPreset)
         {
             ApplyNoteRange();
@@ -753,6 +772,13 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsNoteExercise));
         OnPropertyChanged(nameof(IsKeyExercise));
         OnPropertyChanged(nameof(IsTonalityMaterials));
+        OnPropertyChanged(nameof(IsRandomNotes));
+        OnPropertyChanged(nameof(IsSequentialOptionVisible));
+        OnPropertyChanged(nameof(AreNoteNamesVisible));
+        OnPropertyChanged(nameof(IsTrebleCustomRange));
+        OnPropertyChanged(nameof(IsBassCustomRange));
+        OnPropertyChanged(nameof(SelectedRangeText));
+        OnPropertyChanged(nameof(BassRangeText));
         OnPropertyChanged(nameof(IsNoteNameExercise));
         OnPropertyChanged(nameof(AreDoubleAccidentalsVisible));
         OnPropertyChanged(nameof(RecognitionButtonText));
@@ -809,6 +835,12 @@ public partial class MainViewModel : ViewModelBase
         if (IsTonalityMaterials)
         {
             Tonality.Move(previous);
+            return;
+        }
+
+        if (IsRandomNotes)
+        {
+            RandomNotes.Move(previous);
             return;
         }
 
