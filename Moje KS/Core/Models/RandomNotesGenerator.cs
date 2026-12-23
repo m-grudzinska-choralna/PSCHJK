@@ -46,6 +46,8 @@ public sealed class RandomNotesGenerator
         new(Tonality, CreateBars(_treble!, TrebleCount, bass: false).Concat(CreateBars(_bass!, BassCount, bass: true)).ToList());
 
     private static IEnumerable<SheetBar> CreateBars(Ks2NoteElementGenerator generator, int count, bool bass) =>
-        Enumerable.Range(0, count).Select(index => new SheetBar(
-            bass, new[] { generator.DrawNextElement().Element }, StartsClef: index == 0, IsFinal: index == count - 1));
+        count == 0
+            ? Array.Empty<SheetBar>()
+            : SheetBuilder.CreateBars(
+                bass, Enumerable.Range(0, count).Select(_ => new SheetNote(generator.DrawNextElement().Element)).ToList(), barLength: 1);
 }

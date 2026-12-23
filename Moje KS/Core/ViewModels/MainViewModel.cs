@@ -16,6 +16,9 @@ public partial class MainViewModel : ViewModelBase
     private const string IntervalExercise = "Rozpoznawanie interwałów";
     private const string TonalityMaterials = "Tonacje";
     private const string RandomNotesSheet = "Losowe nuty";
+    private const string RandomIntervalsSheet = "Losowe interwały";
+    private const string NoteEditorSheet = "Edytor nut";
+    private const string IntervalEditorSheet = "Edytor interwałów";
 
     private readonly ExerciseSession _session;
     private readonly NoteRangeSettings _noteRange;
@@ -34,10 +37,10 @@ public partial class MainViewModel : ViewModelBase
             KeyExercise,
             IntervalExercise,
             RandomNotesSheet,
-            "Losowe interwały",
+            RandomIntervalsSheet,
             TonalityMaterials,
-            "Edytor nut",
-            "Edytor interwałów"
+            NoteEditorSheet,
+            IntervalEditorSheet
         };
 
         _session = new ExerciseSession(exerciseModes);
@@ -100,7 +103,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsBassCustomRange));
         OnPropertyChanged(nameof(IsPresetRangeSelected));
 
-        if (!_isInitialized || value is null || value.IsCustom)
+        if (!_isInitialized || _isApplyingPreset || value is null || value.IsCustom)
         {
             return;
         }
@@ -521,8 +524,7 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsSymbolExercise => SelectedExercise == SymbolExercise;
 
-    /// <summary>Widok jednej nuty; pokazywany też w trybach, które nie są jeszcze przeniesione z KS2.</summary>
-    public bool IsNoteExercise => !IsIntervalExercise && !IsSymbolExercise && !IsKeyExercise && !IsTonalityMaterials && !IsRandomNotes;
+    public bool IsNoteExercise => SelectedExercise == NoteExercise;
 
     public bool IsKeyExercise => SelectedExercise == KeyExercise;
 
@@ -535,9 +537,22 @@ public partial class MainViewModel : ViewModelBase
 
     public RandomNotesViewModel RandomNotes { get; } = new();
 
-    public bool IsSequentialOptionVisible => !IsIntervalExercise && !IsRandomNotes;
+    public bool IsRandomIntervals => SelectedExercise == RandomIntervalsSheet;
 
-    public bool AreNoteNamesVisible => !IsSymbolExercise && !IsRandomNotes;
+    public RandomIntervalsViewModel RandomIntervals { get; } = new();
+
+    public bool IsEditor => SelectedExercise is NoteEditorSheet or IntervalEditorSheet;
+
+    public NoteEditorViewModel Editor { get; } = new();
+
+    public bool IsSequentialOptionVisible => IsNoteNameExercise || IsSymbolExercise;
+
+    public bool AreNoteNamesVisible => IsNoteNameExercise || IsIntervalExercise;
+
+    /// <summary>W edytorze znaki ustawia się przy nucie, a wszystkie nuty są całe.</summary>
+    public bool AreChromaticSignsVisible => !IsEditor;
+
+    public bool AreRhythmicValuesVisible => !IsKeyExercise && !IsEditor;
 
     /// <summary>Ćwiczenia z pytaniem w <see cref="CurrentQuestion"/>, w których odpowiedzią jest nazwa nuty.</summary>
     public bool IsNoteNameExercise => IsNoteExercise || IsKeyExercise;
@@ -552,7 +567,7 @@ public partial class MainViewModel : ViewModelBase
     private int _keyboardTo;
 
     public string RecognitionButtonText =>
-        IsTonalityMaterials || IsRandomNotes ? "Rozpoznawanie" : IsNoteExercise ? NoteExercise : SelectedExercise;
+        IsNoteNameExercise || IsSymbolExercise || IsIntervalExercise ? SelectedExercise : "Rozpoznawanie";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSymbolMissing))]
@@ -583,9 +598,15 @@ public partial class MainViewModel : ViewModelBase
         {
             CreateNewSymbolQuestion();
         }
-        else if (exercise is NoteExercise or IntervalExercise or KeyExercise or RandomNotesSheet)
+        else if (exercise != TonalityMaterials)
         {
             RestoreRequiredSelections();
+            if (IsEditor)
+            {
+                // Jak w KS2 edytor zaczyna w kluczu wiolinowym
+                RestoreRange(() => SelectedClef = "wiolinowy");
+            }
+
             UpdateNoteRange();
             CreateNewQuestionForExercise();
         }
@@ -622,6 +643,14 @@ public partial class MainViewModel : ViewModelBase
         else if (IsRandomNotes)
         {
             RandomNotes.Reset(_noteRange);
+        }
+        else if (IsRandomIntervals)
+        {
+            RandomIntervals.Reset(_noteRange);
+        }
+        else if (IsEditor)
+        {
+            Editor.Reset(_noteRange, intervals: SelectedExercise == IntervalEditorSheet);
         }
         else
         {
@@ -689,9 +718,63 @@ public partial class MainViewModel : ViewModelBase
         }
         else if (UpdateNoteRange())
         {
+            if (IsEditor)
+            {
+                // Zmiana klucza lub zakresu nie kasuje wpisanych nut
+                Editor.SetRange(_noteRange);
+                return;
+            }
+
             CreateNewQuestionForExercise();
         }
     }
+
+    // Zmienia klucz i zakres bez zaczynania ćwiczenia od nowa
+    private void RestoreRange(Action change)
+    {
+        _isApplyingPreset = true;
+        try
+        {
+            change();
+        }
+        finally
+        {
+            _isApplyingPreset = false;
+        }
+
+        UpdateNoteRange();
+        OnPropertyChanged(nameof(SelectedRangeText));
+        OnPropertyChanged(nameof(BassRangeText));
+    }
+
+    // Każdy ekran edytora ma własny klucz i zakres, więc po przejściu trzeba je pokazać w opcjach
+    private void MoveEditor(bool previous)
+    {
+        Editor.Move(previous);
+        if (Editor.Settings is not { } settings)
+        {
+            return;
+        }
+
+        RestoreRange(() =>
+        {
+            var previousRange = (TrebleFrom, TrebleTo, BassFrom, BassTo);
+            SelectedClef = settings.Bass ? "basowy" : "wiolinowy";
+            TrebleFrom = N(settings.TrebleFrom);
+            TrebleTo = N(settings.TrebleTo);
+            BassFrom = N(settings.BassFrom);
+            BassTo = N(settings.BassTo);
+            if (!SelectedRangePreset.IsCustom && previousRange != (TrebleFrom, TrebleTo, BassFrom, BassTo))
+            {
+                SelectedRangePreset = RangePresets.FirstOrDefault(IsCurrentRange) ?? RangePresets[^1];
+            }
+        });
+    }
+
+    private bool IsCurrentRange(RangePresetOption preset) =>
+        !preset.IsCustom
+        && preset.TrebleFrom == TrebleFrom && preset.TrebleTo == TrebleTo
+        && preset.BassFrom == BassFrom && preset.BassTo == BassTo;
 
     private bool UpdateNoteRange()
     {
@@ -724,7 +807,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(SelectedRangeText));
         OnPropertyChanged(nameof(BassRangeText));
         UpdateRangePresetLabels();
-        if (_isInitialized)
+        if (_isInitialized && !_isApplyingPreset)
         {
             ApplyNoteRange();
         }
@@ -761,7 +844,11 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void HandleSpace()
     {
-        MoveQuestion(previous: false);
+        // W edytorze KS2 spacja nic nie robi
+        if (!IsEditor)
+        {
+            MoveQuestion(previous: false);
+        }
     }
 
     partial void OnSelectedExerciseChanged(string value)
@@ -773,6 +860,10 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsKeyExercise));
         OnPropertyChanged(nameof(IsTonalityMaterials));
         OnPropertyChanged(nameof(IsRandomNotes));
+        OnPropertyChanged(nameof(IsRandomIntervals));
+        OnPropertyChanged(nameof(IsEditor));
+        OnPropertyChanged(nameof(AreChromaticSignsVisible));
+        OnPropertyChanged(nameof(AreRhythmicValuesVisible));
         OnPropertyChanged(nameof(IsSequentialOptionVisible));
         OnPropertyChanged(nameof(AreNoteNamesVisible));
         OnPropertyChanged(nameof(IsTrebleCustomRange));
@@ -841,6 +932,18 @@ public partial class MainViewModel : ViewModelBase
         if (IsRandomNotes)
         {
             RandomNotes.Move(previous);
+            return;
+        }
+
+        if (IsRandomIntervals)
+        {
+            RandomIntervals.Move(previous);
+            return;
+        }
+
+        if (IsEditor)
+        {
+            MoveEditor(previous);
             return;
         }
 

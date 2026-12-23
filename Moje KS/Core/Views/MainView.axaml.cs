@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using KsztalcenieSluchu.ViewModels;
 
 namespace KsztalcenieSluchu.Views;
@@ -142,10 +143,44 @@ public partial class MainView : UserControl
         }
     }
 
+    // KS2 Edytor.NacisniecieKlawisza
+    private static bool HandleEditorKey(NoteEditorViewModel editor, KeyEventArgs e)
+    {
+        // Skróty przeglądarki (np. Ctrl+C) nie wpisują nut, a w rozwiniętej liście strzałki wybierają pozycję
+        var isShift = e.KeyModifiers == KeyModifiers.Shift;
+        if ((e.KeyModifiers != KeyModifiers.None && !isShift)
+            || (e.Source as Visual)?.FindAncestorOfType<ComboBoxItem>(includeSelf: true) is not null
+            || (e.Source as Visual)?.FindAncestorOfType<ComboBox>(includeSelf: true) is { IsDropDownOpen: true })
+        {
+            return false;
+        }
+
+        switch (e.Key)
+        {
+            case Key.C or Key.D or Key.E or Key.F or Key.G or Key.A or Key.H when !isShift:
+                editor.AddNote(char.ToLowerInvariant(e.Key.ToString()[0]));
+                return true;
+            case Key.Up or Key.Down:
+                editor.MoveLastNote(e.Key == Key.Up ? 1 : -1, changeSign: isShift);
+                return true;
+            case Key.Back when !isShift:
+                editor.RemoveLastNote();
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (DataContext is not MainViewModel viewModel)
         {
+            return;
+        }
+
+        if (viewModel.IsEditor && HandleEditorKey(viewModel.Editor, e))
+        {
+            e.Handled = true;
             return;
         }
 

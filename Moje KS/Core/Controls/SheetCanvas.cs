@@ -33,12 +33,12 @@ public sealed class SheetCanvas : Control
     private const double SignatureSize = 1.1 * PointsToPixels;
 
     // Jak w KS2 skala wynika z najdłuższej gamy (ais-moll melodyczna), więc nie zmienia się między tonacjami
-    private static readonly Lazy<(double Width, double Height)> Reference = new(() =>
-    {
-        var tonality = Tonality.All.First(item => item.Name == "ais-moll");
-        var row = new SheetStaffRow(tonality, new[] { true }, tonality.CreateScale(ScaleVariant.Melodic, octave: 3), new List<int>(), new List<(int, int)>());
-        return (LayOut(row).End, GapAboveStaff + StaffHeight + new VerticalExtent(new[] { row }).GapBelow);
-    });
+    private static readonly Lazy<(double Width, double Height)> ScaleReference = new(() =>
+        MeasureReference(tonality => tonality.CreateScale(ScaleVariant.Melodic, octave: 3)));
+
+    // W edytorze KS2 mierzy 13 najniższych nut
+    private static readonly Lazy<(double Width, double Height)> EditorReference = new(() =>
+        MeasureReference(_ => Enumerable.Repeat(new MusicNote(0), 13).ToList()));
 
     public static readonly StyledProperty<IReadOnlyList<SheetRow>?> RowsProperty =
         AvaloniaProperty.Register<SheetCanvas, IReadOnlyList<SheetRow>?>(nameof(Rows));
@@ -54,10 +54,14 @@ public sealed class SheetCanvas : Control
     public static readonly StyledProperty<double> ViewportHeightProperty =
         AvaloniaProperty.Register<SheetCanvas, double>(nameof(ViewportHeight));
 
+    /// <summary>Skala edytora KS2; arkusz jest mniejszy, żeby pod nim zmieściła się klawiatura.</summary>
+    public static readonly StyledProperty<bool> UseEditorScaleProperty =
+        AvaloniaProperty.Register<SheetCanvas, bool>(nameof(UseEditorScale));
+
     static SheetCanvas()
     {
-        AffectsMeasure<SheetCanvas>(RowsProperty, ViewportHeightProperty);
-        AffectsRender<SheetCanvas>(RowsProperty, ShowNamesProperty, ShowNotesProperty, ViewportHeightProperty);
+        AffectsMeasure<SheetCanvas>(RowsProperty, ViewportHeightProperty, UseEditorScaleProperty);
+        AffectsRender<SheetCanvas>(RowsProperty, ShowNamesProperty, ShowNotesProperty, ViewportHeightProperty, UseEditorScaleProperty);
     }
 
     public IReadOnlyList<SheetRow>? Rows
@@ -84,12 +88,18 @@ public sealed class SheetCanvas : Control
         set => SetValue(ViewportHeightProperty, value);
     }
 
-    private sealed record PlacedNote(MusicNote Note, bool Bass, string Sign, double X, double Width);
+    public bool UseEditorScale
+    {
+        get => GetValue(UseEditorScaleProperty);
+        set => SetValue(UseEditorScaleProperty, value);
+    }
+
+    private sealed record PlacedNote(SheetNote Item, bool Bass, string Sign, double X, double Width);
 
     private sealed record StaffLayout(
         IReadOnlyList<(string Code, double Line, double X)> Symbols,
         IReadOnlyList<PlacedNote> Notes,
-        IReadOnlyList<(double X, bool IsFinal)> BarLines,
+        IReadOnlyList<(double X, SheetBarLine Kind)> BarLines,
         double End);
 
     /// <summary>KS2 Arkusz.UstawWysokosciPodpisuIOdlegloscMiedzyWierszami: odstępy i wysokość podpisów wspólne dla całego arkusza.</summary>
@@ -110,10 +120,14 @@ public sealed class SheetCanvas : Control
             SignatureLine = lowest - 1;
             GapBelow = 7 - lowest;
             GapAboveNext = highest - 3;
+            GapAboveFirst = Math.Max(GapAboveStaff, highest - StaffHeight);
         }
 
         public double SignatureLine { get; }
         public double GapBelow { get; }
+
+        /// <summary>Odstęp nad pierwszą linią; większy niż w KS2 tylko wtedy, gdy ucięłoby to zbyt wysokie nuty.</summary>
+        public double GapAboveFirst { get; }
 
         /// <summary>Odstęp nad drugą i kolejnymi liniami podzielonego systemu.</summary>
         public double GapAboveNext { get; }
@@ -121,7 +135,7 @@ public sealed class SheetCanvas : Control
         private static IEnumerable<(MusicNote, bool)> GetNotes(SheetRow row) => row switch
         {
             SheetStaffRow staff => staff.Notes.Select(note => (note, staff.BassClefs[^1])),
-            SheetBarsRow bars => bars.Bars.SelectMany(bar => bar.Notes.Select(note => (note, bar.Bass))),
+            SheetBarsRow bars => bars.Bars.SelectMany(bar => bar.Notes.Select(item => (item.Note, bar.Bass))),
             _ => Array.Empty<(MusicNote, bool)>()
         };
     }
@@ -172,7 +186,7 @@ public sealed class SheetCanvas : Control
                     break;
 
                 case SheetBarsRow bars:
-                    var gapAbove = GapAboveStaff;
+                    var gapAbove = extent.GapAboveFirst;
                     foreach (var line in BreakIntoLines(bars, (width - SideMargin) / spacing - 1))
                     {
                         top += gapAbove;
@@ -192,9 +206,16 @@ public sealed class SheetCanvas : Control
         return top;
     }
 
+    private static (double Width, double Height) MeasureReference(Func<Tonality, IReadOnlyList<MusicNote>> createNotes)
+    {
+        var tonality = Tonality.All.First(item => item.Name == "ais-moll");
+        var row = new SheetStaffRow(tonality, new[] { true }, createNotes(tonality), new List<int>(), new List<(int, int)>());
+        return (LayOut(row).End, GapAboveStaff + StaffHeight + new VerticalExtent(new[] { row }).GapBelow);
+    }
+
     private double GetSpacing(double width)
     {
-        var (referenceWidth, referenceHeight) = Reference.Value;
+        var (referenceWidth, referenceHeight) = (UseEditorScale ? EditorReference : ScaleReference).Value;
         var spacing = (width - 2 * SideMargin) / referenceWidth;
         if (ViewportHeight > 0)
         {
@@ -235,7 +256,7 @@ public sealed class SheetCanvas : Control
 
         foreach (var note in row.Notes)
         {
-            builder.AddNote(note);
+            builder.AddNote(new SheetNote(note));
         }
 
         return builder.Build();
@@ -256,7 +277,7 @@ public sealed class SheetCanvas : Control
                 builder.AddNote(note);
             }
 
-            builder.AddBarLine(bars[index].IsFinal);
+            builder.AddBarLine(bars[index].EndLine);
         }
 
         return builder.Build();
@@ -268,7 +289,7 @@ public sealed class SheetCanvas : Control
         private readonly Tonality _tonality;
         private readonly List<(string, double, double)> _symbols = new();
         private readonly List<PlacedNote> _notes = new();
-        private readonly List<(double, bool)> _barLines = new();
+        private readonly List<(double, SheetBarLine)> _barLines = new();
         private Ks2AccidentalState _accidentals;
         private double _position = GapBeforeFirst;
         private double _pendingGap;
@@ -297,23 +318,29 @@ public sealed class SheetCanvas : Control
             _position += GapAfterKeySigns;
         }
 
-        public void AddNote(MusicNote note)
+        public void AddNote(SheetNote item)
         {
+            var note = item.Note;
             AddPendingGap();
             var sign = _accidentals.Resolve(note.Number, note.Ks2ChromaticSign);
             var line = StaffCanvas.EffectiveLineNumber(note.Number, _bass, out _);
             var width = StaffCanvas.GetSymbolWidth(StaffCanvas.GetNoteSymbol(note.RhythmicValue.Name, line))
                 + (sign == "brak" ? 0 : StaffCanvas.GetSymbolWidth(sign) + GapAfterAccidental);
-            _notes.Add(new PlacedNote(note, _bass, sign, _position, width));
+            _notes.Add(new PlacedNote(item, _bass, sign, _position, width));
             _position += width;
             _pendingGap = GapAfterNote;
         }
 
-        public void AddBarLine(bool isFinal)
+        public void AddBarLine(SheetBarLine kind)
         {
+            if (kind == SheetBarLine.None)
+            {
+                return;
+            }
+
             AddPendingGap();
-            _barLines.Add((_position, isFinal));
-            _position += (isFinal ? 10 : 2) * LineThickness;
+            _barLines.Add((_position, kind));
+            _position += (kind == SheetBarLine.Final ? 10 : 2) * LineThickness;
             _pendingGap = GapAfterBarLine;
             ResetAccidentals();
         }
@@ -361,14 +388,22 @@ public sealed class SheetCanvas : Control
             StaffCanvas.DrawSymbol(context, code, X(x), line, spacing, Y);
         }
 
-        foreach (var (note, bass, sign, x, width) in layout.Notes)
+        foreach (var (item, bass, sign, x, width) in layout.Notes)
         {
-            if (ShowNotes)
+            var note = item.Note;
+            if (ShowNotes && item.IsVisible)
             {
-                StaffCanvas.DrawNote(context, note.Number, sign, note.RhythmicValue.Name, bass, X(x), spacing, Y, linePen);
+                StaffCanvas.DrawNote(
+                    context, note.Number, sign, note.RhythmicValue.Name, bass, X(x), spacing, Y, linePen,
+                    item.IsHighlighted ? Brushes.Red : null);
             }
 
-            if (ShowNames)
+            if (ShowNames && item.Caption is { } caption)
+            {
+                var text = CreateText(caption, SignatureSize * spacing, FontWeight.Bold);
+                context.DrawText(text, new Point(X(x + width / 2) - text.Width / 2, Y(signatureLine)));
+            }
+            else if (ShowNames)
             {
                 StaffCanvas.DrawSignature(
                     context, note, NoteNameMode.Letter, TextElement.GetFontFamily(this), Brushes.Black,
@@ -377,14 +412,14 @@ public sealed class SheetCanvas : Control
         }
 
         // KS2 RysujKreskeTaktowa
-        foreach (var (x, isFinal) in layout.BarLines)
+        foreach (var (x, kind) in layout.BarLines)
         {
             void DrawBar(double offset, double barWidth) => context.FillRectangle(
                 Brushes.Black,
                 new Rect(X(x) + offset * thickness, Y(5) - thickness / 2, barWidth * thickness, StaffHeight * spacing + thickness));
 
             DrawBar(0, 2);
-            if (isFinal)
+            if (kind == SheetBarLine.Final)
             {
                 DrawBar(4, 6);
             }
@@ -405,8 +440,8 @@ public sealed class SheetCanvas : Control
             var start = note.X + note.Width - 1 / 3d;
             var end = layout.Notes[index + 1].X + 1 / 3d;
             var line = Math.Max(
-                StaffCanvas.LineNumber(note.Note.Number, note.Bass),
-                StaffCanvas.LineNumber(layout.Notes[index + 1].Note.Number, note.Bass)) - 1.4;
+                StaffCanvas.LineNumber(note.Item.Note.Number, note.Bass),
+                StaffCanvas.LineNumber(layout.Notes[index + 1].Item.Note.Number, note.Bass)) - 1.4;
             var tip = new Point(X((start + end) / 2), Y(line - 1));
             DrawPolyline(context, thickPen, new Point(X(start), Y(line)), tip, new Point(X(end), Y(line)));
         }

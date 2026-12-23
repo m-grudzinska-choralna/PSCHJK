@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KsztalcenieSluchu.Models;
 
@@ -48,6 +49,25 @@ public sealed record MusicInterval(string Name, string Quality, int Degrees, int
     public string Code => $"{Degrees}_{Semitones}";
 
     public string FullName => $"{Name} {Quality}";
+
+    /// <summary>
+    /// Symbol interwału ze strzałką kierunku od pierwszej nuty do drugiej albo „?”, gdy nie ma takiego interwału
+    /// (KS2 Nuta.InterwalDoNuty i Interwal.nazwa_wyswietlana).
+    /// </summary>
+    public static string DescribeBetween(MusicNote first, MusicNote second)
+    {
+        var steps = second.Number - first.Number;
+        var semitones = second.MidiKey - first.MidiKey;
+        var direction = steps != 0 ? Math.Sign(steps) : Math.Sign(semitones);
+        var interval = All.FirstOrDefault(item =>
+            item.Degrees == Math.Abs(steps) + 1 && item.Semitones == semitones * direction);
+        if (interval is null)
+        {
+            return "?";
+        }
+
+        return interval.Symbol + direction switch { 1 => "↑", -1 => "↓", _ => string.Empty };
+    }
 
     /// <summary>
     /// Nuta leżąca o ten interwał wyżej (KS2 Nuta.PrzesunOInterwal) albo null,

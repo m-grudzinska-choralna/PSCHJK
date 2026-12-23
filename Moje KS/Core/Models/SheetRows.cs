@@ -21,5 +21,16 @@ public sealed record SheetStaffRow(
 public sealed record SheetBarsRow(Tonality Tonality, IReadOnlyList<SheetBar> Bars) : SheetRow;
 
 /// <param name="StartsClef">Przed taktem stoi klucz, nawet jeśli nie zaczyna on linii.</param>
-/// <param name="IsFinal">Takt kończy podwójna kreska.</param>
-public sealed record SheetBar(bool Bass, IReadOnlyList<MusicNote> Notes, bool StartsClef, bool IsFinal);
+public sealed record SheetBar(bool Bass, IReadOnlyList<SheetNote> Notes, bool StartsClef, SheetBarLine EndLine);
+
+public enum SheetBarLine
+{
+    None,
+    Single,
+    Final
+}
+
+/// <param name="Caption">Podpis zamiast nazwy nuty; pusty oznacza brak podpisu.</param>
+/// <param name="IsVisible">Ukryta nuta zostawia puste miejsce, a jej podpis jest nadal widoczny.</param>
+/// <param name="IsHighlighted">Nuta narysowana na czerwono, np. spoza zakresu.</param>
+public sealed record SheetNote(MusicNote Note, string? Caption = null, bool IsVisible = true, bool IsHighlighted = false);

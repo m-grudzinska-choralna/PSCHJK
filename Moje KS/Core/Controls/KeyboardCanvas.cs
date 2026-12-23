@@ -1,13 +1,16 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using KsztalcenieSluchu.Models;
 
 namespace KsztalcenieSluchu.Controls;
 
 /// <summary>
-/// Rysuje klawiaturę obejmującą zakres nut, z kółkiem na klawiszu szukanej nuty
+/// Rysuje klawiaturę obejmującą zakres nut, z kółkiem na klawiszu szukanej nuty albo wszystkich podanych nut
 /// (KS2 WierszKlawiaturowy, RysunekWierszaKlawiaturowego).
 /// </summary>
 public sealed class KeyboardCanvas : Control
@@ -17,6 +20,8 @@ public sealed class KeyboardCanvas : Control
     private const double BlackToWhiteWidth = 6 / 7d;
     private const double BlackToWhiteHeight = 2 / 3d;
     private const double MarkToBlackWidth = 2 / 3d;
+
+    private const double LabelToBlackWidth = 96d / 72d / 3.7;
 
     private const double LineThickness = 3;
 
@@ -35,9 +40,17 @@ public sealed class KeyboardCanvas : Control
     public static readonly StyledProperty<bool> ShowAnswersProperty =
         AvaloniaProperty.Register<KeyboardCanvas, bool>(nameof(ShowAnswers));
 
+    /// <summary>Nuty zaznaczone na klawiaturze edytora. Zastępują <see cref="Note"/>, a klawiatura leży przy dolnej krawędzi.</summary>
+    public static readonly StyledProperty<IReadOnlyList<MusicNote>?> NotesProperty =
+        AvaloniaProperty.Register<KeyboardCanvas, IReadOnlyList<MusicNote>?>(nameof(Notes));
+
+    public static readonly StyledProperty<KeyLabels> LabelsProperty =
+        AvaloniaProperty.Register<KeyboardCanvas, KeyLabels>(nameof(Labels));
+
     static KeyboardCanvas()
     {
-        AffectsRender<KeyboardCanvas>(FromNumberProperty, ToNumberProperty, NoteProperty, ShowAnswersProperty);
+        AffectsRender<KeyboardCanvas>(
+            FromNumberProperty, ToNumberProperty, NoteProperty, ShowAnswersProperty, NotesProperty, LabelsProperty);
     }
 
     public KeyboardCanvas()
@@ -72,13 +85,28 @@ public sealed class KeyboardCanvas : Control
         set => SetValue(ShowAnswersProperty, value);
     }
 
+    public IReadOnlyList<MusicNote>? Notes
+    {
+        get => GetValue(NotesProperty);
+        set => SetValue(NotesProperty, value);
+    }
+
+    public KeyLabels Labels
+    {
+        get => GetValue(LabelsProperty);
+        set => SetValue(LabelsProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         base.Render(context);
 
         var count = ToNumber - FromNumber + 1;
-        var availableHeight = Bounds.Height - HeaderHeight - LineThickness;
-        if (Note is not { } note || count < 2 || availableHeight <= 0)
+        var isEditor = Notes is not null;
+        var headerHeight = isEditor ? LineThickness / 2 : HeaderHeight;
+        var availableHeight = Bounds.Height - headerHeight - LineThickness / (isEditor ? 2 : 1);
+        var notes = Notes ?? (Note is { } single ? new[] { single } : null);
+        if (notes is null || count < 2 || availableHeight <= 0)
         {
             return;
         }
@@ -88,18 +116,16 @@ public sealed class KeyboardCanvas : Control
         var blackWidth = whiteWidth * BlackToWhiteWidth;
         var blackHeight = whiteHeight * BlackToWhiteHeight;
         var left = (Bounds.Width - whiteWidth * count) / 2;
-        var top = HeaderHeight + (availableHeight - whiteHeight) / 2;
+        var top = headerHeight + (availableHeight - whiteHeight) / (isEditor ? 1 : 2);
         var pen = new Pen(Brushes.Black, LineThickness);
-        Point? mark = null;
+        var markedKeys = notes.Select(note => note.MidiKey).ToHashSet();
+        var labels = KeyLabel.Create(FromNumber, ToNumber, Labels).ToLookup(label => label.Note.MidiKey);
 
         for (var index = 0; index < count; index++)
         {
             var x = left + index * whiteWidth;
             context.DrawRectangle(Brushes.White, pen, new Rect(x, top, whiteWidth, whiteHeight));
-            if (new MusicNote(FromNumber + index).MidiKey == note.MidiKey)
-            {
-                mark = new Point(x + whiteWidth / 2, top + whiteHeight);
-            }
+            DrawKeyContent(new MusicNote(FromNumber + index).MidiKey, x + whiteWidth / 2, top + whiteHeight, Brushes.Black);
         }
 
         // Czarny klawisz leży na granicy białych; na brzegach klawiatury widać jego połowę
@@ -118,23 +144,33 @@ public sealed class KeyboardCanvas : Control
             var start = index == 0 ? center : center - blackWidth / 2;
             var end = index == count ? center : center + blackWidth / 2;
             context.FillRectangle(Brushes.Black, new Rect(start, top, end - start, blackHeight));
-            if (index > 0 && new MusicNote(number - 1).MidiKey + 1 == note.MidiKey)
-            {
-                mark = new Point(center, top + blackHeight);
-            }
-        }
-
-        if (mark is { } position)
-        {
-            var radius = blackWidth * MarkToBlackWidth / 2;
-            context.DrawEllipse(Brushes.Red, null, new Point(position.X, position.Y - 1.2 * radius), radius, radius);
+            var key = index > 0 ? new MusicNote(number - 1).MidiKey + 1 : new MusicNote(number).MidiKey - 1;
+            DrawKeyContent(key, center, top + blackHeight, Brushes.White);
         }
 
         // Znak mówi, której z nut o wspólnym klawiszu dotyczy pytanie (np. cis czy des)
-        if (!ShowAnswers && note.Ks2ChromaticSign != "brak")
+        if (!isEditor && !ShowAnswers && notes[0].Ks2ChromaticSign != "brak")
         {
             StaffCanvas.DrawTintedSymbol(
-                context, note.Ks2ChromaticSign, Brushes.Blue, new Point(Bounds.Width * 7 / 8, 0), HeaderHeight - 16);
+                context, notes[0].Ks2ChromaticSign, Brushes.Blue, new Point(Bounds.Width * 7 / 8, 0), HeaderHeight - 16);
+        }
+
+        void DrawKeyContent(int key, double centerX, double bottom, IBrush labelBrush)
+        {
+            if (markedKeys.Contains(key))
+            {
+                var radius = blackWidth * MarkToBlackWidth / 2;
+                context.DrawEllipse(Brushes.Red, null, new Point(centerX, bottom - 1.2 * radius), radius, radius);
+            }
+
+            // Podpisy stoją nad miejscem na kółko
+            foreach (var label in labels[key])
+            {
+                var fontSize = blackWidth * LabelToBlackWidth;
+                var y = bottom - 0.85 * blackWidth - fontSize * (1.2 + 1.15 * label.Level);
+                StaffCanvas.DrawSignature(
+                    context, label.Note, NoteNameMode.Letter, TextElement.GetFontFamily(this), labelBrush, centerX, y, fontSize, fontSize / 2);
+            }
         }
     }
 }

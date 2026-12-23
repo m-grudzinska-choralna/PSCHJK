@@ -294,7 +294,7 @@ public sealed class StaffCanvas : Control
     internal static string GetNoteSymbol(string rhythm, double line) =>
         rhythm == "cala_nuta" ? rhythm : rhythm + (line < 3 ? "_w_gore" : "_w_dol");
 
-    // KS2 RysunekWierszaNutowego.RysujNute; zwraca szerokość nuty ze znakiem chromatycznym
+    // KS2 RysunekWierszaNutowego.RysujNute; zwraca szerokość nuty ze znakiem chromatycznym. Kolor nie dotyczy linii dodanych.
     internal static double DrawNote(
         DrawingContext context,
         int noteNumber,
@@ -304,7 +304,8 @@ public sealed class StaffCanvas : Control
         double position,
         double spacing,
         Func<double, double> lineY,
-        IPen linePen)
+        IPen linePen,
+        IBrush? brush = null)
     {
         var numberLine = EffectiveLineNumber(noteNumber, isBassClef, out var transfer);
 
@@ -312,13 +313,13 @@ public sealed class StaffCanvas : Control
         var gapAfterSign = 0d;
         if (effectiveSign != "brak")
         {
-            DrawSymbol(context, ImageInfos[effectiveSign], position, lineY(numberLine + ImageInfos[effectiveSign].Offset), spacing, out signWidth);
+            DrawSymbol(context, ImageInfos[effectiveSign], position, lineY(numberLine + ImageInfos[effectiveSign].Offset), spacing, out signWidth, brush);
             gapAfterSign = SignatureGapAfterAccidental * spacing;
         }
 
         var noteInfo = ImageInfos[GetNoteSymbol(rhythm, numberLine)];
         var noteX = position + signWidth + gapAfterSign;
-        DrawSymbol(context, noteInfo, noteX, lineY(numberLine + noteInfo.Offset), spacing, out var noteWidth);
+        DrawSymbol(context, noteInfo, noteX, lineY(numberLine + noteInfo.Offset), spacing, out var noteWidth, brush);
         var totalWidth = signWidth + gapAfterSign + noteWidth;
 
         if (numberLine > 5 || numberLine <= 0)
@@ -371,12 +372,20 @@ public sealed class StaffCanvas : Control
     }
 
     // KS2 Rysowanie.RysujSymbol
-    private static void DrawSymbol(DrawingContext context, ImageInfo info, double x, double y, double spacing, out double width)
+    private static void DrawSymbol(DrawingContext context, ImageInfo info, double x, double y, double spacing, out double width, IBrush? brush = null)
     {
         var image = GetImage(info.File);
         var height = spacing * info.Factor;
         width = image.Size.Width * height / image.Size.Height;
-        context.DrawImage(image, new Rect(image.Size), new Rect(x, y, width, height));
+        var target = new Rect(x, y, width, height);
+        if (brush is null)
+        {
+            context.DrawImage(image, new Rect(image.Size), target);
+        }
+        else
+        {
+            DrawTinted(context, image, brush, target);
+        }
     }
 
     /// <summary>Rysuje symbol o kodzie KS2 na wysokości podanej linii.</summary>
@@ -450,7 +459,11 @@ public sealed class StaffCanvas : Control
     internal static void DrawTintedSymbol(DrawingContext context, string code, IBrush brush, Point topLeft, double height)
     {
         var (image, _) = GetSymbolImage(code);
-        var target = new Rect(topLeft, new Size(image.Size.Width * height / image.Size.Height, height));
+        DrawTinted(context, image, brush, new Rect(topLeft, new Size(image.Size.Width * height / image.Size.Height, height)));
+    }
+
+    private static void DrawTinted(DrawingContext context, Bitmap image, IBrush brush, Rect target)
+    {
         using (context.PushOpacityMask(new ImageBrush(image) { Stretch = Stretch.Fill }, target))
         {
             context.FillRectangle(brush, target);

@@ -120,7 +120,7 @@
                     <TextBlock Text="Materiały" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
-            <Button Command="{Binding SelectExerciseCommand}" CommandParameter="Losowe nuty" IsVisible="{Binding !IsStudentMode}"
+            <Button IsVisible="{Binding !IsStudentMode}"
                     FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
                     Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11">
                 <StackPanel Orientation="Horizontal" Spacing="10">
@@ -135,16 +135,34 @@
                         </Canvas>
                     </Grid>
                     <TextBlock Text="Losowe" VerticalAlignment="Center" />
+                    <Path Data="M 0,0 L 6,6 L 12,0" Stroke="#183B6A" StrokeThickness="2.4" StrokeLineCap="Round" VerticalAlignment="Center" />
                 </StackPanel>
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuItem Header="Nuty" FontSize="16"
+                                  Command="{Binding SelectExerciseCommand}" CommandParameter="Losowe nuty" />
+                        <MenuItem Header="Interwały" FontSize="16"
+                                  Command="{Binding SelectExerciseCommand}" CommandParameter="Losowe interwały" />
+                    </MenuFlyout>
+                </Button.Flyout>
             </Button>
-            <Button Command="{Binding SelectExerciseCommand}" CommandParameter="Edytor nut" IsVisible="{Binding !IsStudentMode}"
+            <Button IsVisible="{Binding !IsStudentMode}"
                     FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
                     Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <Path Width="26" Height="26" Fill="#183B6A"
                           Data="M 3,18 L 17,4 L 22,9 L 8,23 L 2,24 Z M 15,6 L 20,11" />
                     <TextBlock Text="Edytor" VerticalAlignment="Center" />
+                    <Path Data="M 0,0 L 6,6 L 12,0" Stroke="#183B6A" StrokeThickness="2.4" StrokeLineCap="Round" VerticalAlignment="Center" />
                 </StackPanel>
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuItem Header="Edytor nut" FontSize="16"
+                                  Command="{Binding SelectExerciseCommand}" CommandParameter="Edytor nut" />
+                        <MenuItem Header="Edytor interwałów" FontSize="16"
+                                  Command="{Binding SelectExerciseCommand}" CommandParameter="Edytor interwałów" />
+                    </MenuFlyout>
+                </Button.Flyout>
             </Button>
             <ToggleButton IsChecked="{Binding IsSoundEnabled, Mode=TwoWay}" Content="{Binding SoundButtonText}"
                     FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
@@ -266,6 +284,99 @@
                             <CheckBox Content="Pokaż podpis" IsChecked="{Binding RandomNotes.ShowNames}" FontSize="16" Margin="4,0" />
                         </StackPanel>
 
+                        <StackPanel IsVisible="{Binding IsRandomIntervals}" Spacing="6">
+                            <TextBlock Text="Liczba interwałów" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ItemsControl ItemsSource="{Binding RandomIntervals.Intervals}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.Styles>
+                                    <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:IntervalCountOption">
+                                        <Setter Property="Grid.Row" Value="{Binding Row}" />
+                                        <Setter Property="Grid.Column" Value="{Binding Column}" />
+                                    </Style>
+                                    <Style Selector="Border.count">
+                                        <Setter Property="Background" Value="#E5EFFD" />
+                                        <Setter Property="TextElement.Foreground" Value="#183B6A" />
+                                    </Style>
+                                    <Style Selector="Border.count.selected">
+                                        <Setter Property="Background" Value="#1257A8" />
+                                        <Setter Property="TextElement.Foreground" Value="White" />
+                                    </Style>
+                                    <Style Selector="Border.count.unavailable">
+                                        <Setter Property="Background" Value="#C62828" />
+                                    </Style>
+                                    <Style Selector="RepeatButton">
+                                        <Setter Property="Width" Value="18" />
+                                        <Setter Property="Height" Value="22" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Focusable" Value="False" />
+                                        <Setter Property="Background" Value="#F8FBFF" />
+                                        <Setter Property="Foreground" Value="#183B6A" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Center" />
+                                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                                    </Style>
+                                    <Style Selector="RepeatButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                                        <Setter Property="Background" Value="Transparent" />
+                                    </Style>
+                                </ItemsControl.Styles>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:IntervalCountOption">
+                                        <Border Classes="count" Classes.selected="{Binding IsSelected}" Classes.unavailable="{Binding IsUnavailable}"
+                                                ToolTip.Tip="{Binding Interval.FullName}" Margin="1" Padding="1,3" CornerRadius="8">
+                                            <StackPanel Spacing="1">
+                                                <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
+                                                    <TextBlock Text="{Binding Interval.Symbol}" FontSize="13" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Available, StringFormat='({0})'}" FontSize="9" Opacity="0.8" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <RepeatButton Content="−" Command="{Binding DecreaseCommand}" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="13" FontWeight="Bold"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <RepeatButton Grid.Column="2" Content="+" Command="{Binding IncreaseCommand}" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding RandomIntervals.Tonalities}"
+                                      SelectedItem="{Binding RandomIntervals.SelectedTonality}" />
+                            <CheckBox Content="Pokaż I nutę" IsChecked="{Binding RandomIntervals.ShowFirstNotes}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Pokaż II nutę" IsChecked="{Binding RandomIntervals.ShowSecondNotes}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Pokaż podpis" IsChecked="{Binding RandomIntervals.ShowCaptions}" FontSize="16" Margin="4,0" />
+                            <CheckBox IsChecked="{Binding RandomIntervals.SkipIdenticalSigns}" FontSize="16" Margin="4,0">
+                                <TextBlock Text="Pomijaj identyczne znaki chromatyczne" TextWrapping="Wrap" />
+                            </CheckBox>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsEditor}" Spacing="6">
+                            <Grid ColumnDefinitions="*,8,*">
+                                <Button Content="Wstecz" Command="{Binding GoPreviousCommand}" Focusable="False" FontSize="16"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                                <Button Grid.Column="2" Content="Dalej" Command="{Binding GoNextCommand}" Focusable="False" FontSize="16"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            </Grid>
+                            <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Editor.Tonalities}"
+                                      SelectedItem="{Binding Editor.SelectedTonality}" />
+                            <TextBlock Text="Metrum" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding Editor.IsNoteMode}" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Editor.BarLengths}"
+                                      SelectedItem="{Binding Editor.SelectedBarLength}" IsVisible="{Binding Editor.IsNoteMode}" />
+                            <CheckBox Content="Pokaż nutę" IsChecked="{Binding Editor.ShowNotes}" IsVisible="{Binding Editor.IsNoteMode}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Pokaż I nutę" IsChecked="{Binding Editor.ShowFirstNotes}" IsVisible="{Binding Editor.IsIntervalMode}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Pokaż II nutę" IsChecked="{Binding Editor.ShowSecondNotes}" IsVisible="{Binding Editor.IsIntervalMode}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Pokaż podpis" IsChecked="{Binding Editor.ShowCaptions}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Pokaż pięciolinię" IsChecked="{Binding Editor.ShowStaff}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Pokaż klawiaturę" IsChecked="{Binding Editor.ShowKeyboard}" FontSize="16" Margin="4,0" />
+                            <TextBlock Text="Podpisy klawiszy" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Editor.KeyLabelOptions}"
+                                      SelectedItem="{Binding Editor.SelectedKeyLabels}" />
+                        </StackPanel>
+
                         <CheckBox Content="Pokaż kolejno" IsVisible="{Binding IsSequentialOptionVisible}" IsChecked="{Binding ShowSequential}" FontSize="16" Margin="4,0" />
 
                         <CheckBox Content="Pokazuj odpowiedzi" IsVisible="{Binding IsSymbolExercise}" IsChecked="{Binding ShowAnswers}" FontSize="16" Margin="4,0" />
@@ -282,8 +393,8 @@
                                          IsChecked="{Binding IsSolmizationNamesSelected, Mode=TwoWay}" FontSize="16" />
                         </StackPanel>
 
-                        <TextBlock Text="Znaki chromatyczne" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
-                        <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="Znaki chromatyczne" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding AreChromaticSignsVisible}" />
+                        <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding AreChromaticSignsVisible}">
                             <ToggleButton Width="30" Height="30" Padding="0" IsVisible="{Binding !IsSymbolExercise}" IsChecked="{Binding IsNoAccidentalSelected, Mode=TwoWay}"></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsFlatSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/bemol.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsSharpSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/krzyzyk.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
@@ -291,8 +402,8 @@
                             <ToggleButton Width="30" Height="30" Padding="0" IsVisible="{Binding AreDoubleAccidentalsVisible}" IsChecked="{Binding IsDoubleSharpSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/podwojny_krzyzyk.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                         </StackPanel>
 
-                        <TextBlock Text="Wartości rytmiczne" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding !IsKeyExercise}" />
-                        <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding !IsKeyExercise}">
+                        <TextBlock Text="Wartości rytmiczne" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding AreRhythmicValuesVisible}" />
+                        <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding AreRhythmicValuesVisible}">
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsWholeNoteSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/cala_nuta.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsHalfNoteSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/polnuta_w_gore.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsQuarterNoteSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/cwiercnuta_w_gore.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
@@ -377,6 +488,22 @@
                     <controls:SheetCanvas Rows="{Binding RandomNotes.Rows}" ShowNames="{Binding RandomNotes.ShowNames}"
                                           ShowNotes="{Binding RandomNotes.ShowNotes}"
                                           ViewportHeight="{Binding #RandomNotesScroll.Bounds.Height}" />
+                </ScrollViewer>
+                <ScrollViewer x:Name="RandomIntervalsScroll" IsVisible="{Binding IsRandomIntervals}"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <controls:SheetCanvas Rows="{Binding RandomIntervals.Rows}" ShowNames="{Binding RandomIntervals.ShowCaptions}"
+                                          ViewportHeight="{Binding #RandomIntervalsScroll.Bounds.Height}" />
+                </ScrollViewer>
+                <ScrollViewer x:Name="EditorScroll" IsVisible="{Binding IsEditor}"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid RowDefinitions="Auto,*" MinHeight="{Binding #EditorScroll.Bounds.Height}">
+                        <controls:SheetCanvas Rows="{Binding Editor.Rows}" ShowNames="{Binding Editor.ShowCaptions}"
+                                              UseEditorScale="True" IsVisible="{Binding Editor.ShowStaff}"
+                                              ViewportHeight="{Binding #EditorScroll.Bounds.Height}" />
+                        <controls:KeyboardCanvas Grid.Row="1" MinHeight="180" IsVisible="{Binding Editor.ShowKeyboard}"
+                                                 FromNumber="{Binding Editor.KeyboardFrom}" ToNumber="{Binding Editor.KeyboardTo}"
+                                                 Notes="{Binding Editor.KeyboardNotes}" Labels="{Binding Editor.SelectedKeyLabels.Value}" />
+                    </Grid>
                 </ScrollViewer>
                 <Grid IsVisible="{Binding IsIntervalExercise}">
                     <TextBlock Text="Wybierz interwały w panelu „Opcje”." IsVisible="{Binding IsIntervalMissing}"
