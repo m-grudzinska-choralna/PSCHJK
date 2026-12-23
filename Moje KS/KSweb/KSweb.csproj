@@ -2,6 +2,7 @@
   <PropertyGroup>
 	<TargetFramework>net8.0-browser</TargetFramework>
 	<Nullable>enable</Nullable>
+	<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	<AssemblyName>KSweb</AssemblyName>
 	<RootNamespace>KSweb</RootNamespace>
 	<WasmMainJSPath>wwwroot\main.js</WasmMainJSPath>

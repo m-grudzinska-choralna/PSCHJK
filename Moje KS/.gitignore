@@ -3,6 +3,7 @@ bin/
 obj/
 publish/
 KSweb/publish/
+publish-debug/
 
 ## Visual Studio
 .vs/

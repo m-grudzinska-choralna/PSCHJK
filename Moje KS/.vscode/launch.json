@@ -5,11 +5,12 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "KSweb w przeglądarce (F5)",
             "type": "editor-browser",
             "request": "launch",
-            "name": "Launch Integrated Browser against localhost",
+            "preLaunchTask": "serve KSweb",
             "url": "http://localhost:8080",
-            "webRoot": "${workspaceFolder}"
+            "webRoot": "${workspaceFolder}/KSweb/publish-debug/wwwroot"
         }
     ]
 }

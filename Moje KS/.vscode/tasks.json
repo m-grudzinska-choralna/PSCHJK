@@ -1,4 +1,49 @@
 {
     "version": "2.0.0",
-    "tasks": []
+    "tasks": [
+        {
+            "label": "publish KSweb",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "publish",
+                "${workspaceFolder}/KSweb/KSweb.csproj",
+                "-c",
+                "Debug",
+                "-o",
+                "${workspaceFolder}/KSweb/publish-debug",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "serve KSweb",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/.vscode/serve-ksweb.ps1",
+                "-Root",
+                "${workspaceFolder}/KSweb/publish-debug/wwwroot",
+                "-Port",
+                "8080"
+            ],
+            "isBackground": true,
+            "dependsOn": "publish KSweb",
+            "problemMatcher": {
+                "owner": "ksweb-server",
+                "pattern": {
+                    "regexp": "^__NEVER_MATCHES__$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^KSWEB_START",
+                    "endsPattern": "^KSWEB_READY"
+                }
+            }
+        }
+    ]
 }

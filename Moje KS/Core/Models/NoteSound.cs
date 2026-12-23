@@ -65,8 +65,20 @@ public static class NoteSound
     private static GCHandle _pinnedBuffer;
     private static bool _hasPinnedBuffer;
 
+    /// <summary>
+    /// Odtwarzanie w przeglądarce (wersja KSweb). Ustawiane przez projekt przeglądarkowy,
+    /// bo wywołanie JavaScript jest dostępne tylko w jego kompilacji.
+    /// </summary>
+    public static Action<byte[]>? BrowserPlayer { get; set; }
+
     public static void Play(MusicNote note)
     {
+        if (OperatingSystem.IsBrowser())
+        {
+            BrowserPlayer?.Invoke(BuildWav(FrequencyOf(note), ShapeOf(Timbre)));
+            return;
+        }
+
         if (!OperatingSystem.IsWindows())
         {
             return;
