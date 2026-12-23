@@ -51,27 +51,27 @@
                 </Canvas>
                 <Grid Grid.ColumnSpan="2" Height="112" VerticalAlignment="Center" IsHitTestVisible="False" ClipToBounds="True"
                       ColumnDefinitions="444*,Auto,196*,Auto,140*,Auto,122*,Auto,166*,Auto">
-                    <Path Grid.Column="1" Margin="0,12,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#0A3F86" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                    <Path Grid.Column="1" Margin="0,12,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#0A3F86" Data="F1 M0,34 A6.5,4.5 0 1 0 13,34 A6.5,4.5 0 1 0 0,34 Z M10.5,34 L13,34 L13,3 L10.5,3 Z M13,3 C16,11 24,12 21,23 C20,16 17,14 13,12 Z" RenderTransformOrigin="0.5,0.5">
                         <Path.RenderTransform>
                             <RotateTransform Angle="-11" />
                         </Path.RenderTransform>
                     </Path>
-                    <Path Grid.Column="3" Margin="0,28,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#0E4B95" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                    <Path Grid.Column="3" Margin="0,28,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#0E4B95" Data="F1 M0,34 A6.5,4.5 0 1 0 13,34 A6.5,4.5 0 1 0 0,34 Z M10.5,34 L13,34 L13,3 L10.5,3 Z M13,3 C16,11 24,12 21,23 C20,16 17,14 13,12 Z" RenderTransformOrigin="0.5,0.5">
                         <Path.RenderTransform>
                             <RotateTransform Angle="-8" />
                         </Path.RenderTransform>
                     </Path>
-                    <Path Grid.Column="5" Margin="0,22,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#0C4590" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                    <Path Grid.Column="5" Margin="0,22,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#0C4590" Data="F1 M0,34 A6.5,4.5 0 1 0 13,34 A6.5,4.5 0 1 0 0,34 Z M10.5,34 L13,34 L13,3 L10.5,3 Z M13,3 C16,11 24,12 21,23 C20,16 17,14 13,12 Z" RenderTransformOrigin="0.5,0.5">
                         <Path.RenderTransform>
                             <RotateTransform Angle="-4" />
                         </Path.RenderTransform>
                     </Path>
-                    <Path Grid.Column="7" Margin="0,8,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#1458A5" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                    <Path Grid.Column="7" Margin="0,8,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#1458A5" Data="F1 M0,34 A6.5,4.5 0 1 0 13,34 A6.5,4.5 0 1 0 0,34 Z M10.5,34 L13,34 L13,3 L10.5,3 Z M13,3 C16,11 24,12 21,23 C20,16 17,14 13,12 Z" RenderTransformOrigin="0.5,0.5">
                         <Path.RenderTransform>
                             <RotateTransform Angle="7" />
                         </Path.RenderTransform>
                     </Path>
-                    <Path Grid.Column="9" Margin="0,20,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#165FAF" Data="M4,34 A7,5 -20 1 0 4.1,34 Z M10.5,32 L10.5,4 L12.5,4 L12.5,32 Z M12.5,4 C17,12 25,13 22,24 C21,16 17,15 12.5,13 Z" RenderTransformOrigin="0.5,0.5">
+                    <Path Grid.Column="9" Margin="0,20,0,0" VerticalAlignment="Top" Width="26" Height="40" Stretch="Uniform" Fill="#165FAF" Data="F1 M0,34 A6.5,4.5 0 1 0 13,34 A6.5,4.5 0 1 0 0,34 Z M10.5,34 L13,34 L13,3 L10.5,3 Z M13,3 C16,11 24,12 21,23 C20,16 17,14 13,12 Z" RenderTransformOrigin="0.5,0.5">
                         <Path.RenderTransform>
                             <RotateTransform Angle="9" />
                         </Path.RenderTransform>

@@ -1,10 +1,10 @@
-<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+﻿<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
   <PropertyGroup>
 	<TargetFramework>net8.0-browser</TargetFramework>
 	<Nullable>enable</Nullable>
 	<AssemblyName>KSweb</AssemblyName>
 	<RootNamespace>KSweb</RootNamespace>
-	<WasmMainJSPath>AppBundle\main.js</WasmMainJSPath>
+	<WasmMainJSPath>wwwroot\main.js</WasmMainJSPath>
 	<OutputType>Exe</OutputType>
 	<WasmBuildNative>true</WasmBuildNative>
   </PropertyGroup>
@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-	<WasmExtraFilesToDeploy Include="AppBundle\**" />
+	<WasmExtraFilesToDeploy Include="wwwroot\**" />
   </ItemGroup>
 
   <Target Name="CopyAppBundleToPublish" AfterTargets="Publish">
@@ -37,3 +37,4 @@
 	<ProjectReference Include="..\Core\Core.csproj" />
   </ItemGroup>
 </Project>
+
