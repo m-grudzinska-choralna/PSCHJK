@@ -134,6 +134,10 @@
                     <TextBlock Text="Edytor" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
+            <ToggleButton IsChecked="{Binding IsSoundEnabled, Mode=TwoWay}" Content="{Binding SoundButtonText}"
+                    FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
+                    Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11"
+                    ToolTip.Tip="Włącza lub wyłącza odtwarzanie nut" />
         </StackPanel>
 
         <Grid Grid.Row="3" ColumnDefinitions="286,*" Margin="4,4,0,0">

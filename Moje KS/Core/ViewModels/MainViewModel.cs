@@ -396,8 +396,20 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private NoteQuestion _currentQuestion;
 
+    [ObservableProperty]
+    private bool _isSoundEnabled = true;
+
+    public string SoundButtonText => IsSoundEnabled ? "Dźwięk: wł." : "Dźwięk: wył.";
+
+    partial void OnIsSoundEnabledChanged(bool value) => OnPropertyChanged(nameof(SoundButtonText));
+
     partial void OnCurrentQuestionChanged(NoteQuestion value)
     {
+        if (IsSoundEnabled)
+        {
+            NoteSound.Play(value.NoteData);
+        }
+
         OnPropertyChanged(nameof(SymbolicNote));
         OnPropertyChanged(nameof(HasFirstLowLine));
         OnPropertyChanged(nameof(HasSecondLowLine));
