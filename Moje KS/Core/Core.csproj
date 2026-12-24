@@ -16,4 +16,33 @@
 	<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 	<PackageReference Include="MeltySynth" Version="2.4.1" />
   </ItemGroup>
+
+  <!-- Wersja na pasku: numer z tagu Moje-KS-X.Y i liczba commitów od niego, obok skrót i nazwa ostatniego commita.
+       Bez gita budowanie działa dalej, a pasek pokazuje wtedy "Wersja nieznana". -->
+  <Target Name="ReadGitVersion" BeforeTargets="GetAssemblyAttributes">
+	<Exec Command="git describe --tags --long --match &quot;Moje-KS-*&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true"
+	      StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+	  <Output TaskParameter="ConsoleOutput" PropertyName="GitDescribe" />
+	</Exec>
+	<Exec Command="git -c i18n.logOutputEncoding=UTF-8 log -1 --oneline --no-decorate --no-show-signature" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" StdOutEncoding="utf-8"
+	      StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+	  <Output TaskParameter="ExitCode" PropertyName="GitLogExitCode" />
+	  <Output TaskParameter="ConsoleOutput" PropertyName="GitCommit" />
+	</Exec>
+	<PropertyGroup>
+	  <GitVersionPattern>^Moje-KS-(.+)-(\d+)-g[0-9a-f]+$</GitVersionPattern>
+	  <GitVersion Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(GitDescribe)', '$(GitVersionPattern)'))">$([System.Text.RegularExpressions.Regex]::Replace('$(GitDescribe)', '$(GitVersionPattern)', '$1.$2'))</GitVersion>
+	  <GitCommit Condition="'$(GitLogExitCode)' != '0'"></GitCommit>
+	</PropertyGroup>
+	<ItemGroup>
+	  <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+		<_Parameter1>GitVersion</_Parameter1>
+		<_Parameter2>$(GitVersion)</_Parameter2>
+	  </AssemblyAttribute>
+	  <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+		<_Parameter1>GitCommit</_Parameter1>
+		<_Parameter2>$(GitCommit)</_Parameter2>
+	  </AssemblyAttribute>
+	</ItemGroup>
+  </Target>
 </Project>
