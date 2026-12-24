@@ -8,14 +8,6 @@ using KsztalcenieSluchu.Models;
 
 namespace KsztalcenieSluchu.ViewModels;
 
-public enum ReviewKind
-{
-    Notes,
-    Keys,
-    Intervals,
-    Symbols
-}
-
 /// <summary>Kafelek z odpowiedzią.</summary>
 public partial class ReviewChoice : ObservableObject
 {
@@ -69,6 +61,7 @@ public partial class ReviewViewModel : ViewModelBase
 
     private readonly Random _random = new();
     private readonly ReviewProgress _progress;
+    private readonly StudyResults _results;
     private readonly Queue<Sticker> _rewards = new();
     private ReviewSession? _session;
     private ReviewKind _kind;
@@ -77,8 +70,10 @@ public partial class ReviewViewModel : ViewModelBase
     // Po „Ćwicz dalej” pytania nie kończą się razem z planem na dziś
     private bool _isPracticing;
 
-    public ReviewViewModel()
+    /// <param name="results">Wyniki do ekranu „Co już umiem”.</param>
+    public ReviewViewModel(StudyResults? results = null)
     {
+        _results = results ?? new StudyResults();
         _progress = ReviewProgress.Load();
         _stars = _progress.Stars;
         _album = CreateAlbum();
@@ -301,6 +296,8 @@ public partial class ReviewViewModel : ViewModelBase
         }
 
         var isMastered = _session.Answer(choice.IsCorrect);
+        var correctName = GetName(Choices.First(item => item.IsCorrect).Answer);
+        _results.Add(StudyExercise.Get(_kind), StudyAnswer.Create(correctName, choice.IsCorrect ? null : GetName(choice.Answer)));
         if (choice.IsCorrect)
         {
             Mood = MascotMood.Happy;
@@ -311,12 +308,8 @@ public partial class ReviewViewModel : ViewModelBase
         }
         else
         {
-            var answer = Choices.First(item => item.IsCorrect).Answer;
-            var name = answer.Subtitle.Length == 0
-                ? answer.Title
-                : NameMode == NoteNameMode.Solmization ? $"{answer.Title} {answer.Subtitle}" : answer.Subtitle;
             Mood = MascotMood.Comforting;
-            Message = $"{Comforts[_random.Next(Comforts.Length)]} To jest {name}.";
+            Message = $"{Comforts[_random.Next(Comforts.Length)]} To jest {correctName}.";
         }
 
         Save();
@@ -327,6 +320,12 @@ public partial class ReviewViewModel : ViewModelBase
                 () => NoteSound.PlayFeedback(choice.IsCorrect), Avalonia.Threading.DispatcherPriority.Background);
         }
     }
+
+    // Pełna nazwa, jeśli jest na kafelku, a w solmizacji nazwa razem ze znakiem. Podkreśleń w zwykłym tekście nie ma
+    private string GetName(ReviewAnswer answer) => answer.Subtitle.Length == 0
+            ? answer.Title + answer.LowLines switch { 1 => " kontra", 2 => " subkontra", _ => string.Empty }
+        : NameMode == NoteNameMode.Solmization ? $"{answer.Title} {answer.Subtitle}"
+        : answer.Subtitle;
 
     private void Finish()
     {
@@ -342,6 +341,20 @@ public partial class ReviewViewModel : ViewModelBase
             AddSticker();
             Save();
         }
+    }
+
+    /// <summary>Postępy do zapisania w pliku.</summary>
+    internal ReviewProgress Progress => _progress;
+
+    public int CountMastered(ReviewKind kind) => _progress.CountMastered(kind);
+
+    /// <summary>Zamienia gwiazdki, naklejki i powtórki na podane, np. z pliku.</summary>
+    public void Replace(ReviewProgress progress)
+    {
+        _progress.Replace(progress);
+        Stars = _progress.Stars;
+        Album = CreateAlbum();
+        Save();
     }
 
     /// <summary>Gwiazdki z innego ćwiczenia (dyktanda); zdobyta przy tym naklejka od razu trafia do albumu.</summary>

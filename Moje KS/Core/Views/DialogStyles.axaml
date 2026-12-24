@@ -1,0 +1,37 @@
+<!-- Wspólny wygląd ekranów na wierzchu programu (DialogView) -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="Button.action">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="Background" Value="#E5EFFD" />
+        <Setter Property="Foreground" Value="#1257A8" />
+    </Style>
+    <Style Selector="Button.action:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#CFE2FF" />
+        <Setter Property="Foreground" Value="#1257A8" />
+    </Style>
+    <Style Selector="Button.action.small">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="12,4" />
+    </Style>
+    <Style Selector="Button.action.main">
+        <Setter Property="Background" Value="#1257A8" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.action.main:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#1B66BF" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.action.danger">
+        <Setter Property="Background" Value="#FDECEC" />
+        <Setter Property="Foreground" Value="#B3261E" />
+    </Style>
+    <Style Selector="Button.action.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#FAD7D5" />
+        <Setter Property="Foreground" Value="#B3261E" />
+    </Style>
+</Styles>

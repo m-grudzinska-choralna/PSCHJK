@@ -26,6 +26,8 @@ internal sealed partial class Program
         NoteSound.BrowserStopper = KSweb.BrowserSound.Stop;
         ReviewStorage.Read = KSweb.BrowserStorage.Read;
         ReviewStorage.Write = KSweb.BrowserStorage.Write;
+        FileExchange.Save = KSweb.BrowserFiles.Save;
+        FileExchange.Open = KSweb.BrowserFiles.Open;
 
         await BuildAvaloniaApp()
             .WithInterFont()

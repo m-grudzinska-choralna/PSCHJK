@@ -203,6 +203,7 @@ public partial class DictationViewModel
             other.IsFaded = !other.IsRight && other != card;
         }
 
+        Record(StudyAnswer.Create(question.Correct.Name, isCorrect ? null : card.Answer!.Name));
         SolutionRows = question.Solution;
         Fragments = CreateFragments(question.Parts.Concat(question.SolutionParts));
         FinishQuestion(isCorrect, question.Explanation);
@@ -270,6 +271,7 @@ public partial class DictationViewModel
 
         var first = Math.Min(clicked, marked);
         var isCorrect = search.Pairs.Contains(first);
+        Record(StudyAnswer.Create(search.TargetShortName, isCorrect ? null : search.DescribeFully(first)));
         ShowSearch(first);
         Fragments = new[]
         {

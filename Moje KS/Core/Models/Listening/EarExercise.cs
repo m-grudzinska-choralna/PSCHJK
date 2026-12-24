@@ -8,7 +8,11 @@ namespace KsztalcenieSluchu.Models;
 /// <param name="Title">Krótki napis na karcie.</param>
 /// <param name="Description">Pełna nazwa albo wyjaśnienie; może być puste.</param>
 /// <param name="Picture">Nazwa rysunku na karcie; null oznacza kartę z samym tekstem.</param>
-public record EarAnswer(string Code, string Title, string Description, string? Picture = null);
+public record EarAnswer(string Code, string Title, string Description, string? Picture = null)
+{
+    /// <summary>Nazwa w podsumowaniu wyników, gdzie sam symbol z karty byłby niejasny.</summary>
+    public string Name { get; init; } = Title;
+}
 
 /// <summary>Pozycja listy „Pytaj o”.</summary>
 /// <param name="IsSelected">Zaznaczona od razu po wejściu do ćwiczenia; reszta jest dla chętnych.</param>

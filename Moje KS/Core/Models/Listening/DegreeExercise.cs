@@ -7,7 +7,7 @@ namespace KsztalcenieSluchu.Models;
 /// <summary>Rozpoznawanie stopni gamy durowej i molowej harmonicznej po utrwaleniu tonacji.</summary>
 public sealed class DegreeExercise : EarExercise
 {
-    private static readonly EarAnswer[] Degrees =
+    private static readonly EarAnswer[] Degrees = new EarAnswer[]
     {
         new("1", "I", "tonika"),
         new("2", "II", "drugi stopień"),
@@ -16,7 +16,7 @@ public sealed class DegreeExercise : EarExercise
         new("5", "V", "dominanta"),
         new("6", "VI", "szósty stopień"),
         new("7", "VII", "dźwięk prowadzący")
-    };
+    }.Select(answer => answer with { Name = $"{answer.Title} stopień" }).ToArray();
 
     private readonly EarDeck _deck;
 

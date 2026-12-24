@@ -150,6 +150,14 @@
                         <TextBlock Text="Ćwiczenia muzyczne" FontSize="16" Foreground="#263B59" />
                     </StackPanel>
                 </StackPanel>
+                <!-- Pod nutami nagłówka, żeby ich nie zasłaniać -->
+                <Button Grid.Column="1" Classes="menu" Command="{Binding Results.OpenCommand}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        Margin="0,0,0,-5" Padding="14,5" ToolTip.Tip="Wyniki ostatnich ćwiczeń i podpowiedź, co poćwiczyć">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:StickerCanvas Code="gwiazdka" Width="28" Height="28" />
+                        <TextBlock Text="Co już umiem" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
             </Grid>
         </Border>
 
@@ -1008,5 +1016,6 @@
     </Border>
 
     <views:StudyLevelView DataContext="{Binding Study}" />
+    <views:ResultsView DataContext="{Binding Results}" />
     </Panel>
 </UserControl>

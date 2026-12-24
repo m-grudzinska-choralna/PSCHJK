@@ -239,6 +239,50 @@ public sealed class DictationAnswer
         return (correct, total);
     }
 
+    /// <summary>
+    /// Dzieli błędy na rytm i wysokość dźwięków, bez nut podanych uczniowi. Z grup rytmicznych taktu liczy się tylko pierwsza zła, bo dalsze
+    /// mogą być jedynie przesunięte.
+    /// </summary>
+    public (int Rhythm, int Pitch, IReadOnlyList<string> MissedRhythms) GetMistakes()
+    {
+        var rhythm = 0;
+        var pitch = 0;
+        var missed = new List<string>();
+        foreach (var (bar, expected) in _bars.Zip(_dictation.Bars).Where(pair => !pair.First.IsLocked))
+        {
+            var written = GetStarts(bar.Entries.Select(entry => entry.Note).ToList());
+            var wrongRhythms = new HashSet<int>();
+            foreach (var (position, note) in GetStarts(expected))
+            {
+                if (!written.TryGetValue(position, out var own) || own.Duration != note.Duration || own.IsRest != note.IsRest)
+                {
+                    wrongRhythms.Add(position);
+                }
+                else if (!own.Matches(note, _dictation.IsRhythmOnly))
+                {
+                    pitch++;
+                }
+            }
+
+            // W dyktandzie melodycznym rytm jest podany, więc brakuje najwyżej wysokości
+            if (_dictation.Kind == DictationKind.Melody)
+            {
+                pitch += wrongRhythms.Count;
+                continue;
+            }
+
+            rhythm += wrongRhythms.Count;
+            var group = RhythmCell.Split(expected, _dictation.Metre)
+                .FirstOrDefault(item => wrongRhythms.Any(position => position >= item.Start && position < item.End));
+            if (group.Cell is { IsBasic: false } cell)
+            {
+                missed.Add(cell.Name);
+            }
+        }
+
+        return (rhythm, pitch, missed);
+    }
+
     public bool IsCorrect => IsComplete && _dictation.IsSame(Notes);
 
     /// <summary>Numery taktów różniących się od dyktanda.</summary>

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using KsztalcenieSluchu.Models;
 using KsztalcenieSluchu.ViewModels;
@@ -14,11 +16,12 @@ internal sealed class Student
     public Student(StudyLevel level, DictationKind kind)
     {
         Recordings.Load();
-        Screen = new DictationViewModel(Review) { IsSoundEnabled = false, SelectedLevel = level };
+        Screen = new DictationViewModel(Review, results: Results) { IsSoundEnabled = false, SelectedLevel = level };
         Open(kind);
     }
 
     public ReviewViewModel Review { get; } = new();
+    public StudyResults Results { get; } = new();
     public DictationViewModel Screen { get; }
 
     public DictationCard RightCard => Screen.Choices.Single(card => card.Answer == Screen.Question!.Correct);
@@ -28,6 +31,52 @@ internal sealed class Student
         Screen.WritingKinds.Concat(Screen.RecognitionKinds).Single(tile => tile.Info.Kind == kind).SelectCommand.Execute(null);
 
     public void Answer(bool isRight) => (isRight ? RightCard : WrongCard).SelectCommand.Execute(null);
+
+    /// <summary>Wpisuje przyciskami wszystko, czego brakuje w zapisie nutami.</summary>
+    /// <param name="change">Z numeru taktu i jego nut robi to, co wpisze uczeń, np. z błędem.</param>
+    public void Write(Func<int, IReadOnlyList<DictationNote>, IReadOnlyList<DictationNote>>? change = null)
+    {
+        var bars = Screen.Dictation!.Bars;
+        for (var bar = 0; bar < bars.Count; bar++)
+        {
+            foreach (var note in (change?.Invoke(bar, bars[bar]) ?? bars[bar]).Skip(Written.Bars[bar].Notes.Count).ToList())
+            {
+                Enter(note);
+            }
+        }
+    }
+
+    /// <summary>Usuwa nuty taktu i wpisuje w ich miejsce właściwe.</summary>
+    public void Rewrite(int bar)
+    {
+        var first = Written.Bars.Take(bar).Sum(item => item.Notes.Count);
+        while (Written.Bars[bar].Notes.Count > 0)
+        {
+            Screen.SelectNoteCommand.Execute(first);
+            Screen.RemoveCommand.Execute(null);
+        }
+
+        foreach (var note in Screen.Dictation!.Bars[bar])
+        {
+            Enter(note);
+        }
+    }
+
+    // W dwugłosie takty z numerami ma tylko głos, który pisze uczeń
+    private SheetBarsRow Written => Screen.Rows!.OfType<SheetBarsRow>().Single(row => row.Bars.All(bar => bar.Index is not null));
+
+    private void Enter(DictationNote note)
+    {
+        if (Screen.AreValuesVisible)
+        {
+            Screen.Values.Single(value => value.Duration == note.Duration && value.IsRest == note.IsRest).SelectCommand.Execute(null);
+        }
+
+        if (Screen.ArePitchesVisible && !note.IsRest)
+        {
+            Screen.Pitches.Single(pitch => pitch.Note.Number == note.Note.Number && pitch.Note.MidiKey == note.Note.MidiKey).SelectCommand.Execute(null);
+        }
+    }
 
     public void Choose(string setting) => Screen.SelectedSetting = Screen.Setting!.Items.Single(item => item.Name == setting);
 

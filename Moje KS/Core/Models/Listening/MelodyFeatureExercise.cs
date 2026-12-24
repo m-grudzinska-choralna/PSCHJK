@@ -99,8 +99,8 @@ public sealed class MelodyFeatureExercise : EarExercise
     private static readonly EarAnswer Up = new("up", "w górę", string.Empty, "kierunek-gora");
     private static readonly EarAnswer Down = new("down", "w dół", string.Empty, "kierunek-dol");
     private static readonly EarAnswer Flat = new("flat", "w miejscu", string.Empty, "kierunek-rowno");
-    private static readonly EarAnswer Arch = new("arch", "w górę i w dół", string.Empty, "kierunek-luk");
-    private static readonly EarAnswer Valley = new("valley", "w dół i w górę", string.Empty, "kierunek-dolina");
+    private static readonly EarAnswer Arch = new("arch", "w górę i w dół", string.Empty, "kierunek-luk") { Name = "w górę, potem w dół" };
+    private static readonly EarAnswer Valley = new("valley", "w dół i w górę", string.Empty, "kierunek-dolina") { Name = "w dół, potem w górę" };
 
     private EarQuestion CreateDirection(StudyLevel level)
     {

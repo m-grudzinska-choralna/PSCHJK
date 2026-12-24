@@ -45,7 +45,11 @@ public partial class MainViewModel : ViewModelBase
             DictationExercise
         };
 
-        Dictation = new DictationViewModel(Review, Study);
+        var results = StudyResults.Load();
+        Review = new ReviewViewModel(results);
+        Results = new ResultsViewModel(results, Study, Review);
+        Results.Practising += Practise;
+        Dictation = new DictationViewModel(Review, Study, results);
         _session = new ExerciseSession(exerciseModes);
         _noteRange = new NoteRangeSettings();
         Notes = new ObservableCollection<string>(NoteRangeSettings.Notes);
@@ -83,6 +87,31 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>Klasa albo własny zakres, wspólny dla wszystkich ćwiczeń.</summary>
     public StudyViewModel Study { get; } = new();
+
+    /// <summary>Ekran „Co już umiem”.</summary>
+    public ResultsViewModel Results { get; }
+
+    /// <summary>Otwarty jest ekran na wierzchu programu, więc klawisze nie mogą sterować ćwiczeniem pod spodem.</summary>
+    public bool HasDialog => Study.IsEditing || Results.IsOpen;
+
+    private void Practise(StudyExercise exercise)
+    {
+        if (exercise.Kind is { } kind)
+        {
+            SelectExercise(DictationExercise);
+            Dictation.Practise(kind, exercise.IsRhythmOnly);
+            return;
+        }
+
+        SelectExercise(exercise.Review switch
+        {
+            ReviewKind.Notes => NoteExercise,
+            ReviewKind.Keys => KeyExercise,
+            ReviewKind.Symbols => SymbolExercise,
+            _ => IntervalExercise
+        });
+        IsReview = true;
+    }
 
     /// <summary>Od klasy nie zależą tylko podgląd tonacji i rozpoznawanie symboli.</summary>
     public bool IsLevelVisible => !IsTonalityMaterials && !IsSymbolExercise;
@@ -631,7 +660,7 @@ public partial class MainViewModel : ViewModelBase
 
     public NoteEditorViewModel Editor { get; } = new();
 
-    public ReviewViewModel Review { get; } = new();
+    public ReviewViewModel Review { get; }
 
     public bool IsDictation => SelectedExercise == DictationExercise;
 

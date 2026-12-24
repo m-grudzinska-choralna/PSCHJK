@@ -25,22 +25,27 @@ public partial class DictationViewModel : ViewModelBase
     private readonly DictationGenerator _generator = new();
     private readonly ReviewViewModel _review;
     private readonly StudyViewModel _study;
+    private readonly StudyResults _results;
     private Dictation? _dictation;
 
     /// <summary>Dyktando razem z rozwiązaniem. Ekran go nie pokazuje, ale testy muszą je znać.</summary>
     internal Dictation? Dictation => _dictation;
 
     private DictationAnswer? _answer;
+    private int _mistakenBars;
+    private bool _isEdited;
     private CancellationTokenSource? _playback;
     private int _checks;
     private bool _isLoading = true;
 
     /// <param name="review">Zbiera gwiazdki i naklejki, wspólne z „Nauką z sową”.</param>
     /// <param name="study">Zakres materiału wspólny z „Rozpoznawaniem”.</param>
-    public DictationViewModel(ReviewViewModel review, StudyViewModel? study = null)
+    /// <param name="results">Wyniki do ekranu „Co już umiem”.</param>
+    public DictationViewModel(ReviewViewModel review, StudyViewModel? study = null, StudyResults? results = null)
     {
         _review = review;
         _study = study ?? new StudyViewModel();
+        _results = results ?? new StudyResults();
         Kinds = DictationKindInfo.All.Select(info => new DictationKindTile(info, Open)).ToList();
         ApplyLevel();
         _isLoading = false;
@@ -180,6 +185,19 @@ public partial class DictationViewModel : ViewModelBase
         IsGallery = true;
     }
 
+    /// <summary>Otwiera ćwiczenie polecone na ekranie „Co już umiem”.</summary>
+    /// <param name="isRhythmOnly">Sam rytm w dyktandzie, które ma dwa warianty.</param>
+    public void Practise(DictationKindInfo info, bool isRhythmOnly)
+    {
+        ShowGallery();
+        if (info.IsMelodyOrRhythm)
+        {
+            IsRhythmOnly = isRhythmOnly;
+        }
+
+        Open(info);
+    }
+
     private void Open(DictationKindInfo info)
     {
         _isLoading = true;
@@ -203,6 +221,7 @@ public partial class DictationViewModel : ViewModelBase
         _checks = 0;
         _plays = 0;
         _isMarked = false;
+        _isEdited = false;
         _dictation = null;
         _answer = null;
         _chain = null;
@@ -437,6 +456,7 @@ public partial class DictationViewModel : ViewModelBase
             DictationKind.Gaps => DictationAnswer.CreateWithGaps(dictation, ChooseGaps(dictation.Bars.Count)),
             _ => DictationAnswer.CreateEmpty(dictation, givesNote)
         };
+        _mistakenBars = _answer.GetWrongBars().Count;
 
         var rhythm = SelectedLevel.GetValues(dictation.Metre)
             .Concat(dictation.Bars.SelectMany(bar => bar).Select(note => note.IsRest ? -note.Duration : note.Duration))
@@ -456,9 +476,8 @@ public partial class DictationViewModel : ViewModelBase
             DictationKind.MelodyRhythm => "Posłuchaj i zapisz melodię razem z rytmem.",
             DictationKind.Memory => "Słuchaj i zapamiętaj. Gdy zaczniesz pisać, nie posłuchasz już drugi raz.",
             DictationKind.Gaps => "Posłuchaj i uzupełnij puste takty.",
-            DictationKind.Errors => (_answer.GetWrongBars().Count is var count && count == 1
-                ? "W jednym takcie jest błąd."
-                : $"Błędy są w {count} taktach.") + " Kliknij złą nutę i popraw ją.",
+            DictationKind.Errors => (_mistakenBars == 1 ? "W jednym takcie jest błąd." : $"Błędy są w {_mistakenBars} taktach.")
+                + " Kliknij złą nutę i popraw ją.",
             DictationKind.TwoVoices => dictation.GivenVoice!.IsUpper ? "Górny głos jest podany. Dopisz dolny." : "Dolny głos jest podany. Dopisz górny.",
             DictationKind.Song => $"Zapisz z pamięci: {dictation.Title}. Spróbuj najpierw bez słuchania.",
             _ => string.Empty
@@ -795,6 +814,7 @@ public partial class DictationViewModel : ViewModelBase
             Message = "Pisz dalej, a potem kliknij „Sprawdź”.";
         }
 
+        _isEdited = true;
         _isMarked = false;
         ShowAnswer();
     }
@@ -908,6 +928,7 @@ public partial class DictationViewModel : ViewModelBase
         }
 
         var isCorrect = dictation.IsSame(dictation.Variants[card.Index]);
+        Record(new StudyAnswer { Right = isCorrect ? 1 : 0, Total = 1 });
         foreach (var other in Choices)
         {
             other.IsRight = dictation.IsSame(dictation.Variants[other.Index]);
@@ -968,6 +989,7 @@ public partial class DictationViewModel : ViewModelBase
             Placed[index].IsMistake = !Placed[index].IsRight;
         }
 
+        RecordFirst(() => new StudyAnswer { Right = Placed.Count(card => card.IsRight), Total = Placed.Count });
         if (Placed.All(card => card.IsRight))
         {
             IsFinished = true;
@@ -985,6 +1007,7 @@ public partial class DictationViewModel : ViewModelBase
         var answer = _answer!;
         answer.Select(null);
         var (correct, total) = answer.Check();
+        RecordFirst(() => CreateResult(correct, total));
         _isMarked = true;
         if (answer.IsCorrect)
         {
@@ -998,6 +1021,35 @@ public partial class DictationViewModel : ViewModelBase
         var wrong = answer.GetWrongBars();
         var bars = string.Join(", ", wrong.Select(index => (index + 1).ToString(CultureInfo.CurrentCulture)));
         Comfort($"Dobrze: {correct} z {total}. Popraw {(wrong.Count == 1 ? "takt" : "takty")}: {bars}.");
+    }
+
+    // ---- Wyniki ----
+
+    private void Record(params StudyAnswer[] answers) => _results.Add(StudyExercise.Get(Kind.Kind, IsCurrentRhythmOnly), answers);
+
+    /// <summary>Do wyników liczy się tylko pierwsze sprawdzenie, bo następne to już poprawki.</summary>
+    private void RecordFirst(Func<StudyAnswer> create)
+    {
+        if (_checks == 1)
+        {
+            Record(create());
+        }
+    }
+
+    private StudyAnswer CreateResult(int correct, int total)
+    {
+        var (rhythm, pitch, missed) = _answer!.GetMistakes();
+        var isErrors = Kind.Kind == DictationKind.Errors;
+        var isMixed = !IsCurrentRhythmOnly && Kind.Kind != DictationKind.Melody;
+        return new StudyAnswer
+        {
+            // W „Znajdź błędy” prawie wszystkie nuty są dobre od początku, więc liczą się poprawione takty
+            Right = isErrors ? Math.Max(0, _mistakenBars - _answer.GetWrongBars().Count) : correct,
+            Total = isErrors ? _mistakenBars : total,
+            RhythmMistakes = isMixed ? rhythm : 0,
+            PitchMistakes = isMixed ? pitch : 0,
+            MissedRhythms = missed.Count > 0 ? missed.ToList() : null
+        };
     }
 
     [RelayCommand(CanExecute = nameof(CanShowSolution))]
@@ -1019,8 +1071,13 @@ public partial class DictationViewModel : ViewModelBase
         if (IsWriting)
         {
             _answer!.Select(null);
-            _answer.Check();
+            var (correct, total) = _answer.Check();
             _isMarked = true;
+            // Kto od razu ogląda rozwiązanie, ten jeszcze nie odpowiadał
+            if (_checks == 0 && _isEdited && _answer.IsStarted)
+            {
+                Record(CreateResult(correct, total));
+            }
         }
 
         IsFinished = true;

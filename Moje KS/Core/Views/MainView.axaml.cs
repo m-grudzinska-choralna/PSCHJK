@@ -148,12 +148,11 @@ public partial class MainView : UserControl
         okButton.Focus();
     }
 
-    // Układanie zakresu ma pole z nazwą, więc spacja i litery nie mogą wtedy sterować ćwiczeniem
-    private bool IsEditingLevel => DataContext is MainViewModel { Study.IsEditing: true };
+    private bool HasDialog => DataContext is MainViewModel { HasDialog: true };
 
     private void OnKeyUp(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space && !IsEditingLevel)
+        if (e.Key == Key.Space && !HasDialog)
         {
             e.Handled = true;
         }
@@ -260,7 +259,7 @@ public partial class MainView : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (DataContext is not MainViewModel viewModel || IsEditingLevel)
+        if (DataContext is not MainViewModel viewModel || HasDialog)
         {
             return;
         }

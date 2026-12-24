@@ -11,10 +11,10 @@ public sealed class FunctionExercise : EarExercise
 
     private static readonly FunctionAnswer[] Functions =
     {
-        new(HarmonicFunction.Tonic, new("t", "T", "tonika"), 4),
-        new(HarmonicFunction.Subdominant, new("s", "S", "subdominanta"), 4),
-        new(HarmonicFunction.Dominant, new("d", "D", "dominanta"), 4),
-        new(HarmonicFunction.DominantSeventh, new("d7", "D7", "dominanta septymowa"), 5)
+        new(HarmonicFunction.Tonic, new("t", "T", "tonika") { Name = "tonika" }, 4),
+        new(HarmonicFunction.Subdominant, new("s", "S", "subdominanta") { Name = "subdominanta" }, 4),
+        new(HarmonicFunction.Dominant, new("d", "D", "dominanta") { Name = "dominanta" }, 4),
+        new(HarmonicFunction.DominantSeventh, new("d7", "D7", "dominanta septymowa") { Name = "dominanta septymowa" }, 5)
     };
 
     private readonly EarDeck _deck;

@@ -147,6 +147,9 @@ public sealed record IntervalSearch(Dictation Melody, string TargetSymbol, strin
 {
     public IReadOnlyList<DictationNote> Notes { get; } = Melody.Bars.SelectMany(bar => bar).ToList();
 
+    /// <summary>Nazwa bez wyjaśnienia, że tryton ma dwa zapisy.</summary>
+    public string TargetShortName => TargetSymbol == IntervalStep.TritoneText ? "tryton" : TargetName;
+
     /// <summary>Interwał od nuty o podanym numerze do następnej, np. „3>↑”.</summary>
     public string Describe(int index) => MusicInterval.DescribeBetween(Notes[index].Note, Notes[index + 1].Note);
 
@@ -355,7 +358,7 @@ public sealed class MelodyEndsExercise : EarExercise
         var notes = melody.Bars.SelectMany(bar => bar).Select(note => note.Note).ToList();
         var first = isEnding ? notes.Count - 2 : 0;
         var symbol = MusicInterval.DescribeBetween(notes[first], notes[first + 1]);
-        var answers = intervals.Select(interval => new EarAnswer(interval.Code, interval.Symbol, interval.FullName)).ToList();
+        var answers = intervals.Select(interval => new EarAnswer(interval.Code, interval.Symbol, interval.FullName) { Name = interval.FullName }).ToList();
         return new EarQuestion(
             isEnding ? "Jaki interwał kończy melodię?" : "Jaki interwał zaczyna melodię?", answers, answers.First(answer => answer.Code == target.Code),
             EarScore.CreateBars(melody.Bars, melody.Metre, request.Level.DefaultTempo + 12),

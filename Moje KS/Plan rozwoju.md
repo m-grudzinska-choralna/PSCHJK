@@ -33,7 +33,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zostało | duży | 6 |
 | 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | zostało | mały albo duży | 6 |
 | 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zostało | średni | 4 |
-| 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zostało | średni | 1 |
+| 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
 | 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zostało | średni | 4 |
 | 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
 | 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | zostało | duży | 3 i 6 |
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 1. Podstawy i teoria** | | |
-| [20. Co już umiem](#20-co-już-umiem) | średni | Wyniki zaczną się zbierać dopiero od tego punktu. Korzystają z nich 19 i 21. |
 | [7. Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | średni | Powstaną akordy na jednej pięciolinii i sprawdzanie wpisanych nut, potrzebne do 8, 12, 24 i 25. |
 | [8. Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | średni | Razem z 7 wypełnia największą lukę w teorii. |
 | [25. Porównaj z zapisem](#25-porównaj-z-zapisem) | średni | W przykładowych testach to najczęstsze zadania z kształcenia słuchu, których program nie ma. |
@@ -316,6 +315,34 @@ do czytania w obu kluczach.
 Zakresy są tylko w przeglądarce, w której powstały. Przekazywanie ich uczniom to
 punkt 21.
 
+### 20. Co już umiem
+
+Klasy 1–6. Przycisk „Co już umiem” jest w nagłówku programu.
+
+Ekran pokazuje wyniki ze wszystkich ćwiczeń, podzielone na działy: nuty i znaki,
+interwały, trójdźwięki i harmonia, gamy i tonacje, rytm, melodia oraz wiedza
+o muzyce.
+
+- Przy ćwiczeniu jest wynik, np. „26 z 30”, kolorowy pasek i dzień, w którym
+  uczeń ostatnio ćwiczył. Gdy wynik wyraźnie się poprawił, dochodzi dopisek
+  „coraz lepiej”.
+- Liczy się około trzydziestu ostatnich odpowiedzi, a w dyktandach tyle samo
+  nut. Dawne błędy znikają więc same.
+- Pasek jest zielony od 85% dobrych odpowiedzi, żółty od 60%, a poniżej
+  pomarańczowy. Przy mniej niż pięciu odpowiedziach jest niebieski, bo nic
+  jeszcze nie wiadomo.
+- Podpowiedzi biorą się z błędów, które się powtarzają, np. „Mylisz: kwarta
+  czysta i kwinta czysta.” albo „Poćwicz rytm: ósemka z kropką i szesnastka.”
+- Sowa poleca jedno ćwiczenie: najsłabsze, a gdy wszystko idzie dobrze, coś
+  nowego dla tej klasy. Przycisk „Ćwicz” od razu je otwiera.
+- W dyktandach liczy się tylko pierwsze sprawdzenie. Rozwiązanie obejrzane bez
+  pisania nie psuje wyniku. W „Znajdź błędy” liczą się poprawione takty.
+- „Zapisz w pliku” i „Wczytaj z pliku” przenoszą wyniki, gwiazdki i naklejki na
+  inne urządzenie. Zanim program zastąpi to, co na nim jest, pyta o zgodę.
+
+Bez pliku wyniki są tylko w przeglądarce, w której uczeń ćwiczył. Własnych
+zakresów z punktu 16 plik nie przenosi.
+
 ### Poprawki w starszych ćwiczeniach
 
 - „Która melodia?” z opcją „Sam rytm” potrafiła zawiesić program na wiele minut.
@@ -336,7 +363,7 @@ punkt 21.
 
 ### Testy
 
-- Projekt `Core.Tests` ma 736 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 922 testy, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
   w przeglądarce”. Trwają od dwóch do pięciu minut.
@@ -357,8 +384,8 @@ punkt 21.
 ## Zostało
 
 Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
-co trzeba dodać. Punkty 19–22 nie wynikają wprost z podstawy: pomagają w nauce
-i w pracy nauczyciela.
+co trzeba dodać. Punkty 19, 21 i 22 nie wynikają wprost z podstawy: pomagają
+w nauce i w pracy nauczyciela.
 
 ### 7. Zbuduj na pięciolinii
 
@@ -644,21 +671,6 @@ następny punkt (9–15 i 23–25) dodaje kolejny rodzaj zadań.
 
 Na pierwszej liście był tu także egzamin do szkoły II stopnia. Odpadł, bo program
 ma dotyczyć tylko szkoły I stopnia.
-
-### 20. Co już umiem
-
-Klasy 1–6, nakład średni. Potrzebne do punktów 19 i 21.
-
-Ekran z działami: interwały, trójdźwięki, gamy, rytm i tak dalej. Przy każdym
-jest wynik z ostatnich serii i podpowiedź, co poćwiczyć, np. „Mylisz kwartę
-z kwintą”.
-
-**Program ma już:** gwiazdki, naklejki i postępy „Nauki z sową”. Z ćwiczeń
-słuchowych i dyktand zostają dziś tylko gwiazdki.
-
-**Trzeba dodać:** zapisywanie wyników, ekran z podsumowaniem i przenoszenie
-wyników na inne urządzenie, np. w pliku. Dane są tylko w przeglądarce, w której
-uczeń ćwiczył.
 
 ### 21. Zestawy dla uczniów
 

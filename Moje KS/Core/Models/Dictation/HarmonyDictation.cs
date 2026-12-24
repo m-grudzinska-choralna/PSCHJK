@@ -34,8 +34,8 @@ public sealed record HarmonyAnswer(string Code, string Title, string Description
     public static IReadOnlyList<HarmonyAnswer> GetIntervals(StudyLevel level) => level.Intervals
         // Kwarta zwiększona i kwinta zmniejszona brzmią tak samo
         .Select(interval => interval.Symbol == IntervalStep.Tritone
-            ? new HarmonyAnswer(interval.Code, IntervalStep.TritoneText, "tryton", new[] { interval }, 0, level.Number)
-            : new HarmonyAnswer(interval.Code, interval.Symbol, interval.FullName, new[] { interval }, 0, level.Number))
+            ? new HarmonyAnswer(interval.Code, IntervalStep.TritoneText, "tryton", new[] { interval }, 0, level.Number) { Name = "tryton" }
+            : new HarmonyAnswer(interval.Code, interval.Symbol, interval.FullName, new[] { interval }, 0, level.Number) { Name = interval.FullName })
         .ToList();
 }
 

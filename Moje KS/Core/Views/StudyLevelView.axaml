@@ -1,10 +1,12 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<views:DialogView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:KsztalcenieSluchu.ViewModels"
              xmlns:controls="using:KsztalcenieSluchu.Controls"
+             xmlns:views="using:KsztalcenieSluchu.Views"
              x:Class="KsztalcenieSluchu.Views.StudyLevelView"
              x:DataType="vm:StudyViewModel">
-    <UserControl.Styles>
+    <views:DialogView.Styles>
+        <StyleInclude Source="/Views/DialogStyles.axaml" />
         <Style Selector="TextBlock.header">
             <Setter Property="FontSize" Value="16" />
             <Setter Property="FontWeight" Value="Bold" />
@@ -35,31 +37,7 @@
             <Setter Property="Background" Value="#6F9BD1" />
             <Setter Property="Foreground" Value="White" />
         </Style>
-        <Style Selector="Button.action">
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="CornerRadius" Value="18" />
-            <Setter Property="Padding" Value="16,8" />
-            <Setter Property="Background" Value="#E5EFFD" />
-            <Setter Property="Foreground" Value="#1257A8" />
-        </Style>
-        <Style Selector="Button.action.main">
-            <Setter Property="Background" Value="#1257A8" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
-        <Style Selector="Button.action.main:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#1B66BF" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
-        <Style Selector="Button.action.danger">
-            <Setter Property="Background" Value="#FDECEC" />
-            <Setter Property="Foreground" Value="#B3261E" />
-        </Style>
-        <Style Selector="Button.action.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#FAD7D5" />
-            <Setter Property="Foreground" Value="#B3261E" />
-        </Style>
-    </UserControl.Styles>
+    </views:DialogView.Styles>
 
     <Grid x:Name="Overlay" Background="#80102A50" IsVisible="{Binding IsEditing}" KeyboardNavigation.TabNavigation="Cycle">
         <Border x:Name="Card" Focusable="True" MaxWidth="1000" Margin="16,12" VerticalAlignment="Center" CornerRadius="22"
@@ -167,4 +145,4 @@
             </Grid>
         </Border>
     </Grid>
-</UserControl>
+</views:DialogView>

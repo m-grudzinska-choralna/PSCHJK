@@ -4,6 +4,15 @@ using System.Linq;
 
 namespace KsztalcenieSluchu.Models;
 
+/// <summary>Dział „Nauki z sową”.</summary>
+public enum ReviewKind
+{
+    Notes,
+    Keys,
+    Intervals,
+    Symbols
+}
+
 /// <summary>Podpis kafelka z odpowiedzią.</summary>
 /// <param name="LowLines">Podkreślenia oktawy kontra (1) i subkontra (2).</param>
 public sealed record ReviewAnswer(string Title, string Subtitle = "", int LowLines = 0);
@@ -42,6 +51,15 @@ public static class ReviewDeck
 {
     private static readonly Random Random = new();
 
+    /// <summary>Początek kluczy, pod którymi zapisują się postępy kart działu.</summary>
+    public static string GetKeyPrefix(ReviewKind kind) => kind switch
+    {
+        ReviewKind.Notes => "nuta|",
+        ReviewKind.Keys => "klawisz|",
+        ReviewKind.Intervals => "interwal|",
+        _ => "symbol|"
+    };
+
     public static IReadOnlyList<ReviewCard> ForNotes(NoteRangeSettings settings)
     {
         var notes = settings.SelectedChromaticSigns
@@ -51,7 +69,7 @@ public static class ReviewDeck
         var rhythmicValues = settings.SelectedRhythmicValues;
         var clef = settings.Clef;
         return notes.Select(note => CreateNoteCard(
-            $"nuta|{clef}|{note.Number}|{note.ChromaticSign}",
+            $"{GetKeyPrefix(ReviewKind.Notes)}{clef}|{note.Number}|{note.ChromaticSign}",
             note,
             () => new MusicNote(note.Number, note.ChromaticSign, rhythmicValues[Random.Next(rhythmicValues.Count)]),
             notes,
@@ -64,7 +82,7 @@ public static class ReviewDeck
 
         // Druga nazwa tego samego klawisza nie może być błędną odpowiedzią
         return notes.Select(note => CreateNoteCard(
-            $"klawisz|{note.Number}|{note.ChromaticSign}", note, () => note, notes, other => other.MidiKey != note.MidiKey)).ToList();
+            $"{GetKeyPrefix(ReviewKind.Keys)}{note.Number}|{note.ChromaticSign}", note, () => note, notes, other => other.MidiKey != note.MidiKey)).ToList();
     }
 
     public static IReadOnlyList<ReviewCard> ForIntervals(NoteRangeSettings settings, IEnumerable<MusicInterval> intervals)
@@ -75,7 +93,7 @@ public static class ReviewDeck
             .ToList();
         var available = generators.Select(item => item.Interval).ToList();
         return generators.Select(item => new ReviewCard(
-            $"interwal|{settings.Clef}|{item.Interval.Code}",
+            $"{GetKeyPrefix(ReviewKind.Intervals)}{settings.Clef}|{item.Interval.Code}",
             0,
             () => new ReviewQuestion(item.Pairs.DrawNext().Notes),
             mode => Describe(item.Interval, mode),
@@ -92,7 +110,7 @@ public static class ReviewDeck
 
     public static IReadOnlyList<ReviewCard> ForSymbols(IReadOnlyList<MusicSymbol> symbols) =>
         symbols.Select(symbol => new ReviewCard(
-            $"symbol|{symbol.Code}",
+            $"{GetKeyPrefix(ReviewKind.Symbols)}{symbol.Code}",
             0,
             () => new ReviewQuestion(Array.Empty<MusicNote>(), symbol),
             _ => new ReviewAnswer(symbol.Name),

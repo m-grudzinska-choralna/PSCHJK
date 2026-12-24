@@ -109,9 +109,7 @@ public partial class DictationViewModel
     /// <summary>Zakres materiału rozpoznawania: wybrany przez ucznia, a w ćwiczeniu dla starszych klasa, od której się je robi.</summary>
     private StudyLevel ExerciseLevel => SelectedLevel.Number >= Kind.FromClass ? SelectedLevel : StudyLevel.Classes[Kind.FromClass - 1];
 
-    /// <summary>Te dyktanda program przewiduje jako „melodyczne lub rytmiczne”.</summary>
-    public bool IsMaterialVisible =>
-        Kind.Kind is DictationKind.Choice or DictationKind.Puzzle or DictationKind.Gaps or DictationKind.Errors or DictationKind.Memory;
+    public bool IsMaterialVisible => Kind.IsMelodyOrRhythm;
 
     public bool IsTonalityVisible => IsScored ? !IsCurrentRhythmOnly : Tonalities.Count > 0;
 

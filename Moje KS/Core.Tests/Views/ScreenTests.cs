@@ -51,6 +51,13 @@ public abstract class ScreenTests : IDisposable
         }
     }
 
+    /// <summary>Kliknięcie przycisku z poleceniem.</summary>
+    protected static void Click(Button button)
+    {
+        Assert.True(button.IsEffectivelyVisible && button.IsEffectivelyEnabled, $"Nie da się kliknąć: {button.Content}");
+        button.Command!.Execute(button.CommandParameter);
+    }
+
     protected void Press(Key key, Interactive? source = null) =>
         (source ?? View).RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key });
 

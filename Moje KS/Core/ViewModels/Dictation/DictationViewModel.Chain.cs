@@ -170,6 +170,11 @@ public partial class DictationViewModel
             slot.Mark(slot.Step?.SoundsLike(chain.Steps[slot.Index]) == true);
         }
 
+        if (_checks == 1)
+        {
+            RecordChain(chain);
+        }
+
         var correct = Slots.Count(slot => slot.IsRight);
         if (correct == Slots.Count)
         {
@@ -184,11 +189,23 @@ public partial class DictationViewModel
         Comfort($"Dobrze: {correct} z {Slots.Count}. Popraw interwały zaznaczone na czerwono.");
     }
 
+    // Każdy wpisany interwał to osobna odpowiedź
+    private void RecordChain(IntervalChain chain) => Record(Slots
+        .Where(slot => slot.Step is not null)
+        .Select(slot => (Asked: chain.Steps[slot.Index], Given: slot.Step!))
+        .Select(pair => StudyAnswer.Create(pair.Asked.Name, pair.Given.SoundsLike(pair.Asked) ? null : pair.Given.Name))
+        .ToArray());
+
     private void ShowChainSolution()
     {
         if (_chain is not { } chain)
         {
             return;
+        }
+
+        if (_checks == 0)
+        {
+            RecordChain(chain);
         }
 
         foreach (var slot in Slots)

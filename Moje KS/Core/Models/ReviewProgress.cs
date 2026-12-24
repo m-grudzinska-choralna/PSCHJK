@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Text.Json;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace KsztalcenieSluchu.Models;
@@ -35,37 +35,24 @@ public sealed class ReviewProgress
     /// <summary>Dzień, w którym ostatnio przyznano naklejkę za skończenie powtórek w danym ćwiczeniu.</summary>
     public Dictionary<string, DateOnly> Finished { get; set; } = new();
 
-    public static ReviewProgress Load()
-    {
-        var text = ReviewStorage.Read?.Invoke(ReviewStorage.Key);
-        if (string.IsNullOrEmpty(text))
-        {
-            return new ReviewProgress();
-        }
+    [JsonIgnore]
+    public bool IsValid => this is { Stars: >= 0, Stickers: not null, Cards: not null, Finished: not null } && Cards.Values.All(card => card is not null);
 
-        try
-        {
-            var progress = JsonSerializer.Deserialize(text, ReviewJsonContext.Default.ReviewProgress);
-            if (progress is { Stickers: not null, Cards: not null, Finished: not null })
-            {
-                return progress;
-            }
-        }
-        catch (JsonException)
-        {
-            // Poniżej zapis trafia do kopii, żeby następna odpowiedź go nie nadpisała
-        }
-
-        ReviewStorage.Write?.Invoke(ReviewStorage.Key + "-uszkodzone", text);
-        return new ReviewProgress();
-    }
+    public static ReviewProgress Load() =>
+        StoredJson.Read(ReviewStorage.Key, ReviewJsonContext.Default.ReviewProgress, progress => progress.IsValid) ?? new ReviewProgress();
 
     /// <summary>Zwraca false, gdy postępów nie da się zapisać.</summary>
-    public bool Save() =>
-        ReviewStorage.Write?.Invoke(ReviewStorage.Key, JsonSerializer.Serialize(this, ReviewJsonContext.Default.ReviewProgress)) ?? false;
+    public bool Save() => StoredJson.Write(ReviewStorage.Key, this, ReviewJsonContext.Default.ReviewProgress);
+
+    /// <summary>Ile kart z tego działu uczeń umie na pamięć.</summary>
+    public int CountMastered(ReviewKind kind) =>
+        Cards.Count(card => card.Value.IsMastered && card.Key.StartsWith(ReviewDeck.GetKeyPrefix(kind), StringComparison.Ordinal));
+
+    /// <summary>Zamienia wszystkie postępy na podane, np. z pliku.</summary>
+    public void Replace(ReviewProgress other) => (Stars, Stickers, Cards, Finished) = (other.Stars, other.Stickers, other.Cards, other.Finished);
 }
 
-/// <summary>Miejsce zapisu postępów. Ustawia je projekt przeglądarkowy (localStorage), tak jak <see cref="NoteSound.BrowserPlayer"/>.</summary>
+/// <summary>Miejsce zapisu postępów, wyników i ustawień. Ustawia je projekt przeglądarkowy (localStorage), tak jak <see cref="NoteSound.BrowserPlayer"/>.</summary>
 public static class ReviewStorage
 {
     public const string Key = "moje-ks-powtorki";

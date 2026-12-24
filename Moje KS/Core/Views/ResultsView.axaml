@@ -1,0 +1,109 @@
+<views:DialogView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KsztalcenieSluchu.ViewModels"
+             xmlns:controls="using:KsztalcenieSluchu.Controls"
+             xmlns:views="using:KsztalcenieSluchu.Views"
+             x:Class="KsztalcenieSluchu.Views.ResultsView"
+             x:DataType="vm:ResultsViewModel">
+    <views:DialogView.Styles>
+        <StyleInclude Source="/Views/DialogStyles.axaml" />
+        <!-- Bez granicy szerokości TextBlock przy pierwszym pokazaniu rysuje tekst sprzed zmiany -->
+        <Style Selector="TextBlock">
+            <Setter Property="MaxWidth" Value="2000" />
+        </Style>
+    </views:DialogView.Styles>
+
+    <Grid x:Name="Overlay" Background="#80102A50" IsVisible="{Binding IsOpen}" KeyboardNavigation.TabNavigation="Cycle">
+        <Border x:Name="Card" Focusable="True" MaxWidth="1060" Margin="16,12" VerticalAlignment="Center" CornerRadius="22"
+                Background="#FBFCFF" TextElement.Foreground="#263B59" BoxShadow="0 8 30 0 #60102A50" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <StackPanel Margin="24,14,24,10" Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Co już umiem" FontSize="22" FontWeight="Bold" Foreground="#102A50" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <controls:StickerCanvas Code="gwiazdka" Width="28" Height="28" />
+                            <TextBlock Text="{Binding StarsText}" FontSize="17" FontWeight="SemiBold" Foreground="#5A3D00" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <controls:MascotCanvas Width="60" Height="60" Mood="{Binding Mood}" />
+                        <Border Grid.Column="1" Margin="10,0,0,0" Background="#F1F6FF" BorderBrush="#C7DDFB" BorderThickness="2" CornerRadius="16"
+                                Padding="14,7" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Message}" FontSize="17" FontWeight="SemiBold" Foreground="#102A50" TextWrapping="Wrap"
+                                           VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="action main small" Margin="14,0,0,0" Content="Ćwicz" VerticalAlignment="Center"
+                                        IsVisible="{Binding Suggestion, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                        Command="{Binding Suggestion.PractiseCommand}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <TextBlock Text="Uwaga: ta przeglądarka nie zapisuje wyników." IsVisible="{Binding IsSaveFailing}"
+                               FontSize="14" Foreground="#A33A00" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Border Grid.Row="1" BorderBrush="#DFE9F7" BorderThickness="0,1">
+                    <ScrollViewer x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Areas}" Margin="24,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <controls:ColumnsPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ResultArea">
+                                    <Border Background="White" BorderBrush="#DFE9F7" BorderThickness="1" CornerRadius="16" Padding="14,10">
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnDefinitions="Auto,*" MinHeight="24">
+                                                <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="Bold" Foreground="#1257A8" />
+                                                <controls:ResultBar Grid.Column="1" Height="10" Margin="14,2,0,0" Share="{Binding Share}" Mark="{Binding Mark}"
+                                                                    IsVisible="{Binding HasResult}" />
+                                            </Grid>
+                                            <ItemsControl ItemsSource="{Binding Rows}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:ResultRow">
+                                                        <StackPanel Margin="0,3">
+                                                            <Grid ColumnDefinitions="*,86,66,Auto">
+                                                                <StackPanel VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                                    <TextBlock Text="{Binding Details}" FontSize="12" Foreground="#5B6B85" TextWrapping="Wrap" />
+                                                                </StackPanel>
+                                                                <controls:ResultBar Grid.Column="1" Height="8" Margin="6,0,0,0" Share="{Binding Summary.Share}"
+                                                                                    Mark="{Binding Mark}" IsVisible="{Binding HasResult}" />
+                                                                <TextBlock Grid.Column="2" Text="{Binding Score}" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"
+                                                                           VerticalAlignment="Center" />
+                                                                <Button Grid.Column="3" Classes="action small" Content="Ćwicz" Command="{Binding PractiseCommand}"
+                                                                        VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}" />
+                                                            </Grid>
+                                                            <TextBlock Text="{Binding Summary.Hint}" IsVisible="{Binding HasHint}" FontSize="14" Foreground="#9A4A00"
+                                                                       TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+
+                <StackPanel Grid.Row="2" Margin="24,10,24,14" Spacing="8">
+                    <TextBlock Text="{Binding FileMessage}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
+                               IsVisible="{Binding FileMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding !IsReplacing}">
+                        <Button Classes="action" Content="Zapisz w pliku" Command="{Binding SaveFileCommand}"
+                                ToolTip.Tip="Plik z wynikami, gwiazdkami i naklejkami przenosi się na inne urządzenie" />
+                        <Button Grid.Column="1" Classes="action" Margin="10,0,0,0" Content="Wczytaj z pliku" Command="{Binding OpenFileCommand}" />
+                        <Button Grid.Column="3" Classes="action main" Content="Zamknij" Command="{Binding CloseCommand}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsReplacing}">
+                        <Button Classes="action main" Content="Zastąp" Command="{Binding ReplaceCommand}" />
+                        <Button Classes="action" Content="Zostaw bez zmian" Command="{Binding CancelReplacingCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</views:DialogView>

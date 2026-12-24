@@ -54,6 +54,27 @@ public sealed record RhythmCell(int FromClass, int Weight, bool IsCompound, stri
         new(6, 2, true, "pauza ósemkowa i dwie ósemki", -8, 8, 8)
     };
 
+    /// <summary>Dzieli takt na grupy, z których każda kończy się razem z miarą. Grupa spoza listy ma <c>Cell</c> null.</summary>
+    internal static IEnumerable<(int Start, int End, RhythmCell? Cell)> Split(IEnumerable<DictationNote> bar, Metre metre)
+    {
+        var isCompound = metre.Unit == 8;
+        var beat = All.First(cell => cell.IsBasic && cell.IsCompound == isCompound).Length;
+        var group = new List<int>();
+        var start = 0;
+        var end = 0;
+        foreach (var note in bar)
+        {
+            group.Add(note.IsRest ? -note.Duration : note.Duration);
+            end += note.Duration;
+            if (end % beat == 0)
+            {
+                yield return (start, end, All.FirstOrDefault(cell => cell.IsCompound == isCompound && cell.Durations.SequenceEqual(group)));
+                group.Clear();
+                start = end;
+            }
+        }
+    }
+
     private static string DescribeValue(int duration)
     {
         var (value, isDotted) = RhythmicValue.FromDuration(duration < 0 ? -duration : duration)!.Value;

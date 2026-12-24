@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace KsztalcenieSluchu.Models;
@@ -35,33 +34,11 @@ public sealed class StudySettings
         return settings;
     }
 
-    private static StudySettings? Read()
-    {
-        var text = ReviewStorage.Read?.Invoke(Key);
-        if (string.IsNullOrEmpty(text))
-        {
-            return null;
-        }
-
-        try
-        {
-            if (JsonSerializer.Deserialize(text, StudyJsonContext.Default.StudySettings)
-                is { Selected: not null, Own: not null, Topics: not null, Options: not null } settings)
-            {
-                return settings;
-            }
-        }
-        catch (JsonException)
-        {
-            // Poniżej zapis trafia do kopii, żeby następna zmiana go nie nadpisała
-        }
-
-        ReviewStorage.Write?.Invoke(Key + "-uszkodzone", text);
-        return null;
-    }
+    private static StudySettings? Read() => StoredJson.Read(
+        Key, StudyJsonContext.Default.StudySettings, settings => settings is { Selected: not null, Own: not null, Topics: not null, Options: not null });
 
     /// <summary>Zwraca false, gdy ustawień nie da się zapisać.</summary>
-    public bool Save() => ReviewStorage.Write?.Invoke(Key, JsonSerializer.Serialize(this, StudyJsonContext.Default.StudySettings)) ?? false;
+    public bool Save() => StoredJson.Write(Key, this, StudyJsonContext.Default.StudySettings);
 
     /// <summary>Kod, którego nie ma jeszcze żaden zakres, np. „w3”.</summary>
     public string CreateCode()
