@@ -57,6 +57,9 @@ public partial class MainViewModel : ViewModelBase
         BassFrom = _noteRange.BassFrom;
         BassTo = _noteRange.BassTo;
         SelectedRangePreset = RangePresets[1];
+        SelectedKeyboardRange = KeyboardRanges[0];
+        KeyboardFromOctave = KeyboardOctaves[3];
+        KeyboardToOctave = KeyboardOctaves[5];
         UpdateRangePresetLabels();
         CurrentQuestion = _questionGenerator.Create(_noteRange, ShowSequential);
         SelectedTimbre = Timbres[1];
@@ -550,6 +553,9 @@ public partial class MainViewModel : ViewModelBase
 
     public RandomIntervalsViewModel RandomIntervals { get; } = new();
 
+    /// <summary>Dział „Losowe” w górnym menu.</summary>
+    public bool IsRandomSheet => IsRandomNotes || IsRandomIntervals;
+
     public bool IsEditor => SelectedExercise is NoteEditorSheet or IntervalEditorSheet;
 
     public NoteEditorViewModel Editor { get; } = new();
@@ -617,6 +623,98 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     private int _keyboardTo;
+
+    public IReadOnlyList<KeyboardRangeOption> KeyboardRanges { get; } = new KeyboardRangeOption[]
+    {
+        new("Według klucza"),
+        new("2 oktawy", 3, 4),
+        new("3 oktawy", 3, 5),
+        new("4 oktawy", 2, 5),
+        new("5 oktaw", 2, 6),
+        new("Cała klawiatura", 0, 7),
+        new("Własny wybór", IsCustom: true)
+    };
+
+    /// <summary>Oktawy do własnego wyboru. Z pięciokreślnej fortepian ma tylko c, które domyka czterokreślną.</summary>
+    public IReadOnlyList<string> KeyboardOctaves { get; } =
+        MusicNote.Octaves.Where(octave => octave.Number <= 7).Select(octave => octave.Name).ToList();
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsClefRangeVisible), nameof(IsKeyboardCustomRange), nameof(IsKeyboardRangeTextVisible))]
+    private KeyboardRangeOption _selectedKeyboardRange;
+
+    [ObservableProperty]
+    private string _keyboardFromOctave;
+
+    [ObservableProperty]
+    private string _keyboardToOctave;
+
+    public bool IsKeyboardCustomRange => SelectedKeyboardRange?.IsCustom == true;
+
+    public bool IsKeyboardRangeTextVisible => SelectedKeyboardRange?.IsByClef == false;
+
+    public string KeyboardRangeText => $"{N(_noteRange.KeyboardFromNumber)} — {N(_noteRange.KeyboardToNumber)}";
+
+    /// <summary>Klucz i zakres nut nie mają znaczenia, gdy klawiatura ma osobno wybrane oktawy.</summary>
+    public bool IsClefRangeVisible => !IsKeyExercise || SelectedKeyboardRange?.IsByClef != false;
+
+    partial void OnSelectedKeyboardRangeChanged(KeyboardRangeOption value)
+    {
+        // Własny wybór zaczyna się od ostatnio pokazanych oktaw
+        if (_isInitialized && value is { FromOctave: { } from, ToOctave: { } to })
+        {
+            SetKeyboardOctaves(from, to);
+        }
+
+        ApplyKeyboardRange();
+    }
+
+    partial void OnKeyboardFromOctaveChanged(string value)
+    {
+        if (_isInitialized && !_isSettingOctaves)
+        {
+            var from = OctaveIndex(value);
+            SetKeyboardOctaves(from, Math.Max(from, OctaveIndex(KeyboardToOctave)));
+            ApplyKeyboardRange();
+        }
+    }
+
+    partial void OnKeyboardToOctaveChanged(string value)
+    {
+        if (_isInitialized && !_isSettingOctaves)
+        {
+            var to = OctaveIndex(value);
+            SetKeyboardOctaves(Math.Min(to, OctaveIndex(KeyboardFromOctave)), to);
+            ApplyKeyboardRange();
+        }
+    }
+
+    private bool _isSettingOctaves;
+
+    private int OctaveIndex(string name) => Math.Max(0, KeyboardOctaves.ToList().IndexOf(name));
+
+    private void SetKeyboardOctaves(int from, int to)
+    {
+        _isSettingOctaves = true;
+        KeyboardFromOctave = KeyboardOctaves[from];
+        KeyboardToOctave = KeyboardOctaves[to];
+        _isSettingOctaves = false;
+    }
+
+    private void ApplyKeyboardRange()
+    {
+        if (!_isInitialized || SelectedKeyboardRange is not { } range)
+        {
+            return;
+        }
+
+        _noteRange.KeyboardOctaves = range.IsByClef ? null : (OctaveIndex(KeyboardFromOctave), OctaveIndex(KeyboardToOctave));
+        OnPropertyChanged(nameof(KeyboardRangeText));
+        if (IsKeyExercise)
+        {
+            CreateNewKeyQuestion();
+        }
+    }
 
     public string RecognitionButtonText =>
         IsRecognition ? SelectedExercise : "Rozpoznawanie";
@@ -718,8 +816,8 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        KeyboardFrom = _noteRange.FromNumber;
-        KeyboardTo = _noteRange.ToNumber;
+        KeyboardFrom = _noteRange.KeyboardFromNumber;
+        KeyboardTo = _noteRange.KeyboardToNumber;
         _keyGenerator.Reset(_noteRange, ShowSequential);
         ShowKeyQuestion();
     }
@@ -930,9 +1028,11 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsSymbolExercise));
         OnPropertyChanged(nameof(IsNoteExercise));
         OnPropertyChanged(nameof(IsKeyExercise));
+        OnPropertyChanged(nameof(IsClefRangeVisible));
         OnPropertyChanged(nameof(IsTonalityMaterials));
         OnPropertyChanged(nameof(IsRandomNotes));
         OnPropertyChanged(nameof(IsRandomIntervals));
+        OnPropertyChanged(nameof(IsRandomSheet));
         OnPropertyChanged(nameof(IsEditor));
         OnPropertyChanged(nameof(AreChromaticSignsVisible));
         OnPropertyChanged(nameof(AreRhythmicValuesVisible));

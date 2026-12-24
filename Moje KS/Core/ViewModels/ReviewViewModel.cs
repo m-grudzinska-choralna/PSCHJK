@@ -166,8 +166,8 @@ public partial class ReviewViewModel : ViewModelBase
         IsAlbumOpen = false;
         Question = null;
         Clef = range.Clef;
-        KeyboardFrom = range.FromNumber;
-        KeyboardTo = range.ToNumber;
+        KeyboardFrom = range.KeyboardFromNumber;
+        KeyboardTo = range.KeyboardToNumber;
         IsEmpty = cards.Count == 0;
         _session = new ReviewSession(_progress, cards);
         if (IsEmpty)

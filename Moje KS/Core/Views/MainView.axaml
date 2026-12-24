@@ -15,6 +15,54 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
+    <UserControl.Styles>
+        <!-- Górne menu: podświetlony jest tylko dział z wybranym ćwiczeniem -->
+        <Style Selector=":is(Button).menu">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#183B6A" />
+            <Setter Property="Background" Value="#F8FBFF" />
+            <Setter Property="BorderBrush" Value="#D5E4F8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="28" />
+            <Setter Property="Padding" Value="22,11" />
+        </Style>
+        <Style Selector=":is(Button).menu:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="#183B6A" />
+            <Setter Property="Background" Value="#E5EFFD" />
+            <Setter Property="BorderBrush" Value="#B9D2F3" />
+        </Style>
+        <Style Selector=":is(Button).menu:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="#183B6A" />
+            <Setter Property="Background" Value="#D3E4FA" />
+        </Style>
+        <!-- Włączony dźwięk to nie wybrany dział, więc ma tylko delikatne tło -->
+        <Style Selector="ToggleButton.menu:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="#183B6A" />
+            <Setter Property="Background" Value="#DCEAFC" />
+            <Setter Property="BorderBrush" Value="#9FC3F0" />
+        </Style>
+        <Style Selector="Button.menu.active">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="#1257A8" />
+            <Setter Property="BorderBrush" Value="#1257A8" />
+        </Style>
+        <Style Selector="Button.menu.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="#1B66BF" />
+            <Setter Property="BorderBrush" Value="#1B66BF" />
+        </Style>
+        <Style Selector="Button.menu.active:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="#0E4688" />
+        </Style>
+        <Style Selector="MenuItem.active">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#1257A8" />
+            <Setter Property="Background" Value="#DCEAFC" />
+        </Style>
+    </UserControl.Styles>
+
     <Panel x:Name="RootPanel">
     <Border Background="#EFF6FF">
     <Grid RowDefinitions="0,112,64,*" Margin="8,0,8,8">
@@ -88,88 +136,87 @@
         </Border>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="4,0">
-            <Button FontSize="16" FontWeight="SemiBold" Foreground="White"
-                    Background="#1257A8" BorderBrush="#1257A8" BorderThickness="1" CornerRadius="28" Padding="22,11">
+            <Button Classes="menu" Classes.active="{Binding IsRecognition}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <Path Width="26" Height="26" Fill="White" Data="M 12,2 L 1,12 H 4 V 22 H 9 V 15 H 15 V 22 H 20 V 12 H 23 Z" />
+                    <Path Width="26" Height="26" Fill="{Binding $parent[Button].Foreground}" Data="M 12,2 L 1,12 H 4 V 22 H 9 V 15 H 15 V 22 H 20 V 12 H 23 Z" />
                     <TextBlock Text="{Binding RecognitionButtonText}" VerticalAlignment="Center" />
-                    <Path Data="M 0,0 L 6,6 L 12,0" Stroke="White" StrokeThickness="2.4" StrokeLineCap="Round" VerticalAlignment="Center" />
+                    <Path Data="M 0,0 L 6,6 L 12,0" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.4" StrokeLineCap="Round" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedLeft">
                         <MenuItem Header="Rozpoznawanie nut" FontSize="16"
+                                  Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Rozpoznawanie nut}"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie nut" />
                         <MenuItem Header="Rozpoznawanie symboli" FontSize="16"
+                                  Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Rozpoznawanie symboli}"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie symboli" />
                         <MenuItem Header="Rozpoznawanie klawiszy" FontSize="16"
+                                  Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Rozpoznawanie klawiszy}"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie klawiszy" />
                         <MenuItem Header="Rozpoznawanie interwałów" FontSize="16"
+                                  Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Rozpoznawanie interwałów}"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie interwałów" />
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
-            <Button Command="{Binding SelectExerciseCommand}" CommandParameter="Tonacje" IsVisible="{Binding !IsStudentMode}"
-                    FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
-                    Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11">
+            <Button Classes="menu" Classes.active="{Binding IsTonalityMaterials}" IsVisible="{Binding !IsStudentMode}"
+                    Command="{Binding SelectExerciseCommand}" CommandParameter="Tonacje">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <Grid Width="27" Height="26">
                         <Path Data="M 2,4 C 6,2 10,3 13,6 C 16,3 20,2 25,4 V 22 C 20,20 16,20 13,23 C 10,20 6,20 2,22 Z"
-                              Stroke="#183B6A" StrokeThickness="2.4" StrokeLineCap="Round" />
-                        <Path Data="M 13,6 V 23" Stroke="#183B6A" StrokeThickness="2.2" />
+                              Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.4" StrokeLineCap="Round" />
+                        <Path Data="M 13,6 V 23" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.2" />
                     </Grid>
                     <TextBlock Text="Materiały" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
-            <Button IsVisible="{Binding !IsStudentMode}"
-                    FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
-                    Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11">
+            <Button Classes="menu" Classes.active="{Binding IsRandomSheet}" IsVisible="{Binding !IsStudentMode}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <Grid Width="27" Height="27">
-                        <Border CornerRadius="5" BorderBrush="#183B6A" BorderThickness="2.5" />
+                        <Border CornerRadius="5" BorderBrush="{Binding $parent[Button].Foreground}" BorderThickness="2.5" />
                         <Canvas>
-                            <Ellipse Canvas.Left="5" Canvas.Top="5" Width="5" Height="5" Fill="#183B6A" />
-                            <Ellipse Canvas.Left="17" Canvas.Top="5" Width="5" Height="5" Fill="#183B6A" />
-                            <Ellipse Canvas.Left="11" Canvas.Top="11" Width="5" Height="5" Fill="#183B6A" />
-                            <Ellipse Canvas.Left="5" Canvas.Top="17" Width="5" Height="5" Fill="#183B6A" />
-                            <Ellipse Canvas.Left="17" Canvas.Top="17" Width="5" Height="5" Fill="#183B6A" />
+                            <Ellipse Canvas.Left="5" Canvas.Top="5" Width="5" Height="5" Fill="{Binding $parent[Button].Foreground}" />
+                            <Ellipse Canvas.Left="17" Canvas.Top="5" Width="5" Height="5" Fill="{Binding $parent[Button].Foreground}" />
+                            <Ellipse Canvas.Left="11" Canvas.Top="11" Width="5" Height="5" Fill="{Binding $parent[Button].Foreground}" />
+                            <Ellipse Canvas.Left="5" Canvas.Top="17" Width="5" Height="5" Fill="{Binding $parent[Button].Foreground}" />
+                            <Ellipse Canvas.Left="17" Canvas.Top="17" Width="5" Height="5" Fill="{Binding $parent[Button].Foreground}" />
                         </Canvas>
                     </Grid>
                     <TextBlock Text="Losowe" VerticalAlignment="Center" />
-                    <Path Data="M 0,0 L 6,6 L 12,0" Stroke="#183B6A" StrokeThickness="2.4" StrokeLineCap="Round" VerticalAlignment="Center" />
+                    <Path Data="M 0,0 L 6,6 L 12,0" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.4" StrokeLineCap="Round" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedLeft">
                         <MenuItem Header="Nuty" FontSize="16"
+                                  Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Losowe nuty}"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Losowe nuty" />
                         <MenuItem Header="Interwały" FontSize="16"
+                                  Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Losowe interwały}"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Losowe interwały" />
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
-            <Button IsVisible="{Binding !IsStudentMode}"
-                    FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
-                    Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11">
+            <Button Classes="menu" Classes.active="{Binding IsEditor}" IsVisible="{Binding !IsStudentMode}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <Path Width="26" Height="26" Fill="#183B6A"
+                    <Path Width="26" Height="26" Fill="{Binding $parent[Button].Foreground}"
                           Data="M 3,18 L 17,4 L 22,9 L 8,23 L 2,24 Z M 15,6 L 20,11" />
                     <TextBlock Text="Edytor" VerticalAlignment="Center" />
-                    <Path Data="M 0,0 L 6,6 L 12,0" Stroke="#183B6A" StrokeThickness="2.4" StrokeLineCap="Round" VerticalAlignment="Center" />
+                    <Path Data="M 0,0 L 6,6 L 12,0" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.4" StrokeLineCap="Round" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedLeft">
                         <MenuItem Header="Edytor nut" FontSize="16"
+                                  Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Edytor nut}"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Edytor nut" />
                         <MenuItem Header="Edytor interwałów" FontSize="16"
+                                  Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Edytor interwałów}"
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Edytor interwałów" />
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
-            <ToggleButton IsChecked="{Binding IsSoundEnabled, Mode=TwoWay}" Content="{Binding SoundButtonText}"
-                    FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
-                    Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11"
+            <ToggleButton IsChecked="{Binding IsSoundEnabled, Mode=TwoWay}" Content="{Binding SoundButtonText}" Classes="menu"
                     ToolTip.Tip="Włącza lub wyłącza odtwarzanie nut" />
-            <Button Content="Ustawienia dźwięku" FontSize="16" FontWeight="SemiBold" Foreground="#183B6A"
-                    Background="#F8FBFF" BorderBrush="#D5E4F8" BorderThickness="1" CornerRadius="28" Padding="22,11">
+            <Button Classes="menu" Content="Ustawienia dźwięku">
                 <Button.Flyout>
                     <Flyout Placement="Bottom">
                         <StackPanel Width="300" Spacing="10" Margin="6">
@@ -501,6 +548,24 @@
                         </StackPanel>
 
                         <StackPanel IsVisible="{Binding !IsSymbolExercise}" Spacing="11">
+                        <StackPanel IsVisible="{Binding IsKeyExercise}" Spacing="6">
+                            <TextBlock Text="Zakres klawiatury" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding KeyboardRanges}"
+                                      SelectedItem="{Binding SelectedKeyboardRange}" />
+                            <StackPanel IsVisible="{Binding IsKeyboardCustomRange}" Spacing="6">
+                                <TextBlock Text="OD OKTAWY" FontSize="11" FontWeight="SemiBold" Foreground="#5B6B85" Margin="4,0,0,0" />
+                                <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding KeyboardOctaves}" SelectedItem="{Binding KeyboardFromOctave}" />
+                                <TextBlock Text="DO OKTAWY" FontSize="11" FontWeight="SemiBold" Foreground="#5B6B85" Margin="4,0,0,0" />
+                                <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding KeyboardOctaves}" SelectedItem="{Binding KeyboardToOctave}" />
+                            </StackPanel>
+                            <Border IsVisible="{Binding IsKeyboardRangeTextVisible}" Background="#F3F7FD" BorderBrush="#DFE9F7" BorderThickness="1"
+                                    CornerRadius="10" Padding="6,9">
+                                <TextBlock Text="{Binding KeyboardRangeText}" FontSize="13" FontWeight="SemiBold"
+                                           TextAlignment="Center" TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsClefRangeVisible}" Spacing="11">
                         <TextBlock Text="Klucz" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding !IsRandomNotes}" />
                         <StackPanel Spacing="4" IsVisible="{Binding !IsRandomNotes}">
                             <RadioButton Content="Wiolinowy" GroupName="ExerciseClef"
@@ -541,6 +606,7 @@
                             <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding BassNotes}" SelectedItem="{Binding BassFrom}" />
                             <TextBlock Text="DO" FontSize="11" FontWeight="SemiBold" Foreground="#5B6B85" Margin="4,0,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding BassNotes}" SelectedItem="{Binding BassTo}" />
+                        </StackPanel>
                         </StackPanel>
 
                         </StackPanel>

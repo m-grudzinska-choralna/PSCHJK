@@ -25,6 +25,12 @@ public sealed class KeyboardCanvas : Control
 
     private const double LineThickness = 3;
 
+    // Na szerokiej klawiaturze klawisze są wąskie, więc są smuklejsze, mają cieńsze linie i większe kółko
+    private const int WideKeyboardCount = 28;
+    private const double WideWhiteHeightToWidth = 7;
+    private const double LineToWhiteWidth = 1 / 12d;
+    private const double WideMarkToBlackWidth = 0.9;
+
     public static readonly StyledProperty<double> HeaderHeightProperty =
         AvaloniaProperty.Register<KeyboardCanvas, double>(nameof(HeaderHeight), 96);
 
@@ -119,12 +125,14 @@ public sealed class KeyboardCanvas : Control
         }
 
         var whiteWidth = Math.Min((Bounds.Width - LineThickness) / count, availableHeight * WhiteWidthToHeight);
-        var whiteHeight = whiteWidth / WhiteWidthToHeight;
+        var whiteHeight = count > WideKeyboardCount
+            ? Math.Min(availableHeight, whiteWidth * WideWhiteHeightToWidth)
+            : whiteWidth / WhiteWidthToHeight;
         var blackWidth = whiteWidth * BlackToWhiteWidth;
         var blackHeight = whiteHeight * BlackToWhiteHeight;
         var left = (Bounds.Width - whiteWidth * count) / 2;
         var top = headerHeight + (availableHeight - whiteHeight) / (isEditor ? 1 : 2);
-        var pen = new Pen(Brushes.Black, LineThickness);
+        var pen = new Pen(Brushes.Black, count > WideKeyboardCount ? Math.Min(LineThickness, whiteWidth * LineToWhiteWidth) : LineThickness);
         var markedKeys = notes.Select(note => note.MidiKey).ToHashSet();
         var labels = KeyLabel.Create(FromNumber, ToNumber, Labels).ToLookup(label => label.Note.MidiKey);
 
@@ -141,7 +149,7 @@ public sealed class KeyboardCanvas : Control
             var number = FromNumber + index;
             var hasBlackKey = index == 0
                 ? number > 0 && new MusicNote(number).DistanceToPrevious == 2
-                : new MusicNote(number - 1).DistanceToNext == 2;
+                : number < NoteRangeSettings.Notes.Count && new MusicNote(number - 1).DistanceToNext == 2;
             if (!hasBlackKey)
             {
                 continue;
@@ -166,7 +174,7 @@ public sealed class KeyboardCanvas : Control
         {
             if (markedKeys.Contains(key))
             {
-                var radius = blackWidth * MarkToBlackWidth / 2;
+                var radius = blackWidth * (count > WideKeyboardCount ? WideMarkToBlackWidth : MarkToBlackWidth) / 2;
                 context.DrawEllipse(Brushes.Red, null, new Point(centerX, bottom - 1.2 * radius), radius, radius);
             }
 

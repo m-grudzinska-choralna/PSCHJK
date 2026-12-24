@@ -18,7 +18,8 @@ public enum NoteNameMode
 public sealed class NoteRangeSettings
 {
     private const int LowestNoteNumber = 0;
-    private const int HighestNoteNumber = 44;
+    // c pięciokreślne: ostatni klawisz fortepianu
+    private const int HighestNoteNumber = 51;
     private const int TrebleLowestNoteNumber = 20;
     private const int TrebleHighestNoteNumber = 44;
     private const int BassLowestNoteNumber = 0;
@@ -77,6 +78,18 @@ public sealed class NoteRangeSettings
 
     /// <summary>Numer najwyższej nuty zakresu dla wybranego klucza.</summary>
     public int ToNumber => NoteNumber(Clef == "basowy" ? BassTo : TrebleTo);
+
+    /// <summary>Oktawy klawiatury wybrane niezależnie od klucza; null oznacza zakres według klucza.</summary>
+    public (int From, int To)? KeyboardOctaves { get; set; }
+
+    /// <summary>Numer nuty pierwszego białego klawisza klawiatury.</summary>
+    public int KeyboardFromNumber => KeyboardOctaves is { } octaves ? FirstNoteOfOctave(octaves.From) : FromNumber;
+
+    /// <summary>Numer nuty ostatniego białego klawisza klawiatury; oktawy domyka następne c.</summary>
+    public int KeyboardToNumber => KeyboardOctaves is { } octaves ? FirstNoteOfOctave(octaves.To + 1) : ToNumber;
+
+    // Oktawa subkontra zaczyna się na klawiaturze dopiero od a
+    private static int FirstNoteOfOctave(int octave) => Math.Clamp(octave * NoteNames.Length - 5, LowestNoteNumber, HighestNoteNumber);
 
     public IReadOnlyList<string> SelectedChromaticSigns { get; private set; } = new[] { ChromaticSigns[0] };
 

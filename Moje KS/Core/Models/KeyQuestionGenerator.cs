@@ -34,8 +34,8 @@ public sealed class KeyQuestionGenerator
 
     internal static List<MusicNote> CreateNotes(NoteRangeSettings settings)
     {
-        var from = settings.FromNumber;
-        var to = settings.ToNumber;
+        var from = settings.KeyboardFromNumber;
+        var to = settings.KeyboardToNumber;
         return settings.SelectedChromaticSigns
             .Where(IsSupportedSign)
             .SelectMany(sign => Enumerable.Range(from, to - from + 1)
