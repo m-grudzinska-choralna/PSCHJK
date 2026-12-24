@@ -19,10 +19,28 @@ public sealed record SheetStaffRow(
 
 /// <summary>Takty rysowane jeden za drugim; za długi system jest dzielony na kreskach taktowych, a klucz się powtarza.</summary>
 /// <param name="Metre">Metrum taktów wypełnionych według wartości rytmicznych. Bez niego wszystkie nuty mają jednakowe odstępy.</param>
-public sealed record SheetBarsRow(Tonality Tonality, IReadOnlyList<SheetBar> Bars, Metre? Metre = null) : SheetRow;
+/// <param name="IsRhythmOnly">Sam rytm na jednej linii, bez klucza. Nuty muszą leżeć na środkowej linii.</param>
+public sealed record SheetBarsRow(Tonality Tonality, IReadOnlyList<SheetBar> Bars, Metre? Metre = null, bool IsRhythmOnly = false) : SheetRow
+{
+    /// <summary>Tworzy z następnym wierszem dwugłos: takty obu głosów stoją jeden pod drugim. Tylko w taktach z metrum.</summary>
+    public bool IsJoinedToNext { get; init; }
+}
 
 /// <param name="StartsClef">Przed taktem stoi klucz, nawet jeśli nie zaczyna on linii.</param>
-public sealed record SheetBar(bool Bass, IReadOnlyList<SheetNote> Notes, bool StartsClef, SheetBarLine EndLine);
+public sealed record SheetBar(bool Bass, IReadOnlyList<SheetNote> Notes, bool StartsClef, SheetBarLine EndLine)
+{
+    /// <summary>Numer taktu, do którego można wpisywać nuty; jest też pokazany nad taktem (od 1).</summary>
+    public int? Index { get; init; }
+
+    /// <summary>Wolne miejsce na nuty, których jeszcze brakuje w takcie, w odstępach między liniami.</summary>
+    public double FreeSpace { get; init; }
+
+    /// <summary>Najmniejsza szerokość taktu bez kreski taktowej, w odstępach między liniami.</summary>
+    public double MinWidth { get; init; }
+
+    /// <summary>Kolor tła taktu, np. „#FFF4D1”.</summary>
+    public string? Background { get; init; }
+}
 
 public enum SheetBarLine
 {
@@ -41,6 +59,7 @@ public enum SheetBarLine
 /// <param name="IsWithPrevious">Nuta brzmi razem z poprzednią, niższą, i stoi nad nią (zapis harmoniczny). Tylko w taktach bez metrum.</param>
 /// <param name="Index">Numer nuty w edytorze, wspólny dla wszystkich jej części połączonych łukiem.</param>
 /// <param name="IsActive">Nuta zaznaczona w edytorze.</param>
+/// <param name="IsRest">Pauza o wartości nuty. Tylko w taktach z metrum.</param>
 /// <param name="Color">Kolor nadany w edytorze, np. „#1E88E5”; ma pierwszeństwo przed wyróżnieniem. Null to kolor domyślny.</param>
 public sealed record SheetNote(
     MusicNote Note,
@@ -54,4 +73,5 @@ public sealed record SheetNote(
     bool IsWithPrevious = false,
     int? Index = null,
     bool IsActive = false,
-    string? Color = null);
+    string? Color = null,
+    bool IsRest = false);

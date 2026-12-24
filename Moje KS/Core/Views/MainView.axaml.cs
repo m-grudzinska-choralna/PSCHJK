@@ -189,6 +189,59 @@ public partial class MainView : UserControl
         }
     }
 
+    /// <summary>Pisanie dyktanda z klawiatury, podobne do edytora nut. Zwraca false dla klawiszy bez znaczenia w dyktandzie.</summary>
+    private static bool HandleDictationKey(DictationViewModel dictation, KeyEventArgs e)
+    {
+        var isShift = e.KeyModifiers == KeyModifiers.Shift;
+        if (dictation.IsGallery || (e.KeyModifiers != KeyModifiers.None && !isShift)
+            || (e.Source as Visual)?.FindAncestorOfType<ComboBoxItem>(includeSelf: true) is not null
+            || (e.Source as Visual)?.FindAncestorOfType<ComboBox>(includeSelf: true) is not null)
+        {
+            return false;
+        }
+
+        switch (e.Key)
+        {
+            case Key.Space:
+                if (dictation.TogglePlaybackCommand.CanExecute(null))
+                {
+                    dictation.TogglePlaybackCommand.Execute(null);
+                }
+
+                return true;
+            case Key.Enter:
+                dictation.Confirm();
+                return true;
+            case Key.Back or Key.Delete:
+                if (dictation.RemoveCommand.CanExecute(null))
+                {
+                    dictation.RemoveCommand.Execute(null);
+                }
+
+                return true;
+            case Key.Left or Key.Right:
+                dictation.MoveSelection(e.Key == Key.Left ? -1 : 1);
+                return true;
+            case Key.Up or Key.Down:
+                dictation.MoveNote(e.Key == Key.Up ? 1 : -1, changeSign: isShift);
+                return true;
+            case Key.Escape when dictation.HasSelection:
+                dictation.SelectNoteCommand.Execute(null);
+                return true;
+            case Key.C or Key.D or Key.E or Key.F or Key.G or Key.A or Key.H when !isShift:
+                dictation.EnterLetter(char.ToLowerInvariant(e.Key.ToString()[0]));
+                return true;
+            case >= Key.D1 and <= Key.D9 when !isShift:
+                dictation.SelectValueByKey(e.Key - Key.D0);
+                return true;
+            case >= Key.NumPad1 and <= Key.NumPad9:
+                dictation.SelectValueByKey(e.Key - Key.NumPad0);
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (DataContext is not MainViewModel viewModel)
@@ -197,6 +250,12 @@ public partial class MainView : UserControl
         }
 
         if (viewModel.IsEditor && HandleEditorKey(viewModel.Editor, e))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (viewModel.IsDictation && HandleDictationKey(viewModel.Dictation, e))
         {
             e.Handled = true;
             return;

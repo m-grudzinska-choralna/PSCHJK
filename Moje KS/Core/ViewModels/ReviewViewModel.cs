@@ -344,6 +344,16 @@ public partial class ReviewViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Gwiazdki z innego ćwiczenia (dyktanda); zdobyta przy tym naklejka od razu trafia do albumu.</summary>
+    /// <returns>Czy przybyła naklejka.</returns>
+    public bool AddOutsideStars(int count)
+    {
+        var before = _rewards.Count;
+        AddStars(count);
+        Save();
+        return _rewards.Count > before;
+    }
+
     private void AddStars(int count)
     {
         var stickers = (Stars + count) / StarsPerSticker - Stars / StarsPerSticker;

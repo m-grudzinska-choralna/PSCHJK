@@ -1,0 +1,304 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KsztalcenieSluchu.ViewModels"
+             xmlns:controls="using:KsztalcenieSluchu.Controls"
+             x:Class="KsztalcenieSluchu.Views.DictationView"
+             x:DataType="vm:DictationViewModel">
+    <UserControl.Styles>
+        <!-- Bez granicy szerokości TextBlock przy pierwszym pokazaniu rysuje tekst sprzed zmiany -->
+        <Style Selector="TextBlock">
+            <Setter Property="MaxWidth" Value="2000" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <!-- Karta: rodzaj dyktanda, takt układanki, zapis do wyboru, odpowiedź -->
+        <Style Selector="Button.card">
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Margin" Value="5" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.card /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#F1F6FF" />
+            <Setter Property="Foreground" Value="#123F7D" />
+            <Setter Property="BorderBrush" Value="#8DB8F0" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Button.card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#DCEAFC" />
+        </Style>
+        <Style Selector="Button.card.later /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#F6F7F9" />
+            <Setter Property="BorderBrush" Value="#CBD5E3" />
+        </Style>
+        <Style Selector="Button.card.faded">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="Button.card.mistake /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FFD6D6" />
+            <Setter Property="Foreground" Value="#8E1B1B" />
+            <Setter Property="BorderBrush" Value="#D32F2F" />
+        </Style>
+        <Style Selector="Button.card.right /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#D5F3D8" />
+            <Setter Property="Foreground" Value="#14532D" />
+            <Setter Property="BorderBrush" Value="#35A853" />
+        </Style>
+        <Style Selector="Button.action">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="Margin" Value="0,0,8,6" />
+        </Style>
+        <Style Selector="Button.action /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E5EFFD" />
+            <Setter Property="Foreground" Value="#183B6A" />
+        </Style>
+        <Style Selector="Button.action:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#CFE2FF" />
+        </Style>
+        <Style Selector="Button.play /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1257A8" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.play:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1B66BF" />
+        </Style>
+        <Style Selector="Button.go /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1F7A3D" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.go:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#17632F" />
+        </Style>
+        <Style Selector="Button.action:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+        <Style Selector="Button.key">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Margin" Value="0,0,4,4" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="MinWidth" Value="46" />
+            <Setter Property="Height" Value="50" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.key /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#F3F7FD" />
+            <Setter Property="Foreground" Value="#123F7D" />
+            <Setter Property="BorderBrush" Value="#C7DDFB" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Button.key:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#DCEAFC" />
+        </Style>
+        <Style Selector="Button.key.selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#C8DEFF" />
+            <Setter Property="BorderBrush" Value="#1257A8" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <ScrollViewer IsVisible="{Binding IsGallery}" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Dyktanda" FontSize="28" FontWeight="Bold" Foreground="#102A50" />
+                <TextBlock Text="Wybierz klasę w opcjach i rodzaj dyktanda. Szare karty są dla starszych klas, ale możesz spróbować."
+                           FontSize="16" Foreground="#263B59" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Kinds}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemWidth="274" ItemHeight="106" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DictationKindTile">
+                            <Button Classes="card" Classes.later="{Binding IsLater}" Command="{Binding SelectCommand}" HorizontalContentAlignment="Left">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding Info.Title}" FontSize="19" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding Info.Description}" FontSize="14" Foreground="#263B59" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Info.ClassText}" FontSize="12" Foreground="#5B6B85" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid x:Name="Exercise" IsVisible="{Binding IsExercise}" RowDefinitions="Auto,Auto,*,Auto,Auto">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <controls:MascotCanvas Width="72" Height="72" Mood="{Binding Mood}" />
+                <Border Grid.Column="1" Margin="8,0,12,0" Background="#F1F6FF" BorderBrush="#C7DDFB" BorderThickness="2"
+                        CornerRadius="18" Padding="14,6" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Message}" FontSize="18" FontWeight="SemiBold" Foreground="#102A50" TextWrapping="Wrap" />
+                </Border>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <Button Classes="action" Content="Inne dyktando" Command="{Binding ShowGalleryCommand}" Margin="0" HorizontalAlignment="Right"
+                            Padding="14,6" />
+                    <TextBlock Text="{Binding Kind.Title}" FontSize="14" FontWeight="Bold" Foreground="#102A50" HorizontalAlignment="Right" Margin="0,3,4,0" />
+                    <TextBlock Text="{Binding Details}" FontSize="13" Foreground="#5B6B85" HorizontalAlignment="Right" Margin="0,0,4,0" />
+                </StackPanel>
+            </Grid>
+
+            <WrapPanel Grid.Row="1" Margin="0,8,0,0">
+                <Button Classes="action play" Content="{Binding PlayButtonText}" Command="{Binding TogglePlaybackCommand}" MinWidth="130"
+                        HorizontalContentAlignment="Center" ToolTip.Tip="Spacja" />
+                <ItemsControl ItemsSource="{Binding Fragments}" IsVisible="{Binding IsScored}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DictationFragment">
+                            <Button Classes="action" Content="{Binding Label}" Command="{Binding PlayCommand}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="action" Content="Tonacja" Command="{Binding PlayTonicCommand}" IsVisible="{Binding IsTonalityVisible}"
+                        ToolTip.Tip="Gra trójdźwięk toniczny, żeby utrwalić tonację" />
+                <Button Classes="action" Content="Mój zapis" Command="{Binding PlayOwnCommand}" IsVisible="{Binding HasOwnPlayback}"
+                        ToolTip.Tip="Gra to, co jest wpisane, żeby porównać z dyktandem" />
+                <TextBlock Text="{Binding PlaysText}" FontSize="15" FontWeight="SemiBold" Foreground="#8A4B00" VerticalAlignment="Center" Margin="4,0,0,6" />
+            </WrapPanel>
+
+            <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <controls:SheetCanvas Rows="{Binding Rows}" FixedSpacing="11" IsVisible="{Binding IsWriting}" HorizontalAlignment="Left"
+                                          SelectNoteCommand="{Binding SelectNoteCommand}" PlaceNoteCommand="{Binding PlaceNoteCommand}" />
+
+                    <StackPanel IsVisible="{Binding IsPuzzle}" Spacing="4">
+                        <TextBlock Text="Twoja kolejność" FontSize="15" FontWeight="Bold" Foreground="#102A50" Margin="6,0,0,0" />
+                        <Border MinHeight="112" Background="#FFFAEB" BorderBrush="#F0B429" BorderThickness="2" CornerRadius="16" Padding="4">
+                            <ItemsControl ItemsSource="{Binding Placed}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DictationCard">
+                                        <Button Classes="card" Classes.right="{Binding IsRight}" Classes.mistake="{Binding IsMistake}" Padding="4"
+                                                Command="{Binding SelectCommand}">
+                                            <controls:SheetCanvas Rows="{Binding Rows}" FixedSpacing="8" IsHitTestVisible="False" />
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Pool}" Margin="4,4,4,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DictationCard">
+                                    <Button Classes="card" Padding="4" Command="{Binding SelectCommand}">
+                                        <controls:SheetCanvas Rows="{Binding Rows}" FixedSpacing="8" IsHitTestVisible="False" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Choices}" IsVisible="{Binding IsChoice}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DictationCard">
+                                <Button Classes="card" Classes.right="{Binding IsRight}" Classes.mistake="{Binding IsMistake}" Classes.faded="{Binding IsFaded}"
+                                        Padding="10,4" HorizontalContentAlignment="Left" Command="{Binding SelectCommand}">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <TextBlock Text="{Binding Title}" FontSize="26" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0,8,0" />
+                                        <controls:SheetCanvas Grid.Column="1" Rows="{Binding Rows}" FixedSpacing="9" IsHitTestVisible="False" HorizontalAlignment="Left" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl ItemsSource="{Binding Choices}" IsVisible="{Binding IsHarmony}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel ItemWidth="168" ItemHeight="78" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DictationCard">
+                                <Button Classes="card" Classes.right="{Binding IsRight}" Classes.mistake="{Binding IsMistake}" Classes.faded="{Binding IsFaded}"
+                                        Padding="6,2" Command="{Binding SelectCommand}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding Description}" FontSize="13" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel IsVisible="{Binding HasSolution}" Spacing="2">
+                        <TextBlock Text="Rozwiązanie" FontSize="15" FontWeight="Bold" Foreground="#1F7A3D" Margin="6,0,0,0" />
+                        <controls:SheetCanvas Rows="{Binding SolutionRows}" FixedSpacing="11" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="3" IsVisible="{Binding IsPaletteVisible}" Margin="0,4,0,0">
+                <ItemsControl ItemsSource="{Binding Values}" IsVisible="{Binding AreValuesVisible}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DictationValueOption">
+                            <Button Classes="key" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}"
+                                    AutomationProperties.Name="{Binding Name}">
+                                <controls:RhythmIcon Rhythm="{Binding Rhythm}" IsDotted="{Binding IsDotted}" IsRest="{Binding IsRest}" Width="30" Height="40" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel IsVisible="{Binding ArePitchesVisible}">
+                    <ItemsControl ItemsSource="{Binding Pitches}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DictationPitchOption">
+                                <Button Classes="key" Height="42" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}" FontSize="19" FontWeight="Bold" />
+                                        <TextBlock Text="{Binding Octave}" FontSize="12" FontWeight="Bold" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" IsVisible="{Binding AreSignsVisible}" Margin="8,0,0,0">
+                        <Button Classes="key" Height="42" Command="{Binding RaiseNoteCommand}" ToolTip.Tip="Podwyższ nutę o półton (Shift + strzałka w górę)">
+                            <Image Source="avares://KsztalcenieSluchu.Core/Assets/krzyzyk.png" Height="26" />
+                        </Button>
+                        <Button Classes="key" Height="42" Command="{Binding LowerNoteCommand}" ToolTip.Tip="Obniż nutę o półton (Shift + strzałka w dół)">
+                            <Image Source="avares://KsztalcenieSluchu.Core/Assets/bemol.png" Height="26" />
+                        </Button>
+                    </StackPanel>
+                </WrapPanel>
+            </StackPanel>
+
+            <WrapPanel Grid.Row="4" Margin="0,6,0,-6">
+                <Button Classes="action go" Content="Sprawdź" Command="{Binding CheckCommand}" IsVisible="{Binding HasCheckButton}" ToolTip.Tip="Enter" />
+                <Button Classes="action" Content="Usuń nutę" Command="{Binding RemoveCommand}" IsVisible="{Binding IsWriting}" ToolTip.Tip="Backspace" />
+                <Button Classes="action" Content="Wyczyść" Command="{Binding ClearCommand}" IsVisible="{Binding HasCheckButton}" />
+                <Button Classes="action" Content="Pokaż rozwiązanie" Command="{Binding ShowSolutionCommand}" IsVisible="{Binding HasCheckButton}" />
+                <Button Classes="action" Classes.go="{Binding IsFinished}" Content="{Binding NextButtonText}" Command="{Binding NextCommand}" />
+            </WrapPanel>
+        </Grid>
+    </Panel>
+</UserControl>

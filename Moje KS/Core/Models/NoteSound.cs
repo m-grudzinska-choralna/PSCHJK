@@ -145,6 +145,63 @@ public static class NoteSound
         await Task.Delay(TimeSpan.FromSeconds((double)samples.Length / sampleRate), cancellation);
     }
 
+    /// <param name="Start">Początek dźwięku w sekundach od początku nagrania.</param>
+    /// <param name="Timbre">Null oznacza barwę wybraną w ustawieniach.</param>
+    public readonly record struct ScoreTone(double Start, int MidiKey, double Seconds, double Gain = 1, NoteTimbre? Timbre = null);
+
+    // W dyktandzie te same dźwięki brzmią wiele razy, a ich składanie w przeglądarce trwa
+    private const int MaxRenderedTones = 150;
+    private static readonly Dictionary<(Tone, double Volume, bool Sampled), short[]> RenderedTones = new();
+
+    /// <summary>
+    /// Odtwarza dźwięki zaczynające się w podanych chwilach, także kilka naraz i z pauzami. Zadanie kończy się po wybrzmieniu
+    /// ostatniego, a po przerwaniu przez <paramref name="cancellation"/> dźwięk od razu milknie.
+    /// </summary>
+    public static async Task PlayScoreAsync(IReadOnlyList<ScoreTone> score, CancellationToken cancellation)
+    {
+        var sorted = score.OrderBy(tone => tone.Start).ToList();
+        if (sorted.Count == 0)
+        {
+            return;
+        }
+
+        // Wspólna część bez położenia w czasie, żeby jednakowe dźwięki składać raz
+        var sounds = sorted.Select(tone => new Tone(tone.MidiKey, tone.Timbre ?? Timbre, tone.Seconds)).ToList();
+        var sampled = CanSample(sounds);
+        if (RenderedTones.Count > MaxRenderedTones)
+        {
+            RenderedTones.Clear();
+        }
+
+        var samples = new List<short[]>();
+        foreach (var sound in sounds)
+        {
+            var key = (sound, Volume, sampled);
+            if (!RenderedTones.TryGetValue(key, out var rendered))
+            {
+                await Task.Delay(1, cancellation);
+                rendered = Render(sound, sampled);
+                RenderedTones[key] = rendered;
+            }
+
+            samples.Add(rendered);
+        }
+
+        // Tone.Advance to odstęp do następnego dźwięku, więc cisza przed pierwszym nie jest odtwarzana
+        var tones = sounds
+            .Select((sound, index) => sound with
+            {
+                Advance = index + 1 < sorted.Count ? sorted[index + 1].Start - sorted[index].Start : sound.Seconds,
+                Gain = sorted[index].Gain
+            })
+            .ToList();
+        var sampleRate = SampleRateOf(sampled);
+        var mixed = Mix(tones, samples, sampleRate);
+        PlayWav(ToWav(mixed, sampleRate));
+        using var stopping = cancellation.Register(Stop);
+        await Task.Delay(TimeSpan.FromSeconds((double)mixed.Length / sampleRate), cancellation);
+    }
+
     private static void Stop()
     {
         if (OperatingSystem.IsBrowser())

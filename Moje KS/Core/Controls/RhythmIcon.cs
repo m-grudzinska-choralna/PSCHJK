@@ -16,7 +16,11 @@ public sealed class RhythmIcon : Control
     public static readonly StyledProperty<bool> IsDottedProperty =
         AvaloniaProperty.Register<RhythmIcon, bool>(nameof(IsDotted));
 
-    static RhythmIcon() => AffectsRender<RhythmIcon>(RhythmProperty, IsDottedProperty);
+    /// <summary>Pauza o tej wartości zamiast nuty.</summary>
+    public static readonly StyledProperty<bool> IsRestProperty =
+        AvaloniaProperty.Register<RhythmIcon, bool>(nameof(IsRest));
+
+    static RhythmIcon() => AffectsRender<RhythmIcon>(RhythmProperty, IsDottedProperty, IsRestProperty);
 
     public RhythmIcon() => RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.HighQuality);
 
@@ -32,9 +36,25 @@ public sealed class RhythmIcon : Control
         set => SetValue(IsDottedProperty, value);
     }
 
+    public bool IsRest
+    {
+        get => GetValue(IsRestProperty);
+        set => SetValue(IsRestProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         base.Render(context);
+        if (IsRest)
+        {
+            // Ta sama skala co nut; pauza stoi pośrodku
+            var rest = StaffCanvas.GetRestSymbol(Rhythm);
+            var (image, factor) = StaffCanvas.GetSymbolImage(rest);
+            var height = Bounds.Height / StaffCanvas.GetSymbolImage("szescdziesiecioczworka_w_gore").Factor * factor;
+            var restWidth = image.Size.Width * height / image.Size.Height;
+            context.DrawImage(image, new Rect((Bounds.Width - restWidth) / 2, (Bounds.Height - height) / 2, restWidth, height));
+            return;
+        }
 
         // Najwyższa jest sześćdziesięcioczwórka
         var spacing = Bounds.Height / StaffCanvas.GetSymbolImage("szescdziesiecioczworka_w_gore").Factor;

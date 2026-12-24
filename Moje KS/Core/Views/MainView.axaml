@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:KsztalcenieSluchu.ViewModels"
              xmlns:controls="using:KsztalcenieSluchu.Controls"
+             xmlns:views="using:KsztalcenieSluchu.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
@@ -135,7 +136,9 @@
             </Grid>
         </Border>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="4,0">
+        <!-- W wąskim oknie menu się zmniejsza, zamiast wychodzić poza ekran -->
+        <Viewbox Grid.Row="2" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="4,0">
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
             <Button Classes="menu" Classes.active="{Binding IsRecognition}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <Path Width="26" Height="26" Fill="{Binding $parent[Button].Foreground}" Data="M 12,2 L 1,12 H 4 V 22 H 9 V 15 H 15 V 22 H 20 V 12 H 23 Z" />
@@ -158,6 +161,13 @@
                                   Command="{Binding SelectExerciseCommand}" CommandParameter="Rozpoznawanie interwałów" />
                     </MenuFlyout>
                 </Button.Flyout>
+            </Button>
+            <Button Classes="menu" Classes.active="{Binding IsDictation}" Command="{Binding SelectExerciseCommand}" CommandParameter="Dyktanda">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Path Width="24" Height="26" Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.4" StrokeLineCap="Round"
+                          Data="M 5,10 C 5,-1 21,-1 21,10 C 21,16 15,16 15,21 C 15,26 8,26 8,21 M 9,10 C 9,4 17,4 17,10 C 17,13 13,13 13,16" />
+                    <TextBlock Text="Dyktanda" VerticalAlignment="Center" />
+                </StackPanel>
             </Button>
             <Button Classes="menu" Classes.active="{Binding IsTonalityMaterials}" IsVisible="{Binding !IsStudentMode}"
                     Command="{Binding SelectExerciseCommand}" CommandParameter="Tonacje">
@@ -239,6 +249,7 @@
                 </Button.Flyout>
             </Button>
         </StackPanel>
+        </Viewbox>
 
         <Grid Grid.Row="3" ColumnDefinitions="286,*" Margin="4,4,0,0">
             <Border Grid.Column="0" Margin="0,0,14,0" Background="#FBFCFF" BorderBrush="#DFE9F7" BorderThickness="1"
@@ -271,6 +282,10 @@
                             </StackPanel>
                         </ToggleButton>
 
+                        <Panel IsVisible="{Binding IsDictation}">
+                            <views:DictationOptionsView DataContext="{Binding Dictation}" />
+                        </Panel>
+
                         <StackPanel IsVisible="{Binding IsTonalityMaterials}" Spacing="6">
                             <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Tonality.Tonalities}"
@@ -290,7 +305,7 @@
                             <CheckBox Content="Odmiana melodyczna" IsChecked="{Binding Tonality.ShowMelodic}" IsVisible="{Binding Tonality.AreMinorVariantsVisible}" FontSize="16" Margin="4,0" />
                         </StackPanel>
 
-                        <StackPanel IsVisible="{Binding !IsTonalityMaterials}" Spacing="11">
+                        <StackPanel IsVisible="{Binding AreExerciseOptionsVisible}" Spacing="11">
                         <StackPanel IsVisible="{Binding IsIntervalExercise}" Spacing="6">
                             <TextBlock Text="Interwały" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                             <ItemsControl ItemsSource="{Binding Intervals}">
@@ -687,6 +702,9 @@
                                                  Notes="{Binding Editor.KeyboardNotes}" Labels="{Binding Editor.SelectedKeyLabels.Value}" />
                     </Grid>
                 </ScrollViewer>
+                <Panel IsVisible="{Binding IsDictation}">
+                    <views:DictationView DataContext="{Binding Dictation}" />
+                </Panel>
                 <Panel IsVisible="{Binding IsQuestionVisible}">
                 <Grid IsVisible="{Binding IsIntervalExercise}">
                     <TextBlock Text="Wybierz interwały w panelu „Opcje”." IsVisible="{Binding IsIntervalMissing}"

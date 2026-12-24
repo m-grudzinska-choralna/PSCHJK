@@ -12,6 +12,9 @@ using KsztalcenieSluchu.Models;
 
 namespace KsztalcenieSluchu.Controls;
 
+/// <summary>Miejsce kliknięte w takcie, do którego można wpisywać nuty.</summary>
+public sealed record SheetPlace(int BarIndex, int NoteNumber);
+
 /// <summary>
 /// Arkusz z tekstem, pięcioliniami i taktami według KS2 (RysunekArkusza, RysunekWierszaNutowego).
 /// Położenia są liczone w odstępach między liniami pięciolinii, a wysokość arkusza wynika z jego wierszy.
@@ -77,10 +80,27 @@ public sealed class SheetCanvas : Control
     public static readonly StyledProperty<ICommand?> SelectNoteCommandProperty =
         AvaloniaProperty.Register<SheetCanvas, ICommand?>(nameof(SelectNoteCommand));
 
+    /// <summary>
+    /// Stała odległość między liniami w pikselach zamiast skali KS2. Arkusz jest wtedy zwarty, bez miejsca na podpisy, i nie
+    /// szerszy, niż trzeba. Zero oznacza skalę KS2.
+    /// </summary>
+    public static readonly StyledProperty<double> FixedSpacingProperty =
+        AvaloniaProperty.Register<SheetCanvas, double>(nameof(FixedSpacing));
+
+    /// <summary>Włącza wpisywanie nut kliknięciem w takt z numerem. Dostaje <see cref="SheetPlace"/>.</summary>
+    public static readonly StyledProperty<ICommand?> PlaceNoteCommandProperty =
+        AvaloniaProperty.Register<SheetCanvas, ICommand?>(nameof(PlaceNoteCommand));
+
+    // Takty, do których można wpisywać nuty; Top to wysokość górnej linii
+    private readonly List<(int Index, Rect Area, double Top, bool Bass, bool IsRhythmOnly)> _barAreas = new();
+    private (double X, double Line, double Top)? _hoveredPlace;
+
     private const double SelectionMargin = 0.35;
     private static readonly IBrush HoverBrush = new SolidColorBrush(Color.Parse("#DCE8FA"));
     private static readonly IBrush ActiveBrush = new SolidColorBrush(Color.Parse("#C8DEFF"));
     private static readonly IPen ActivePen = new Pen(new SolidColorBrush(Color.Parse("#1257A8")), 2);
+    private static readonly IBrush PlaceBrush = new SolidColorBrush(Color.Parse("#7FA6D8")).ToImmutable();
+    private static readonly IBrush BarNumberBrush = new SolidColorBrush(Color.Parse("#5B6B85")).ToImmutable();
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
 
     // Położenia narysowanych nut, które można wybrać
@@ -94,8 +114,10 @@ public sealed class SheetCanvas : Control
 
     static SheetCanvas()
     {
-        AffectsMeasure<SheetCanvas>(RowsProperty, ViewportHeightProperty, UseEditorScaleProperty);
-        AffectsRender<SheetCanvas>(RowsProperty, ShowNamesProperty, ShowNotesProperty, ViewportHeightProperty, UseEditorScaleProperty, SelectNoteCommandProperty);
+        AffectsMeasure<SheetCanvas>(RowsProperty, ViewportHeightProperty, UseEditorScaleProperty, FixedSpacingProperty, PlaceNoteCommandProperty);
+        AffectsRender<SheetCanvas>(
+            RowsProperty, ShowNamesProperty, ShowNotesProperty, ViewportHeightProperty, UseEditorScaleProperty, SelectNoteCommandProperty,
+            FixedSpacingProperty, PlaceNoteCommandProperty);
     }
 
     public IReadOnlyList<SheetRow>? Rows
@@ -134,6 +156,18 @@ public sealed class SheetCanvas : Control
         set => SetValue(SelectNoteCommandProperty, value);
     }
 
+    public double FixedSpacing
+    {
+        get => GetValue(FixedSpacingProperty);
+        set => SetValue(FixedSpacingProperty, value);
+    }
+
+    public ICommand? PlaceNoteCommand
+    {
+        get => GetValue(PlaceNoteCommandProperty);
+        set => SetValue(PlaceNoteCommandProperty, value);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -147,17 +181,62 @@ public sealed class SheetCanvas : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        SetHovered(e.Pointer.Type == PointerType.Touch ? null : FindNote(e.GetPosition(this)));
+        var position = e.GetPosition(this);
+        var isTouch = e.Pointer.Type == PointerType.Touch;
+        var note = isTouch ? null : FindNote(position);
+        SetHovered(note);
+        SetHoveredPlace(isTouch || note is not null || FindBar(position) is not { IsRhythmOnly: false } bar
+            ? null
+            : (position.X, ToLine(position.Y, bar.Top), bar.Top));
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
         SetHovered(null);
+        SetHoveredPlace(null);
     }
 
     // Tapped zamiast naciśnięcia, żeby przewijanie palcem nie zaznaczało nut
-    private void OnTapped(object? sender, TappedEventArgs e) => SelectNoteCommand?.Execute(FindNote(e.GetPosition(this)));
+    private void OnTapped(object? sender, TappedEventArgs e)
+    {
+        var position = e.GetPosition(this);
+        var note = FindNote(position);
+        if (note is null && PlaceNoteCommand is { } place && FindBar(position) is { } bar)
+        {
+            // KS2 Nuta.NumerLinii odwrotnie
+            var number = 23 + (int)Math.Round((ToLine(position.Y, bar.Top) - (bar.Bass ? 6 : 0)) * 2);
+            place.Execute(new SheetPlace(bar.Index, number));
+            return;
+        }
+
+        SelectNoteCommand?.Execute(note);
+    }
+
+    private void SetHoveredPlace((double X, double Line, double Top)? place)
+    {
+        if (_hoveredPlace != place)
+        {
+            _hoveredPlace = place;
+            InvalidateVisual();
+        }
+    }
+
+    private (int Index, Rect Area, double Top, bool Bass, bool IsRhythmOnly)? FindBar(Point position)
+    {
+        foreach (var bar in _barAreas)
+        {
+            if (bar.Area.Contains(position))
+            {
+                return bar;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Najbliższa linia albo pole.</summary>
+    private double ToLine(double y, double top) => Math.Round((5 - (y - top) / GetSpacing(Bounds.Width)) * 2) / 2;
 
     private void SetHovered(int? index)
     {
@@ -185,6 +264,8 @@ public sealed class SheetCanvas : Control
     /// <param name="Width">Szerokość znaku chromatycznego z nutą; podpis stoi pod jej środkiem.</param>
     private sealed record PlacedNote(SheetNote Item, bool Bass, string Sign, double X, double Width)
     {
+        public bool IsRest => Item.IsRest;
+
         /// <summary>Kierunek laski ustalony dla nuty z taktu wypełnionego według metrum.</summary>
         public bool? StemUp { get; init; }
 
@@ -217,6 +298,9 @@ public sealed class SheetCanvas : Control
     /// <param name="Single">Jedyna widoczna nuta. Ma własną laskę, żeby nie zdradzała położenia ukrytej.</param>
     private sealed record PlacedInterval(SheetNote Lower, SheetNote Upper, HarmonicInterval Drawing, PlacedNote? Single, double X, double Width);
 
+    /// <summary>Takt między kreskami, zapamiętany dla tła, numeru i wpisywania nut.</summary>
+    private sealed record PlacedBar(SheetBar Source, double Start, double End, bool IsBeginning);
+
     private sealed record StaffLayout(
         IReadOnlyList<(string Code, double Line, double X)> Symbols,
         IReadOnlyList<PlacedNote> Notes,
@@ -226,6 +310,9 @@ public sealed class SheetCanvas : Control
         IReadOnlyList<PlacedTie> Ties,
         double End)
     {
+        public IReadOnlyList<PlacedBar> Bars { get; init; } = Array.Empty<PlacedBar>();
+        public bool IsRhythmOnly { get; init; }
+
         /// <summary>Linie, do których sięgają laski, belki i łuki.</summary>
         public double Highest { get; init; } = 5;
         public double Lowest { get; init; } = 1;
@@ -235,13 +322,20 @@ public sealed class SheetCanvas : Control
     private sealed record SignedNote(SheetNote Item, string Sign);
 
     /// <summary>Takt albo jego część, jeśli nie mieści się w jednej linii.</summary>
-    private sealed record LineBar(bool Bass, IReadOnlyList<SignedNote> Notes, bool StartsClef, SheetBarLine EndLine);
+    private sealed record LineBar(SheetBar Source, IReadOnlyList<SignedNote> Notes, bool StartsClef, SheetBarLine EndLine)
+    {
+        public bool Bass => Source.Bass;
+    }
 
     /// <summary>KS2 Arkusz.UstawWysokosciPodpisuIOdlegloscMiedzyWierszami: odstępy i wysokość podpisów wspólne dla całego arkusza.</summary>
     private sealed class VerticalExtent
     {
         /// <param name="lines">Linie taktów wypełnionych według metrum, w których trzeba zmieścić także laski, belki i łuki.</param>
-        public VerticalExtent(IEnumerable<SheetRow> rows, IReadOnlyCollection<StaffLayout> lines)
+        /// <param name="compactReserve">
+        /// W zwartym arkuszu liczba odstępów zachowanych nad i pod pięciolinią, żeby wpisywanie nut jej nie przesuwało.
+        /// Null oznacza odstępy KS2.
+        /// </param>
+        public VerticalExtent(IEnumerable<SheetRow> rows, IReadOnlyCollection<StaffLayout> lines, double? compactReserve = null)
         {
             var lowest = 0d;
             var highest = 4.5;
@@ -256,6 +350,18 @@ public sealed class SheetCanvas : Control
             // Laska może kończyć się bliżej podpisu niż główka, a nad pięciolinią odstęp rośnie dopiero przed podpisami poprzedniej linii
             var lowestStem = lines.Select(line => line.Lowest).DefaultIfEmpty(1).Min();
             var highestStem = lines.Select(line => line.Highest).DefaultIfEmpty(5).Max();
+            if (compactReserve is { } reserve)
+            {
+                const double head = 0.6;
+                TopLine = Math.Max(5 + reserve, Math.Max(highest + head, highestStem));
+                BottomLine = Math.Min(1 - reserve, Math.Min(rows.SelectMany(GetNotes)
+                    .Select(item => StaffCanvas.EffectiveLineNumber(item.Item1.Number, item.Item2, out _) - head)
+                    .DefaultIfEmpty(1).Min(), lowestStem));
+                GapAboveFirst = GapAboveNext = TopLine - 5 + BarNumberSize + 0.5;
+                GapBelow = 1 - BottomLine + 0.6;
+                return;
+            }
+
             lowest = Math.Min(lowest, lowestStem + 0.7);
 
             SignatureLine = lowest - 1;
@@ -263,6 +369,10 @@ public sealed class SheetCanvas : Control
             GapAboveNext = Math.Max(highest - 3, highestStem - 7.7);
             GapAboveFirst = Math.Max(GapAboveStaff, Math.Max(highest - StaffHeight, highestStem - 4.7));
         }
+
+        /// <summary>Najwyższa i najniższa linia z nutami w zwartym arkuszu.</summary>
+        public double TopLine { get; } = 6;
+        public double BottomLine { get; }
 
         public double SignatureLine { get; }
         public double GapBelow { get; }
@@ -281,8 +391,24 @@ public sealed class SheetCanvas : Control
         };
     }
 
+    private const double BarNumberSize = 1.5;
+
+    private double? CompactReserve => FixedSpacing <= 0 ? null : PlaceNoteCommand is null ? 0.8 : 2.2;
+
     protected override Size MeasureOverride(Size availableSize)
     {
+        if (FixedSpacing > 0)
+        {
+            var natural = AlignVoices(Rows ?? Array.Empty<SheetRow>())
+                .OfType<SheetBarsRow>()
+                .SelectMany(row => BreakIntoLines(row, (availableSize.Width - SideMargin) / FixedSpacing - 1))
+                .Select(line => (line.End + 1) * FixedSpacing + 2 * SideMargin)
+                .DefaultIfEmpty(0)
+                .Max();
+            var compactWidth = Math.Ceiling(Math.Min(natural, availableSize.Width));
+            return new Size(compactWidth, Math.Ceiling(ProcessRows(null, compactWidth, FixedSpacing) * FixedSpacing));
+        }
+
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
         var spacing = GetSpacing(width);
         return new Size(width, ProcessRows(null, width, spacing) * spacing);
@@ -292,23 +418,71 @@ public sealed class SheetCanvas : Control
     {
         base.Render(context);
         _noteAreas.Clear();
-        if (SelectNoteCommand is not null)
+        _barAreas.Clear();
+        if (SelectNoteCommand is not null || PlaceNoteCommand is not null)
         {
             // Bez tła mysz trafiałaby tylko w narysowane kreski
             context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
         }
 
         ProcessRows(context, Bounds.Width, GetSpacing(Bounds.Width));
+        if (_hoveredPlace is { } place)
+        {
+            DrawHoveredPlace(context, place);
+        }
+    }
+
+    // Blada główka pokazuje, gdzie stanie nuta
+    private void DrawHoveredPlace(DrawingContext context, (double X, double Line, double Top) place)
+    {
+        var spacing = GetSpacing(Bounds.Width);
+        var halfWidth = StaffCanvas.GetSymbolWidth(StaffCanvas.GetNoteSymbol(StaffCanvas.NoteHead, stemUp: true)) * spacing / 2;
+        double Y(double line) => LineY(place.Top, line, spacing);
+
+        StaffCanvas.DrawSymbol(
+            context, StaffCanvas.GetNoteSymbol(StaffCanvas.NoteHead, stemUp: true), place.X - halfWidth, place.Line, spacing, Y, PlaceBrush);
+        StaffCanvas.DrawLedgerLines(
+            context, place.Line, place.X - halfWidth, place.X + halfWidth, spacing, Y, new Pen(PlaceBrush, GetThickness(spacing)));
     }
 
     // Jak w KS2 to samo przejście liczy wysokość (bez kontekstu) i rysuje; zwraca wysokość w odstępach między liniami
+    private static IEnumerable<StaffLayout> Interleave(IReadOnlyList<StaffLayout> upper, IReadOnlyList<StaffLayout> lower) =>
+        Enumerable.Range(0, Math.Max(upper.Count, lower.Count)).SelectMany(index => upper.Skip(index).Take(1).Concat(lower.Skip(index).Take(1)));
+
+    /// <summary>Wyrównuje szerokości taktów w wierszach dwugłosu.</summary>
+    private IReadOnlyList<SheetRow> AlignVoices(IReadOnlyList<SheetRow> rows)
+    {
+        var aligned = rows.ToList();
+        for (var index = 0; index + 1 < aligned.Count; index++)
+        {
+            if (aligned[index] is not SheetBarsRow { IsJoinedToNext: true } upper || aligned[index + 1] is not SheetBarsRow lower)
+            {
+                continue;
+            }
+
+            var widths = GetBarWidths(upper).Zip(GetBarWidths(lower), Math.Max).ToList();
+            aligned[index] = Widen(upper);
+            aligned[index + 1] = Widen(lower);
+
+            SheetBarsRow Widen(SheetBarsRow row) => row with
+            {
+                Bars = row.Bars.Select((bar, number) => number < widths.Count ? bar with { MinWidth = widths[number] } : bar).ToList()
+            };
+        }
+
+        return aligned;
+    }
+
+    private IEnumerable<double> GetBarWidths(SheetBarsRow row) =>
+        LayOut(row, ResolveSigns(row).ToList(), isFirstLine: true).Bars.Select(bar => bar.End - bar.Start);
+
     private double ProcessRows(DrawingContext? context, double width, double spacing)
     {
-        var rows = Rows ?? Array.Empty<SheetRow>();
+        var rows = AlignVoices(Rows ?? Array.Empty<SheetRow>());
         var lines = rows
             .Select(row => row is SheetBarsRow bars ? BreakIntoLines(bars, (width - SideMargin) / spacing - 1).ToList() : new List<StaffLayout>())
             .ToList();
-        var extent = new VerticalExtent(rows, lines.SelectMany(line => line).ToList());
+        var extent = new VerticalExtent(rows, lines.SelectMany(line => line).ToList(), CompactReserve);
         var top = 0d;
         for (var index = 0; index < rows.Count; index++)
         {
@@ -336,13 +510,22 @@ public sealed class SheetCanvas : Control
                     top += StaffHeight + extent.GapBelow;
                     break;
 
-                case SheetBarsRow:
+                case SheetBarsRow bars:
                     var gapAbove = extent.GapAboveFirst;
-                    foreach (var line in lines[index])
+                    IEnumerable<StaffLayout> staves = lines[index];
+                    if (bars.IsJoinedToNext && index + 1 < rows.Count)
+                    {
+                        // Podzielony dwugłos: po linii górnego głosu od razu ta sama linia dolnego
+                        staves = Interleave(lines[index], lines[index + 1]);
+                        index++;
+                    }
+
+                    foreach (var line in staves)
                     {
                         top += gapAbove;
                         if (context is not null)
                         {
+                            DrawBars(context, line, top * spacing, extent, spacing);
                             DrawStaff(context, line, top * spacing, extent.SignatureLine, spacing);
                         }
 
@@ -366,6 +549,11 @@ public sealed class SheetCanvas : Control
 
     private double GetSpacing(double width)
     {
+        if (FixedSpacing > 0)
+        {
+            return FixedSpacing;
+        }
+
         var (referenceWidth, referenceHeight) = (UseEditorScale ? EditorReference : ScaleReference).Value;
         var spacing = (width - 2 * SideMargin) / referenceWidth;
         if (ViewportHeight > 0)
@@ -436,7 +624,8 @@ public sealed class SheetCanvas : Control
 
         if (!canSplit)
         {
-            return bar.Notes.Count;
+            // Zero oznaczałoby przeniesienie do następnej linii, a pusty takt też musi gdzieś stanąć
+            return Math.Max(1, bar.Notes.Count);
         }
 
         var fitting = layout.Notes
@@ -460,9 +649,9 @@ public sealed class SheetCanvas : Control
             // Znak obowiązuje przez cały łuk, a po nim w nowym takcie trzeba go powtórzyć
             var notes = bar.Notes
                 .Select(item => new SignedNote(
-                    item, item.IsTiedFromPrevious ? "brak" : accidentals.Resolve(item.Note.Number, item.Note.Ks2ChromaticSign)))
+                    item, item.IsTiedFromPrevious || item.IsRest ? "brak" : accidentals.Resolve(item.Note.Number, item.Note.Ks2ChromaticSign)))
                 .ToList();
-            yield return new LineBar(bar.Bass, notes, bar.StartsClef, bar.EndLine);
+            yield return new LineBar(bar, notes, bar.StartsClef, bar.EndLine);
         }
     }
 
@@ -485,7 +674,7 @@ public sealed class SheetCanvas : Control
 
     private StaffLayout LayOut(SheetBarsRow row, IReadOnlyList<LineBar> bars, bool isFirstLine)
     {
-        var builder = new StaffLayoutBuilder(row.Tonality);
+        var builder = new StaffLayoutBuilder(row.Tonality, row.IsRhythmOnly);
         for (var index = 0; index < bars.Count; index++)
         {
             var bar = bars[index];
@@ -513,7 +702,14 @@ public sealed class SheetCanvas : Control
             }
             else
             {
+                builder.StartBar(bar.Source, isBeginning: bar.Notes.Count == bar.Source.Notes.Count
+                    || ReferenceEquals(bar.Notes[0].Item, bar.Source.Notes[0]));
                 builder.AddRhythmicNotes(bar.Notes, GetCaptionWidth);
+                if (bar.EndLine != SheetBarLine.None)
+                {
+                    builder.AddFreeSpace(bar.Source.FreeSpace);
+                }
+
                 builder.AddBarLine(bar.EndLine, row.Metre.IsWritten ? GapAfterMetreBarLine : GapAfterBarLine);
             }
         }
@@ -551,13 +747,39 @@ public sealed class SheetCanvas : Control
         private double _lowest = 1;
         private bool _bass;
 
-        public StaffLayoutBuilder(Tonality tonality) => _tonality = tonality;
+        private readonly bool _isRhythmOnly;
+        private readonly List<PlacedBar> _bars = new();
+        private (SheetBar Source, double Start, bool IsBeginning)? _openBar;
+
+        public StaffLayoutBuilder(Tonality tonality, bool isRhythmOnly = false)
+        {
+            _tonality = tonality;
+            _isRhythmOnly = isRhythmOnly;
+        }
+
+        /// <summary>Zaczyna takt, który kończy najbliższe <see cref="AddBarLine"/>.</summary>
+        /// <param name="isBeginning">False dla dalszego ciągu taktu z poprzedniej linii.</param>
+        public void StartBar(SheetBar source, bool isBeginning) =>
+            _openBar = (source, _bars.Count == 0 ? Math.Max(0, _position - 1.4) : _position, isBeginning);
+
+        public void AddFreeSpace(double width) => _pendingGap += width;
 
         /// <param name="metre">Metrum zapisywane za kluczem i znakami przykluczowymi.</param>
         public void AddClef(bool bass, Metre? metre = null)
         {
             AddPendingGap();
             _bass = bass;
+            if (_isRhythmOnly)
+            {
+                if (metre is { IsWritten: true })
+                {
+                    AddMetre(metre);
+                }
+
+                _position += GapAfterKeySigns;
+                return;
+            }
+
             var clef = bass ? "klucz_f" : "klucz_g";
             _symbols.Add((clef, 0, _position));
             _position += StaffCanvas.GetSymbolWidth(clef) + GapAfterClef;
@@ -612,9 +834,16 @@ public sealed class SheetCanvas : Control
         {
             for (var start = 0; start < notes.Count;)
             {
+                if (notes[start].Item.IsRest)
+                {
+                    AddRest(notes[start].Item);
+                    start++;
+                    continue;
+                }
+
                 var length = 1 + notes.Skip(start).TakeWhile(note => note.Item.BeamsToNext > 0).Count();
                 var group = notes.Skip(start).Take(length).ToList();
-                var stemUp = BeamGroup.IsStemUp(group.Select(GetLine).ToList());
+                var stemUp = _isRhythmOnly || BeamGroup.IsStemUp(group.Select(GetLine).ToList());
                 foreach (var note in group)
                 {
                     AddRhythmicNote(note, stemUp, isBeamed: length > 1, getCaptionWidth);
@@ -635,17 +864,42 @@ public sealed class SheetCanvas : Control
             }
         }
 
+        private void AddRest(SheetNote item)
+        {
+            AddPendingGap();
+            var width = StaffCanvas.GetSymbolWidth(StaffCanvas.GetRestSymbol(item.Note.RhythmicValue.Name));
+            _notes.Add(new PlacedNote(item, _bass, "brak", _position, width) { StemUp = true, End = _position + width });
+            _position += width;
+            _pendingGap = GetGapAfter(item.Note.RhythmicValue);
+        }
+
+        private void CloseBar()
+        {
+            if (_openBar is { } bar)
+            {
+                _bars.Add(new PlacedBar(bar.Source, bar.Start, _position, bar.IsBeginning));
+                _openBar = null;
+            }
+        }
+
         public void AddBarLine(SheetBarLine kind, double gapAfter)
         {
             if (kind == SheetBarLine.None)
             {
                 // Takt bez nut albo z dalszym ciągiem w następnej linii
                 _position = _notes.Count == 0 ? _position : _notes[^1].End + GapBeforeLineEnd;
+                CloseBar();
                 return;
             }
 
             _pendingGap = Math.Max(_pendingGap, MinGapBeforeBarLine);
             AddPendingGap();
+            if (_openBar is { IsBeginning: true } bar)
+            {
+                _position = Math.Max(_position, bar.Start + bar.Source.MinWidth);
+            }
+
+            CloseBar();
             _barLines.Add((_position, kind));
             _position += (kind == SheetBarLine.Final ? 10 : 2) * LineThickness;
             _pendingGap = gapAfter;
@@ -655,7 +909,13 @@ public sealed class SheetCanvas : Control
         {
             var ties = CreateTies().ToList();
             Include(ties.Select(tie => tie.IsAbove ? tie.Line + tie.Height : tie.Line - tie.Height));
-            return new StaffLayout(_symbols, _notes, _intervals, _barLines, _beamGroups, ties, _position) { Highest = _highest, Lowest = _lowest };
+            return new StaffLayout(_symbols, _notes, _intervals, _barLines, _beamGroups, ties, _position)
+            {
+                Bars = _bars,
+                IsRhythmOnly = _isRhythmOnly,
+                Highest = _highest,
+                Lowest = _lowest
+            };
         }
 
         private void AddMetre(Metre metre)
@@ -780,6 +1040,36 @@ public sealed class SheetCanvas : Control
     // KS2 WysokoscLinii_system_a; top to wysokość górnej (piątej) linii
     private static double LineY(double top, double line, double spacing) => top + (5 - line) * spacing;
 
+    /// <summary>Tła i numery taktów, a przy okazji miejsca, w które można klikać.</summary>
+    private void DrawBars(DrawingContext context, StaffLayout layout, double top, VerticalExtent extent, double spacing)
+    {
+        double X(double position) => SideMargin + position * spacing;
+        foreach (var bar in layout.Bars)
+        {
+            var area = new Rect(
+                new Point(X(bar.Start), LineY(top, extent.TopLine, spacing)), new Point(X(bar.End), LineY(top, extent.BottomLine, spacing)));
+            if (bar.Source.Background is { } background)
+            {
+                context.DrawRectangle(new SolidColorBrush(Color.Parse(background)), null, area, 6, 6);
+            }
+
+            if (bar.Source.Index is not { } index)
+            {
+                continue;
+            }
+
+            if (bar.IsBeginning)
+            {
+                var number = new FormattedText(
+                    (index + 1).ToString(CultureInfo.InvariantCulture), CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                    new Typeface(TextElement.GetFontFamily(this), FontStyle.Normal, FontWeight.SemiBold), BarNumberSize * spacing, BarNumberBrush);
+                context.DrawText(number, new Point(area.Left + 2, area.Top - number.Height));
+            }
+
+            _barAreas.Add((index, area, top, bar.Source.Bass, layout.IsRhythmOnly));
+        }
+    }
+
     private static double GetThickness(double spacing) => Math.Max(1, spacing * LineThickness);
 
     private void DrawStaff(DrawingContext context, StaffLayout layout, double top, double signatureLine, double spacing)
@@ -820,7 +1110,10 @@ public sealed class SheetCanvas : Control
 
         for (var line = 1; line <= 5; line++)
         {
-            context.DrawLine(linePen, new Point(X(0), Y(line)), new Point(X(layout.End), Y(line)));
+            if (line == 3 || !layout.IsRhythmOnly)
+            {
+                context.DrawLine(linePen, new Point(X(0), Y(line)), new Point(X(layout.End), Y(line)));
+            }
         }
 
         foreach (var (code, line, x) in layout.Symbols)
@@ -832,6 +1125,17 @@ public sealed class SheetCanvas : Control
         {
             var (item, bass, sign, x, width) = placed;
             var note = item.Note;
+            if (placed.IsRest)
+            {
+                if (ShowNotes && item.IsVisible)
+                {
+                    StaffCanvas.DrawSymbol(
+                        context, StaffCanvas.GetRestSymbol(note.RhythmicValue.Name), X(x), 0, spacing, Y, item.Color is null ? null : GetBrush(item));
+                }
+
+                continue;
+            }
+
             if (ShowNotes && item.IsVisible)
             {
                 StaffCanvas.DrawNote(
@@ -896,7 +1200,9 @@ public sealed class SheetCanvas : Control
         {
             void DrawBar(double offset, double barWidth) => context.FillRectangle(
                 Brushes.Black,
-                new Rect(X(x) + offset * thickness, Y(5) - thickness / 2, barWidth * thickness, StaffHeight * spacing + thickness));
+                layout.IsRhythmOnly
+                    ? new Rect(X(x) + offset * thickness, Y(4.5), barWidth * thickness, 3 * spacing)
+                    : new Rect(X(x) + offset * thickness, Y(5) - thickness / 2, barWidth * thickness, StaffHeight * spacing + thickness));
 
             DrawBar(0, 2);
             if (kind == SheetBarLine.Final)

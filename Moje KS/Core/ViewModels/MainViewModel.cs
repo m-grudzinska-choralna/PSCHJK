@@ -19,6 +19,7 @@ public partial class MainViewModel : ViewModelBase
     private const string RandomIntervalsSheet = "Losowe interwały";
     private const string NoteEditorSheet = "Edytor nut";
     private const string IntervalEditorSheet = "Edytor interwałów";
+    private const string DictationExercise = "Dyktanda";
 
     private readonly ExerciseSession _session;
     private readonly NoteRangeSettings _noteRange;
@@ -40,9 +41,11 @@ public partial class MainViewModel : ViewModelBase
             RandomIntervalsSheet,
             TonalityMaterials,
             NoteEditorSheet,
-            IntervalEditorSheet
+            IntervalEditorSheet,
+            DictationExercise
         };
 
+        Dictation = new DictationViewModel(Review);
         _session = new ExerciseSession(exerciseModes);
         _noteRange = new NoteRangeSettings();
         Notes = new ObservableCollection<string>(NoteRangeSettings.Notes);
@@ -489,6 +492,7 @@ public partial class MainViewModel : ViewModelBase
     partial void OnIsSoundEnabledChanged(bool value)
     {
         Review.IsSoundEnabled = value;
+        Dictation.IsSoundEnabled = value;
         OnPropertyChanged(nameof(SoundButtonText));
     }
 
@@ -513,6 +517,7 @@ public partial class MainViewModel : ViewModelBase
     private void PlayTestNote()
     {
         Editor.StopPlayback();
+        Dictation.StopPlayback();
 
         // Próbka: a razkreślne (A4 = 440 Hz), niezależnie od bieżącej nuty
         NoteSound.Play(new MusicNote(28));
@@ -561,6 +566,13 @@ public partial class MainViewModel : ViewModelBase
     public NoteEditorViewModel Editor { get; } = new();
 
     public ReviewViewModel Review { get; } = new();
+
+    public bool IsDictation => SelectedExercise == DictationExercise;
+
+    public DictationViewModel Dictation { get; }
+
+    /// <summary>Opcje wspólne ćwiczeń; tonacje i dyktanda mają własne.</summary>
+    public bool AreExerciseOptionsVisible => !IsTonalityMaterials && !IsDictation;
 
     /// <summary>Włączona „Nauka z sową”; działa we wszystkich ćwiczeniach rozpoznawania.</summary>
     [ObservableProperty]
@@ -747,6 +759,10 @@ public partial class MainViewModel : ViewModelBase
         if (exercise == SymbolExercise)
         {
             CreateNewSymbolQuestion();
+        }
+        else if (exercise == DictationExercise)
+        {
+            Dictation.ShowGallery();
         }
         else if (exercise != TonalityMaterials)
         {
@@ -1023,6 +1039,9 @@ public partial class MainViewModel : ViewModelBase
     partial void OnSelectedExerciseChanged(string value)
     {
         Editor.StopPlayback();
+        Dictation.StopPlayback();
+        OnPropertyChanged(nameof(IsDictation));
+        OnPropertyChanged(nameof(AreExerciseOptionsVisible));
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(IsIntervalExercise));
         OnPropertyChanged(nameof(IsSymbolExercise));
@@ -1107,6 +1126,12 @@ public partial class MainViewModel : ViewModelBase
                 Review.Advance();
             }
 
+            return;
+        }
+
+        if (IsDictation)
+        {
+            // Klawisze dyktanda obsługuje widok
             return;
         }
 

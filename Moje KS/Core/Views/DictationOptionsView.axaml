@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KsztalcenieSluchu.ViewModels"
+             x:Class="KsztalcenieSluchu.Views.DictationOptionsView"
+             x:DataType="vm:DictationViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.header">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="4,4,0,0" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+        <Style Selector="RadioButton">
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+        <Style Selector="ToggleButton.answer">
+            <Setter Property="Background" Value="#E5EFFD" />
+            <Setter Property="Foreground" Value="#183B6A" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="Padding" Value="2,7" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ToggleButton.answer:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1257A8" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="6">
+        <TextBlock Classes="header" Text="Klasa" />
+        <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel, Mode=TwoWay}"
+                  ToolTip.Tip="Od klasy zależą tonacje, metra, wartości rytmiczne, interwały i trójdźwięki" />
+
+        <StackPanel IsVisible="{Binding IsExercise}" Spacing="6">
+            <StackPanel IsVisible="{Binding IsMaterialVisible}" Spacing="2">
+                <TextBlock Classes="header" Text="Słucham i zapisuję" />
+                <RadioButton Content="Melodię" GroupName="DictationMaterial" IsChecked="{Binding !IsRhythmOnly}" />
+                <RadioButton Content="Sam rytm" GroupName="DictationMaterial" IsChecked="{Binding IsRhythmOnly, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsVoiceVisible}" Spacing="2">
+                <TextBlock Classes="header" Text="Dopisuję głos" />
+                <RadioButton Content="Górny" GroupName="DictationVoice" IsChecked="{Binding WritesUpper, Mode=TwoWay}" />
+                <RadioButton Content="Dolny" GroupName="DictationVoice" IsChecked="{Binding !WritesUpper}" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsSongVisible}" Spacing="6">
+                <TextBlock Classes="header" Text="Piosenka" />
+                <ComboBox ItemsSource="{Binding Songs}" SelectedItem="{Binding SelectedSong, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsHarmony}" Spacing="6">
+                <TextBlock Classes="header" Text="Pytaj o" />
+                <ItemsControl ItemsSource="{Binding HarmonyToggles}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HarmonyToggle">
+                            <ToggleButton Classes="answer" Content="{Binding Answer.Title}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                          ToolTip.Tip="{Binding Answer.Description}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="header" Text="Sposób grania" />
+                <ComboBox ItemsSource="{Binding Playbacks}" SelectedItem="{Binding SelectedPlayback, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsTonalityVisible}" Spacing="6">
+                <TextBlock Classes="header" Text="Tonacja" />
+                <ComboBox ItemsSource="{Binding Tonalities}" SelectedItem="{Binding SelectedTonality, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsMetreVisible}" Spacing="6">
+                <TextBlock Classes="header" Text="Metrum" />
+                <ComboBox ItemsSource="{Binding Metres}" SelectedItem="{Binding SelectedMetre, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsBarCountVisible}" Spacing="6">
+                <TextBlock Classes="header" Text="Liczba taktów" />
+                <ComboBox ItemsSource="{Binding BarCounts}" SelectedItem="{Binding SelectedBarCount, Mode=TwoWay}" />
+            </StackPanel>
+
+            <CheckBox IsVisible="{Binding IsClefVisible}" IsChecked="{Binding IsBass, Mode=TwoWay}">
+                <TextBlock Text="{Binding BassText}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox Content="Podaj pierwszą nutę" IsVisible="{Binding IsFirstNoteVisible}" IsChecked="{Binding GiveFirstNote, Mode=TwoWay}" />
+
+            <StackPanel IsVisible="{Binding IsScored}" Spacing="4">
+                <TextBlock Classes="header" Text="Słuchanie" />
+                <TextBlock Text="{Binding Tempo, StringFormat='Tempo: {0:F0} ćwierćnut na minutę'}" FontSize="14" Margin="4,0,0,0" />
+                <Slider Minimum="40" Maximum="120" TickFrequency="2" IsSnapToTickEnabled="True" Focusable="False" Margin="4,0"
+                        Value="{Binding Tempo, Mode=TwoWay}" />
+                <CheckBox Content="Odlicz takt przed" IsChecked="{Binding HasCountIn, Mode=TwoWay}" />
+                <CheckBox Content="Stukaj puls" IsChecked="{Binding HasPulse, Mode=TwoWay}" />
+                <CheckBox IsVisible="{Binding IsRhythmAsMelodyVisible}" IsChecked="{Binding RhythmAsMelody, Mode=TwoWay}">
+                    <TextBlock Text="Graj rytm jako melodię" TextWrapping="Wrap" />
+                </CheckBox>
+                <CheckBox IsVisible="{Binding IsWrittenSoundVisible}" IsChecked="{Binding PlaysWritten, Mode=TwoWay}">
+                    <TextBlock Text="Graj nuty, które wpisuję" TextWrapping="Wrap" />
+                </CheckBox>
+                <CheckBox Content="Nazwy solmizacyjne" IsVisible="{Binding IsWrittenSoundVisible}" IsChecked="{Binding UseSolmization, Mode=TwoWay}" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

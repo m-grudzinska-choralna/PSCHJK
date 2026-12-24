@@ -430,8 +430,20 @@ public sealed class StaffCanvas : Control
     }
 
     /// <summary>Rysuje symbol o kodzie KS2 na wysokości podanej linii.</summary>
-    internal static void DrawSymbol(DrawingContext context, string code, double x, double line, double spacing, Func<double, double> lineY) =>
-        DrawSymbol(context, ImageInfos[code], x, lineY(line + ImageInfos[code].Offset), spacing, out _);
+    internal static void DrawSymbol(
+        DrawingContext context, string code, double x, double line, double spacing, Func<double, double> lineY, IBrush? brush = null) =>
+        DrawSymbol(context, ImageInfos[code], x, lineY(line + ImageInfos[code].Offset), spacing, out _, brush);
+
+    /// <summary>Kod symbolu pauzy o wartości podanej nuty; najkrótsza jest szesnastkowa.</summary>
+    internal static string GetRestSymbol(string rhythm) => rhythm switch
+    {
+        "cala_nuta" => "pauza_calonutowa_z_linia",
+        "polnuta" => "pauza_polnutowa_z_linia",
+        "cwiercnuta" => "pauza_cwiercnutowa",
+        "osemka" => "pauza_osemkowa",
+        "szesnastka" => "pauza_szesnastkowa",
+        _ => throw new ArgumentOutOfRangeException(nameof(rhythm))
+    };
 
     /// <summary>Jak daleko symbol sięga nad i pod linię, na której stoi.</summary>
     internal static (double Above, double Below) GetSymbolReach(string code) =>

@@ -21,7 +21,7 @@ public static class RhythmicGrouping
     private sealed record TimedNote(SheetNote Item, int Start)
     {
         public int Duration => Item.Note.Duration;
-        public int Flags => Item.Note.RhythmicValue.Flags;
+        public int Flags => Item.IsRest ? 0 : Item.Note.RhythmicValue.Flags;
     }
 
     /// <summary>Kolejne takty; nuta, która nie mieści się w takcie, przechodzi pod łukiem do następnego.</summary>
@@ -53,6 +53,20 @@ public static class RhythmicGrouping
         }
 
         return bars.Select(bar => addBeams ? AddBeams(bar, metre) : bar.Select(note => note.Item).ToList()).ToList();
+    }
+
+    /// <summary>Jeden takt, także niepełny. Nuty, które się w nim nie mieszczą, zostają za jego końcem bez belek.</summary>
+    public static IReadOnlyList<SheetNote> CreateBar(IReadOnlyList<SheetNote> notes, Metre metre)
+    {
+        var bar = new List<TimedNote>();
+        var position = 0;
+        foreach (var item in notes)
+        {
+            bar.Add(new TimedNote(item, position));
+            position += item.Note.Duration;
+        }
+
+        return AddBeams(bar, metre);
     }
 
     private static SheetNote CreatePart(SheetNote item, int duration, int remaining)
@@ -122,7 +136,7 @@ public static class RhythmicGrouping
     private static IReadOnlyList<SheetNote> AddBeams(IReadOnlyList<TimedNote> bar, Metre metre)
     {
         var result = new List<SheetNote>();
-        foreach (var group in bar.GroupBy(note => metre.GetGroup(note.Start)))
+        foreach (var group in bar.GroupBy(note => note.Start < metre.Length ? metre.GetGroup(note.Start) : (Start: note.Start, Length: note.Duration)))
         {
             var notes = group.ToList();
             var beamsFromPrevious = 0;
