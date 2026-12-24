@@ -6,12 +6,13 @@ Dokument opisuje wszystkie punkty z listy propozycji: sześć zrobionych i te,
 które zostały. Osobna część dotyczy egzaminu CEA w klasie 6: co na nim jest,
 co program już ćwiczy i czego jeszcze brakuje.
 
-Zakres to szkoła muzyczna I stopnia w cyklu sześcioletnim. Punkty od 7 wzwyż
-czekają na wybór.
+Zakres to szkoła muzyczna I stopnia w cyklu sześcioletnim. Docelowo mają powstać
+wszystkie punkty, w kolejności opisanej w części
+[Kolejność wdrażania](#kolejność-wdrażania).
 
 ## Przegląd
 
-| Nr | Punkt | Klasy | Stan | Nakład | Uwagi |
+| Nr | Punkt | Klasy | Stan | Nakład | Etap |
 |---|---|---|---|---|---|
 | 1 | [Gamy ze słuchu](#1-gamy-ze-słuchu) | 3–6 | zrobione | | |
 | 2 | [Funkcje harmoniczne i kadencje](#2-funkcje-harmoniczne-i-kadencje) | 4–6 | zrobione | | |
@@ -19,27 +20,27 @@ czekają na wybór.
 | 4 | [Cechy melodii](#4-cechy-melodii) | 1–6 | zrobione | | |
 | 5 | [Interwały w melodii](#5-interwały-w-melodii) | 2–6 | zrobione | | |
 | 6 | [Jaki to instrument?](#6-jaki-to-instrument) | 1–6 | zrobione | | |
-| 7 | [Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | 1–6 | zostało | średni | potrzebne do 19 |
-| 8 | [Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | 1–6 | zostało | średni | potrzebne do 19 |
-| 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zostało | średni | |
-| 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zostało | średni | |
-| 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zostało | średni | triole dopiero po 14 |
-| 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | |
-| 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zostało | średni | |
-| 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zostało | duży | można podzielić na dwa etapy |
-| 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zostało | średni | |
-| 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zostało | mały | potrzebne do 21 |
-| 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zostało | duży | |
-| 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | zostało | mały albo duży | 18a bez mikrofonu, 18b z mikrofonem |
-| 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zostało | średni | po 7 i 8 |
-| 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zostało | średni | |
-| 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zostało | średni | po 16; do domu od klasy 4 |
-| 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | triole i łuki dopiero po 14 |
-| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | zostało | duży | trzeba dołożyć brzmienia |
-| 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | nowy punkt | średni | łatwiej po 7 |
-| 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | nowy punkt | średni | |
+| 7 | [Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | 1–6 | zostało | średni | 1 |
+| 8 | [Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | 1–6 | zostało | średni | 1 |
+| 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zostało | średni | 5 |
+| 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zostało | średni | 3 |
+| 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zostało | średni | 5 |
+| 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | 5 |
+| 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zostało | średni | 5 |
+| 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zostało | duży | 2 |
+| 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zostało | średni | 2 |
+| 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zostało | średni | 1 |
+| 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zostało | duży | 6 |
+| 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | zostało | mały albo duży | 6 |
+| 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zostało | średni | 4 |
+| 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zostało | średni | 1 |
+| 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zostało | średni | 4 |
+| 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
+| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | zostało | duży | 3 i 6 |
+| 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zostało | średni | 5 |
+| 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | zostało | średni | 1 |
 
-Nakład pracy:
+Etapy są opisane w następnej części. Nakład pracy:
 
 - **mały**: rozbudowa gotowego ćwiczenia;
 - **średni**: nowe ćwiczenie z części, które program już ma;
@@ -49,25 +50,81 @@ Klasy podano według programów nauczania szkół, bo podstawa programowa nie dz
 materiału na klasy. Interwały są zapisane tak jak w programie: `3>` to tercja
 mała, `3` wielka, `4<` kwarta zwiększona, `5>` kwinta zmniejszona.
 
-## Od czego zacząć
+## Kolejność wdrażania
 
-Kolejność zależy od celu. Domyślna propozycja to zacząć od 7 i 8.
+Kolejność wynika z trzech zasad:
 
-**Przygotowanie do egzaminu CEA w czerwcu 2027 r.**
+1. Najpierw to, z czego korzystają inne punkty, żeby niczego nie przerabiać.
+2. Potem materiał do testu CEA, który odbędzie się 8 czerwca 2027 r.
+3. Na końcu to, czego pisemny test nie sprawdza, i punkty najbardziej ryzykowne.
 
-1. Punkty 7 i 8. Bez nich program nie ćwiczy budowania interwałów, akordów i gam
-   ani rozpoznawania akordów, gam i tonacji z zapisu, czyli dużej części zadań
-   teoretycznych.
-2. Punkty 25, 24, 15 i 14. Uzupełniają część słuchową.
-3. Punkt 23, części a i b. W teście z 2025 r. na 14 zadań 6 dotyczyło audycji
-   muzycznych, a z tego działu program ćwiczy dziś tylko instrumenty.
-4. Punkty 9–13.
-5. Punkt 19 na końcu, bo próbny test bierze zadania z pozostałych punktów.
-   Najlepiej, żeby był gotowy przed majem i uczniowie zdążyli z niego skorzystać.
+Następny jest zawsze pierwszy punkt w tabeli. Po zrobieniu znika z niej, a jego
+opis przechodzi do części „Zrobione”. Numery punktów się nie zmieniają: „zrób 16”
+to zawsze „Własny zakres materiału”.
 
-**Mniej pracy dla nauczyciela.** Najpierw 16, a po nim 21.
+| Punkt | Nakład | Dlaczego w tym miejscu |
+|---|---|---|
+| **Etap 1. Podstawy i teoria** | | |
+| [16. Własny zakres materiału](#16-własny-zakres-materiału) | średni | Z zakresu korzysta każde ćwiczenie. Gdyby powstał później, nowe trzeba by przerabiać. |
+| [20. Co już umiem](#20-co-już-umiem) | średni | Wyniki zaczną się zbierać dopiero od tego punktu. Korzystają z nich 19 i 21. |
+| [7. Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | średni | Powstaną akordy na jednej pięciolinii i sprawdzanie wpisanych nut, potrzebne do 8, 12, 24 i 25. |
+| [8. Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | średni | Razem z 7 wypełnia największą lukę w teorii. |
+| [25. Porównaj z zapisem](#25-porównaj-z-zapisem) | średni | W przykładowych testach to najczęstsze zadania z kształcenia słuchu, których program nie ma. |
+| **Etap 2. Rytm i melodia** | | |
+| [14a. Triola](#14-triola-przedtakt-i-łuk) | duży | Zmienia liczenie długości nut w całym programie. Im później, tym więcej ćwiczeń do poprawienia. |
+| [14b. Przedtakt i łuk](#14-triola-przedtakt-i-łuk) | średni | Dotyczy tych samych części programu co 14a. |
+| [15. Bogatsze melodie](#15-bogatsze-melodie) | średni | Zmienia losowanie melodii, więc musi być przed 21. Inaczej stare linki dałyby inne przykłady. |
+| **Etap 3. Wiedza o muzyce** | | |
+| [10. Znaki i określenia](#10-znaki-i-określenia) | średni | Uczy nazw temp, dynamiki i artykulacji, o które pyta 23b. |
+| [23b. Elementy dzieła, faktura i formy](#23-wiedza-o-muzyce) | duży | W zbiorze z Konina ma najwięcej zadań z wiedzy o muzyce. Nie potrzebuje nagrań. |
+| [23c. Tańce narodowe](#23-wiedza-o-muzyce) | średni | Też bez nagrań: taniec poznaje się po rytmie, metrum i tempie. |
+| [23a. Głosy i zespoły](#23-wiedza-o-muzyce) | średni | Potrzebuje nagrań głosów. Do tego czasu trzeba je zdobyć. |
+| [23d. Epoki i kompozytorzy](#23-wiedza-o-muzyce) | średni | Na początek wystarczą pytania bez nagrań. Fragmenty utworów można dołożyć później. |
+| **Etap 4. Próbny test i zestawy** | | |
+| [19. Próbny test CEA](#19-próbny-test-cea) | średni | Ma już zadania do obu części testu, a do czerwca zostaje czas na ćwiczenie. |
+| [21. Zestawy dla uczniów](#21-zestawy-dla-uczniów) | średni | Łączy zakres z 16, wyniki z 20 i układanie zestawu z 19. |
+| **Etap 5. Reszta materiału do testu** | | |
+| [24. Zapisywanie kadencji](#24-zapisywanie-kadencji) | średni | Rozwija wpisywanie akordów z 7, tym razem na dwóch pięcioliniach. |
+| [9. Koło kwintowe](#9-koło-kwintowe) | średni | Nie zależy od innych punktów. Rozpoznawanie tonacji jest już w 8. |
+| [11. Porządek w takcie](#11-porządek-w-takcie) | średni | Po 14a od razu obejmie triole. |
+| [13. Dokończ melodię](#13-dokończ-melodię) | średni | Melodie z poprzednika i następnika powstaną przy 23b. |
+| [12. Transpozycja i progresja](#12-transpozycja-i-progresja) | średni | Transpozycja jest w podstawie, ale w przykładowych testach jej nie było. |
+| **Etap 6. Poza pisemnym testem** | | |
+| [18a. Czytanie nut głosem, bez mikrofonu](#18-czytanie-nut-głosem) | mały | Nie zależy od innych punktów. Można go wstawić wcześniej, gdy przyda się coś krótkiego. |
+| [17. Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | duży | Potrzebuje nowego sposobu odtwarzania dźwięku, który przyda się też w 18b. |
+| [22. Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | średni | Po 14 wczyta także triole, łuki i przedtakt. |
+| [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
+| [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
-**Klasy 1–3.** Punkty 10, 17 i 18a.
+Przy jednym punkcie na tydzień, licząc od 4 stycznia 2027 r., próbny test (19)
+byłby gotowy 11 kwietnia, a cały materiał do testu 23 maja. Gdyby prace szły
+wolniej, 19 warto zrobić najpóźniej w połowie kwietnia. Konieczne są przed nim
+tylko 7 i 8, a każdy późniejszy punkt dołoży do testu swoje zadania.
+
+### Kiedy punkt jest gotowy
+
+- Ćwiczenie działa w klasach podanych przy punkcie, korzysta z zakresu z punktu 16
+  i zapisuje wyniki tak jak w punkcie 20.
+- Ma testy w `Core.Tests`, a wszystkie testy projektu przechodzą.
+- Jest obejrzane w przeglądarce, także w oknie 1024×700 i po odpowiedzi ucznia.
+- Ten plik jest uaktualniony: stan w przeglądzie, kolejka, opis w części
+  „Zrobione” i część o egzaminie CEA.
+
+Zapisanie zmian w repozytorium i wdrożenie na Cloudflare robi się osobno, po
+sprawdzeniu programu.
+
+### Co przygotować wcześniej
+
+Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etapu 3.
+
+| Do punktu | Co będzie potrzebne |
+|---|---|
+| 23a | nagrania głosów solowych, zobacz „Skąd wziąć nagrania” w [punkcie 23](#23-wiedza-o-muzyce); podział instrumentów na grupy, którego uczy szkoła |
+| 23d | kompozytorzy i utwory, których uczy szkoła; patron szkoły |
+| 19 | arkusz testu CEA z poprzednich lat, jeśli szkoła go ma |
+| 22 | dwa albo trzy dyktanda wyeksportowane z MuseScore jako MusicXML |
+| 23e | nagrania burczybasa, diabelskich skrzypiec, ligawki i liry korbowej |
+| 18b | informacja, na jakim sprzęcie uczniowie ćwiczą w domu i czy mają mikrofon |
 
 ## Zrobione: punkty 1–6
 
@@ -226,10 +283,12 @@ rysunki, najwyżej sześć naraz.
 Grupy: smyczkowe, szarpane, dęte drewniane, dęte blaszane, klawiszowe
 i perkusyjne.
 
-**Do rozważenia:** program nauczania z Jeleniej Góry dzieli instrumenty inaczej.
-Strunowe to smyczkowe, szarpane i uderzane, a dęte to drewniane, blaszane
-i miechowe. W „Moje KS” fortepian, klawesyn, organy i akordeon są razem, jako
-klawiszowe. Jeśli szkoła uczy podziału z Jeleniej Góry, grupy warto zmienić.
+**Do rozważenia:** są też inne podziały instrumentów. Program nauczania z Jeleniej
+Góry dzieli strunowe na smyczkowe, szarpane i uderzane, a dęte na drewniane,
+blaszane i miechowe. W zbiorze zadań z Konina są aerofony, chordofony, idiofony,
+membranofony i elektrofony. W „Moje KS” fortepian, klawesyn, organy i akordeon są
+razem, jako klawiszowe. Jeśli szkoła uczy innego podziału, grupy warto zmienić
+przy punkcie 23a.
 
 Wymagania: podstawa, s. 218 (rozpoznawanie instrumentów ze słuchu).
 
@@ -266,7 +325,7 @@ Wymagania: podstawa, s. 218 (rozpoznawanie instrumentów ze słuchu).
 - Pozycji „Testy w przeglądarce” nie sprawdzono kliknięciem w VS Code. Te same
   polecenia działały w terminalu.
 
-Usterki poza ćwiczeniami, jeszcze niepoprawione:
+Usterki poza ćwiczeniami, do poprawienia razem z pierwszym punktem z kolejki:
 
 - obok napisu „Opcje” widać pusty prostokąt zamiast koła zębatego;
 - w oknie powitalnym czerwony pasek jest pusty, a powinien mieć napis
@@ -281,7 +340,7 @@ w nauce i w pracy nauczyciela.
 
 ### 7. Zbuduj na pięciolinii
 
-Klasy 1–6, nakład średni. Potrzebne do punktu 19.
+Klasy 1–6, nakład średni. Potrzebne do punktów 8, 12, 19, 24 i 25.
 
 Uczeń dostaje polecenie, np. „Zbuduj od e¹ sekstę małą w górę”, i wpisuje nuty na
 pięciolinii. Program sprawdza każdą nutę: wysokość, pisownię (fis to nie to samo
@@ -305,15 +364,17 @@ Materiał według klas:
 interwałów”, ale bez zadań i sprawdzania. Umie też poprawnie zapisać każdy
 interwał, gamę we wszystkich odmianach i D7 z rozwiązaniem.
 
-**Trzeba dodać:** polecenia dla każdej klasy, sprawdzanie nuta po nucie
-i podpowiedzi. Serie i gwiazdki mogą działać jak w punktach 1–6.
+**Trzeba dodać:** polecenia dla każdej klasy, sprawdzanie nuta po nucie,
+podpowiedzi i akordy na jednej pięciolinii. Dziś program stawia jedną nad drugą
+tylko dwie nuty, a całe akordy rysuje na dwóch pięcioliniach. Serie i gwiazdki
+mogą działać jak w punktach 1–6.
 
 **Wymagania:** podstawa, s. 213, część „zapisuje”, litery a–h. Takie zadania są
 w teście ze Skawiny (2, 4 i 6) i w zbiorze z Konina (D7 z rozwiązaniem).
 
 ### 8. Trójdźwięki, gamy i tonacje z zapisu
 
-Klasy 1–6, nakład średni. Potrzebne do punktu 19.
+Klasy 1–6, nakład średni. Po punkcie 7. Potrzebne do punktu 19.
 
 Nowe działy w „Rozpoznawaniu” i w „Nauce z sową”. Uczeń patrzy na nuty i nazywa:
 
@@ -418,7 +479,7 @@ rytmiczne, dopisz brakujące kropki”.
 
 ### 12. Transpozycja i progresja
 
-Klasy 4–6, nakład średni.
+Klasy 4–6, nakład średni. Po punkcie 7.
 
 - **Transpozycja:** uczeń przepisuje krótką melodię o podany interwał albo do
   podanej tonacji. Program sprawdza nuty i znaki.
@@ -442,7 +503,7 @@ progresje” oraz „dokonuje pisemnie transpozycji”.
 
 ### 13. Dokończ melodię
 
-Klasy 4–6, nakład średni.
+Klasy 4–6, nakład średni. Łatwiej po punkcie 23b.
 
 Program pokazuje i gra poprzednik, a uczeń dopisuje następnik. Program sprawdza,
 czy takty są pełne, czy dźwięki należą do tonacji i czy melodia kończy się na
@@ -465,20 +526,18 @@ Klasy 2–6, nakład duży. Potrzebne do punktu 22, jeśli w dyktandach są trio
 łuki albo przedtakt.
 
 Dyktanda mają dziś tylko pełne takty i zwykłe wartości nut. Brakuje trzech rzeczy
-z podstawy:
+z podstawy: trioli ósemkowej, przedtaktu z niepełnym taktem na końcu i łuku
+przedłużającego wartość. Punkt ma dwie części.
 
-- przedtaktu i niepełnego taktu na końcu;
-- łuku przedłużającego wartość, w takcie i przez kreskę taktową;
-- trioli ósemkowej, którą według wymagań edukacyjnych uczeń zna po klasie 4.
-
-Punkt można podzielić na dwa etapy.
-
-1. **Przedtakt i łuk.** Nakład średni. Rysowanie łuków już jest: „Edytor nut”
-   łączy łukiem nutę, która nie mieści się w takcie.
-2. **Triola.** Nakład duży. Program liczy długości w sześćdziesięcioczwórkach.
-   Zwykła ósemka to 8 takich jednostek, a ósemka w trioli to 5⅓, czyli liczba
-   ułamkowa. Trzeba zmienić jednostkę w całym programie: w losowaniu rytmów,
-   zapisie, belkach, sprawdzaniu i odtwarzaniu.
+- **14a. Triola** (nakład duży). Według wymagań edukacyjnych uczeń zna ją po
+  klasie 4. Program liczy długości w sześćdziesięcioczwórkach: zwykła ósemka to
+  8 takich jednostek, a ósemka w trioli to 5⅓, czyli liczba ułamkowa. Jednostka
+  musi być trzy razy mniejsza, i to w całym programie: w losowaniu rytmów,
+  zapisie, belkach, sprawdzaniu i odtwarzaniu.
+- **14b. Przedtakt i łuk** (nakład średni). Łuk ma działać w takcie i przez kreskę
+  taktową. Rysowanie łuków już jest: „Edytor nut” łączy nim nutę, która nie
+  mieści się w takcie. Sprawdzanie zapisu zakłada dziś, że wszystkie takty są
+  równie długie, i to trzeba zmienić.
 
 **Wymagania:** podstawa, s. 212–213 (triola ósemkowa, przedtakt i takt niepełny,
 znaki przedłużające wartości).
@@ -506,7 +565,7 @@ w teście ze Skawiny (zadanie 7).
 
 ### 16. Własny zakres materiału
 
-Klasy 1–6, nakład mały. Potrzebne do punktu 21.
+Klasy 1–6, nakład średni. Potrzebne do punktu 21 i do wszystkich nowych ćwiczeń.
 
 Zamiast gotowego zakresu klasy można samemu zaznaczyć interwały, trójdźwięki,
 grupy rytmiczne, metra i tonacje. Program pamięta wybór. Warto też móc zapisać
@@ -521,7 +580,9 @@ W dyktandach można wybrać jedną tonację i jedno metrum albo losowanie, a gru
 rytmicznych wcale.
 
 **Trzeba dodać:** ekran z zakresem, zapisywanie i użycie go we wszystkich
-ćwiczeniach.
+ćwiczeniach. Klasę ustawia się dziś w dwóch miejscach: „Dyktanda” mają klasy 1–6,
+a „Rozpoznawanie” tylko zakresy nut dla klas 1–4, których nie pamięta. Trzeba to
+połączyć w jedno ustawienie.
 
 ### 17. Wystukiwanie rytmu
 
@@ -534,8 +595,9 @@ rytmu, a dla klasy 6 rytm na dwie ręce.
 
 **Program ma już:** losowanie rytmów według klas, odliczanie i puls.
 
-**Trzeba dodać:** dokładny pomiar czasu uderzeń i ustawienie opóźnienia dźwięku,
-bo na przykład słuchawki Bluetooth odtwarzają go z opóźnieniem.
+**Trzeba dodać:** dokładny pomiar czasu uderzeń, inny sposób odtwarzania dźwięku,
+bo dzisiejszy nie podaje dokładnie, kiedy dźwięk zabrzmiał, i ustawienie
+opóźnienia, np. dla słuchawek Bluetooth.
 
 **Ograniczenie:** uderzenie pokazuje tylko początek nuty. Długość nut i pauz
 można sprawdzić najwyżej po tym, jak długo klawisz jest wciśnięty.
@@ -584,7 +646,7 @@ ma dotyczyć tylko szkoły I stopnia.
 
 ### 20. Co już umiem
 
-Klasy 1–6, nakład średni.
+Klasy 1–6, nakład średni. Potrzebne do punktów 19 i 21.
 
 Ekran z działami: interwały, trójdźwięki, gamy, rytm i tak dalej. Przy każdym
 jest wynik z ostatnich serii i podpowiedź, co poćwiczyć, np. „Mylisz kwartę
@@ -599,7 +661,7 @@ uczeń ćwiczył.
 
 ### 21. Zestawy dla uczniów
 
-Klasy 1–6, nakład średni. Po punkcie 16.
+Klasy 1–6, nakład średni. Po punktach 16, 19 i 20.
 
 Nauczyciel wybiera ćwiczenie, zakres i liczbę przykładów. Program tworzy link dla
 każdego ucznia, w każdym inne przykłady, i klucz odpowiedzi dla nauczyciela. Uczeń
@@ -638,20 +700,23 @@ i przedtaktu.
 ### 23. Wiedza o muzyce
 
 Klasy 4–6, nakład duży. W teście CEA to osobna część: w 2025 r. miała 6 zadań
-z 14. Punkt najlepiej robić po kolei.
+z 14. Punkt ma pięć części.
 
-- **23a. Głosy i zespoły** (klasa 4): sopran, mezzosopran, alt, tenor, baryton
-  i bas; kwartet smyczkowy, kwintet dęty, kwintet fortepianowy, orkiestra, chór.
-  To rozszerzenie ćwiczenia „Jaki to instrument?”.
-- **23b. Elementy dzieła, faktura i formy** (klasy 4–5): melodyka, rytmika,
-  harmonika, dynamika, artykulacja, tempo; faktura jednogłosowa, homofoniczna
-  i polifoniczna; formy AB, ABA, rondo, wariacje, kanon i forma sonatowa. Krótkie
-  przykłady program może ułożyć sam.
-- **23c. Tańce narodowe i muzyka ludowa** (klasa 5): krakowiak, kujawiak, mazur,
-  oberek i polonez po rytmie, metrum i tempie; instrumenty ludowe z podstawy:
-  burczybas, cymbały, diabelskie skrzypce, dudy, ligawka, lira korbowa.
-- **23d. Epoki i kompozytorzy** (klasa 6): od średniowiecza do XXI wieku,
-  przyporządkowanie utworu i kompozytora do epoki, także kompozytorzy polscy.
+- **23a. Głosy i zespoły** (klasa 4, nakład średni): sopran, mezzosopran, alt,
+  tenor, baryton i bas; kwartet smyczkowy, kwintet dęty, kwintet fortepianowy,
+  orkiestra, chór. To rozszerzenie ćwiczenia „Jaki to instrument?”.
+- **23b. Elementy dzieła, faktura i formy** (klasy 4–5, nakład duży): melodyka,
+  rytmika, harmonika, dynamika, artykulacja, tempo i kolorystyka; faktura
+  jednogłosowa, homofoniczna i polifoniczna; budowa okresowa i ewolucyjna; formy
+  AB, ABA, rondo, wariacje, kanon i forma sonatowa. Krótkie przykłady program
+  może ułożyć sam.
+- **23c. Tańce narodowe** (klasa 5, nakład średni): krakowiak, kujawiak, mazur,
+  oberek i polonez po rytmie, metrum i tempie.
+- **23d. Epoki i kompozytorzy** (klasa 6, nakład średni): od średniowiecza do XXI
+  wieku, przyporządkowanie utworu i kompozytora do epoki, także kompozytorzy
+  polscy. Najpierw pytania bez dźwięku, potem fragmenty utworów.
+- **23e. Instrumenty ludowe** (klasa 5, nakład średni): burczybas, cymbały,
+  diabelskie skrzypce, dudy, ligawka, lira korbowa.
 
 Zawody muzyczne, festiwale i patron szkoły to pytania bez dźwięku. Można je dodać
 jako karty w „Nauce z sową”.
@@ -670,16 +735,33 @@ zostaną dołożone.
 | burczybas, diabelskie skrzypce, ligawka, lira korbowa | trzeba dołożyć |
 | fragmenty utworów z różnych epok | trzeba dołożyć nagrania albo nuty, które program sam zagra |
 
-Źródeł tych nagrań jeszcze nie szukano. Muszą mieć licencję, która pozwala użyć
-ich na stronie, a jeden plik może mieć najwyżej 25 MiB. Żeby program nie
-uruchamiał się wolniej, powinny wczytywać się dopiero po wejściu do ćwiczenia.
+**Skąd wziąć nagrania.** Muszą mieć licencję, która pozwala użyć ich na stronie.
+Licencji poniższych źródeł jeszcze nie potwierdzono.
+
+- **Głosy solowe:** zbiór [VocalSet](https://doi.org/10.5281/zenodo.1193957), czyli
+  około 10 godzin śpiewu 20 zawodowych śpiewaków. Są w nim sopran, mezzosopran,
+  kontratenor, tenor, baryton, bas-baryton i bas, a nie ma altu. Według
+  [zestawienia zbiorów nagrań](https://arxiv.org/abs/2402.13071) licencja to
+  CC BY 4.0, czyli wystarczy podać autorów. Głosy można też nagrać w szkole, za
+  zgodą wykonawców.
+- **Instrumenty ludowe:**
+  [katalog polskich instrumentów ludowych](http://ludowe.instrumenty.edu.pl/)
+  z nagraniami, między innymi burczybasa i ligawki. O zgodę trzeba zapytać
+  instytut, który go prowadzi.
+- **Utwory z różnych epok:** [Musopen](https://musopen.org/) i Wikimedia Commons.
+  Licencję trzeba sprawdzić przy każdym nagraniu osobno.
+
+Jeden plik może mieć najwyżej 25 MiB. Żeby program nie uruchamiał się wolniej,
+nagrania powinny wczytywać się dopiero po wejściu do ćwiczenia.
 
 **Dwie podstawy programowe.** Uczniowie, którzy zaczęli szkołę przed 1 września
 2023 r., czyli obecne klasy 5 i 6, mają jeszcze „audycje muzyczne” według podstawy
 z 2019 r. Wymienia ona wprost budowę okresową i ewolucyjną, inwencję, fugę, suitę,
-symfonię, koncert i operę, a nie wymienia instrumentów ludowych. Regulamin CEA
-mówi tylko o „obowiązującej podstawie”, więc na egzamin w 2027 r. najbezpieczniej
-ćwiczyć najpierw to, co jest w obu.
+symfonię, koncert i operę, a nie wymienia instrumentów ludowych. Epoki
+i kompozytorów trzeba według niej znać, ale nie rozpoznawać ze słuchu, choć
+w zbiorze z Konina są i takie zadania. Regulamin CEA mówi tylko o „obowiązującej
+podstawie”, więc na egzamin w 2027 r. najbezpieczniej ćwiczyć najpierw to, co jest
+w obu.
 
 **Wymagania:** podstawa, s. 217–219.
 
@@ -690,7 +772,7 @@ i z przykładowymi testami.
 
 ### 24. Zapisywanie kadencji
 
-Klasy 5–6, nakład średni. Łatwiej po punkcie 7.
+Klasy 5–6, nakład średni. Po punkcie 7.
 
 Uczeń słucha kadencji i ją zapisuje, na jednym z trzech poziomów: same funkcje
 (T, S, D, D7), bas albo najwyższy głos, brakujące akordy na dwóch pięcioliniach.
@@ -706,7 +788,7 @@ kadencje.
 
 ### 25. Porównaj z zapisem
 
-Klasy 2–6, nakład średni.
+Klasy 2–6, nakład średni. Po punkcie 7.
 
 Uczeń widzi nuty i słucha przykładu. Rodzaje zadań:
 
@@ -857,7 +939,7 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Koło kwintowe, gama równoległa i jednoimienna | Konin | brak, punkt 9 |
 | Postaw kreski taktowe i pogrupuj wartości | Konin | brak, punkt 11 |
 | Dopisz następnik | Konin | brak, punkt 13 |
-| Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | brak, punkt 23 |
+| Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | brak, punkty 10 i 23 |
 
 ## O czym pamiętać
 
@@ -868,7 +950,6 @@ zbiór zadań dla nauczycieli z 2017 r.
   zostają w przeglądarce ucznia.
 - **Wielkość plików.** Cloudflare przyjmuje pliki do 25 MiB. Większe trzeba
   dzielić, tak jak bank brzmień.
-- **Testy.** Każde nowe ćwiczenie powinno dostać testy w `Core.Tests`.
 
 ## Źródła
 
