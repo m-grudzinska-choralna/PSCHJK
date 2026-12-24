@@ -166,6 +166,9 @@ public partial class MainView : UserControl
             case Key.Back when !isShift:
                 editor.RemoveLastNote();
                 return true;
+            case Key.Space when editor.IsNoteMode && !isShift:
+                editor.TogglePlaybackCommand.Execute(null);
+                return true;
             case >= Key.D1 and <= Key.D7 when editor.IsNoteMode:
                 editor.SetRhythmicValue(e.Key - Key.D0, changeLast: isShift);
                 return true;

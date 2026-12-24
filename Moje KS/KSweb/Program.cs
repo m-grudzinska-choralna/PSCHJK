@@ -15,6 +15,7 @@ internal sealed partial class Program
     private static async Task Main(string[] args)
     {
         NoteSound.BrowserPlayer = KSweb.BrowserSound.PlayWav;
+        NoteSound.BrowserStopper = KSweb.BrowserSound.Stop;
         ReviewStorage.Read = KSweb.BrowserStorage.Read;
         ReviewStorage.Write = KSweb.BrowserStorage.Write;
 

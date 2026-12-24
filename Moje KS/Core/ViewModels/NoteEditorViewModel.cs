@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KsztalcenieSluchu.Models;
@@ -19,6 +22,7 @@ public partial class NoteEditorViewModel : ViewModelBase
 
     private NoteEditor? _editor;
     private bool _isLoading;
+    private CancellationTokenSource? _playback;
 
     public IReadOnlyList<Tonality> Tonalities => Tonality.All;
 
@@ -71,6 +75,17 @@ public partial class NoteEditorViewModel : ViewModelBase
     [ObservableProperty]
     private bool _groupNotes = true;
 
+    /// <summary>Tempo odtwarzania: liczba ćwierćnut na minutę.</summary>
+    [ObservableProperty]
+    private double _tempo = new NoteEditorSettings().Tempo;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlayButtonText))]
+    [NotifyCanExecuteChangedFor(nameof(TogglePlaybackCommand))]
+    private bool _isPlaying;
+
+    public string PlayButtonText => IsPlaying ? "■  Zatrzymaj" : "▶  Odtwórz melodię";
+
     [ObservableProperty]
     private bool _showNotes = true;
 
@@ -109,6 +124,7 @@ public partial class NoteEditorViewModel : ViewModelBase
     /// <summary>Zaczyna od pustego arkusza z domyślnymi ustawieniami.</summary>
     public void Reset(NoteRangeSettings range, bool intervals)
     {
+        StopPlayback();
         IsIntervalMode = intervals;
         _editor = new NoteEditor(new NoteEditorSettings().WithRange(range));
         LoadScreen();
@@ -125,6 +141,7 @@ public partial class NoteEditorViewModel : ViewModelBase
 
     public void Move(bool previous)
     {
+        StopPlayback();
         if (previous)
         {
             _editor?.Previous();
@@ -135,6 +152,55 @@ public partial class NoteEditorViewModel : ViewModelBase
         }
 
         LoadScreen();
+    }
+
+    /// <summary>Odtwarza melodię z bieżącego ekranu od początku albo przerywa trwające odtwarzanie.</summary>
+    [RelayCommand(CanExecute = nameof(CanTogglePlayback), AllowConcurrentExecutions = true)]
+    private async Task TogglePlayback()
+    {
+        if (IsPlaying)
+        {
+            StopPlayback();
+            return;
+        }
+
+        if (_editor is not { Notes.Count: > 0 })
+        {
+            return;
+        }
+
+        var playback = new CancellationTokenSource();
+        _playback = playback;
+        IsPlaying = true;
+        try
+        {
+            await NoteSound.PlayMelodyAsync(_editor.Notes.ToList(), Tempo, playback.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // Przerwane przez StopPlayback
+        }
+        finally
+        {
+            // Po przerwaniu mogło się już zacząć następne odtwarzanie
+            if (_playback == playback)
+            {
+                _playback = null;
+                IsPlaying = false;
+            }
+
+            playback.Dispose();
+        }
+    }
+
+    private bool CanTogglePlayback() => IsPlaying || _editor is { Notes.Count: > 0 };
+
+    public void StopPlayback()
+    {
+        var playback = _playback;
+        _playback = null;
+        IsPlaying = false;
+        playback?.Cancel();
     }
 
     public void AddNote(char letter)
@@ -222,6 +288,8 @@ public partial class NoteEditorViewModel : ViewModelBase
 
     partial void OnGroupNotesChanged(bool value) => SaveSettings();
 
+    partial void OnTempoChanged(double value) => SaveSettings();
+
     partial void OnShowNotesChanged(bool value) => SaveSettings();
 
     partial void OnShowFirstNotesChanged(bool value) => SaveSettings();
@@ -250,6 +318,7 @@ public partial class NoteEditorViewModel : ViewModelBase
             RhythmicValueName = SelectedRhythmicValue.Value.Name,
             IsDotted = IsDotted,
             GroupNotes = GroupNotes,
+            Tempo = Tempo,
             ShowNotes = ShowNotes,
             ShowFirstNotes = ShowFirstNotes,
             ShowSecondNotes = ShowSecondNotes,
@@ -277,6 +346,7 @@ public partial class NoteEditorViewModel : ViewModelBase
             SelectedRhythmicValue = RhythmicValues.First(option => option.Value.Name == settings.RhythmicValueName);
             IsDotted = settings.IsDotted;
             GroupNotes = settings.GroupNotes;
+            Tempo = settings.Tempo;
             ShowNotes = settings.ShowNotes;
             ShowFirstNotes = settings.ShowFirstNotes;
             ShowSecondNotes = settings.ShowSecondNotes;
@@ -304,5 +374,6 @@ public partial class NoteEditorViewModel : ViewModelBase
         KeyboardTo = _editor.Settings.To;
         KeyboardNotes = _editor.Notes.ToList();
         Rows = new[] { _editor.CreateRow(IsIntervalMode) };
+        TogglePlaybackCommand.NotifyCanExecuteChanged();
     }
 }

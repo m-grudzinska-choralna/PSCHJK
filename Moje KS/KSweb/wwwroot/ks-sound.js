@@ -1,14 +1,19 @@
 // Odtwarzanie wygenerowanego WAV (bajty z C#) w przeglądarce.
-// Zwykły skrypt (nie moduł), udostępnia funkcję globalnie jako KsSound.playWav.
+// Zwykły skrypt (nie moduł), udostępnia funkcje globalnie jako KsSound.playWav i KsSound.stop.
 // Każda nowa nuta zatrzymuje poprzednią.
 (function () {
 	let current = null;
 
-	function playWav(bytes) {
+	function stop() {
 		if (current) {
 			current.pause();
 			URL.revokeObjectURL(current.src);
+			current = null;
 		}
+	}
+
+	function playWav(bytes) {
+		stop();
 
 		const url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
 		const audio = new Audio(url);
@@ -19,5 +24,5 @@
 		});
 	}
 
-	globalThis.KsSound = { playWav: playWav };
+	globalThis.KsSound = { playWav: playWav, stop: stop };
 })();

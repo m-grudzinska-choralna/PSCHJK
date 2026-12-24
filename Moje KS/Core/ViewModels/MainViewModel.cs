@@ -509,6 +509,8 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void PlayTestNote()
     {
+        Editor.StopPlayback();
+
         // Próbka: a mała (A4 = 440 Hz), niezależnie od bieżącej nuty
         NoteSound.Play(new MusicNote(21));
     }
@@ -922,6 +924,7 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnSelectedExerciseChanged(string value)
     {
+        Editor.StopPlayback();
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(IsIntervalExercise));
         OnPropertyChanged(nameof(IsSymbolExercise));

@@ -20,6 +20,9 @@ public sealed record NoteEditorSettings
     /// <summary>Krótkie nuty połączone belkami w grupy rytmiczne zamiast osobnych chorągiewek.</summary>
     public bool GroupNotes { get; init; } = true;
 
+    /// <summary>Tempo odtwarzania: liczba ćwierćnut na minutę.</summary>
+    public double Tempo { get; init; } = 90;
+
     public int TrebleFrom { get; init; }
     public int TrebleTo { get; init; }
     public int BassFrom { get; init; }

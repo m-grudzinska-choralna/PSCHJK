@@ -44,6 +44,9 @@ public static class SampledInstruments
         _ => null
     };
 
+    /// <summary>Czy bank jest wczytany i zawiera tę barwę.</summary>
+    internal static bool CanRender(NoteTimbre timbre) => IsLoaded && ProgramOf(timbre) is not null;
+
     /// <summary>Próbki mono nuty o podanym numerze MIDI albo null, gdy należy użyć syntezy.</summary>
     internal static short[]? Render(NoteTimbre timbre, int midiKey, double seconds, double volume)
     {

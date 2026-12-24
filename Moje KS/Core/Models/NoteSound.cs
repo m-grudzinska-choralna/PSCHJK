@@ -5,6 +5,8 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace KsztalcenieSluchu.Models;
 
@@ -105,9 +107,55 @@ public static class NoteSound
     /// </summary>
     public static Action<byte[]>? BrowserPlayer { get; set; }
 
+    /// <summary>Zatrzymuje dźwięk w przeglądarce; ustawiane razem z <see cref="BrowserPlayer"/>.</summary>
+    public static Action? BrowserStopper { get; set; }
+
     /// <summary>Odtwarza nuty jedna po drugiej.</summary>
     public static void Play(params MusicNote[] notes) =>
         PlayTones(notes.Select(note => new Tone(note.MidiKey, Timbre, Duration)).ToList());
+
+    /// <summary>
+    /// Odtwarza melodię w rytmie zapisanym wartościami nut. Zadanie kończy się, gdy melodia wybrzmi,
+    /// a po przerwaniu przez <paramref name="cancellation"/> dźwięk od razu milknie.
+    /// </summary>
+    /// <param name="tempo">Liczba ćwierćnut na minutę.</param>
+    public static async Task PlayMelodyAsync(IReadOnlyList<MusicNote> notes, double tempo, CancellationToken cancellation)
+    {
+        var quarter = (double)RhythmicValue.Get("cwiercnuta").Duration;
+        var tones = notes
+            .Select(note => (note.MidiKey, Seconds: note.Duration / quarter * 60 / tempo))
+            .Select(item => new Tone(item.MidiKey, Timbre, item.Seconds, Advance: item.Seconds))
+            .ToList();
+
+        // Długa melodia powstaje przez zauważalny czas, więc między dźwiękami ekran musi móc się odświeżyć
+        var sampled = CanSample(tones);
+        var rendered = new Dictionary<Tone, short[]>();
+        foreach (var tone in tones.Distinct())
+        {
+            await Task.Delay(1, cancellation);
+            rendered.Add(tone, Render(tone, sampled));
+        }
+
+        var sampleRate = SampleRateOf(sampled);
+        var samples = Mix(tones, tones.Select(tone => rendered[tone]).ToList(), sampleRate);
+        PlayWav(ToWav(samples, sampleRate));
+
+        // Milknie już w chwili przerwania, więc nie uciszy dźwięku, który zacznie się zaraz po nim
+        using var stopping = cancellation.Register(Stop);
+        await Task.Delay(TimeSpan.FromSeconds((double)samples.Length / sampleRate), cancellation);
+    }
+
+    private static void Stop()
+    {
+        if (OperatingSystem.IsBrowser())
+        {
+            BrowserStopper?.Invoke();
+        }
+        else if (OperatingSystem.IsWindows())
+        {
+            PlaySoundWin(IntPtr.Zero, IntPtr.Zero, 0);
+        }
+    }
 
     /// <summary>
     /// Melodyjka po odpowiedzi w powtórkach: po dobrej wesoła, po pomyłce spokojna i trochę smutna.
@@ -162,36 +210,33 @@ public static class NoteSound
 
     private static void PlayTones(IReadOnlyList<Tone> tones)
     {
+        var sampled = CanSample(tones);
+        var sampleRate = SampleRateOf(sampled);
+        PlayWav(ToWav(Mix(tones, tones.Select(tone => Render(tone, sampled)).ToList(), sampleRate), sampleRate));
+    }
+
+    private static void PlayWav(byte[] wav)
+    {
         if (OperatingSystem.IsBrowser())
         {
-            BrowserPlayer?.Invoke(BuildTones(tones));
-            return;
+            BrowserPlayer?.Invoke(wav);
         }
-
-        if (!OperatingSystem.IsWindows())
+        else if (OperatingSystem.IsWindows())
         {
-            return;
+            PlayWindows(wav);
         }
-
-        PlayWindows(BuildTones(tones));
     }
 
-    private static byte[] BuildTones(IReadOnlyList<Tone> tones)
-    {
-        // Próbki i synteza mają różną częstotliwość próbkowania, więc nie mogą się mieszać w jednym nagraniu
-        var sampled = tones.Select(tone => SampledInstruments.Render(tone.Timbre, tone.MidiKey, tone.Seconds, Volume)).ToList();
-        if (sampled.All(samples => samples is not null))
-        {
-            return ToWav(Mix(tones, sampled!, SampledInstruments.SampleRate), SampledInstruments.SampleRate);
-        }
+    // Próbki i synteza mają różną częstotliwość próbkowania, więc nie mogą się mieszać w jednym nagraniu
+    private static bool CanSample(IReadOnlyList<Tone> tones) => tones.All(tone => SampledInstruments.CanRender(tone.Timbre));
 
-        var synthesized = tones
-            .Select(tone => Synthesize(440.0 * Math.Pow(2.0, (tone.MidiKey - 69) / 12.0), ShapeOf(tone.Timbre), tone.Seconds))
-            .ToList();
-        return ToWav(Mix(tones, synthesized, SampleRate), SampleRate);
-    }
+    private static int SampleRateOf(bool sampled) => sampled ? SampledInstruments.SampleRate : SampleRate;
 
-    // Układa dźwięki w czasie; nakładające się sumuje
+    private static short[] Render(Tone tone, bool sampled) =>
+        (sampled ? SampledInstruments.Render(tone.Timbre, tone.MidiKey, tone.Seconds, Volume) : null)
+        ?? Synthesize(440.0 * Math.Pow(2.0, (tone.MidiKey - 69) / 12.0), ShapeOf(tone.Timbre), tone.Seconds);
+
+    // Układa dźwięki w czasie; nakładające się sumuje, a gdy suma wykracza poza skalę, ścisza całość zamiast ją obcinać
     private static short[] Mix(IReadOnlyList<Tone> tones, IReadOnlyList<short[]> samples, int sampleRate)
     {
         var starts = new int[tones.Count];
@@ -213,7 +258,14 @@ public static class NoteSound
             }
         }
 
-        return Array.ConvertAll(sum, value => (short)Math.Clamp(value, short.MinValue, short.MaxValue));
+        var peak = 0.0;
+        foreach (var value in sum)
+        {
+            peak = Math.Max(peak, Math.Abs(value));
+        }
+
+        var scale = peak > short.MaxValue ? short.MaxValue / peak : 1;
+        return Array.ConvertAll(sum, value => (short)(value * scale));
     }
 
     /// <param name="Ratios">Krotności częstotliwości podstawowej; null oznacza kolejne harmoniczne 1, 2, 3…</param>
