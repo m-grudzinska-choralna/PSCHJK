@@ -3,8 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.10.12224.181
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Program Moje KS", "KS2\Program Moje KS.csproj", "{016442B4-20C5-44B0-968C-DDA525E95D24}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", "{5ED06CAD-956C-C94D-BC0C-E89E30A887C2}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KSweb", "KSweb\KSweb.csproj", "{BBB8DF14-2A91-6B1F-906B-F455A90A829B}"
@@ -15,10 +13,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{016442B4-20C5-44B0-968C-DDA525E95D24}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{016442B4-20C5-44B0-968C-DDA525E95D24}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{016442B4-20C5-44B0-968C-DDA525E95D24}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{016442B4-20C5-44B0-968C-DDA525E95D24}.Release|Any CPU.Build.0 = Release|Any CPU
 		{5ED06CAD-956C-C94D-BC0C-E89E30A887C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{5ED06CAD-956C-C94D-BC0C-E89E30A887C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5ED06CAD-956C-C94D-BC0C-E89E30A887C2}.Release|Any CPU.ActiveCfg = Release|Any CPU

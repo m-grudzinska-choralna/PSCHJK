@@ -1,10 +1,11 @@
 # Copilot Instructions
 
 ## Project Goal
-- Celem projektu jest stworzenie aplikacji webowej odwzorowującej funkcjonalność aplikacji WinForms zapisanej w projekcie KS2 (`Moje KS/KS2`).
+- Celem projektu jest rozwój samodzielnej aplikacji webowej do kształcenia słuchu: `Moje KS/KSweb` (aplikacja) i `Moje KS/Core` (logika i interfejs).
+- Dawny program WinForms KS2 jest zarchiwizowany poza repozytorium i nie jest już wzorcem. Nie szukaj go, nie analizuj i nie porównuj z nim działania ani wyglądu, chyba że użytkownik wyraźnie o to poprosi.
+- Wzmianki o KS2 w komentarzach i nazwach w `Core` (np. `Ks2AccidentalState`) mówią tylko o pochodzeniu reguł i wymiarów. Dokumenty `.github/avalonia-migration-*.md` i `.github/upgrades` są historyczne.
 
 ## Project Guidelines
-- Po zakończeniu migracji .NET 8 użytkownik wybrał jako następny etap naprawę podpisywania aplikacji i weryfikację jej uruchomienia.
 - Fix for Avalonia .NET 8: Do NOT include XAML files as AvaloniaResource with wildcard patterns (e.g., `<AvaloniaResource Include="**/*.axaml" />`). This causes "Duplicate x:Class directive" errors in Avalonia 11.2.0+ with .NET 8. Solution: Only include static assets (`<AvaloniaResource Include="Assets/**" />`). XAML files are automatically loaded at runtime via AvaloniaXamlLoader.Load(this) in code-behind files.
 - Always build the application after making changes to verify there are no errors.
 
@@ -22,7 +23,6 @@
 - When the user has already provided screenshots as the specification, inspect those and the relevant project source instead of asking them to restate the ranges or inferring values from incomplete data.
 
 ## Avalonia App Guidelines
-- When matching KS2 visually in the Avalonia app, omit headings/placeholders not present in KS2.
 - Use symbolic note labels (do/re/mi/fa/sol/la/si) instead of text prefixes like “Nuta:”. 
 - Correctly align the clef to the staff.
 - Prevent noteheads from obscuring staff lines.
