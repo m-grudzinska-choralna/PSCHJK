@@ -31,6 +31,10 @@ public sealed class SheetCanvas : Control
     private const double GapAboveStaff = 6;
     private const double StaffHeight = 4;
     private const double SideMargin = 10;
+    private const double MinSpacing = 6;
+
+    // Zwarty arkusz nie maleje bardziej z braku wysokości, bo można go przewinąć
+    private const double MinSpacingInViewport = 8;
     private const double LineThickness = 0.09;
 
     // Takty wypełnione według metrum; za całą nutą i półnutą odstęp jest taki sam jak w KS2
@@ -81,8 +85,8 @@ public sealed class SheetCanvas : Control
         AvaloniaProperty.Register<SheetCanvas, ICommand?>(nameof(SelectNoteCommand));
 
     /// <summary>
-    /// Stała odległość między liniami w pikselach zamiast skali KS2. Arkusz jest wtedy zwarty, bez miejsca na podpisy, i nie
-    /// szerszy, niż trzeba. Zero oznacza skalę KS2.
+    /// Stała odległość między liniami w pikselach zamiast skali KS2. Arkusz jest wtedy zwarty, z miejscem na podpisy tylko wtedy,
+    /// gdy jakieś są, i nie szerszy, niż trzeba. Zero oznacza skalę KS2.
     /// </summary>
     public static readonly StyledProperty<double> FixedSpacingProperty =
         AvaloniaProperty.Register<SheetCanvas, double>(nameof(FixedSpacing));
@@ -114,7 +118,8 @@ public sealed class SheetCanvas : Control
 
     static SheetCanvas()
     {
-        AffectsMeasure<SheetCanvas>(RowsProperty, ViewportHeightProperty, UseEditorScaleProperty, FixedSpacingProperty, PlaceNoteCommandProperty);
+        AffectsMeasure<SheetCanvas>(
+            RowsProperty, ShowNamesProperty, ViewportHeightProperty, UseEditorScaleProperty, FixedSpacingProperty, PlaceNoteCommandProperty);
         AffectsRender<SheetCanvas>(
             RowsProperty, ShowNamesProperty, ShowNotesProperty, ViewportHeightProperty, UseEditorScaleProperty, SelectNoteCommandProperty,
             FixedSpacingProperty, PlaceNoteCommandProperty);
@@ -335,7 +340,11 @@ public sealed class SheetCanvas : Control
         /// W zwartym arkuszu liczba odstępów zachowanych nad i pod pięciolinią, żeby wpisywanie nut jej nie przesuwało.
         /// Null oznacza odstępy KS2.
         /// </param>
-        public VerticalExtent(IEnumerable<SheetRow> rows, IReadOnlyCollection<StaffLayout> lines, double? compactReserve = null)
+        /// <param name="hasCaptions">Zwarty arkusz zostawia miejsce na podpisy tylko wtedy, gdy są potrzebne.</param>
+        /// <param name="hasBarNumbers">Zwarty arkusz ma nad pięciolinią miejsce na numery taktów.</param>
+        public VerticalExtent(
+            IEnumerable<SheetRow> rows, IReadOnlyCollection<StaffLayout> lines, double? compactReserve = null, bool hasCaptions = false,
+            bool hasBarNumbers = true)
         {
             var lowest = 0d;
             var highest = 4.5;
@@ -353,12 +362,15 @@ public sealed class SheetCanvas : Control
             if (compactReserve is { } reserve)
             {
                 const double head = 0.6;
+                const double captionGap = 0.5;
+                const double captionHeight = 1.9;
                 TopLine = Math.Max(5 + reserve, Math.Max(highest + head, highestStem));
                 BottomLine = Math.Min(1 - reserve, Math.Min(rows.SelectMany(GetNotes)
                     .Select(item => StaffCanvas.EffectiveLineNumber(item.Item1.Number, item.Item2, out _) - head)
                     .DefaultIfEmpty(1).Min(), lowestStem));
-                GapAboveFirst = GapAboveNext = TopLine - 5 + BarNumberSize + 0.5;
-                GapBelow = 1 - BottomLine + 0.6;
+                GapAboveFirst = GapAboveNext = TopLine - 5 + 0.5 + (hasBarNumbers ? BarNumberSize : 0);
+                SignatureLine = BottomLine - captionGap;
+                GapBelow = 1 - BottomLine + 0.6 + (hasCaptions ? captionGap + captionHeight : 0);
                 return;
             }
 
@@ -386,27 +398,48 @@ public sealed class SheetCanvas : Control
         private static IEnumerable<(MusicNote, bool)> GetNotes(SheetRow row) => row switch
         {
             SheetStaffRow staff => staff.Notes.Select(note => (note, staff.BassClefs[^1])),
-            SheetBarsRow bars => bars.Bars.SelectMany(bar => bar.Notes.Select(item => (item.Note, bar.Bass))),
+            SheetBarsRow bars => bars.Bars.SelectMany(bar => bar.Notes.Select(item => (item.Note, bar.Bass)))
+                .Concat(bars.ReservedNotes.Select(note => (note, bars.Bars[0].Bass))),
             _ => Array.Empty<(MusicNote, bool)>()
         };
     }
 
     private const double BarNumberSize = 1.5;
 
-    private double? CompactReserve => FixedSpacing <= 0 ? null : PlaceNoteCommand is null ? 0.8 : 2.2;
+    private IEnumerable<SheetBarsRow> BarRows => (Rows ?? Array.Empty<SheetRow>()).OfType<SheetBarsRow>();
+
+    private bool ReservesSpace => BarRows.Any(row => row.ReservedNotes.Count > 0);
+
+    private double? CompactReserve => FixedSpacing <= 0 ? null : PlaceNoteCommand is null && !ReservesSpace ? 0.8 : 2.2;
+
+    // Pusty podpis oznacza brak podpisu, a null nazwę nuty
+    private bool HasCaptions => ShowNames
+        && (ReservesSpace || BarRows.SelectMany(row => row.Bars).SelectMany(bar => bar.Notes).Any(note => note.Caption != string.Empty));
+
+    // Odstęp między liniami w zwartym arkuszu, ustalany przy pomiarze
+    private double _compactSpacing;
 
     protected override Size MeasureOverride(Size availableSize)
     {
         if (FixedSpacing > 0)
         {
-            var natural = AlignVoices(Rows ?? Array.Empty<SheetRow>())
-                .OfType<SheetBarsRow>()
-                .SelectMany(row => BreakIntoLines(row, (availableSize.Width - SideMargin) / FixedSpacing - 1))
-                .Select(line => (line.End + 1) * FixedSpacing + 2 * SideMargin)
-                .DefaultIfEmpty(0)
-                .Max();
-            var compactWidth = Math.Ceiling(Math.Min(natural, availableSize.Width));
-            return new Size(compactWidth, Math.Ceiling(ProcessRows(null, compactWidth, FixedSpacing) * FixedSpacing));
+            var rows = AlignVoices(Rows ?? Array.Empty<SheetRow>());
+            var ends = GetLineEnds(rows, availableSize.Width, FixedSpacing);
+            if (ends.Count == 0)
+            {
+                return default;
+            }
+
+            // Taktu bez metrum nie da się podzielić między linie, a mniejsze nuty są lepsze niż ucięte
+            _compactSpacing = Math.Max(MinSpacing, Math.Min(FixedSpacing, (availableSize.Width - SideMargin) / ends.Max()));
+            if (ViewportHeight > 0)
+            {
+                _compactSpacing = FitToViewport(rows, availableSize.Width, _compactSpacing);
+            }
+
+            var longest = GetLineEnds(rows, availableSize.Width, _compactSpacing).Max();
+            var compactWidth = Math.Ceiling(Math.Min((longest + 1) * _compactSpacing + 2 * SideMargin, availableSize.Width));
+            return new Size(compactWidth, Math.Ceiling(ProcessRows(null, compactWidth, _compactSpacing) * _compactSpacing));
         }
 
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
@@ -482,7 +515,7 @@ public sealed class SheetCanvas : Control
         var lines = rows
             .Select(row => row is SheetBarsRow bars ? BreakIntoLines(bars, (width - SideMargin) / spacing - 1).ToList() : new List<StaffLayout>())
             .ToList();
-        var extent = new VerticalExtent(rows, lines.SelectMany(line => line).ToList(), CompactReserve);
+        var extent = CreateExtent(rows, lines.SelectMany(line => line).ToList());
         var top = 0d;
         for (var index = 0; index < rows.Count; index++)
         {
@@ -508,6 +541,15 @@ public sealed class SheetCanvas : Control
                     }
 
                     top += StaffHeight + extent.GapBelow;
+                    break;
+
+                case SheetChordsRow chords:
+                    if (context is not null)
+                    {
+                        new GrandStaff(chords).Draw(context, SideMargin, top * spacing, spacing, TextElement.GetFontFamily(this));
+                    }
+
+                    top += GrandStaff.Height;
                     break;
 
                 case SheetBarsRow bars:
@@ -540,6 +582,45 @@ public sealed class SheetCanvas : Control
         return top;
     }
 
+    private List<double> GetLineEnds(IReadOnlyList<SheetRow> rows, double width, double spacing) => rows
+        .OfType<SheetBarsRow>()
+        .SelectMany(row => BreakIntoLines(row, (width - SideMargin) / spacing - 1))
+        .Select(line => line.End)
+        .Concat(rows.OfType<SheetChordsRow>().Select(row => new GrandStaff(row).Width))
+        .ToList();
+
+    private double FitToViewport(IReadOnlyList<SheetRow> rows, double width, double spacing)
+    {
+        const double step = 0.5;
+        spacing = Math.Min(spacing, Math.Max(MinSpacingInViewport, ViewportHeight / GetCompactHeight(rows)));
+
+        // Melodia albo gama podzielona na kilka linii maleje, aż będzie widać wszystkie
+        while (spacing > MinSpacingInViewport && rows.Any(row => row is SheetBarsRow { Metre: not null } or SheetBarsRow { Bars.Count: > 1 })
+            && ProcessRows(null, width, spacing) * spacing > ViewportHeight)
+        {
+            spacing = Math.Max(MinSpacingInViewport, spacing - step);
+        }
+
+        return spacing;
+    }
+
+    // Wysokość jednej linii bez nut, ale z miejscem na te, które pojawią się później. Dzięki temu wpisywanie nut nie zmienia skali
+    private double GetCompactHeight(IReadOnlyCollection<SheetRow> rows)
+    {
+        if (rows.Any(row => row is SheetChordsRow))
+        {
+            return GrandStaff.Height;
+        }
+
+        var empty = rows.OfType<SheetBarsRow>()
+            .Select(row => row with { Bars = row.Bars.Select(bar => bar with { Notes = Array.Empty<SheetNote>() }).ToList() });
+        var extent = CreateExtent(empty, Array.Empty<StaffLayout>());
+        return extent.GapAboveFirst + StaffHeight + extent.GapBelow;
+    }
+
+    private VerticalExtent CreateExtent(IEnumerable<SheetRow> rows, IReadOnlyCollection<StaffLayout> lines) =>
+        new(rows, lines, CompactReserve, HasCaptions, hasBarNumbers: !ReservesSpace);
+
     private static (double Width, double Height) MeasureReference(Func<Tonality, IReadOnlyList<MusicNote>> createNotes)
     {
         var tonality = Tonality.All.First(item => item.Name == "ais-moll");
@@ -551,7 +632,8 @@ public sealed class SheetCanvas : Control
     {
         if (FixedSpacing > 0)
         {
-            return FixedSpacing;
+            // Ukryty arkusz jest rysowany, zanim się go zmierzy
+            return _compactSpacing > 0 ? _compactSpacing : FixedSpacing;
         }
 
         var (referenceWidth, referenceHeight) = (UseEditorScale ? EditorReference : ScaleReference).Value;
@@ -561,7 +643,7 @@ public sealed class SheetCanvas : Control
             spacing = Math.Min(spacing, ViewportHeight / referenceHeight);
         }
 
-        return Math.Max(6, spacing);
+        return Math.Max(MinSpacing, spacing);
     }
 
     // KS2 RysunekWierszaNutowego.Rysuj: linia kończy się na ostatniej kresce taktowej, która się mieści
@@ -1029,7 +1111,7 @@ public sealed class SheetCanvas : Control
     }
 
     // KS2 RysujZnakiPrzykluczowe: oktawa dwukreślna lub mała, a zbyt wysokie znaki o oktawę niżej
-    private static double KeySignLine(string letter, string sign, bool bass)
+    internal static double KeySignLine(string letter, string sign, bool bass)
     {
         var number = Array.IndexOf(new[] { "c", "d", "e", "f", "g", "a", "h" }, letter) + (bass ? 16 : 30);
         var line = StaffCanvas.LineNumber(number, bass);
@@ -1072,6 +1154,32 @@ public sealed class SheetCanvas : Control
 
     private static double GetThickness(double spacing) => Math.Max(1, spacing * LineThickness);
 
+    // Podpis odległości stoi w połowie drogi do następnej nuty, a na końcu linii przy tej
+    private static double GetCaptionCenter(StaffLayout layout, int index)
+    {
+        var placed = layout.Notes[index];
+        var next = placed.Item.IsCaptionBetween && index + 1 < layout.Notes.Count ? layout.Notes[index + 1] : placed;
+        return (placed.X + next.X + next.Width) / 2;
+    }
+
+    /// <summary>
+    /// Podpisy odległości między szesnastkami maleją, żeby się nie stykały. Pojawiają się dopiero po odpowiedzi, więc nie mogą rozsunąć nut.
+    /// </summary>
+    private double GetBetweenCaptionScale(StaffLayout layout)
+    {
+        const double measuredSize = 100;
+        var captions = Enumerable.Range(0, layout.Notes.Count)
+            .Where(index => layout.Notes[index].Item is { IsCaptionBetween: true, Caption.Length: > 0 })
+            .Select(index => (
+                Center: GetCaptionCenter(layout, index),
+                Width: CreateText(layout.Notes[index].Item.Caption!, measuredSize, FontWeight.Bold).Width * SignatureSize / measuredSize))
+            .ToList();
+        return captions
+            .Zip(captions.Skip(1), (left, right) => (right.Center - left.Center - GapBetweenCaptions) / ((left.Width + right.Width) / 2))
+            .Append(1)
+            .Min();
+    }
+
     private void DrawStaff(DrawingContext context, StaffLayout layout, double top, double signatureLine, double spacing)
     {
         var thickness = GetThickness(spacing);
@@ -1080,9 +1188,9 @@ public sealed class SheetCanvas : Control
         double X(double position) => SideMargin + position * spacing;
         double Y(double line) => LineY(top, line, spacing);
 
-        void DrawCaption(string caption, double center)
+        void DrawCaption(string caption, double center, double scale = 1)
         {
-            var text = CreateText(caption, SignatureSize * spacing, FontWeight.Bold);
+            var text = CreateText(caption, SignatureSize * scale * spacing, FontWeight.Bold);
             context.DrawText(text, new Point(X(center) - text.Width / 2, Y(signatureLine)));
         }
 
@@ -1121,8 +1229,10 @@ public sealed class SheetCanvas : Control
             StaffCanvas.DrawSymbol(context, code, X(x), line, spacing, Y);
         }
 
-        foreach (var placed in layout.Notes)
+        var betweenScale = ShowNames ? GetBetweenCaptionScale(layout) : 1;
+        for (var index = 0; index < layout.Notes.Count; index++)
         {
+            var placed = layout.Notes[index];
             var (item, bass, sign, x, width) = placed;
             var note = item.Note;
             if (placed.IsRest)
@@ -1152,7 +1262,7 @@ public sealed class SheetCanvas : Control
 
             if (ShowNames && item.Caption is { } caption)
             {
-                DrawCaption(caption, x + width / 2);
+                DrawCaption(caption, GetCaptionCenter(layout, index), item.IsCaptionBetween ? betweenScale : 1);
             }
             else if (ShowNames)
             {

@@ -15,12 +15,38 @@ public static class SampledInstruments
     private const double ReleaseSeconds = 0.3;
     private const int Velocity = 100;
 
+    // W General MIDI dziesiąty kanał to zestaw perkusyjny, w którym każdy klawisz jest innym instrumentem
+    private const int PercussionChannel = 9;
+    private const int SnareDrumKey = 38;
+
     private static Synthesizer? _synthesizer;
 
     public static bool IsLoaded => _synthesizer != null;
 
-    public static void Load(Stream soundFont) =>
+    /// <summary>Banku nie udało się wczytać i nagrań już nie będzie.</summary>
+    public static bool HasFailed { get; private set; }
+
+    /// <summary>Wczytywanie, które zaczyna się dopiero po starcie aplikacji, skończyło się: dobrze albo źle.</summary>
+    public static event Action? LoadingFinished;
+
+    public static void Load(Stream soundFont)
+    {
         _synthesizer = new Synthesizer(new SoundFont(soundFont), SampleRate);
+        LoadingFinished?.Invoke();
+    }
+
+    public static void ReportFailure()
+    {
+        HasFailed = true;
+        LoadingFinished?.Invoke();
+    }
+
+    /// <summary>Wraca do stanu sprzed wczytania. Program tego nie potrzebuje, ale testy sprawdzają też czekanie na nagrania.</summary>
+    internal static void Unload()
+    {
+        _synthesizer = null;
+        HasFailed = false;
+    }
 
     /// <summary>Numer programu General MIDI; null oznacza barwę zawsze syntetyczną („Czysty ton”).</summary>
     private static int? ProgramOf(NoteTimbre timbre) => timbre switch
@@ -41,6 +67,14 @@ public static class SampledInstruments
         NoteTimbre.Oboe => 68,
         NoteTimbre.Clarinet => 71,
         NoteTimbre.Flute => 73,
+        NoteTimbre.Marimba => 12,
+        NoteTimbre.Accordion => 21,
+        NoteTimbre.DoubleBass => 43,
+        NoteTimbre.Timpani => 47,
+        NoteTimbre.Trombone => 57,
+        NoteTimbre.Tuba => 58,
+        NoteTimbre.Bassoon => 70,
+        NoteTimbre.SnareDrum => 0,
         _ => null
     };
 
@@ -60,11 +94,12 @@ public static class SampledInstruments
         var left = new float[total];
         var right = new float[total];
 
+        var (channel, key) = timbre == NoteTimbre.SnareDrum ? (PercussionChannel, SnareDrumKey) : (0, midiKey);
         synthesizer.Reset();
-        synthesizer.ProcessMidiMessage(0, 0xC0, program, 0);
-        synthesizer.NoteOn(0, midiKey, Velocity);
+        synthesizer.ProcessMidiMessage(channel, 0xC0, program, 0);
+        synthesizer.NoteOn(channel, key, Velocity);
         synthesizer.Render(left.AsSpan(0, held), right.AsSpan(0, held));
-        synthesizer.NoteOff(0, midiKey);
+        synthesizer.NoteOff(channel, key);
         synthesizer.Render(left.AsSpan(held), right.AsSpan(held));
 
         float peak = 0;

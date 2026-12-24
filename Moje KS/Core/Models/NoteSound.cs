@@ -28,7 +28,17 @@ public enum NoteTimbre
     Harpsichord,
     Vibraphone,
     Xylophone,
-    Bells
+    Bells,
+
+    // Tylko w rozpoznawaniu instrumentów, z nagrań
+    DoubleBass,
+    Bassoon,
+    Trombone,
+    Tuba,
+    Accordion,
+    Marimba,
+    Timpani,
+    SnareDrum
 }
 
 public sealed record TimbreOption(string Label, NoteTimbre Timbre)

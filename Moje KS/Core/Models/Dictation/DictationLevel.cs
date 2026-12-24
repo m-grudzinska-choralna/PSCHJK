@@ -61,16 +61,16 @@ internal sealed record RhythmCell(int FromClass, int Weight, bool IsCompound, pa
 }
 
 /// <summary>
-/// Zakres materiału jednej klasy. Tonacje, interwały i trójdźwięki klas 1–3 pochodzą z programu PSM I st. w Jeleniej Górze,
+/// Zakres materiału jednej klasy cyklu sześcioletniego. Tonacje, interwały i trójdźwięki klas 1–3 pochodzą z programu PSM I st. w Jeleniej Górze,
 /// a klas 4–6 także z wymagań edukacyjnych dla pierwszego etapu nauczania (liczba znaków przykluczowych, metra, synkopy).
 /// </summary>
 public sealed class DictationLevel
 {
     private DictationLevel(
-        int number, string cycle, string[] tonalities, string[] metres, string[] intervals, (int From, int To) range, int bars, int tempo)
+        int number, string[] tonalities, string[] metres, string[] intervals, (int From, int To) range, int bars, int tempo)
     {
         Number = number;
-        Name = $"Klasa {number}{cycle}";
+        Name = $"Klasa {number}";
         Tonalities = tonalities.Select(name => Tonality.All.First(tonality => tonality.Name == name)).ToList();
         Metres = metres.Select(name => Metre.All.First(metre => metre.ToString() == name)).ToList();
         Intervals = intervals.Select(symbol => MusicInterval.All.First(interval => interval.Symbol == symbol)).ToList();
@@ -90,13 +90,13 @@ public sealed class DictationLevel
     /// <summary>Numery nut zakresu: 23 to c razkreślne, 30 to c dwukreślne.</summary>
     public static IReadOnlyList<DictationLevel> All { get; } = new DictationLevel[]
     {
-        new(1, "", new[] { "C-dur" }, SimpleMetres, new[] { "1", "3>", "3", "5", "8" }, (23, 30), 2, 60),
-        new(2, "", new[] { "C-dur", "G-dur", "F-dur" }, QuarterMetres, new[] { "1", "2>", "2", "3>", "3", "4", "5", "8" }, (23, 31), 4, 66),
-        new(3, "", new[] { "C-dur", "G-dur", "F-dur", "D-dur", "B-dur", "a-moll" }, AllMetres, SimpleIntervals, (23, 32), 4, 70),
-        new(4, " (4-letni: II)", TwoSigns, AllMetres, SimpleIntervals.Append("4<").ToArray(), (22, 33), 4, 72),
-        new(5, " (4-letni: III)", TwoSigns.Concat(new[] { "A-dur", "Es-dur", "fis-moll", "c-moll" }).ToArray(),
+        new(1, new[] { "C-dur" }, SimpleMetres, new[] { "1", "3>", "3", "5", "8" }, (23, 30), 2, 60),
+        new(2, new[] { "C-dur", "G-dur", "F-dur" }, QuarterMetres, new[] { "1", "2>", "2", "3>", "3", "4", "5", "8" }, (23, 31), 4, 66),
+        new(3, new[] { "C-dur", "G-dur", "F-dur", "D-dur", "B-dur", "a-moll" }, AllMetres, SimpleIntervals, (23, 32), 4, 70),
+        new(4, TwoSigns, AllMetres, SimpleIntervals.Append("4<").ToArray(), (22, 33), 4, 72),
+        new(5, TwoSigns.Concat(new[] { "A-dur", "Es-dur", "fis-moll", "c-moll" }).ToArray(),
             AllMetres, SimpleIntervals.Append("4<").ToArray(), (21, 33), 4, 76),
-        new(6, " (4-letni: IV)", TwoSigns.Concat(new[] { "A-dur", "Es-dur", "fis-moll", "c-moll" }).ToArray(),
+        new(6, TwoSigns.Concat(new[] { "A-dur", "Es-dur", "fis-moll", "c-moll" }).ToArray(),
             AllMetres, SimpleIntervals.Append("4<").ToArray(), (20, 34), 4, 80)
     };
 

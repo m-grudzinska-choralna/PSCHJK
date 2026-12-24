@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace KsztalcenieSluchu.Models;
 
@@ -24,7 +25,20 @@ public sealed record SheetBarsRow(Tonality Tonality, IReadOnlyList<SheetBar> Bar
 {
     /// <summary>Tworzy z następnym wierszem dwugłos: takty obu głosów stoją jeden pod drugim. Tylko w taktach z metrum.</summary>
     public bool IsJoinedToNext { get; init; }
+
+    /// <summary>
+    /// Nuty, na które zwarty arkusz zostawia miejsce, zanim się pojawią: najniższa i najwyższa z zakresu. Jest wtedy też miejsce
+    /// na podpisy, a nie ma go na numery taktów. Dzięki temu nic się nie przesuwa podczas pisania.
+    /// </summary>
+    public IReadOnlyList<MusicNote> ReservedNotes { get; init; } = Array.Empty<MusicNote>();
 }
+
+/// <summary>Akordy w całych nutach na dwóch pięcioliniach: bas w kluczu basowym, a wyższe głosy w wiolinowym.</summary>
+public sealed record SheetChordsRow(Tonality Tonality, IReadOnlyList<SheetChord> Chords) : SheetRow;
+
+/// <param name="Upper">Głosy górnej pięciolinii, od najniższego.</param>
+/// <param name="Caption">Oznaczenie funkcji, np. „°T” albo „D7”, pod akordem.</param>
+public sealed record SheetChord(MusicNote Bass, IReadOnlyList<MusicNote> Upper, string Caption);
 
 /// <param name="StartsClef">Przed taktem stoi klucz, nawet jeśli nie zaczyna on linii.</param>
 public sealed record SheetBar(bool Bass, IReadOnlyList<SheetNote> Notes, bool StartsClef, SheetBarLine EndLine)
@@ -61,6 +75,7 @@ public enum SheetBarLine
 /// <param name="IsActive">Nuta zaznaczona w edytorze.</param>
 /// <param name="IsRest">Pauza o wartości nuty. Tylko w taktach z metrum.</param>
 /// <param name="Color">Kolor nadany w edytorze, np. „#1E88E5”; ma pierwszeństwo przed wyróżnieniem. Null to kolor domyślny.</param>
+/// <param name="IsCaptionBetween">Podpis dotyczy odległości do następnej nuty, więc stoi między nimi.</param>
 public sealed record SheetNote(
     MusicNote Note,
     string? Caption = null,
@@ -74,4 +89,5 @@ public sealed record SheetNote(
     int? Index = null,
     bool IsActive = false,
     string? Color = null,
-    bool IsRest = false);
+    bool IsRest = false,
+    bool IsCaptionBetween = false);

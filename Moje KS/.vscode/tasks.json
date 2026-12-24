@@ -35,6 +35,39 @@
             "dependsOn": "publish KSweb"
         },
         {
+            "label": "publish testy",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "publish",
+                "${workspaceFolder}/Core.Tests/Core.Tests.csproj",
+                "-c",
+                "Debug",
+                "-o",
+                "${workspaceFolder}/Core.Tests/publish-debug",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "serve testy",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/.vscode/serve-ksweb.ps1",
+                "-Root",
+                "${workspaceFolder}/Core.Tests/publish-debug/wwwroot",
+                "-Port",
+                "8081",
+                "-Restart"
+            ],
+            "dependsOn": "publish testy"
+        },
+        {
             "label": "Publikuj na Cloudflare",
             "detail": "Buduje wersję Release, sprawdza limit 25 MiB i otwiera folder do wgrania",
             "type": "process",

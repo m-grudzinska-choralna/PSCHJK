@@ -14,12 +14,7 @@ public sealed record DictationOption<T>(string Name, T? Value) where T : class
     public override string ToString() => Name;
 }
 
-public sealed record HarmonyPlaybackOption(string Name, HarmonyPlayback? Value)
-{
-    public override string ToString() => Name;
-}
-
-/// <summary>Kafelek z rodzajem dyktanda na ekranie wyboru.</summary>
+/// <summary>Kafelek z rodzajem ćwiczenia na ekranie wyboru.</summary>
 public partial class DictationKindTile : ObservableObject
 {
     private readonly Action<DictationKindInfo> _select;
@@ -32,7 +27,7 @@ public partial class DictationKindTile : ObservableObject
 
     public DictationKindInfo Info { get; }
 
-    /// <summary>Program przewiduje to dyktando dopiero w wyższej klasie.</summary>
+    /// <summary>Program przewiduje to ćwiczenie dopiero w wyższej klasie.</summary>
     [ObservableProperty]
     private bool _isLater;
 
@@ -43,22 +38,18 @@ public partial class DictationKindTile : ObservableObject
 /// <summary>Fragment do posłuchania.</summary>
 public partial class DictationFragment : ObservableObject
 {
-    private readonly Action<DictationFragment> _play;
+    private readonly Action _play;
 
-    public DictationFragment(string label, int firstBar, int barCount, Action<DictationFragment> play)
+    public DictationFragment(string label, Action play)
     {
         Label = label;
-        FirstBar = firstBar;
-        BarCount = barCount;
         _play = play;
     }
 
     public string Label { get; }
-    public int FirstBar { get; }
-    public int BarCount { get; }
 
     [RelayCommand]
-    private void Play() => _play(this);
+    private void Play() => _play();
 }
 
 /// <summary>Przycisk wartości rytmicznej nuty albo pauzy.</summary>
@@ -128,7 +119,7 @@ public partial class DictationPitchOption : ObservableObject
     private void Select() => _select(this);
 }
 
-/// <summary>Karta z zapisem: takt układanki, melodia do wyboru albo odpowiedź w interwałach i trójdźwiękach.</summary>
+/// <summary>Karta: takt układanki, melodia do wyboru albo odpowiedź w rozpoznawaniu ze słuchu.</summary>
 public partial class DictationCard : ObservableObject
 {
     private readonly Action<DictationCard> _select;
@@ -142,7 +133,9 @@ public partial class DictationCard : ObservableObject
 
     public string Title { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
-    public HarmonyAnswer? Answer { get; init; }
+    public bool HasDescription => Description.Length > 0;
+    public EarAnswer? Answer { get; init; }
+    public bool HasPicture => Answer?.Picture is not null;
 
     [ObservableProperty]
     private bool _isRight;
@@ -157,21 +150,93 @@ public partial class DictationCard : ObservableObject
     private void Select() => _select(this);
 }
 
-/// <summary>Interwał albo trójdźwięk, o który program ma pytać.</summary>
-public partial class HarmonyToggle : ObservableObject
+/// <summary>Pozycja listy „Pytaj o”.</summary>
+public partial class TopicToggle : ObservableObject
 {
     private readonly Action _changed;
 
-    public HarmonyToggle(HarmonyAnswer answer, Action changed)
+    public TopicToggle(EarTopic topic, bool isSelected, Action changed)
     {
-        Answer = answer;
+        Topic = topic;
+        _isSelected = isSelected;
         _changed = changed;
     }
 
-    public HarmonyAnswer Answer { get; }
+    public EarTopic Topic { get; }
 
     [ObservableProperty]
-    private bool _isSelected = true;
+    private bool _isSelected;
 
     partial void OnIsSelectedChanged(bool value) => _changed();
+}
+
+/// <summary>Miejsce na jeden interwał łańcuszka.</summary>
+public partial class IntervalSlot : ObservableObject
+{
+    private readonly Action<IntervalSlot> _select;
+
+    public IntervalSlot(int index, Action<IntervalSlot> select)
+    {
+        Index = index;
+        _select = select;
+    }
+
+    public int Index { get; }
+    public string Number => (Index + 1).ToString(CultureInfo.InvariantCulture);
+    public string Text => Step?.Text ?? "?";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Text))]
+    private IntervalStep? _step;
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    [ObservableProperty]
+    private bool _isRight;
+
+    [ObservableProperty]
+    private bool _isMistake;
+
+    /// <summary>Wpisuje interwał albo usuwa go (null); oznaczenie po sprawdzeniu przestaje obowiązywać.</summary>
+    public void Enter(IntervalStep? step)
+    {
+        Step = step;
+        IsRight = IsMistake = false;
+    }
+
+    public void Mark(bool isRight)
+    {
+        IsRight = isRight;
+        IsMistake = !isRight;
+    }
+
+    [RelayCommand]
+    private void Select() => _select(this);
+}
+
+/// <summary>Przycisk interwału z kierunkiem.</summary>
+public partial class IntervalKey : ObservableObject
+{
+    private readonly Action<IntervalStep> _enter;
+
+    public IntervalKey(IntervalStep step, Action<IntervalStep> enter)
+    {
+        Step = step;
+        _enter = enter;
+    }
+
+    public IntervalStep Step { get; }
+    public string Text => Step.Text;
+    public string Name => Step.Name;
+
+    [RelayCommand]
+    private void Enter() => _enter(Step);
+}
+
+/// <summary>Interwał w górę i pod nim ten sam w dół.</summary>
+/// <param name="Down">Null w prymie, bo nie ma kierunku.</param>
+public sealed record IntervalKeyPair(IntervalKey Up, IntervalKey? Down)
+{
+    public bool HasDown => Down is not null;
 }

@@ -17,6 +17,10 @@
 	<PackageReference Include="MeltySynth" Version="2.4.1" />
   </ItemGroup>
 
+  <ItemGroup>
+	<InternalsVisibleTo Include="KsztalcenieSluchu.Core.Tests" />
+  </ItemGroup>
+
   <!-- Wersja na pasku: numer z tagu Moje-KS-X.Y i liczba commitów od niego, obok skrót i nazwa ostatniego commita.
        Bez gita budowanie działa dalej, a pasek pokazuje wtedy "Wersja nieznana". -->
   <Target Name="ReadGitVersion" BeforeTargets="GetAssemblyAttributes">

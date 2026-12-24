@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- Testy są pisane w xUnit, ale działają w przeglądarce, tak jak KSweb: Smart App Control blokuje uruchamianie świeżo zbudowanych
+       bibliotek w Windows, więc „dotnet test” raz by działał, a raz nie. Uruchamianie: „Testy w przeglądarce” na liście obok F5. -->
+  <PropertyGroup>
+	<TargetFramework>net8.0-browser</TargetFramework>
+	<Nullable>enable</Nullable>
+	<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	<AssemblyName>KsztalcenieSluchu.Core.Tests</AssemblyName>
+	<RootNamespace>KsztalcenieSluchu.Tests</RootNamespace>
+	<OutputType>Exe</OutputType>
+	<WasmBuildNative>true</WasmBuildNative>
+	<!-- Testy są wyszukiwane przez refleksję, więc nic nie może zniknąć -->
+	<PublishTrimmed>false</PublishTrimmed>
+	<CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+
+  <!-- Z xUnit tylko atrybuty, asercje i podpowiedzi. Cały pakiet „xunit” oznaczyłby projekt jako testy do uruchamiania w Windows -->
+  <ItemGroup>
+	<PackageReference Include="Avalonia.Browser" Version="11.2.0" />
+	<PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.0" />
+	<PackageReference Include="xunit.analyzers" Version="1.18.0" PrivateAssets="all" />
+	<PackageReference Include="xunit.assert" Version="2.9.3" />
+	<PackageReference Include="xunit.extensibility.core" Version="2.9.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\Core\Core.csproj" />
+  </ItemGroup>
+
+  <!-- Pozostałe pliki strony, razem z bankiem brzmień, są te same co w KSweb -->
+  <Target Name="CopyPageFiles" AfterTargets="Publish">
+	<ItemGroup>
+	  <PageFiles Include="..\KSweb\wwwroot\**" Exclude="..\KSweb\wwwroot\index.html" />
+	</ItemGroup>
+	<Copy SourceFiles="@(PageFiles)" DestinationFolder="$(PublishDir)wwwroot\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

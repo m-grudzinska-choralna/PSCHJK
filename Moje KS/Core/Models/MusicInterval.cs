@@ -55,29 +55,40 @@ public sealed record MusicInterval(string Name, string Quality, int Degrees, int
     /// (KS2 Nuta.InterwalDoNuty i Interwal.nazwa_wyswietlana).
     /// </summary>
     /// <param name="showDirection">Bez strzałki, gdy obie nuty brzmią razem.</param>
-    public static string DescribeBetween(MusicNote first, MusicNote second, bool showDirection = true)
+    public static string DescribeBetween(MusicNote first, MusicNote second, bool showDirection = true) =>
+        FindBetween(first, second) is var (interval, direction)
+            ? interval.Symbol + (showDirection ? direction : 0) switch { 1 => "↑", -1 => "↓", _ => string.Empty }
+            : "?";
+
+    /// <summary>Interwał od pierwszej nuty do drugiej z kierunkiem: 1 w górę, -1 w dół, 0 w prymie. Null, gdy nie ma takiego interwału.</summary>
+    public static (MusicInterval Interval, int Direction)? FindBetween(MusicNote first, MusicNote second)
     {
         var steps = second.Number - first.Number;
         var semitones = second.MidiKey - first.MidiKey;
         var direction = steps != 0 ? Math.Sign(steps) : Math.Sign(semitones);
-        var interval = All.FirstOrDefault(item =>
-            item.Degrees == Math.Abs(steps) + 1 && item.Semitones == semitones * direction);
-        if (interval is null)
-        {
-            return "?";
-        }
-
-        return interval.Symbol + (showDirection ? direction : 0) switch { 1 => "↑", -1 => "↓", _ => string.Empty };
+        return All.FirstOrDefault(item => item.Degrees == Math.Abs(steps) + 1 && item.Semitones == semitones * direction) is { } interval
+            ? (interval, direction)
+            : null;
     }
 
     /// <summary>
     /// Nuta leżąca o ten interwał wyżej (KS2 Nuta.PrzesunOInterwal) albo null,
-    /// gdy wymagałaby więcej niż podwójnego znaku chromatycznego.
+    /// gdy wymagałaby więcej niż podwójnego znaku chromatycznego lub wychodziłaby poza skalę programu.
     /// </summary>
-    public MusicNote? Above(MusicNote note)
+    public MusicNote? Above(MusicNote note) => Move(note, 1);
+
+    /// <summary>Nuta leżąca o ten interwał niżej albo null, jak w <see cref="Above"/>.</summary>
+    public MusicNote? Below(MusicNote note) => Move(note, -1);
+
+    private MusicNote? Move(MusicNote note, int direction)
     {
-        var number = note.Number + Degrees - 1;
-        var alteration = Semitones - (new MusicNote(number).MidiKey - note.MidiKey);
+        var number = note.Number + direction * (Degrees - 1);
+        if (number < 0 || number >= NoteRangeSettings.Notes.Count)
+        {
+            return null;
+        }
+
+        var alteration = note.MidiKey + direction * Semitones - new MusicNote(number).MidiKey;
         var sign = alteration switch
         {
             0 => "none",

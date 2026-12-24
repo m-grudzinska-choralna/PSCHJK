@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KSweb", "KSweb\KSweb.csproj", "{BBB8DF14-2A91-6B1F-906B-F455A90A829B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core.Tests", "Core.Tests\Core.Tests.csproj", "{788FBFF0-9B4A-42DD-B6F0-8E2954EBCD51}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{BBB8DF14-2A91-6B1F-906B-F455A90A829B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BBB8DF14-2A91-6B1F-906B-F455A90A829B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BBB8DF14-2A91-6B1F-906B-F455A90A829B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{788FBFF0-9B4A-42DD-B6F0-8E2954EBCD51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{788FBFF0-9B4A-42DD-B6F0-8E2954EBCD51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{788FBFF0-9B4A-42DD-B6F0-8E2954EBCD51}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{788FBFF0-9B4A-42DD-B6F0-8E2954EBCD51}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

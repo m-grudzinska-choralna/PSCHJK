@@ -41,7 +41,7 @@
     <StackPanel Spacing="6">
         <TextBlock Classes="header" Text="Klasa" />
         <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel, Mode=TwoWay}"
-                  ToolTip.Tip="Od klasy zależą tonacje, metra, wartości rytmiczne, interwały i trójdźwięki" />
+                  ToolTip.Tip="Od klasy zależą tonacje, metra, wartości rytmiczne, interwały, akordy i instrumenty" />
 
         <StackPanel IsVisible="{Binding IsExercise}" Spacing="6">
             <StackPanel IsVisible="{Binding IsMaterialVisible}" Spacing="2">
@@ -61,23 +61,29 @@
                 <ComboBox ItemsSource="{Binding Songs}" SelectedItem="{Binding SelectedSong, Mode=TwoWay}" />
             </StackPanel>
 
-            <StackPanel IsVisible="{Binding IsHarmony}" Spacing="6">
+            <StackPanel IsVisible="{Binding HasTopics}" Spacing="6">
                 <TextBlock Classes="header" Text="Pytaj o" />
-                <ItemsControl ItemsSource="{Binding HarmonyToggles}">
+                <ItemsControl ItemsSource="{Binding Topics}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Columns="3" />
+                            <UniformGrid Columns="{Binding TopicColumns}" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:HarmonyToggle">
-                            <ToggleButton Classes="answer" Content="{Binding Answer.Title}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                          ToolTip.Tip="{Binding Answer.Description}" />
+                        <DataTemplate x:DataType="vm:TopicToggle">
+                            <ToggleButton Classes="answer" Content="{Binding Topic.Title}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                          ToolTip.Tip="{Binding Topic.Description}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Classes="header" Text="Sposób grania" />
-                <ComboBox ItemsSource="{Binding Playbacks}" SelectedItem="{Binding SelectedPlayback, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasSetting}" Spacing="6">
+                <TextBlock Classes="header" Text="{Binding Setting.Title}" />
+                <ComboBox ItemsSource="{Binding Setting.Items}" SelectedItem="{Binding SelectedSetting, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsChain}" Spacing="6">
+                <TextBlock Classes="header" Text="Liczba interwałów" />
+                <ComboBox ItemsSource="{Binding ChainLengths}" SelectedItem="{Binding SelectedChainLength, Mode=TwoWay}" />
             </StackPanel>
 
             <StackPanel IsVisible="{Binding IsTonalityVisible}" Spacing="6">
@@ -97,6 +103,7 @@
                 <TextBlock Text="{Binding BassText}" TextWrapping="Wrap" />
             </CheckBox>
             <CheckBox Content="Podaj pierwszą nutę" IsVisible="{Binding IsFirstNoteVisible}" IsChecked="{Binding GiveFirstNote, Mode=TwoWay}" />
+            <CheckBox Content="Graj wolniej" IsVisible="{Binding IsSlowerVisible}" IsChecked="{Binding IsSlower, Mode=TwoWay}" />
 
             <StackPanel IsVisible="{Binding IsScored}" Spacing="4">
                 <TextBlock Classes="header" Text="Słuchanie" />

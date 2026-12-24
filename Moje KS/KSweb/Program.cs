@@ -57,6 +57,7 @@ internal sealed partial class Program
         {
             // Bez banku aplikacja działa dalej na dźwięku syntetycznym
             Console.Error.WriteLine($"Nie udało się wczytać banku brzmień ({current}): {error.Message}");
+            SampledInstruments.ReportFailure();
         }
     }
 

@@ -73,29 +73,54 @@ public partial class DictationViewModel
     [ObservableProperty]
     private bool _useSolmization;
 
+    /// <summary>Lista „Pytaj o”.</summary>
     [ObservableProperty]
-    private IReadOnlyList<HarmonyToggle> _harmonyToggles = Array.Empty<HarmonyToggle>();
+    [NotifyPropertyChangedFor(nameof(TopicColumns))]
+    private IReadOnlyList<TopicToggle> _topics = Array.Empty<TopicToggle>();
 
-    public IReadOnlyList<HarmonyPlaybackOption> Playbacks { get; } = new HarmonyPlaybackOption[]
-    {
-        new("kolejno, potem razem", HarmonyPlayback.AscendingThenTogether),
-        new("kolejno w górę", HarmonyPlayback.Ascending),
-        new("kolejno w dół", HarmonyPlayback.Descending),
-        new("razem", HarmonyPlayback.Together),
-        new("za każdym razem inaczej", null)
-    };
+    /// <summary>Symbole mieszczą się po trzy w rzędzie, a słowa po dwa.</summary>
+    public int TopicColumns => Topics.Any(topic => topic.Topic.Title.Length > 8) ? 2 : 3;
+
+    /// <summary>Dodatkowa opcja ćwiczenia, np. sposób grania.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSetting))]
+    private EarSetting? _setting;
+
+    public bool HasSetting => Setting is not null;
 
     [ObservableProperty]
-    private HarmonyPlaybackOption? _selectedPlayback;
+    private EarSettingItem? _selectedSetting;
+
+    // Ustawienia wybrane przez użytkownika wracają po zmianie klasy i po powrocie do ćwiczenia
+    private readonly Dictionary<DictationKind, string> _chosenSettings = new();
+
+    [ObservableProperty]
+    private IReadOnlyList<int> _chainLengths = Array.Empty<int>();
+
+    /// <summary>Liczba interwałów w łańcuszku.</summary>
+    [ObservableProperty]
+    private int? _selectedChainLength;
+
+    /// <summary>Wolniejsze granie w rozpoznawaniu; dyktanda mają własne tempo.</summary>
+    [ObservableProperty]
+    private bool _isSlower;
+
+    /// <summary>Zakres materiału rozpoznawania: klasa ucznia, a w ćwiczeniu dla starszych ta, od której się je robi.</summary>
+    private DictationLevel ExerciseLevel => Levels[Math.Max(SelectedLevel.Number, Kind.FromClass) - 1];
 
     /// <summary>Te dyktanda program przewiduje jako „melodyczne lub rytmiczne”.</summary>
     public bool IsMaterialVisible =>
         Kind.Kind is DictationKind.Choice or DictationKind.Puzzle or DictationKind.Gaps or DictationKind.Errors or DictationKind.Memory;
 
-    public bool IsTonalityVisible => IsScored && !IsCurrentRhythmOnly;
+    public bool IsTonalityVisible => IsScored ? !IsCurrentRhythmOnly : Tonalities.Count > 0;
+
+    /// <summary>W rozpoznawaniu tonację podaje samo pytanie.</summary>
+    public bool IsTonicVisible => IsScored && !IsCurrentRhythmOnly;
+
     public bool IsMetreVisible => IsScored && Kind.Kind != DictationKind.Song;
     public bool IsBarCountVisible => IsMetreVisible;
-    public bool IsClefVisible => !IsCurrentRhythmOnly;
+    public bool IsClefVisible => IsSeries ? _exercise?.HasClef == true : !IsCurrentRhythmOnly;
+    public bool IsSlowerVisible => Kind.IsRecognition && _exercise?.NeedsRecordings != true;
     public bool IsRhythmAsMelodyVisible => IsCurrentRhythmOnly;
     public bool IsVoiceVisible => Kind.Kind == DictationKind.TwoVoices;
     public bool IsSongVisible => Kind.Kind == DictationKind.Song;
@@ -110,7 +135,6 @@ public partial class DictationViewModel
 
     private void InitializeOptions()
     {
-        SelectedPlayback = Playbacks[0];
         if (int.TryParse(ReviewStorage.Read?.Invoke(ClassKey), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
             && Levels.FirstOrDefault(level => level.Number == number) is { } saved)
         {
@@ -135,15 +159,21 @@ public partial class DictationViewModel
     private void PrepareKind()
     {
         var level = SelectedLevel;
+        _exercise = IsSeries ? CreateExercise(Kind.Kind) : null;
+        PrepareTopics();
 
         // Najpierw puste wybory, żeby lista po zamianie pozycji nie została bez zaznaczenia
         SelectedTonality = null;
-        Tonalities = level.Tonalities
-            .Where(tonality => Kind.Kind != DictationKind.Song || tonality.IsMajor)
-            .Select(tonality => new DictationOption<Tonality>(tonality.Name, tonality))
-            .Prepend(new DictationOption<Tonality>("losowa", null))
-            .ToList();
-        SelectedTonality = Tonalities[0];
+        var tonalities = Kind.IsRecognition
+            ? _exercise?.GetTonalities(ExerciseLevel) ?? Array.Empty<Tonality>()
+            : level.Tonalities.Where(tonality => Kind.Kind != DictationKind.Song || tonality.IsMajor).ToList();
+        Tonalities = tonalities.Count == 0
+            ? Array.Empty<DictationOption<Tonality>>()
+            : tonalities
+                .Select(tonality => new DictationOption<Tonality>(tonality.Name, tonality))
+                .Prepend(new DictationOption<Tonality>("losowa", null))
+                .ToList();
+        SelectedTonality = Tonalities.FirstOrDefault();
 
         SelectedMetre = null;
         Metres = level.Metres
@@ -167,16 +197,41 @@ public partial class DictationViewModel
         BarCounts = new[] { 2, 4, 8 }.Where(count => count >= lowest).ToList();
         SelectedBarCount = Math.Max(lowest, level.DefaultBars);
 
-        HarmonyToggles = (Kind.Kind == DictationKind.Chords ? HarmonyAnswer.GetChords(level) : HarmonyAnswer.GetIntervals(level))
-            .Select(answer => new HarmonyToggle(answer, StartNew))
-            .ToList();
+        SelectedChainLength = null;
+        ChainLengths = IntervalChainGenerator.Lengths;
+        SelectedChainLength = IntervalChainGenerator.GetDefaultLength(ExerciseLevel);
         NotifyVisibility();
+    }
+
+    /// <summary>Lista „Pytaj o” i dodatkowa opcja według klasy.</summary>
+    private void PrepareTopics()
+    {
+        Topics = Array.Empty<TopicToggle>();
+        SelectedSetting = null;
+        Setting = _exercise?.GetSetting(ExerciseLevel);
+        var chosen = _chosenSettings.GetValueOrDefault(Kind.Kind);
+        SelectedSetting = Setting?.Items.FirstOrDefault(item => item.Code == chosen) ?? Setting?.Default;
+        CreateTopics();
+    }
+
+    /// <summary>Pozycje, które już były na liście, zostają zaznaczone tak jak przedtem.</summary>
+    private void CreateTopics()
+    {
+        var previous = Topics.ToDictionary(topic => topic.Topic.Code, topic => topic.IsSelected);
+        var topics = IsSearch
+            ? IntervalSearchGenerator.GetTopics(ExerciseLevel)
+            : _exercise?.GetTopics(ExerciseLevel, SelectedSetting?.Code) ?? Array.Empty<EarTopic>();
+        Topics = topics
+            .Select(topic => new TopicToggle(topic, previous.TryGetValue(topic.Code, out var isSelected) ? isSelected : topic.IsSelected, StartNew))
+            .ToList();
     }
 
     private void NotifyVisibility()
     {
         OnPropertyChanged(nameof(IsTonalityVisible));
+        OnPropertyChanged(nameof(IsTonicVisible));
         OnPropertyChanged(nameof(IsClefVisible));
+        OnPropertyChanged(nameof(IsSlowerVisible));
         OnPropertyChanged(nameof(IsRhythmAsMelodyVisible));
         OnPropertyChanged(nameof(IsWrittenSoundVisible));
         OnPropertyChanged(nameof(IsFirstNoteVisible));
@@ -203,7 +258,20 @@ public partial class DictationViewModel
 
     partial void OnSelectedSongChanged(DictationOption<DictationSong>? value) => RestartIfChosen(value);
 
-    partial void OnSelectedPlaybackChanged(HarmonyPlaybackOption? value) => RestartIfChosen(value);
+    partial void OnSelectedChainLengthChanged(int? value) => RestartIfChosen(value);
+
+    // Od ustawienia zależy, o co można pytać
+    partial void OnSelectedSettingChanged(EarSettingItem? value)
+    {
+        if (_isLoading || value is null)
+        {
+            return;
+        }
+
+        _chosenSettings[Kind.Kind] = value.Code;
+        CreateTopics();
+        StartNew();
+    }
 
     partial void OnSelectedBarCountChanged(int? value) => RestartIfChosen(value);
 

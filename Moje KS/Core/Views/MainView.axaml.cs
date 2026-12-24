@@ -85,7 +85,7 @@ public partial class MainView : UserControl
             {
                 new TextBlock
                 {
-                    Text = "Niniejszy program powstał na WYŁĄCZNY użytek\nMarty Grudzińskiej i osób przez nią upoważnionych.",
+                    Text = "Niniejszy program powstał na WYŁĄCZNY użytek nauczycielki\n i osób przez nią upoważnionych.",
                     TextAlignment = TextAlignment.Center,
                     Foreground = new SolidColorBrush(Color.Parse("#8E1B1B")),
                     FontFamily = new FontFamily("Arial"),
@@ -95,7 +95,7 @@ public partial class MainView : UserControl
                 },
                 new TextBlock
                 {
-                    Text = "Poznańska Szkoła Chóralna Jerzego Kurczewskiego, 2026",
+                    Text = "P, 2026",
                     TextAlignment = TextAlignment.Center,
                     Foreground = new SolidColorBrush(Color.Parse("#D84343")),
                     FontFamily = new FontFamily("Arial"),
@@ -232,10 +232,10 @@ public partial class MainView : UserControl
                 dictation.EnterLetter(char.ToLowerInvariant(e.Key.ToString()[0]));
                 return true;
             case >= Key.D1 and <= Key.D9 when !isShift:
-                dictation.SelectValueByKey(e.Key - Key.D0);
+                dictation.SelectByDigit(e.Key - Key.D0);
                 return true;
             case >= Key.NumPad1 and <= Key.NumPad9:
-                dictation.SelectValueByKey(e.Key - Key.NumPad0);
+                dictation.SelectByDigit(e.Key - Key.NumPad0);
                 return true;
             default:
                 return false;

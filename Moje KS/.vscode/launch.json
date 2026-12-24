@@ -11,6 +11,14 @@
             "preLaunchTask": "serve KSweb",
             "url": "http://localhost:8080",
             "webRoot": "${workspaceFolder}/KSweb/publish-debug/wwwroot"
+        },
+        {
+            "name": "Testy w przeglądarce",
+            "type": "editor-browser",
+            "request": "launch",
+            "preLaunchTask": "serve testy",
+            "url": "http://localhost:8081",
+            "webRoot": "${workspaceFolder}/Core.Tests/publish-debug/wwwroot"
         }
     ]
 }

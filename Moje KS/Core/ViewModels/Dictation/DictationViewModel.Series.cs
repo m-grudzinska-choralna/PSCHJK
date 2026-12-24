@@ -1,0 +1,256 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CommunityToolkit.Mvvm.Input;
+using KsztalcenieSluchu.Controls;
+using KsztalcenieSluchu.Models;
+
+namespace KsztalcenieSluchu.ViewModels;
+
+/// <summary>Serie po dziesięć pytań: z odpowiedziami na kartach i ze wskazywaniem interwału w nutach.</summary>
+public partial class DictationViewModel
+{
+    private const int SeriesLength = 10;
+
+    private readonly IntervalSearchGenerator _searches = new();
+    private EarExercise? _exercise;
+    private EarQuestion? _question;
+    private IntervalSearch? _search;
+    private int? _markedNote;
+    private int _questionNumber;
+    private int _seriesCorrect;
+
+    /// <summary>Pytanie razem z dobrą odpowiedzią. Ekran jej nie pokazuje, ale testy muszą ją znać.</summary>
+    internal EarQuestion? Question => _question;
+
+    /// <summary>Szukany interwał razem z miejscami, w których jest. Też tylko dla testów.</summary>
+    internal IntervalSearch? Search => _search;
+
+    private static EarExercise CreateExercise(DictationKind kind) => kind switch
+    {
+        DictationKind.Intervals => new HarmonyExercise(isChords: false),
+        DictationKind.Chords => new HarmonyExercise(isChords: true),
+        DictationKind.Scales => new ScaleExercise(),
+        DictationKind.Degrees => new DegreeExercise(),
+        DictationKind.Functions => new FunctionExercise(),
+        DictationKind.Cadences => new CadenceExercise(),
+        DictationKind.MelodyFeatures => new MelodyFeatureExercise(),
+        DictationKind.MelodyEnds => new MelodyEndsExercise(),
+        DictationKind.Instruments => new InstrumentExercise(),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
+
+    private void StartSeries()
+    {
+        _questionNumber = 0;
+        _seriesCorrect = 0;
+        _exercise?.Reset();
+        _searches.Reset();
+        ShowQuestion(play: false);
+    }
+
+    private void ShowQuestion(bool play)
+    {
+        var topics = Topics.Where(topic => topic.IsSelected).Select(topic => topic.Topic.Code).ToList();
+        _question = null;
+        _search = null;
+        IsFinished = false;
+        SolutionRows = null;
+        Rows = null;
+        Choices = Array.Empty<DictationCard>();
+        Fragments = Array.Empty<DictationFragment>();
+        Mood = MascotMood.Asking;
+        if (FindObstacle(topics.Count) is { } obstacle)
+        {
+            Details = string.Empty;
+            Message = obstacle;
+            NotifyState();
+            return;
+        }
+
+        _questionNumber++;
+        if (IsSearch)
+        {
+            CreateSearch(topics);
+        }
+        else
+        {
+            CreateQuestion(topics);
+        }
+
+        ShowSeries();
+        NotifyState();
+        if (play && IsSoundEnabled && GetRecognitionScore() is { } score)
+        {
+            _ = PlayForRecognition(score);
+        }
+    }
+
+    /// <summary>Powód, dla którego nie ma o co zapytać, albo null.</summary>
+    private string? FindObstacle(int topicCount)
+    {
+        if (_exercise is { NeedsRecordings: true } && !SampledInstruments.IsLoaded)
+        {
+            return SampledInstruments.HasFailed
+                ? "Nie udało się wczytać nagrań instrumentów. Odśwież stronę i spróbuj jeszcze raz."
+                : "Wczytuję nagrania instrumentów. Zaraz zaczniemy!";
+        }
+
+        // Interwału w nutach można szukać także wtedy, gdy jest tylko jeden
+        var needed = _exercise?.MinTopics ?? 1;
+        return topicCount >= needed ? null
+            : needed == 1 ? "Wybierz w panelu „Opcje” co najmniej jedną pozycję."
+            : "Wybierz w panelu „Opcje” co najmniej dwie pozycje.";
+    }
+
+    // Bank brzmień wczytuje się po starcie aplikacji, więc uczeń może już czekać na pytanie
+    private void OnRecordingsLoadingFinished()
+    {
+        if (IsExercise && _exercise is { NeedsRecordings: true } && _question is null)
+        {
+            StartNew();
+        }
+    }
+
+    private void ShowSeries()
+    {
+        var answered = IsFinished ? _questionNumber : _questionNumber - 1;
+        Details = $"Przykład {_questionNumber} z {SeriesLength}" + (answered > 0 ? $" · dobrze: {_seriesCorrect} z {answered}" : string.Empty);
+    }
+
+    /// <summary>Kończy pytanie. Gwiazdki są za całą serię: jedna za każde trzy dobre odpowiedzi.</summary>
+    /// <param name="explanation">Pełne zdanie z rozwiązaniem.</param>
+    private void FinishQuestion(bool isCorrect, string explanation)
+    {
+        _seriesCorrect += isCorrect ? 1 : 0;
+        IsFinished = true;
+        ShowSeries();
+        var isLast = _questionNumber == SeriesLength;
+        var stars = isLast ? _seriesCorrect / 3 : 0;
+        var end = isLast ? $" Koniec serii: {_seriesCorrect} z {SeriesLength}." : string.Empty;
+        if (isCorrect)
+        {
+            Praise($"Brawo! {explanation}{end}", stars);
+        }
+        else
+        {
+            Comfort($"{explanation} Posłuchaj jeszcze raz.{end}", stars);
+        }
+
+        NotifyState();
+    }
+
+    // ---- Odpowiedzi na kartach ----
+
+    private void CreateQuestion(IReadOnlyList<string> topics)
+    {
+        var question = _exercise!.Create(new EarRequest(ExerciseLevel, topics, SelectedSetting?.Code, SelectedTonality?.Value, IsBass));
+        _question = question;
+        Choices = question.Answers.Select((answer, index) => new DictationCard(SelectAnswer)
+        {
+            Index = index,
+            Answer = answer,
+            Title = answer.Title,
+            Description = answer.Description
+        }).ToList();
+        Fragments = CreateFragments(question.Parts);
+        Message = question.Text;
+    }
+
+    private IReadOnlyList<DictationFragment> CreateFragments(IEnumerable<EarPart> parts) =>
+        parts.Select(part => new DictationFragment(part.Label, () => _ = PlayForRecognition(part.Score))).ToList();
+
+    private void SelectAnswer(DictationCard card)
+    {
+        if (IsFinished || _question is not { } question)
+        {
+            return;
+        }
+
+        var isCorrect = card.Answer == question.Correct;
+        foreach (var other in Choices)
+        {
+            other.IsRight = other.Answer == question.Correct;
+            other.IsMistake = other == card && !isCorrect;
+            other.IsFaded = !other.IsRight && other != card;
+        }
+
+        SolutionRows = question.Solution;
+        Fragments = CreateFragments(question.Parts.Concat(question.SolutionParts));
+        FinishQuestion(isCorrect, question.Explanation);
+    }
+
+    // ---- Szukanie interwału w nutach ----
+
+    private void CreateSearch(IReadOnlyList<string> topics)
+    {
+        var search = _searches.Create(ExerciseLevel, topics, IsBass);
+        _search = search;
+        _markedNote = null;
+        Message = $"Znajdź w melodii: {search.TargetName} ({search.TargetSymbol}). Kliknij dwie sąsiednie nuty."
+            + (search.Pairs.Count > 1 ? " Takich miejsc jest więcej, wystarczy jedno." : string.Empty);
+        ShowSearch(chosen: null);
+    }
+
+    /// <param name="chosen">Pierwsza nuta wskazanej pary; null przed odpowiedzią.</param>
+    private void ShowSearch(int? chosen)
+    {
+        if (_search is not { } search)
+        {
+            return;
+        }
+
+        var shown = chosen is { } first ? search.Pairs.Append(first).Distinct().ToList() : new List<int>();
+        var row = EarSheet.CreateRow(search.Melody.Tonality, search.Melody.Metre, search.Melody.Bass, search.Melody.Bars, (note, index) =>
+        {
+            var isRight = chosen is not null && search.Pairs.Any(pair => index == pair || index == pair + 1);
+            var isChosen = index == chosen || index == chosen + 1;
+            return note with
+            {
+                Index = chosen is null ? index : null,
+                IsActive = chosen is null && index == _markedNote,
+                Color = isRight ? EarSheet.Right : isChosen ? EarSheet.Wrong : null,
+                Caption = shown.Contains(index) ? search.Describe(index) : string.Empty,
+                IsCaptionBetween = true
+            };
+        });
+        Rows = new SheetRow[] { row with { ReservedNotes = GetRangeEnds(search.Melody.Bass) } };
+    }
+
+    /// <summary>Najniższa i najwyższa nuta ćwiczeń tej klasy.</summary>
+    private IReadOnlyList<MusicNote> GetRangeEnds(bool bass)
+    {
+        var (from, to) = ExerciseLevel.GetRange(bass);
+        return new[] { new MusicNote(from), new MusicNote(to) };
+    }
+
+    [RelayCommand]
+    private void SelectMelodyNote(int? index)
+    {
+        if (!IsSearch || IsFinished || _search is not { } search)
+        {
+            return;
+        }
+
+        if (index is not { } clicked || _markedNote is not { } marked || Math.Abs(clicked - marked) != 1)
+        {
+            // Druga nuta musi stać obok, więc dalsza zaczyna wybór od nowa, a ta sama go cofa
+            _markedNote = index == _markedNote ? null : index;
+            ShowSearch(chosen: null);
+            return;
+        }
+
+        var first = Math.Min(clicked, marked);
+        var isCorrect = search.Pairs.Contains(first);
+        ShowSearch(first);
+        Fragments = new[]
+        {
+            new DictationFragment(
+                "Szukany interwał",
+                () => _ = PlayForRecognition(EarScore.CreateMelody(search.Notes.Skip(search.Pairs[0]).Take(2).Select(note => note.Note), step: 0.8, last: 1.2)))
+        };
+        FinishQuestion(isCorrect, isCorrect
+            ? $"To {search.TargetName}."
+            : $"Tu jest {search.DescribeFully(first)}. Zielone nuty to {search.TargetName}.");
+    }
+}

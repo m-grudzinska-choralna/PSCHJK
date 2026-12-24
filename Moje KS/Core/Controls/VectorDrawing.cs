@@ -33,6 +33,16 @@ internal sealed record VectorPart(Geometry Shape, IBrush? Fill, IPen? Stroke = n
         return Filled("M " + string.Join(" L ", corners) + " Z", color);
     }
 
+    /// <summary>Części obrócone wokół środka pola, zgodnie z ruchem wskazówek zegara.</summary>
+    public static IEnumerable<VectorPart> Turn(double degrees, params VectorPart[] parts)
+    {
+        foreach (var part in parts)
+        {
+            part.Shape.Transform = new RotateTransform(degrees, 50, 50);
+            yield return part;
+        }
+    }
+
     /// <summary>Dwoje oczu i uśmiech.</summary>
     public static VectorPart[] Face(double x, double y, double size) => new[]
     {

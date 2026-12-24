@@ -24,6 +24,9 @@ public sealed class DictationGenerator
     private const int MaxAttempts = 200;
     private const int VariantCount = 3;
 
+    // Po tylu nieudanych próbach lepiej ułożyć nowe dyktando niż szukać dalej
+    private const int MaxDraws = 20;
+
     private readonly Random _random;
 
     public DictationGenerator(Random? random = null) => _random = random ?? new Random();
@@ -59,16 +62,18 @@ public sealed class DictationGenerator
         }
 
         var isEven = request.Kind == DictationKind.Melody;
-        var rhythm = CreateRhythm(level, metre, request.BarCount, isEven, cell => true);
+        var rhythm = request.Kind == DictationKind.Puzzle && request.IsRhythmOnly
+            ? CreateDistinctRhythm(level, metre, request.BarCount)
+            : CreateRhythm(level, metre, request.BarCount, isEven, cell => true);
         var range = level.GetRange(request.Bass);
         var bars = AddPitches(rhythm, tonality, metre, range, level.Number, request.Bass);
         var dictation = new Dictation(request.Kind, tonality, metre, request.Bass, request.IsRhythmOnly, bars);
         return request.Kind switch
         {
-            DictationKind.Puzzle => bars.Select(bar => DictationNote.Describe(bar, request.IsRhythmOnly)).Distinct().Count() == bars.Count
+            DictationKind.Puzzle => bars.Select(bar => DictationNote.Describe(bar, request.IsRhythmOnly)).Distinct().Count() >= GetDistinctCount(request)
                 ? dictation
                 : null,
-            DictationKind.Errors => CreateMistaken(dictation, level, changes: Math.Max(1, bars.Count / 2)) is { } mistaken
+            DictationKind.Errors => Math.Max(1, bars.Count / 2) is var changes && ChangeBars(dictation, level, changes, changes) is { } mistaken
                 ? dictation with { Mistaken = mistaken }
                 : null,
             DictationKind.Choice => CreateVariants(dictation, level) is { } variants ? dictation with { Variants = variants } : null,
@@ -121,6 +126,29 @@ public sealed class DictationGenerator
 
         return bars;
     }
+
+    /// <summary>
+    /// Rytm układanki: takty się nie powtarzają, dopóki starcza rytmów poznanych w klasie.
+    /// W klasie 3 na 3/8 są tylko trzy różne takty, więc w dłuższej układance któryś musi wystąpić dwa razy.
+    /// </summary>
+    private List<List<int>> CreateDistinctRhythm(DictationLevel level, Metre metre, int barCount)
+    {
+        var bars = CreateRhythm(level, metre, barCount, isEven: false, cell => true);
+
+        // Od końca, bo ostatni takt jest zakończeniem i zostaje
+        for (var index = barCount - 2; index >= 0; index--)
+        {
+            for (var draw = 0; draw < MaxDraws && bars.Skip(index + 1).Any(bar => bar.SequenceEqual(bars[index])); draw++)
+            {
+                bars[index] = CreateBar(level, metre, isFirst: index == 0, cell => true);
+            }
+        }
+
+        return bars;
+    }
+
+    // Takie same takty układanki można zamienić miejscami, ale samych powtórzeń nie byłoby po co układać
+    private static int GetDistinctCount(DictationRequest request) => request.IsRhythmOnly ? Math.Min(3, request.BarCount) : request.BarCount;
 
     private static List<int> CreateEvenBar(Metre metre, bool isLast)
     {
@@ -205,13 +233,13 @@ public sealed class DictationGenerator
             var isLast = index == events.Count - 1;
             if (index == 0 && !isLast)
             {
-                numbers.Add(PickWeighted(pool, number => Degree(tonality, number) switch { 0 => 6, 4 => 3, 2 => 3, _ => 0 }));
+                numbers.Add(PickWeighted(pool, number => GetDegree(tonality, number) switch { 0 => 6, 4 => 3, 2 => 3, _ => 0 }));
                 continue;
             }
 
             if (isLast)
             {
-                numbers.Add(pool.Where(number => Degree(tonality, number) == 0)
+                numbers.Add(pool.Where(number => GetDegree(tonality, number) == 0)
                     .MinBy(number => numbers.Count == 0 ? 0 : Math.Abs(number - numbers[^1])));
                 continue;
             }
@@ -220,13 +248,13 @@ public sealed class DictationGenerator
             numbers.Add(PickWeighted(pool, number =>
             {
                 var weight = GetWeight(tonality, numbers, number, level);
-                if (events[index].IsStrong && chord.Contains(Degree(tonality, number)))
+                if (events[index].IsStrong && chord.Contains(GetDegree(tonality, number)))
                 {
                     weight *= 3;
                 }
 
                 // Przedostatni dźwięk prowadzi do toniki: krokiem albo z dominanty
-                if (index == events.Count - 2 && Degree(tonality, number) is not (1 or 6 or 4 or 2))
+                if (index == events.Count - 2 && GetDegree(tonality, number) is not (1 or 6 or 4 or 2))
                 {
                     weight *= 0.01;
                 }
@@ -241,8 +269,8 @@ public sealed class DictationGenerator
     private static double GetWeight(Tonality tonality, IReadOnlyList<int> previous, int number, int level)
     {
         var last = previous[^1];
-        var from = Degree(tonality, last);
-        var to = Degree(tonality, number);
+        var from = GetDegree(tonality, last);
+        var to = GetDegree(tonality, number);
         var step = number - last;
         var size = Math.Abs(step);
         var isRepeatedTwice = previous.Count > 1 && previous[^2] == last;
@@ -298,12 +326,12 @@ public sealed class DictationGenerator
     private static int TonicInOctave(Tonality tonality) => tonality.CreateScale(ScaleVariant.Natural, 4)[0].NumberInOctave;
 
     /// <summary>Stopień gamy liczony od 0.</summary>
-    private static int Degree(Tonality tonality, int number) => ((number + 5) % 7 - TonicInOctave(tonality) + 7) % 7;
+    internal static int GetDegree(Tonality tonality, int number) => ((number + 5) % 7 - TonicInOctave(tonality) + 7) % 7;
 
     /// <summary>Dźwięk gamy; w tonacji molowej VII stopień jest podwyższony (odmiana harmoniczna).</summary>
     internal static DictationNote CreateScaleNote(Tonality tonality, int number, int duration)
     {
-        var isLeading = !tonality.IsMajor && Degree(tonality, number) == 6;
+        var isLeading = !tonality.IsMajor && GetDegree(tonality, number) == 6;
         return DictationNote.Create(number, isLeading ? GetRaisedSign(tonality, number) : GetKeySign(tonality, number), duration);
     }
 
@@ -312,7 +340,7 @@ public sealed class DictationGenerator
 
     /// <summary>Podwyższony VII stopień gamy molowej w podanym zakresie.</summary>
     public static IEnumerable<int> GetLeadingNotes(Tonality tonality, int from, int to) =>
-        tonality.IsMajor ? Array.Empty<int>() : Enumerable.Range(from, to - from + 1).Where(number => Degree(tonality, number) == 6);
+        tonality.IsMajor ? Array.Empty<int>() : Enumerable.Range(from, to - from + 1).Where(number => GetDegree(tonality, number) == 6);
 
     public static string GetRaisedSign(Tonality tonality, int number) => GetKeySign(tonality, number) switch
     {
@@ -365,7 +393,7 @@ public sealed class DictationGenerator
     private static double GetVoiceWeight(
         Tonality tonality, IReadOnlyList<DictationNote> upper, IReadOnlyList<DictationNote> lower, DictationNote candidate, int index)
     {
-        var degree = Degree(tonality, candidate.Note.Number);
+        var degree = GetDegree(tonality, candidate.Note.Number);
         if (index == upper.Count - 1 && degree != 0)
         {
             return 0;
@@ -408,42 +436,49 @@ public sealed class DictationGenerator
         return Math.Sign(step) == -Math.Sign(upperStep) ? weight * 1.5 : weight;
     }
 
-    private IReadOnlyList<IReadOnlyList<DictationNote>>? CreateMistaken(Dictation dictation, DictationLevel level, int changes)
+    /// <summary>Zmienia losowe takty. Null, gdy zmienić można mniej taktów niż <paramref name="atLeast"/>.</summary>
+    private IReadOnlyList<IReadOnlyList<DictationNote>>? ChangeBars(Dictation dictation, DictationLevel level, int atLeast, int atMost)
     {
-        var bars = dictation.Bars;
-        var changed = new HashSet<int>();
-        for (var attempt = 0; attempt < MaxAttempts && changed.Count < changes; attempt++)
-        {
-            var index = _random.Next(bars.Count);
-            if (changed.Contains(index))
-            {
-                continue;
-            }
+        var bars = dictation.Bars.ToList();
+        var changed = 0;
 
-            // Błędy rytmiczne w melodii program przewiduje od klasy 4
-            var changesRhythm = dictation.IsRhythmOnly || (level.Number >= 4 && _random.Next(2) == 0);
-            var bar = changesRhythm ? ChangeRhythm(dictation, bars[index], level) : ChangePitch(dictation, bars[index], level, isFirstBar: index == 0);
-            if (bar is not null)
+        // Każdy takt próbujemy zmienić raz. Niektórych nie da się wcale (półnuta nie ma innego rytmu z jedną nutą),
+        // a powtarzanie prób zatrzymywało program na długie minuty
+        foreach (var index in Shuffle(Enumerable.Range(0, bars.Count).ToList()))
+        {
+            if (changed < atMost && ChangeBar(dictation, level, index) is { } bar)
             {
-                bars = bars.Select((item, position) => position == index ? bar : item).ToList();
-                changed.Add(index);
+                bars[index] = bar;
+                changed++;
             }
         }
 
-        return changed.Count == changes ? bars : null;
+        return changed >= atLeast ? bars : null;
+    }
+
+    private IReadOnlyList<DictationNote>? ChangeBar(Dictation dictation, DictationLevel level, int index)
+    {
+        if (dictation.IsRhythmOnly)
+        {
+            return ChangeRhythm(dictation, level, index);
+        }
+
+        // Błędy rytmiczne w melodii program przewiduje od klasy 4
+        var changesRhythm = level.Number >= 4 && _random.Next(2) == 0;
+        return (changesRhythm ? ChangeRhythm(dictation, level, index) : null) ?? ChangePitch(dictation, level, index);
     }
 
     private IReadOnlyList<IReadOnlyList<IReadOnlyList<DictationNote>>>? CreateVariants(Dictation dictation, DictationLevel level)
     {
+        // W młodszych klasach zapisy różnią się bardziej
+        var changes = level.Number <= 3 ? 2 : 1;
         var variants = new List<IReadOnlyList<IReadOnlyList<DictationNote>>> { dictation.Bars };
         string Describe(IReadOnlyList<IReadOnlyList<DictationNote>> bars) =>
             string.Join("|", bars.Select(bar => DictationNote.Describe(bar, dictation.IsRhythmOnly)));
 
-        for (var attempt = 0; attempt < MaxAttempts && variants.Count < VariantCount; attempt++)
+        for (var draw = 0; draw < MaxDraws && variants.Count < VariantCount; draw++)
         {
-            // W młodszych klasach zapisy różnią się bardziej
-            var changes = level.Number <= 3 ? Math.Min(2, dictation.Bars.Count) : 1;
-            if (CreateMistaken(dictation, level, changes) is { } variant && variants.All(item => Describe(item) != Describe(variant)))
+            if (ChangeBars(dictation, level, atLeast: 1, changes) is { } variant && variants.All(item => Describe(item) != Describe(variant)))
             {
                 variants.Add(variant);
             }
@@ -452,12 +487,13 @@ public sealed class DictationGenerator
         return variants.Count == VariantCount ? Shuffle(variants) : null;
     }
 
-    private IReadOnlyList<DictationNote>? ChangePitch(Dictation dictation, IReadOnlyList<DictationNote> bar, DictationLevel level, bool isFirstBar)
+    private IReadOnlyList<DictationNote>? ChangePitch(Dictation dictation, DictationLevel level, int barIndex)
     {
+        var bar = dictation.Bars[barIndex];
         var (from, to) = level.GetRange(dictation.Bass);
 
         // Pierwsza nuta dyktanda jest punktem oparcia, więc zostaje poprawna
-        var indexes = Enumerable.Range(0, bar.Count).Where(index => !bar[index].IsRest && !(isFirstBar && index == 0)).ToList();
+        var indexes = Enumerable.Range(0, bar.Count).Where(index => !bar[index].IsRest && !(barIndex == 0 && index == 0)).ToList();
         if (indexes.Count == 0)
         {
             return null;
@@ -470,13 +506,64 @@ public sealed class DictationGenerator
         return bar.Select((item, index) => index == changed ? note : item).ToList();
     }
 
-    /// <summary>Inny rytm z tą samą liczbą nut: zmieniona kolejność wartości albo inny podział dwóch sąsiednich.</summary>
-    private IReadOnlyList<DictationNote>? ChangeRhythm(Dictation dictation, IReadOnlyList<DictationNote> bar, DictationLevel level)
+    private IReadOnlyList<DictationNote>? ChangeRhythm(Dictation dictation, DictationLevel level, int index)
     {
+        var bar = dictation.Bars[index];
         var original = bar.Select(note => note.IsRest ? -note.Duration : note.Duration).ToList();
-        var values = level.GetValues(dictation.Metre).Where(value => value > 0).ToHashSet();
+
+        // Rytmy, w których nuty zaczynają się w tych samych chwilach, różnią się tylko pauzą, a tej różnicy prawie nie słychać
+        var onsets = GetOnsets(original).ToList();
+        bool SoundsDifferent(List<int> rhythm) => !GetOnsets(rhythm).SequenceEqual(onsets);
+        var available = FindSimilarRhythms(original, dictation.Metre, level).Where(SoundsDifferent).ToList();
+
+        // Zapisy samego rytmu do wyboru mogą mieć różną liczbę nut. Dwie ćwierćnuty w klasie 1 nie mają innego podziału na dwie nuty
+        if (dictation.Kind == DictationKind.Choice && dictation.IsRhythmOnly && available.Count < VariantCount - 1)
+        {
+            available.AddRange(DrawRhythms(level, dictation.Metre, isFirst: index == 0, isLast: index == dictation.Bars.Count - 1)
+                .Where(SoundsDifferent));
+        }
+
+        if (available.Count == 0)
+        {
+            return null;
+        }
+
+        // Rytm stoi na jednej linii, więc nuty ponad liczbę dotychczasowych mogą powtarzać ostatnią wysokość
+        var notes = bar.Where(note => !note.IsRest).ToList();
+        var next = 0;
+        return Pick(available)
+            .Select(duration => duration < 0
+                ? DictationNote.CreateRest(-duration, dictation.Bass)
+                : notes[Math.Min(next++, notes.Count - 1)].WithDuration(duration))
+            .ToList();
+    }
+
+    /// <summary>Takty, jakie generator mógłby wstawić w to miejsce.</summary>
+    private IEnumerable<List<int>> DrawRhythms(DictationLevel level, Metre metre, bool isFirst, bool isLast) => isLast
+        ? level.GetEndings(metre).Select(cell => cell.Durations.ToList())
+        : Enumerable.Range(0, MaxDraws / 2).Select(_ => CreateBar(level, metre, isFirst, cell => true));
+
+    /// <summary>Chwile, w których zaczynają się nuty, liczone od początku taktu.</summary>
+    private static IEnumerable<int> GetOnsets(IReadOnlyList<int> rhythm)
+    {
+        var position = 0;
+        foreach (var duration in rhythm)
+        {
+            if (duration > 0)
+            {
+                yield return position;
+            }
+
+            position += Math.Abs(duration);
+        }
+    }
+
+    /// <summary>Rytmy z tą samą liczbą nut, czasem też pierwotny: zmieniona kolejność wartości albo inny podział dwóch sąsiednich.</summary>
+    private IEnumerable<List<int>> FindSimilarRhythms(IReadOnlyList<int> original, Metre metre, DictationLevel level)
+    {
+        var values = level.GetValues(metre).Where(value => value > 0).ToHashSet();
         var candidates = new List<List<int>>();
-        for (var attempt = 0; attempt < 20; attempt++)
+        for (var draw = 0; draw < MaxDraws; draw++)
         {
             candidates.Add(Shuffle(original).ToList());
         }
@@ -493,16 +580,7 @@ public sealed class DictationGenerator
             }
         }
 
-        var available = candidates.Where(item => !item.SequenceEqual(original) && IsReadable(item, dictation.Metre, level.Number)).ToList();
-        if (available.Count == 0)
-        {
-            return null;
-        }
-
-        var pitches = new Queue<DictationNote>(bar.Where(note => !note.IsRest));
-        return Pick(available)
-            .Select(duration => duration < 0 ? DictationNote.CreateRest(-duration, dictation.Bass) : pitches.Dequeue().WithDuration(duration))
-            .ToList();
+        return candidates.DistinctBy(item => string.Join(' ', item)).Where(item => IsReadable(item, metre, level.Number));
     }
 
     // Wartość zaczęta poza początkiem grupy nie wychodzi z niej, oprócz synkopy od klasy 4
