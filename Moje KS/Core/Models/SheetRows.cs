@@ -41,6 +41,7 @@ public enum SheetBarLine
 /// <param name="IsWithPrevious">Nuta brzmi razem z poprzednią, niższą, i stoi nad nią (zapis harmoniczny). Tylko w taktach bez metrum.</param>
 /// <param name="Index">Numer nuty w edytorze, wspólny dla wszystkich jej części połączonych łukiem.</param>
 /// <param name="IsActive">Nuta zaznaczona w edytorze.</param>
+/// <param name="Color">Kolor nadany w edytorze, np. „#1E88E5”; ma pierwszeństwo przed wyróżnieniem. Null to kolor domyślny.</param>
 public sealed record SheetNote(
     MusicNote Note,
     string? Caption = null,
@@ -52,4 +53,5 @@ public sealed record SheetNote(
     bool IsTiedToNext = false,
     bool IsWithPrevious = false,
     int? Index = null,
-    bool IsActive = false);
+    bool IsActive = false,
+    string? Color = null);

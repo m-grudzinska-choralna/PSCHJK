@@ -84,8 +84,8 @@ internal sealed class BeamGroup
                 if (level < toNext)
                 {
                     var next = _notes[index + 1];
-                    var isHighlighted = note.Item.IsHighlighted && next.Item.IsHighlighted;
-                    DrawBeam(isHighlighted ? brush : Brushes.Black, level, note.X, next.X + StemWidth);
+                    var isSameColor = getBrush(next.Item) == brush;
+                    DrawBeam(isSameColor ? brush : Brushes.Black, level, note.X, next.X + StemWidth);
                 }
                 else if (level >= fromPrevious)
                 {

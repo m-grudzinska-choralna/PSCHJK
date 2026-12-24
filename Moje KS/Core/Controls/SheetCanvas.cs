@@ -87,6 +87,9 @@ public sealed class SheetCanvas : Control
     private readonly List<(int Index, Rect Area)> _noteAreas = new();
     private int? _hoveredIndex;
 
+    // Ten sam kolor to ten sam pędzel, po czym belki poznają nuty jednego koloru
+    private static readonly Dictionary<string, IBrush> NoteBrushes = new();
+
     public SheetCanvas() => Tapped += OnTapped;
 
     static SheetCanvas()
@@ -833,7 +836,7 @@ public sealed class SheetCanvas : Control
             {
                 StaffCanvas.DrawNote(
                     context, note.Number, sign, placed.Rhythm, bass, X(x), spacing, Y, linePen,
-                    item.IsHighlighted ? Brushes.Red : null, placed.StemUp, drawOctaveMark: placed.StemUp is null);
+                    item.Color is null && !item.IsHighlighted ? null : GetBrush(item), placed.StemUp, drawOctaveMark: placed.StemUp is null);
                 if (note.IsDotted)
                 {
                     // Kropka nuty leżącej na linii stoi w polu nad nią
@@ -903,7 +906,21 @@ public sealed class SheetCanvas : Control
         }
     }
 
-    private static IBrush GetBrush(SheetNote note) => note.IsHighlighted ? Brushes.Red : Brushes.Black;
+    private static IBrush GetBrush(SheetNote note)
+    {
+        if (note.Color is not { } color)
+        {
+            return note.IsHighlighted ? Brushes.Red : Brushes.Black;
+        }
+
+        if (!NoteBrushes.TryGetValue(color, out var brush))
+        {
+            brush = new SolidColorBrush(Color.Parse(color)).ToImmutable();
+            NoteBrushes[color] = brush;
+        }
+
+        return brush;
+    }
 
     // Łuk jest najgrubszy pośrodku
     private static void DrawTie(DrawingContext context, IBrush brush, PlacedTie tie, Func<double, double> toX, Func<double, double> toY)

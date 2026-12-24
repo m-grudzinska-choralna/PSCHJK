@@ -17,6 +17,9 @@ public sealed record NoteEditorSettings
     public string RhythmicValueName { get; init; } = "cala_nuta";
     public bool IsDotted { get; init; }
 
+    /// <summary>Kolor następnych nut; null to kolor domyślny.</summary>
+    public string? NoteColor { get; init; }
+
     /// <summary>Krótkie nuty połączone belkami w grupy rytmiczne zamiast osobnych chorągiewek.</summary>
     public bool GroupNotes { get; init; } = true;
 
@@ -59,6 +62,9 @@ public sealed class NoteEditor
     {
         public required NoteEditorSettings Settings { get; set; }
         public List<MusicNote> Notes { get; } = new();
+
+        /// <summary>Kolory kolejnych nut z <see cref="Notes"/>.</summary>
+        public List<string?> Colors { get; } = new();
     }
 
     private readonly Ks2ScreenNavigator<Screen> _navigator;
@@ -81,6 +87,8 @@ public sealed class NoteEditor
     public int? ActiveIndex { get; private set; }
 
     public MusicNote? ActiveNote => ActiveIndex is { } index ? Notes[index] : null;
+
+    public string? ActiveColor => ActiveIndex is { } index ? _navigator.Current.Colors[index] : null;
 
     private int EditedIndex => ActiveIndex ?? Notes.Count - 1;
 
@@ -127,6 +135,7 @@ public sealed class NoteEditor
         }
 
         _navigator.Current.Notes.Add(new MusicNote(number, "none", settings.RhythmicValueName, settings.IsDotted));
+        _navigator.Current.Colors.Add(settings.NoteColor);
     }
 
     /// <summary>Zamienia edytowaną nutę na najbliższą o podanej nazwie, bez znaku i z tą samą wartością.</summary>
@@ -202,6 +211,15 @@ public sealed class NoteEditor
         }
     }
 
+    /// <summary>Zmienia kolor zaznaczonej nuty.</summary>
+    public void ChangeColor(string? color)
+    {
+        if (ActiveIndex is { } index)
+        {
+            _navigator.Current.Colors[index] = color;
+        }
+    }
+
     /// <summary>Usuwa edytowaną nutę. Zaznaczenie przechodzi na poprzednią, żeby następne usunięcie nie objęło końca melodii.</summary>
     public void Remove()
     {
@@ -210,7 +228,9 @@ public sealed class NoteEditor
             return;
         }
 
-        _navigator.Current.Notes.RemoveAt(EditedIndex);
+        var edited = EditedIndex;
+        _navigator.Current.Notes.RemoveAt(edited);
+        _navigator.Current.Colors.RemoveAt(edited);
         if (ActiveIndex is { } index)
         {
             Select(Math.Max(0, index - 1));
@@ -255,7 +275,8 @@ public sealed class NoteEditor
             {
                 IsHighlighted = item.Note.Number < settings.From || item.Note.Number > settings.To,
                 Index = index,
-                IsActive = index == ActiveIndex
+                IsActive = index == ActiveIndex,
+                Color = _navigator.Current.Colors[index]
             })
             .ToList();
         return intervals

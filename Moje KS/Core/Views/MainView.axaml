@@ -486,6 +486,40 @@
                                     </StackPanel>
                                 </Button>
                             </Grid>
+                            <TextBlock Text="Kolor nut" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ItemsControl ItemsSource="{Binding Editor.NoteColors}">
+                                <ItemsControl.Styles>
+                                    <Style Selector="Button.color">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                        <Setter Property="BorderThickness" Value="2" />
+                                        <Setter Property="CornerRadius" Value="8" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Height" Value="30" />
+                                        <Setter Property="Focusable" Value="False" />
+                                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Center" />
+                                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                                    </Style>
+                                    <Style Selector="Button.selected /template/ ContentPresenter#PART_ContentPresenter">
+                                        <Setter Property="Background" Value="#C8DEFF" />
+                                        <Setter Property="BorderBrush" Value="#1257A8" />
+                                    </Style>
+                                </ItemsControl.Styles>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:NoteColorOption">
+                                        <Button Classes="color" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}"
+                                                ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                            <Ellipse Width="18" Height="18" Fill="{Binding Brush}" />
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <TextBlock Text="{Binding Editor.SelectionHint}" FontSize="13" TextWrapping="Wrap" Margin="4,0" />
                             <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Editor.Tonalities}"

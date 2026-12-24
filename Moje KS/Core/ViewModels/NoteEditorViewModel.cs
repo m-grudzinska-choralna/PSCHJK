@@ -30,6 +30,8 @@ public partial class NoteEditorViewModel : ViewModelBase
 
     public IReadOnlyList<RhythmicValueOption> RhythmicValues { get; }
 
+    public IReadOnlyList<NoteColorOption> NoteColors { get; }
+
     public IReadOnlyList<KeyLabelsOption> KeyLabelOptions { get; } = new KeyLabelsOption[]
     {
         new(KeyLabels.None, "brak"),
@@ -48,6 +50,19 @@ public partial class NoteEditorViewModel : ViewModelBase
         _selectedRhythmicValue = RhythmicValues[0];
         _selectedRhythmicValue.IsSelected = true;
         _selectedKeyLabels = KeyLabelOptions[0];
+        NoteColors = new NoteColorOption[]
+        {
+            new(null, "Czarny", SelectNoteColor),
+            new("#E53935", "Czerwony", SelectNoteColor),
+            new("#FB8C00", "Pomarańczowy", SelectNoteColor),
+            new("#2E9E3A", "Zielony", SelectNoteColor),
+            new("#00ACC1", "Turkusowy", SelectNoteColor),
+            new("#1E66E5", "Niebieski", SelectNoteColor),
+            new("#8E24AA", "Fioletowy", SelectNoteColor),
+            new("#E6399B", "Różowy", SelectNoteColor)
+        };
+        _selectedNoteColor = NoteColors[0];
+        _selectedNoteColor.IsSelected = true;
     }
 
     /// <summary>Podpisy z interwałami między nutami pary zamiast nazw nut.</summary>
@@ -70,6 +85,10 @@ public partial class NoteEditorViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _isDotted;
+
+    /// <summary>Kolor następnych nut, a przy zaznaczonej nucie jej kolor.</summary>
+    [ObservableProperty]
+    private NoteColorOption _selectedNoteColor;
 
     /// <summary>Nuty połączone belkami w grupy rytmiczne według metrum.</summary>
     [ObservableProperty]
@@ -125,7 +144,7 @@ public partial class NoteEditorViewModel : ViewModelBase
         ? "Kliknij nutę na pięciolinii, żeby ją zaznaczyć i zmienić."
         : "Zmieniasz zaznaczoną nutę. Strzałki w górę i w dół: wysokość, z Shift: znak; litera: inna nuta; "
             + (IsNoteMode ? "przyciski lub cyfry: wartość; " : string.Empty)
-            + "Backspace: usuń; Esc: koniec.";
+            + "kolor: z palety; Backspace: usuń; Esc: koniec.";
 
     public NoteEditorSettings? Settings => _editor?.Settings;
 
@@ -313,6 +332,29 @@ public partial class NoteEditorViewModel : ViewModelBase
         SelectedRhythmicValue = option;
     }
 
+    private void SelectNoteColor(NoteColorOption option)
+    {
+        if (HasActiveNote)
+        {
+            _editor?.ChangeColor(option.Color);
+            ShowCurrent();
+        }
+        else
+        {
+            SelectedNoteColor = option;
+        }
+    }
+
+    partial void OnSelectedNoteColorChanged(NoteColorOption value)
+    {
+        foreach (var option in NoteColors)
+        {
+            option.IsSelected = option == value;
+        }
+
+        SaveSettings();
+    }
+
     partial void OnSelectedTonalityChanged(Tonality value) => SaveSettings();
 
     partial void OnSelectedMetreChanged(Metre value) => SaveSettings();
@@ -358,9 +400,10 @@ public partial class NoteEditorViewModel : ViewModelBase
         {
             Tonality = SelectedTonality,
             Metre = SelectedMetre,
-            // Przy zaznaczonej nucie przyciski pokazują jej wartość, a nie wartość następnych nut
+            // Przy zaznaczonej nucie przyciski pokazują jej wartość i kolor, a nie wybór dla następnych nut
             RhythmicValueName = HasActiveNote ? _editor.Settings.RhythmicValueName : SelectedRhythmicValue.Value.Name,
             IsDotted = HasActiveNote ? _editor.Settings.IsDotted : IsDotted,
+            NoteColor = HasActiveNote ? _editor.Settings.NoteColor : SelectedNoteColor.Color,
             GroupNotes = GroupNotes,
             Tempo = Tempo,
             ShowNotes = ShowNotes,
@@ -413,17 +456,19 @@ public partial class NoteEditorViewModel : ViewModelBase
         ShowCurrent();
     }
 
-    /// <summary>Przyciski wartości pokazują zaznaczoną nutę, a bez zaznaczenia wartość następnych nut.</summary>
-    private void ShowRhythm(NoteEditor editor)
+    /// <summary>Przyciski wartości i koloru pokazują zaznaczoną nutę, a bez zaznaczenia wybór dla następnych nut.</summary>
+    private void ShowNoteOptions(NoteEditor editor)
     {
         var (name, isDotted) = editor.ActiveNote is { } note
             ? (note.RhythmicValue.Name, note.IsDotted)
             : (editor.Settings.RhythmicValueName, editor.Settings.IsDotted);
+        var color = editor.ActiveNote is null ? editor.Settings.NoteColor : editor.ActiveColor;
         _isLoading = true;
         try
         {
             SelectedRhythmicValue = RhythmicValues.First(option => option.Value.Name == name);
             IsDotted = isDotted;
+            SelectedNoteColor = NoteColors.First(option => option.Color == color);
         }
         finally
         {
@@ -438,7 +483,7 @@ public partial class NoteEditorViewModel : ViewModelBase
             return;
         }
 
-        ShowRhythm(_editor);
+        ShowNoteOptions(_editor);
         OnPropertyChanged(nameof(HasActiveNote));
         OnPropertyChanged(nameof(SelectionHint));
         (KeyboardFrom, KeyboardTo) = _editor.GetKeyboardRange();
