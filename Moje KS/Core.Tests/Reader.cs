@@ -37,4 +37,11 @@ internal static class Reader
     public static SheetChordsRow GetChordRow(EarQuestion question) => Assert.IsType<SheetChordsRow>(Assert.Single(question.Solution!));
 
     public static IReadOnlyList<SheetNote> GetNotes(SheetBarsRow row) => row.Bars.SelectMany(bar => bar.Notes).ToList();
+
+    /// <summary>Nazwa z cyfrą zamiast indeksu górnego, np. „fis1” z „fis¹”.</summary>
+    public static string ToPlainName(string name) => name.Replace('¹', '1').Replace('²', '2').Replace('³', '3').Replace('⁴', '4');
+
+    /// <summary>Nazwa taka jak w poleceniu, np. „fis¹”, „g” albo „Fis”.</summary>
+    public static string ToMarkedName(MusicNote note) =>
+        Writer.GetName(note).Replace('1', '¹').Replace('2', '²').Replace('3', '³').Replace('4', '⁴');
 }

@@ -190,6 +190,6 @@ public sealed class SeriesTests
         var student = new Student(1, kind);
         var selected = student.Screen.Topics.Where(topic => topic.IsSelected).Select(topic => topic.Topic.Title);
         Assert.Equal(expected, string.Join(", ", selected));
-        Assert.True(student.Screen.RecognitionKinds.Single(tile => tile.Info.Kind == kind).IsLater);
+        Assert.True(student.Screen.Kinds.Single(tile => tile.Info.Kind == kind).IsLater);
     }
 }

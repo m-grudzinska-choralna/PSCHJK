@@ -356,7 +356,7 @@ public sealed class StudyTests : IDisposable
     {
         var study = new StudyViewModel();
         var screen = new DictationViewModel(new ReviewViewModel(), study) { IsSoundEnabled = false };
-        void Open() => screen.RecognitionKinds.Single(tile => tile.Info.Kind == DictationKind.Intervals).SelectCommand.Execute(null);
+        void Open() => screen.Kinds.Single(tile => tile.Info.Kind == DictationKind.Intervals).SelectCommand.Execute(null);
 
         var code = Add(study, 2, "Stara nazwa").Code;
         Open();
@@ -401,13 +401,17 @@ public sealed class StudyTests : IDisposable
     public void Symbols_and_materials_do_not_depend_on_the_class()
     {
         var main = new MainViewModel { IsSoundEnabled = false };
-        var visible = new[] { "Rozpoznawanie nut", "Rozpoznawanie symboli", "Rozpoznawanie klawiszy", "Rozpoznawanie interwałów", "Dyktanda", "Tonacje", "Losowe nuty" }
+        var visible = new[]
+            {
+                "Rozpoznawanie nut", "Rozpoznawanie symboli", "Rozpoznawanie klawiszy", "Rozpoznawanie interwałów", "Dyktanda", "Teoria", "Tonacje",
+                "Losowe nuty"
+            }
             .Where(exercise =>
             {
                 main.SelectExerciseCommand.Execute(exercise);
                 return main.IsLevelVisible;
             });
-        Assert.Equal(new[] { "Rozpoznawanie nut", "Rozpoznawanie klawiszy", "Rozpoznawanie interwałów", "Dyktanda", "Losowe nuty" }, visible);
+        Assert.Equal(new[] { "Rozpoznawanie nut", "Rozpoznawanie klawiszy", "Rozpoznawanie interwałów", "Dyktanda", "Teoria", "Losowe nuty" }, visible);
     }
 
     [Fact]

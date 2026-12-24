@@ -18,13 +18,25 @@ public sealed record TestCase(string Group, string Title, string Name, Func<Task
 public static class TestRunner
 {
     /// <param name="filter">Fragment nazwy klasy albo testu; pusty oznacza wszystkie.</param>
-    public static IReadOnlyList<TestCase> Find(string filter) => Assembly.GetExecutingAssembly().GetTypes()
-        .OrderBy(GetTitle, StringComparer.Ordinal)
-        .SelectMany(type => type.GetMethods()
-            .Where(method => method.GetCustomAttribute<FactAttribute>() is not null)
-            .SelectMany(method => CreateCases(type, method)))
-        .Where(test => $"{test.Group}.{test.Name}".Contains(filter, StringComparison.OrdinalIgnoreCase))
-        .ToList();
+    /// <param name="part">Część znalezionych testów, np. „2/6”; pusta oznacza wszystkie.</param>
+    public static IReadOnlyList<TestCase> Find(string filter, string part)
+    {
+        var tests = Assembly.GetExecutingAssembly().GetTypes()
+            .OrderBy(GetTitle, StringComparer.Ordinal)
+            .SelectMany(type => type.GetMethods()
+                .Where(method => method.GetCustomAttribute<FactAttribute>() is not null)
+                .SelectMany(method => CreateCases(type, method)))
+            .Where(test => $"{test.Group}.{test.Name}".Contains(filter, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        if (part.Length == 0)
+        {
+            return tests;
+        }
+
+        // Co szósty test, a nie kolejne, bo najwolniejsze stoją obok siebie
+        var (number, count) = (int.Parse(part.Split('/')[0]), int.Parse(part.Split('/')[1]));
+        return tests.Where((_, index) => index % count == number - 1).ToList();
+    }
 
     private static string GetTitle(Type type) => type.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? type.Name;
 

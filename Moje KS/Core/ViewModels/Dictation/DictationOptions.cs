@@ -35,6 +35,9 @@ public partial class DictationKindTile : ObservableObject
     private void Select() => _select(Info);
 }
 
+/// <summary>Kafelki pod wspólnym nagłówkiem na ekranie wyboru.</summary>
+public sealed record ExerciseGroupTiles(string Title, IReadOnlyList<DictationKindTile> Tiles);
+
 /// <summary>Fragment do posłuchania.</summary>
 public partial class DictationFragment : ObservableObject
 {

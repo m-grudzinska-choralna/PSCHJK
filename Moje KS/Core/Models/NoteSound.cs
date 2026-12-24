@@ -228,17 +228,25 @@ public static class NoteSound
     /// Melodyjka po odpowiedzi w powtórkach: po dobrej wesoła, po pomyłce spokojna i trochę smutna.
     /// Kolejne odpowiedzi mają różne melodyjki, żeby się nie znudziły.
     /// </summary>
-    public static void PlayFeedback(bool isCorrect)
+    public static void PlayFeedback(bool isCorrect) => PlayTones(TakeFeedback(isCorrect));
+
+    /// <summary>Taka sama melodyjka jak w <see cref="PlayFeedback"/>, do zagrania razem z tym, co ma zabrzmieć po niej.</summary>
+    public static IReadOnlyList<ScoreTone> CreateFeedback(bool isCorrect)
     {
-        if (isCorrect)
+        var start = 0d;
+        var score = new List<ScoreTone>();
+        foreach (var tone in TakeFeedback(isCorrect))
         {
-            PlayTones(CreateMelody(HappyMelodies[_nextHappy++ % HappyMelodies.Length], HappyChord, step: 0.13, spread: 0.03));
+            score.Add(new ScoreTone(start, tone.MidiKey, tone.Seconds, tone.Gain, tone.Timbre));
+            start += tone.Advance ?? tone.Seconds;
         }
-        else
-        {
-            PlayTones(CreateMelody(SadMelodies[_nextSad++ % SadMelodies.Length], SadChord, step: 0.22, spread: 0.06));
-        }
+
+        return score;
     }
+
+    private static List<Tone> TakeFeedback(bool isCorrect) => isCorrect
+        ? CreateMelody(HappyMelodies[_nextHappy++ % HappyMelodies.Length], HappyChord, step: 0.13, spread: 0.03)
+        : CreateMelody(SadMelodies[_nextSad++ % SadMelodies.Length], SadChord, step: 0.22, spread: 0.06);
 
     // Numery MIDI: wesołe w C-dur wznoszą się, a smutne w a-moll opadają
     private static readonly int[][] HappyMelodies =

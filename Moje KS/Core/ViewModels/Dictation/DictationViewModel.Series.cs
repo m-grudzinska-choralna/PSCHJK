@@ -7,13 +7,11 @@ using KsztalcenieSluchu.Models;
 
 namespace KsztalcenieSluchu.ViewModels;
 
-/// <summary>Serie po dziesięć pytań: z odpowiedziami na kartach i ze wskazywaniem interwału w nutach.</summary>
+/// <summary>Serie pytań: z odpowiedziami na kartach i ze wskazywaniem interwału w nutach.</summary>
 public partial class DictationViewModel
 {
-    private const int SeriesLength = 10;
-
     private readonly IntervalSearchGenerator _searches = new();
-    private EarExercise? _exercise;
+    private TopicExercise? _exercise;
     private EarQuestion? _question;
     private IntervalSearch? _search;
     private int? _markedNote;
@@ -26,7 +24,9 @@ public partial class DictationViewModel
     /// <summary>Szukany interwał razem z miejscami, w których jest. Też tylko dla testów.</summary>
     internal IntervalSearch? Search => _search;
 
-    private static EarExercise CreateExercise(DictationKind kind) => kind switch
+    private int SeriesLength => _exercise?.SeriesLength ?? 10;
+
+    internal static TopicExercise CreateExercise(DictationKind kind) => kind switch
     {
         DictationKind.Intervals => new HarmonyExercise(isChords: false),
         DictationKind.Chords => new HarmonyExercise(isChords: true),
@@ -37,6 +37,12 @@ public partial class DictationViewModel
         DictationKind.MelodyFeatures => new MelodyFeatureExercise(),
         DictationKind.MelodyEnds => new MelodyEndsExercise(),
         DictationKind.Instruments => new InstrumentExercise(),
+        DictationKind.WriteNotes => new WriteNotesExercise(),
+        DictationKind.WriteScale => new WriteScaleExercise(),
+        DictationKind.BuildInterval => new BuildIntervalExercise(),
+        DictationKind.KeyChords => new KeyChordsExercise(),
+        DictationKind.BuildChord => new BuildChordExercise(),
+        DictationKind.ResolvedIntervals => new ResolvedIntervalsExercise(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
@@ -54,6 +60,9 @@ public partial class DictationViewModel
         var topics = Topics.Where(topic => topic.IsSelected).Select(topic => topic.Topic.Code).ToList();
         _question = null;
         _search = null;
+        _task = null;
+        _work = null;
+        Comment = string.Empty;
         IsFinished = false;
         SolutionRows = null;
         Rows = null;
@@ -96,6 +105,10 @@ public partial class DictationViewModel
                 if (IsSearch)
                 {
                     CreateSearch(topics);
+                }
+                else if (IsConstruction)
+                {
+                    CreateTask(topics);
                 }
                 else
                 {
@@ -146,16 +159,10 @@ public partial class DictationViewModel
         Details = $"Przykład {_questionNumber} z {SeriesLength}" + (answered > 0 ? $" · dobrze: {_seriesCorrect} z {answered}" : string.Empty);
     }
 
-    /// <summary>Kończy pytanie. Gwiazdki są za całą serię: jedna za każde trzy dobre odpowiedzi.</summary>
     /// <param name="explanation">Pełne zdanie z rozwiązaniem.</param>
     private void FinishQuestion(bool isCorrect, string explanation)
     {
-        _seriesCorrect += isCorrect ? 1 : 0;
-        IsFinished = true;
-        ShowSeries();
-        var isLast = _questionNumber == SeriesLength;
-        var stars = isLast ? _seriesCorrect / 3 : 0;
-        var end = isLast ? $" Koniec serii: {_seriesCorrect} z {SeriesLength}." : string.Empty;
+        var (end, stars) = CloseQuestion(isCorrect);
         if (isCorrect)
         {
             Praise($"Brawo! {explanation}{end}", stars);
@@ -168,11 +175,23 @@ public partial class DictationViewModel
         NotifyState();
     }
 
+    /// <summary>Kończy pytanie, a po ostatnim podsumowuje serię.</summary>
+    /// <returns>Podsumowanie i gwiazdki za całą serię: jedna za każde 30% dobrych odpowiedzi.</returns>
+    private (string Text, int Stars) CloseQuestion(bool isCorrect)
+    {
+        _seriesCorrect += isCorrect ? 1 : 0;
+        IsFinished = true;
+        ShowSeries();
+        return _questionNumber < SeriesLength
+            ? (string.Empty, 0)
+            : ($" Koniec serii: {_seriesCorrect} z {SeriesLength}.", _seriesCorrect * 10 / SeriesLength / 3);
+    }
+
     // ---- Odpowiedzi na kartach ----
 
     private void CreateQuestion(IReadOnlyList<string> topics)
     {
-        var question = _exercise!.Create(new EarRequest(ExerciseLevel, topics, SelectedSetting?.Code, SelectedTonality?.Value, IsBass));
+        var question = ((EarExercise)_exercise!).Create(new EarRequest(ExerciseLevel, topics, SelectedSetting?.Code, SelectedTonality?.Value, IsBass));
         _question = question;
         Choices = question.Answers.Select((answer, index) => new DictationCard(SelectAnswer)
         {

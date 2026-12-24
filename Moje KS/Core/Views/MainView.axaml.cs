@@ -270,7 +270,7 @@ public partial class MainView : UserControl
             return;
         }
 
-        if (viewModel.IsDictation && HandleDictationKey(viewModel.Dictation, e))
+        if (viewModel.IsLesson && HandleDictationKey(viewModel.Dictation, e))
         {
             e.Handled = true;
             return;

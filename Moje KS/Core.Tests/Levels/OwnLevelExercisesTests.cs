@@ -108,7 +108,7 @@ public sealed class OwnLevelExercisesTests
                 screen.IsRhythmOnly = isRhythmOnly;
                 student.Open(kind);
                 Assert.True(watch.Elapsed < TimeSpan.FromSeconds(6), $"{kind}, {Describe(level)}: {watch.Elapsed.TotalSeconds:F1} s");
-                if (screen is { Dictation: null, Question: null, Search: null, Chain: null })
+                if (screen is { Dictation: null, Question: null, Search: null, Chain: null, Assignment: null })
                 {
                     Assert.True(screen.Message == DictationViewModel.NoMaterial, $"{kind}, {Describe(level)}: {screen.Message}");
                     Assert.Empty(screen.Choices);
@@ -149,7 +149,7 @@ public sealed class OwnLevelExercisesTests
     private static void CheckMaterial(DictationViewModel screen, StudyLevel level)
     {
         // Młodsza klasa dostaje w ćwiczeniu dla starszych materiał klasy, w której się ono zaczyna
-        if (screen.Kind.IsRecognition && level.Number < screen.Kind.FromClass)
+        if (!screen.Kind.IsDictation && level.Number < screen.Kind.FromClass)
         {
             return;
         }
@@ -172,6 +172,35 @@ public sealed class OwnLevelExercisesTests
         if (screen.Kind.Kind == DictationKind.Chords)
         {
             Assert.All(screen.Choices, card => Assert.Contains(level.Chords, chord => chord.Title == card.Title));
+        }
+
+        if (screen.Assignment is { } task)
+        {
+            CheckTask(screen.Kind.Kind, task, level);
+        }
+    }
+
+    private static void CheckTask(DictationKind kind, BuildTask task, StudyLevel level)
+    {
+        var notes = task.Slots.SelectMany(slot => slot.Notes).ToList();
+        var (from, to) = task.Bass ? level.BassNotes : level.TrebleNotes;
+        switch (kind)
+        {
+            case DictationKind.WriteNotes:
+                Assert.All(notes, note => Assert.InRange(note.Number, from, to));
+                break;
+            case DictationKind.BuildInterval:
+                // Kwarta zwiększona w zakresie oznacza też kwintę zmniejszoną
+                Assert.Contains(level.Intervals, interval =>
+                    task.Text.Contains($"({interval.Symbol})") || (interval.Symbol == "4<" && task.Text.Contains("(5>)")));
+                break;
+            case DictationKind.BuildChord:
+                Assert.Contains(BuildChordExercise.Identify(notes), level.Chords);
+                break;
+            default:
+                // Gdy zakres nie ma tonacji w potrzebnym trybie, zastępuje ją równoległa
+                Assert.Contains(level.Tonalities, tonality => tonality == task.Tonality || tonality.Relative == task.Tonality);
+                break;
         }
     }
 

@@ -75,30 +75,8 @@ public sealed record MusicInterval(string Name, string Quality, int Degrees, int
     /// Nuta leżąca o ten interwał wyżej (KS2 Nuta.PrzesunOInterwal) albo null,
     /// gdy wymagałaby więcej niż podwójnego znaku chromatycznego lub wychodziłaby poza skalę programu.
     /// </summary>
-    public MusicNote? Above(MusicNote note) => Move(note, 1);
+    public MusicNote? Above(MusicNote note) => note.Move(Degrees - 1, Semitones);
 
     /// <summary>Nuta leżąca o ten interwał niżej albo null, jak w <see cref="Above"/>.</summary>
-    public MusicNote? Below(MusicNote note) => Move(note, -1);
-
-    private MusicNote? Move(MusicNote note, int direction)
-    {
-        var number = note.Number + direction * (Degrees - 1);
-        if (number < 0 || number >= NoteRangeSettings.Notes.Count)
-        {
-            return null;
-        }
-
-        var alteration = note.MidiKey + direction * Semitones - new MusicNote(number).MidiKey;
-        var sign = alteration switch
-        {
-            0 => "none",
-            1 => "sharp",
-            2 => "double-sharp",
-            -1 => "flat",
-            -2 => "double-flat",
-            _ => null
-        };
-
-        return sign is null ? null : new MusicNote(number, sign);
-    }
+    public MusicNote? Below(MusicNote note) => note.Move(1 - Degrees, -Semitones);
 }

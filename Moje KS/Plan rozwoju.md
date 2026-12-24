@@ -20,7 +20,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 4 | [Cechy melodii](#4-cechy-melodii) | 1–6 | zrobione | | |
 | 5 | [Interwały w melodii](#5-interwały-w-melodii) | 2–6 | zrobione | | |
 | 6 | [Jaki to instrument?](#6-jaki-to-instrument) | 1–6 | zrobione | | |
-| 7 | [Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | 1–6 | zostało | średni | 1 |
+| 7 | [Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | 1–6 | zrobione | | |
 | 8 | [Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | 1–6 | zostało | średni | 1 |
 | 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zostało | średni | 5 |
 | 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zostało | średni | 3 |
@@ -65,8 +65,7 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 1. Podstawy i teoria** | | |
-| [7. Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | średni | Powstaną akordy na jednej pięciolinii i sprawdzanie wpisanych nut, potrzebne do 8, 12, 24 i 25. |
-| [8. Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | średni | Razem z 7 wypełnia największą lukę w teorii. |
+| [8. Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | średni | Dopełnia 7: uczeń umie już zapisać gamę i akord, a tu ma je rozpoznać. |
 | [25. Porównaj z zapisem](#25-porównaj-z-zapisem) | średni | W przykładowych testach to najczęstsze zadania z kształcenia słuchu, których program nie ma. |
 | **Etap 2. Rytm i melodia** | | |
 | [14a. Triola](#14-triola-przedtakt-i-łuk) | duży | Zmienia liczenie długości nut w całym programie. Im później, tym więcej ćwiczeń do poprawienia. |
@@ -95,8 +94,8 @@ to zawsze „Próbny test CEA”.
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
 Próbny test (19) powinien być gotowy najpóźniej w połowie kwietnia 2027 r., żeby
-został czas na ćwiczenie. Konieczne są przed nim tylko 7 i 8, a każdy późniejszy
-punkt dołoży do testu swoje zadania.
+został czas na ćwiczenie. Konieczny jest przed nim tylko punkt 8, a każdy
+późniejszy dołoży do testu swoje zadania.
 
 ### Kiedy punkt jest gotowy
 
@@ -290,6 +289,45 @@ przy punkcie 23a.
 
 Wymagania: podstawa, s. 218 (rozpoznawanie instrumentów ze słuchu).
 
+### 7. Zbuduj na pięciolinii
+
+Klasy 1–6. Powstał nowy dział „Teoria” w górnym menu, a w nim część „Zbuduj
+i zapisz”.
+
+Uczeń czyta polecenie, wpisuje nuty na pięciolinii i klika „Sprawdź”. Dobre nuty
+robią się zielone, a złe czerwone. Sowa wyjaśnia pierwszą pomyłkę, ale nie
+podaje całego rozwiązania. Można poprawiać aż do skutku, a do wyniku i do
+gwiazdek liczy się pierwsze sprawdzenie.
+
+Ćwiczenia:
+
+- **Zapisz nuty** (od klasy 1): cztery nuty o podanych nazwach literowych,
+  pełnych albo solmizacyjnych;
+- **Zapisz gamę** (od klasy 1): gama durowa, a od klasy 3 także odmiany molowe;
+  melodyczna jest dla chętnych;
+- **Zbuduj interwał** (od klasy 2): od podanej nuty w górę, a od klasy 4 także
+  w dół;
+- **Akordy w tonacji** (od klasy 2): triada, od klasy 5 D7 z rozwiązaniem,
+  a w klasie 6 trójdźwięki na stopniach gamy; przewroty D7 są dla chętnych;
+- **Zbuduj trójdźwięk** (od klasy 3): dur, moll, zmniejszony i zwiększony, a od
+  klasy 4 także przewroty;
+- **Rozwiąż interwał** (od klasy 5): trytony i interwały charakterystyczne
+  z rozwiązaniem.
+
+Jak to działa:
+
+- Liczy się pisownia: fis to nie to samo co ges. Taka pomyłka ma osobne
+  wyjaśnienie: „Brzmi tak samo, ale…”.
+- W opcjach można wybrać, czy znaki tonacji stoją już przy kluczu, czy uczeń ma
+  je dopisać przy kluczu, czy pisać przy nutach.
+- Nuty wpisuje się myszą, palcem albo z klawiatury. Litery c–h stawiają nutę,
+  strzałki ją przesuwają, a z Shiftem zmieniają znak. W „Zapisz nuty” litery nie
+  działają, bo wystarczyłoby je przepisać z polecenia.
+- Tam, gdzie oktawa nie wynika z polecenia, uczeń wybiera ją dowolnie.
+- Po odpowiedzi można porównać swój zapis z rozwiązaniem: na pięciolinii i ze
+  słuchu.
+- Każde ćwiczenie działa w kluczu wiolinowym i basowym.
+
 ### 16. Własny zakres materiału
 
 Klasy 1–6. Klasę albo własny zakres wybiera się na górze „Opcji”, w jednym
@@ -363,14 +401,18 @@ zakresów z punktu 16 plik nie przenosi.
 
 ### Testy
 
-- Projekt `Core.Tests` ma 922 testy, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 1600 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
-  w przeglądarce”. Trwają od dwóch do pięciu minut.
+  w przeglądarce”. Trwają około kwadransa. Szybciej jest otworzyć stronę testów
+  w kilku przeglądarkach naraz i na końcu adresu każdej dopisać jej część, np.
+  `#2/6`.
 - Polecenie `dotnet test` ich nie uruchamia. Testy działają w przeglądarce, bo
   Smart App Control w Windows blokuje świeżo zbudowane biblioteki.
-- Testy znalazły dwie usterki w małym oknie: ucięte rozwiązanie w „Gamach”
-  i niepotrzebne przewijanie „Łańcuszka interwałów”. Obie są poprawione.
+- Testy znalazły cztery usterki w małym oknie: ucięte rozwiązanie w „Gamach”,
+  niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii” uciętą gamę
+  melodyczną i pięciolinię, która przesuwała się przy długim poleceniu.
+  Wszystkie są poprawione.
 - Testy ćwiczeń 1–6 też sprawdzono: wykryły wszystkie 25 błędów wprowadzonych
   do kodu celowo.
 
@@ -387,45 +429,12 @@ Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, 
 co trzeba dodać. Punkty 19, 21 i 22 nie wynikają wprost z podstawy: pomagają
 w nauce i w pracy nauczyciela.
 
-### 7. Zbuduj na pięciolinii
-
-Klasy 1–6, nakład średni. Potrzebne do punktów 8, 12, 19, 24 i 25.
-
-Uczeń dostaje polecenie, np. „Zbuduj od e¹ sekstę małą w górę”, i wpisuje nuty na
-pięciolinii. Program sprawdza każdą nutę: wysokość, pisownię (fis to nie to samo
-co ges) i znak chromatyczny. Potem gra wersję ucznia i wersję poprawną.
-
-Materiał według klas:
-
-- **1**: podana nuta w kluczu wiolinowym i basowym, gama C-dur;
-- **2**: gamy G-dur i F-dur ze znakami przykluczowymi, triada harmoniczna,
-  interwały do kwinty i oktawa w górę;
-- **3**: gamy D-dur i B-dur, a-moll w odmianach, wszystkie interwały proste,
-  trójdźwięki dur, moll, zmniejszony i zwiększony;
-- **4**: gamy do 2 znaków, interwały także w dół, przewroty trójdźwięków, triada
-  z symbolami funkcji;
-- **5**: gamy do 3 znaków, interwały charakterystyczne z rozwiązaniem, w tym
-  trytony, D7 z rozwiązaniem;
-- **6**: trójdźwięki na wszystkich stopniach gamy. Przewroty D7 są w programach
-  szkół, ale nie w podstawie.
-
-**Program ma już:** wpisywanie i odtwarzanie nut w „Edytorze nut” i „Edytorze
-interwałów”, ale bez zadań i sprawdzania. Umie też poprawnie zapisać każdy
-interwał, gamę we wszystkich odmianach i D7 z rozwiązaniem.
-
-**Trzeba dodać:** polecenia dla każdej klasy, sprawdzanie nuta po nucie,
-podpowiedzi i akordy na jednej pięciolinii. Dziś program stawia jedną nad drugą
-tylko dwie nuty, a całe akordy rysuje na dwóch pięcioliniach. Serie i gwiazdki
-mogą działać jak w punktach 1–6.
-
-**Wymagania:** podstawa, s. 213, część „zapisuje”, litery a–h. Takie zadania są
-w teście ze Skawiny (2, 4 i 6) i w zbiorze z Konina (D7 z rozwiązaniem).
-
 ### 8. Trójdźwięki, gamy i tonacje z zapisu
 
 Klasy 1–6, nakład średni. Po punkcie 7. Potrzebne do punktu 19.
 
-Nowe działy w „Rozpoznawaniu” i w „Nauce z sową”. Uczeń patrzy na nuty i nazywa:
+Nowe ćwiczenia w dziale „Teoria” i w „Nauce z sową”. Uczeń patrzy na nuty
+i nazywa:
 
 - trójdźwięk: tryb, postać i przewrót, a potem także D7;
 - gamę: tryb i odmianę;
@@ -858,7 +867,6 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 
 **Teoria i zapis**
 
-- budowanie interwałów, trójdźwięków, gam, triady i D7 z rozwiązaniem (7);
 - trójdźwięki, gamy i tonacje z zapisu (8);
 - pokrewieństwo tonacji (9);
 - kasownik, łuk, przenośniki oktawowe, znaki zakończenia, skróty pisowni (10);
@@ -889,11 +897,11 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 |---|---|---|
 | **Wiedza, s. 212–213** | | |
 | klucze, nuty, pauzy, znaki | „Rozpoznawanie” nut, symboli i klawiszy | pozostałe znaki (10) |
-| interwały | „Rozpoznawanie interwałów” | budowanie (7) |
-| trójdźwięki i D7 | – | 7, 8 |
-| skale do 3 znaków | podgląd w „Materiałach” | pytania i zapis (7, 8) |
+| interwały | „Rozpoznawanie interwałów”, „Zbuduj interwał” | – |
+| trójdźwięki i D7 | „Zbuduj trójdźwięk”, „Akordy w tonacji” | rozpoznawanie w zapisie (8) |
+| skale do 3 znaków | podgląd w „Materiałach”, „Zapisz gamę” | rozpoznawanie w zapisie (8) |
 | pokrewieństwo tonacji | – | 9 |
-| triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii” | w zapisie (7, 8, 12) |
+| triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii”; triada w „Akordach w tonacji” | w zapisie (8, 12) |
 | wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach | triola (14), grupowanie (11) |
 | **Rozpoznawanie ze słuchu, s. 213** | | |
 | interwały | „Interwały”, „Łańcuszek interwałów”, „Początek i koniec” | porównanie z zapisem (25) |
@@ -907,7 +915,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | wartości, grupy rytmiczne, pauzy | „Rozpoznawanie symboli” | grupy (11) |
 | przedtakt i takt niepełny | – | 14 |
 | **Zapisywanie, s. 213** | | |
-| dźwięki, interwały, trójdźwięki, D7, skale, triada | dźwięki w dyktandach | 7 |
+| dźwięki, interwały, trójdźwięki, D7, skale, triada | dyktanda i wszystkie ćwiczenia „Zbuduj i zapisz” | – |
 | grupowanie wartości | – | 11 |
 | przedtakt, skróty pisowni | – | 14, 10 |
 | **Czytanie nut, s. 213–214** | | |
@@ -947,7 +955,7 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Rozpoznaj instrument i jego grupę | Konin | „Jaki to instrument?” |
 | Porównaj brzmienie z zapisem: prawda czy fałsz, kolejność, takie same czy różne | Odolanów 7, Konin | brak, punkt 25 |
 | Zapisz powtarzany schemat rytmiczny i metrum | Skawina 7 | brak, punkt 15 |
-| Zbuduj interwał, trójdźwięk albo D7, zapisz gamę i triadę | Skawina 2, 4 i 6, Konin | brak, punkt 7 |
+| Zbuduj interwał, trójdźwięk albo D7, zapisz gamę i triadę | Skawina 2, 4 i 6, Konin | „Zbuduj i zapisz” w „Teorii” |
 | Określ tonację przykładu | Konin | brak, punkt 8 |
 | Koło kwintowe, gama równoległa i jednoimienna | Konin | brak, punkt 9 |
 | Postaw kreski taktowe i pogrupuj wartości | Konin | brak, punkt 11 |

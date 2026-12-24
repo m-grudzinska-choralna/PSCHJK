@@ -21,7 +21,8 @@ internal sealed class TestApp : KsztalcenieSluchu.App
 
 internal static class Program
 {
-    // args[0] to adres strony (main.js). Po znaku zapytania można podać fragment nazwy testów, np. ?ScaleExercise
+    // args[0] to adres strony (main.js). Po znaku zapytania można podać fragment nazwy testów, np. ?ScaleExercise,
+    // a na końcu część zestawu, np. #2/6, żeby sprawdzać go w sześciu przeglądarkach naraz
     private static async Task Main(string[] args)
     {
         await AppBuilder.Configure<TestApp>().WithInterFont().StartBrowserAppAsync("out");
@@ -39,7 +40,7 @@ internal static class Program
     private static async Task RunAllAsync(Uri address)
     {
         await LoadRecordingsAsync(address);
-        var tests = TestRunner.Find(Uri.UnescapeDataString(address.Query.TrimStart('?')));
+        var tests = TestRunner.Find(Uri.UnescapeDataString(address.Query.TrimStart('?')), address.Fragment.TrimStart('#'));
         var time = Stopwatch.StartNew();
         var failed = 0;
         for (var index = 0; index < tests.Count; index++)

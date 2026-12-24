@@ -155,10 +155,12 @@ public sealed class ResultsViewTests : ScreenTests
         await Settle();
         Assert.False(Main.HasDialog);
         var exercise = row.Exercise;
-        Assert.Equal(exercise.Review is null, Main.IsDictation);
+        Assert.Equal(exercise.Review is null, Main.IsLesson);
         if (exercise.Kind is { } kind)
         {
             Assert.Equal((kind, false), (Main.Dictation.Kind, Main.Dictation.IsGallery));
+            Assert.Equal(kind.Group.Section.Title, Main.SelectedExercise);
+            Assert.Equal(kind.Group.Section, Main.Dictation.Section);
             Assert.True(!kind.IsMelodyOrRhythm || Main.Dictation.IsRhythmOnly == exercise.IsRhythmOnly);
             Assert.NotEqual(DictationViewModel.NoMaterial, Main.Dictation.Message);
         }

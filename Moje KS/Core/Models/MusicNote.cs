@@ -148,6 +148,34 @@ public sealed class MusicNote
         MidiKey = 12 * (OctaveNumber + 1) + SemitonesInLetter[NumberInOctave] + alteration;
     }
 
+    /// <summary>Ta sama nuta w zapisie: w tym samym miejscu i z tym samym znakiem. Fis i ges brzmią tak samo, ale to różne nuty.</summary>
+    public bool IsSame(MusicNote other) => other.Number == Number && other.ChromaticSign == ChromaticSign;
+
+    /// <summary>
+    /// Nuta położona o tyle stopni i półtonów dalej albo null, gdy wymagałaby więcej niż podwójnego znaku chromatycznego lub
+    /// wychodziłaby poza skalę programu.
+    /// </summary>
+    /// <param name="steps">Liczba stopni na pięciolinii, ujemna w dół.</param>
+    public MusicNote? Move(int steps, int semitones)
+    {
+        var number = Number + steps;
+        if (number < 0 || number >= NoteRangeSettings.Notes.Count)
+        {
+            return null;
+        }
+
+        var sign = (MidiKey + semitones - new MusicNote(number).MidiKey) switch
+        {
+            0 => "none",
+            1 => "sharp",
+            2 => "double-sharp",
+            -1 => "flat",
+            -2 => "double-flat",
+            _ => null
+        };
+        return sign is null ? null : new MusicNote(number, sign);
+    }
+
     /// <summary>Ta sama wysokość z inną wartością rytmiczną.</summary>
     public MusicNote WithRhythm(string rhythmicValueName, bool isDotted) => new(Number, ChromaticSign, rhythmicValueName, isDotted);
 

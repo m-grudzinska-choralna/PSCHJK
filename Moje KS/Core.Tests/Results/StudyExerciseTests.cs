@@ -17,7 +17,8 @@ public sealed class StudyExerciseTests
         {
             "Nauka|Notes", "Nauka|Keys", "Nauka|Symbols", "Nauka|Intervals", "Choice", "Puzzle", "Gaps", "Rhythm", "Melody", "MelodyRhythm", "Errors",
             "Song", "Memory", "TwoVoices", "Intervals", "Chords", "Degrees", "MelodyFeatures", "Instruments", "IntervalChain", "IntervalSearch", "Scales",
-            "Functions", "MelodyEnds", "Cadences", "Choice|rytm", "Puzzle|rytm", "Gaps|rytm", "Errors|rytm", "Memory|rytm"
+            "Functions", "MelodyEnds", "Cadences", "Choice|rytm", "Puzzle|rytm", "Gaps|rytm", "Errors|rytm", "Memory|rytm",
+            "WriteNotes", "WriteScale", "BuildInterval", "KeyChords", "BuildChord", "ResolvedIntervals"
         };
         Assert.Empty(codes.Except(StudyExercise.All.Select(exercise => exercise.Code)));
         Assert.Equal(StudyExercise.All.Count, StudyExercise.All.DistinctBy(exercise => exercise.Code).Count());

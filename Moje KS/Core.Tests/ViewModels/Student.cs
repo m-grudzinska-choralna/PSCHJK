@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KsztalcenieSluchu.Controls;
 using KsztalcenieSluchu.Models;
 using KsztalcenieSluchu.ViewModels;
 
@@ -28,7 +29,7 @@ internal sealed class Student
     public DictationCard WrongCard => Screen.Choices.First(card => card.Answer != Screen.Question!.Correct);
 
     public void Open(DictationKind kind) =>
-        Screen.WritingKinds.Concat(Screen.RecognitionKinds).Single(tile => tile.Info.Kind == kind).SelectCommand.Execute(null);
+        Screen.Kinds.Single(tile => tile.Info.Kind == kind).SelectCommand.Execute(null);
 
     public void Answer(bool isRight) => (isRight ? RightCard : WrongCard).SelectCommand.Execute(null);
 
@@ -75,6 +76,36 @@ internal sealed class Student
         if (Screen.ArePitchesVisible && !note.IsRest)
         {
             Screen.Pitches.Single(pitch => pitch.Note.Number == note.Note.Number && pitch.Note.MidiKey == note.Note.MidiKey).SelectCommand.Execute(null);
+        }
+    }
+
+    /// <summary>Pisze rozwiązanie zadania z działu „Teoria”: klika miejsca na pięciolinii i przyciski znaków.</summary>
+    /// <param name="change">Z numeru miejsca i nut do wpisania robi to, co wpisze uczeń, np. z błędem.</param>
+    public void Build(Func<int, IReadOnlyList<MusicNote>, IReadOnlyList<MusicNote>>? change = null)
+    {
+        var task = Screen.Assignment!;
+        var isSharp = task.SolutionKey.KeySign == "krzyzyk";
+        while (Screen.Work!.Key.KeySignLetters.Count != task.SolutionKey.KeySignLetters.Count)
+        {
+            (isSharp ? Screen.AddKeySharpCommand : Screen.AddKeyFlatCommand).Execute(null);
+        }
+
+        for (var slot = 0; slot < task.Slots.Count; slot++)
+        {
+            var needed = Writer.GetNeeded(task, slot);
+            foreach (var note in needed.Count == 0 ? needed : change?.Invoke(slot, needed) ?? needed)
+            {
+                Put(slot, note);
+            }
+        }
+    }
+
+    public void Put(int slot, MusicNote note)
+    {
+        Screen.PlaceNoteCommand.Execute(new SheetPlace(slot, note.Number));
+        if (Screen.SelectedSign != note.ChromaticSign)
+        {
+            Screen.SetSignCommand.Execute(note.ChromaticSign);
         }
     }
 

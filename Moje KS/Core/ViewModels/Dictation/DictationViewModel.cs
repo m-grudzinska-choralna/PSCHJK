@@ -12,8 +12,8 @@ using KsztalcenieSluchu.Models;
 namespace KsztalcenieSluchu.ViewModels;
 
 /// <summary>
-/// Dyktanda i rozpoznawanie ze słuchu: wybór rodzaju, słuchanie, zapis i sprawdzanie. Opcje, serie pytań i łańcuszek interwałów
-/// są w osobnych częściach klasy.
+/// Dyktanda, rozpoznawanie ze słuchu i zadania z teorii: wybór rodzaju, słuchanie, zapis i sprawdzanie. Opcje, serie pytań, łańcuszek
+/// interwałów i zadania na pięciolinii są w osobnych częściach klasy.
 /// </summary>
 public partial class DictationViewModel : ViewModelBase
 {
@@ -53,10 +53,18 @@ public partial class DictationViewModel : ViewModelBase
         SampledInstruments.LoadingFinished += OnRecordingsLoadingFinished;
     }
 
-    private IReadOnlyList<DictationKindTile> Kinds { get; }
+    internal IReadOnlyList<DictationKindTile> Kinds { get; }
 
-    public IReadOnlyList<DictationKindTile> WritingKinds => Kinds.Where(tile => !tile.Info.IsRecognition).ToList();
-    public IReadOnlyList<DictationKindTile> RecognitionKinds => Kinds.Where(tile => tile.Info.IsRecognition).ToList();
+    /// <summary>Dział otwarty z menu.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Groups))]
+    private ExerciseSection _section = ExerciseSection.Dictations;
+
+    public IReadOnlyList<ExerciseGroupTiles> Groups => Kinds
+        .Where(tile => tile.Info.Group.Section == Section)
+        .GroupBy(tile => tile.Info.Group)
+        .Select(group => new ExerciseGroupTiles(group.Key.Title, group.ToList()))
+        .ToList();
 
     /// <summary>Wyłącza melodyjki po odpowiedzi i samoczynne granie pytań. Dyktanda grają zawsze, bo bez dźwięku nie mają sensu.</summary>
     public bool IsSoundEnabled { get; set; } = true;
@@ -70,11 +78,12 @@ public partial class DictationViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
-        nameof(IsWriting), nameof(IsPuzzle), nameof(IsChoice), nameof(IsSeries), nameof(IsSearch), nameof(IsChain), nameof(HasTopics),
+        nameof(IsWriting), nameof(IsPuzzle), nameof(IsChoice), nameof(IsSeries), nameof(IsSearch), nameof(IsChain), nameof(IsConstruction),
+        nameof(HasTopics), nameof(TopicsTitle),
         nameof(IsMelodyShown), nameof(IsScored), nameof(HasCheckButton), nameof(HasRemoveButton), nameof(RemoveButtonText),
         nameof(IsMaterialVisible), nameof(IsTonalityVisible), nameof(IsTonicVisible), nameof(IsMetreVisible), nameof(IsBarCountVisible),
         nameof(IsFirstNoteVisible), nameof(IsRhythmAsMelodyVisible), nameof(IsVoiceVisible), nameof(IsSongVisible), nameof(IsSlowerVisible),
-        nameof(IsWrittenSoundVisible), nameof(BassText))]
+        nameof(IsWrittenSoundVisible), nameof(BassText), nameof(PlayButtonText))]
     private DictationKindInfo _kind = DictationKindInfo.All[0];
 
     public bool IsPuzzle => Kind.Mode == DictationMode.Puzzle;
@@ -82,21 +91,22 @@ public partial class DictationViewModel : ViewModelBase
     public bool IsSeries => Kind.Mode == DictationMode.Series;
     public bool IsSearch => Kind.Mode == DictationMode.Search;
     public bool IsChain => Kind.Mode == DictationMode.Chain;
+    public bool IsConstruction => Kind.Mode == DictationMode.Construction;
 
     /// <summary>Dyktando zapisywane nutami.</summary>
     public bool IsWriting => Kind.Mode == DictationMode.Writing;
 
     /// <summary>Dyktando z melodią albo rytmem w taktach.</summary>
-    public bool IsScored => !Kind.IsRecognition;
+    public bool IsScored => Kind.IsDictation;
 
-    /// <summary>Seria pytań z wybranych pozycji listy „Pytaj o”.</summary>
-    public bool HasTopics => IsSeries || IsSearch;
+    /// <summary>Seria pytań albo zadań z wybranych pozycji listy „Pytaj o”.</summary>
+    public bool HasTopics => IsSeries || IsSearch || IsConstruction;
 
     /// <summary>Nuty bez możliwości wpisywania: szukanie interwału i łańcuszek.</summary>
     public bool IsMelodyShown => IsSearch || IsChain;
 
-    public bool HasCheckButton => IsWriting || IsPuzzle || IsChain;
-    public bool HasRemoveButton => IsWriting || IsChain;
+    public bool HasCheckButton => IsWriting || IsPuzzle || IsChain || IsConstruction;
+    public bool HasRemoveButton => IsWriting || IsChain || IsConstruction;
     public string RemoveButtonText => IsChain ? "Usuń interwał" : "Usuń nutę";
 
     [ObservableProperty]
@@ -113,10 +123,13 @@ public partial class DictationViewModel : ViewModelBase
     private IReadOnlyList<SheetRow>? _rows;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSolution))]
+    [NotifyPropertyChangedFor(nameof(HasSolution), nameof(IsSolutionBelow), nameof(HasOwnPlayback))]
     private IReadOnlyList<SheetRow>? _solutionRows;
 
     public bool HasSolution => SolutionRows is not null;
+
+    /// <summary>Rozwiązanie zadania z teorii stoi obok zapisu ucznia, a wszystkich innych ćwiczeń pod spodem.</summary>
+    public bool IsSolutionBelow => HasSolution && !IsConstruction;
 
     [ObservableProperty]
     private IReadOnlyList<DictationFragment> _fragments = Array.Empty<DictationFragment>();
@@ -126,7 +139,10 @@ public partial class DictationViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(TogglePlaybackCommand))]
     private bool _isPlaying;
 
-    public string PlayButtonText => IsPlaying ? "■  Zatrzymaj" : HasTopics ? "▶  Posłuchaj" : "▶  Całość";
+    public string PlayButtonText => IsPlaying ? "■  Zatrzymaj"
+        : IsConstruction && !IsFinished ? "▶  Mój zapis"
+        : HasTopics ? "▶  Posłuchaj"
+        : "▶  Całość";
 
     [ObservableProperty]
     private string _playsText = string.Empty;
@@ -134,12 +150,14 @@ public partial class DictationViewModel : ViewModelBase
     private int _plays;
 
     /// <summary>W dyktandzie pamięciowym słucha się najwyżej cztery razy, tylko przed pisaniem i zawsze w całości.</summary>
-    private bool CanListen => Kind.IsRecognition
+    private bool CanListen => !Kind.IsDictation
         ? GetRecognitionScore() is not null
         : _dictation is not null && (Kind.Kind != DictationKind.Memory || IsFinished || (_plays < MemoryPlays && _answer?.IsStarted != true));
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPaletteVisible), nameof(AreIntervalKeysVisible), nameof(IsEditing), nameof(HasOwnPlayback))]
+    [NotifyPropertyChangedFor(
+        nameof(IsPaletteVisible), nameof(AreIntervalKeysVisible), nameof(IsTaskPaletteVisible), nameof(IsEditing), nameof(HasOwnPlayback),
+        nameof(PlayButtonText))]
     [NotifyCanExecuteChangedFor(nameof(CheckCommand), nameof(ShowSolutionCommand), nameof(RemoveCommand), nameof(ClearCommand))]
     private bool _isFinished;
 
@@ -147,8 +165,8 @@ public partial class DictationViewModel : ViewModelBase
     public bool IsPaletteVisible => IsWriting && !IsFinished;
     public bool AreIntervalKeysVisible => IsChain && !IsFinished;
 
-    /// <summary>Po sprawdzeniu można porównać swój zapis z dyktandem.</summary>
-    public bool HasOwnPlayback => (IsWriting || IsChain) && (_checks > 0 || IsFinished);
+    /// <summary>Po sprawdzeniu można porównać swój zapis z dyktandem albo z rozwiązaniem.</summary>
+    public bool HasOwnPlayback => IsConstruction ? HasSolution : (IsWriting || IsChain) && (_checks > 0 || IsFinished);
 
     public string NextButtonText => !HasTopics ? "Następne" : IsFinished && _questionNumber >= SeriesLength ? "Nowa seria" : "Dalej";
 
@@ -178,8 +196,14 @@ public partial class DictationViewModel : ViewModelBase
     private IReadOnlyList<DictationCard> _choices = Array.Empty<DictationCard>();
 
     /// <summary>Wejście do działu: zawsze zaczyna się od wyboru rodzaju.</summary>
+    public void ShowSection(ExerciseSection section)
+    {
+        ShowGallery();
+        Section = section;
+    }
+
     [RelayCommand]
-    public void ShowGallery()
+    private void ShowGallery()
     {
         StopPlayback();
         IsGallery = true;
@@ -189,7 +213,7 @@ public partial class DictationViewModel : ViewModelBase
     /// <param name="isRhythmOnly">Sam rytm w dyktandzie, które ma dwa warianty.</param>
     public void Practise(DictationKindInfo info, bool isRhythmOnly)
     {
-        ShowGallery();
+        ShowSection(info.Group.Section);
         if (info.IsMelodyOrRhythm)
         {
             IsRhythmOnly = isRhythmOnly;
@@ -205,7 +229,6 @@ public partial class DictationViewModel : ViewModelBase
         PrepareKind();
         _isLoading = false;
         IsGallery = false;
-        OnPropertyChanged(nameof(PlayButtonText));
         StartNew();
     }
 
@@ -227,6 +250,9 @@ public partial class DictationViewModel : ViewModelBase
         _chain = null;
         _question = null;
         _search = null;
+        _task = null;
+        _work = null;
+        Comment = string.Empty;
         IsFinished = false;
         SolutionRows = null;
         Mood = MascotMood.Asking;
@@ -286,7 +312,7 @@ public partial class DictationViewModel : ViewModelBase
         Slots = Array.Empty<IntervalSlot>();
         IntervalKeys = Array.Empty<IntervalKeyPair>();
         AreValuesVisible = ArePitchesVisible = AreSignsVisible = false;
-        Details = string.Empty;
+        Details = Comment = string.Empty;
         Message = NoMaterial;
         NotifyState();
     }
@@ -320,6 +346,10 @@ public partial class DictationViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasOwnPlayback));
         OnPropertyChanged(nameof(IsPaletteVisible));
         OnPropertyChanged(nameof(AreIntervalKeysVisible));
+        OnPropertyChanged(nameof(IsTaskPaletteVisible));
+        OnPropertyChanged(nameof(AreDoubleSignsVisible));
+        OnPropertyChanged(nameof(AreKeySignsVisible));
+        OnPropertyChanged(nameof(SelectedSign));
         TogglePlaybackCommand.NotifyCanExecuteChanged();
         NextCommand.NotifyCanExecuteChanged();
         CheckCommand.NotifyCanExecuteChanged();
@@ -351,13 +381,14 @@ public partial class DictationViewModel : ViewModelBase
 
     private bool CanTogglePlayback() => IsPlaying || CanListen;
 
-    /// <summary>To, co słychać w rozpoznawaniu; null w dyktandach i wtedy, gdy nie ma jeszcze pytania.</summary>
+    /// <summary>To, co słychać w rozpoznawaniu i w zadaniach; null w dyktandach i wtedy, gdy nie ma jeszcze pytania.</summary>
     private IReadOnlyList<NoteSound.ScoreTone>? GetRecognitionScore() => Kind.Mode switch
     {
         DictationMode.Series => _question?.Score,
         DictationMode.Search when _search is { } search =>
             EarScore.CreateBars(search.Melody.Bars, search.Melody.Metre, ExerciseLevel.DefaultTempo + 12),
         DictationMode.Chain when _chain is { } chain => CreateChainScore(chain.Notes),
+        DictationMode.Construction => CreateTaskScore(isOwn: !IsFinished),
         _ => null
     };
 
@@ -403,6 +434,10 @@ public partial class DictationViewModel : ViewModelBase
         if (_chain is { } chain)
         {
             await PlayForRecognition(CreateChainScore(GetEnteredNotes(chain)));
+        }
+        else if (CreateTaskScore(isOwn: true) is { } own)
+        {
+            await Play(own);
         }
         else if (_dictation is { } dictation && _answer is { } answer && answer.Notes.Any(bar => bar.Count > 0))
         {
@@ -622,7 +657,20 @@ public partial class DictationViewModel : ViewModelBase
     private void ShowHint(string text)
     {
         Mood = MascotMood.Comforting;
-        Message = text;
+        Say(text);
+    }
+
+    // W zadaniach polecenie zostaje na ekranie, więc sowa mówi pod nim
+    private void Say(string text)
+    {
+        if (IsConstruction)
+        {
+            Comment = text;
+        }
+        else
+        {
+            Message = text;
+        }
     }
 
     private void PlayWritten(MusicNote note)
@@ -637,6 +685,12 @@ public partial class DictationViewModel : ViewModelBase
     [RelayCommand]
     private void PlaceNote(SheetPlace? place)
     {
+        if (IsConstruction && place is not null)
+        {
+            Edit(work => work.Place(place.BarIndex, place.NoteNumber));
+            return;
+        }
+
         if (place is null || !IsPaletteVisible || _answer is not { } answer || _dictation is not { } dictation)
         {
             return;
@@ -666,7 +720,13 @@ public partial class DictationViewModel : ViewModelBase
     [RelayCommand]
     private void SelectNote(int? index)
     {
-        if (IsPaletteVisible && _answer is { } answer)
+        if (IsConstruction)
+        {
+            // Nutę zadania zaznacza kliknięcie w jej miejsce, więc tu trafia tylko klawisz Escape
+            _work?.Deselect();
+            ShowWork();
+        }
+        else if (IsPaletteVisible && _answer is { } answer)
         {
             answer.Select(index == answer.Selected ? null : index);
             ShowAnswer();
@@ -679,6 +739,10 @@ public partial class DictationViewModel : ViewModelBase
         if (IsChain)
         {
             RemoveInterval();
+        }
+        else if (IsConstruction)
+        {
+            Edit(work => work.Remove());
         }
         else if (IsWriting)
         {
@@ -696,6 +760,7 @@ public partial class DictationViewModel : ViewModelBase
         DictationMode.Writing => _answer?.IsStarted == true,
         DictationMode.Puzzle => Placed.Count > 0,
         DictationMode.Chain => Slots.Any(slot => slot.Step is not null),
+        DictationMode.Construction => _work?.HasNotes == true,
         _ => false
     };
 
@@ -705,6 +770,10 @@ public partial class DictationViewModel : ViewModelBase
         if (IsChain)
         {
             ClearChain();
+        }
+        else if (IsConstruction)
+        {
+            Edit(work => work.Clear());
         }
         else if (IsWriting)
         {
@@ -721,7 +790,7 @@ public partial class DictationViewModel : ViewModelBase
     }
 
     // Zapis z błędami bez podanych nut nie miałby czego poprawiać
-    private bool CanClear() => CanRemove() && Kind.Kind != DictationKind.Errors;
+    private bool CanClear() => IsConstruction ? !IsFinished && _work?.IsStarted == true : CanRemove() && Kind.Kind != DictationKind.Errors;
 
     [RelayCommand]
     private void RaiseNote() => MoveNote(1, changeSign: true);
@@ -732,6 +801,12 @@ public partial class DictationViewModel : ViewModelBase
     /// <summary>Przesuwa zaznaczoną nutę, a bez zaznaczenia ostatnią, o stopień albo o półton.</summary>
     public void MoveNote(int step, bool changeSign)
     {
+        if (IsConstruction)
+        {
+            MoveTaskNote(step, changeSign);
+            return;
+        }
+
         if (!IsPaletteVisible || _answer is not { } answer || _dictation is not { IsRhythmOnly: false } dictation)
         {
             return;
@@ -774,6 +849,12 @@ public partial class DictationViewModel : ViewModelBase
     /// <summary>Litera z klawiatury: dźwięk o tej nazwie najbliższy poprzedniemu.</summary>
     public void EnterLetter(char letter)
     {
+        if (IsConstruction)
+        {
+            EnterTaskLetter(letter);
+            return;
+        }
+
         var nearest = _answer?.SelectedNote is { IsRest: false } selected ? selected.Note.Number : _answer?.LastNote?.Note.Number;
         if (Pitches.Where(pitch => pitch.Note.BaseLetterName[0] == letter)
                 .MinBy(pitch => Math.Abs(pitch.Note.Number - (nearest ?? DictationNote.MiddleTreble))) is { } option)
@@ -797,14 +878,19 @@ public partial class DictationViewModel : ViewModelBase
 
     public void MoveSelection(int step)
     {
-        if (IsPaletteVisible)
+        if (IsTaskPaletteVisible)
+        {
+            _work?.MoveSelection(step);
+            ShowWork();
+        }
+        else if (IsPaletteVisible)
         {
             _answer?.MoveSelection(step);
             ShowAnswer();
         }
     }
 
-    public bool HasSelection => IsPaletteVisible && _answer?.Selected is not null;
+    public bool HasSelection => IsPaletteVisible ? _answer?.Selected is not null : IsTaskPaletteVisible && _work?.SelectedNote is not null;
 
     private void OnEdited()
     {
@@ -954,6 +1040,12 @@ public partial class DictationViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanCheck))]
     private void Check()
     {
+        if (IsConstruction)
+        {
+            CheckTask();
+            return;
+        }
+
         StopPlayback();
         _checks++;
         if (IsPuzzle)
@@ -977,6 +1069,7 @@ public partial class DictationViewModel : ViewModelBase
         DictationMode.Writing => _answer?.IsStarted == true,
         DictationMode.Puzzle => Pool.Count == 0 && Placed.Count > 0,
         DictationMode.Chain => Slots.Count > 0 && Slots.All(slot => slot.Step is not null),
+        DictationMode.Construction => _work?.IsStarted == true,
         _ => false
     };
 
@@ -1063,6 +1156,12 @@ public partial class DictationViewModel : ViewModelBase
             return;
         }
 
+        if (IsConstruction)
+        {
+            ShowTaskSolution();
+            return;
+        }
+
         if (_dictation is not { } dictation)
         {
             return;
@@ -1088,7 +1187,7 @@ public partial class DictationViewModel : ViewModelBase
         NotifyState();
     }
 
-    private bool CanShowSolution() => !IsFinished && HasCheckButton && (_dictation is not null || _chain is not null);
+    private bool CanShowSolution() => !IsFinished && HasCheckButton && (_dictation is not null || _chain is not null || _task is not null);
 
     private static IReadOnlyList<SheetRow> CreateSolution(Dictation dictation) => new SheetRow[]
     {
@@ -1115,14 +1214,14 @@ public partial class DictationViewModel : ViewModelBase
     private void Praise(string text, int stars)
     {
         Mood = MascotMood.Happy;
-        Message = text + AddStars(stars);
+        Say(text + AddStars(stars));
         PlayFeedback(isCorrect: true);
     }
 
     private void Comfort(string text, int stars = 0)
     {
         Mood = MascotMood.Comforting;
-        Message = text + AddStars(stars);
+        Say(text + AddStars(stars));
         PlayFeedback(isCorrect: false);
     }
 

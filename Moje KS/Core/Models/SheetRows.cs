@@ -40,6 +40,34 @@ public sealed record SheetChordsRow(Tonality Tonality, IReadOnlyList<SheetChord>
 /// <param name="Caption">Oznaczenie funkcji, np. „°T” albo „D7”, pod akordem.</param>
 public sealed record SheetChord(MusicNote Bass, IReadOnlyList<MusicNote> Upper, string Caption);
 
+/// <summary>
+/// Pięciolinia z miejscami o stałej szerokości. W każdym stoi nuta albo kilka nut jedna nad drugą, zawsze w całych nutach,
+/// więc wpisywanie nut i znaków niczego nie przesuwa.
+/// </summary>
+/// <param name="Range">Najniższa i najwyższa nuta, na którą zostaje miejsce. Zależy od nich wysokość pięciolinii.</param>
+public sealed record SheetSlotsRow(Tonality Tonality, bool Bass, IReadOnlyList<SheetSlot> Slots, (int From, int To) Range) : SheetRow
+{
+    /// <summary>Kolor znaków przykluczowych; null to czarny.</summary>
+    public string? KeySignColor { get; init; }
+
+    /// <summary>Za kluczem jest miejsce na siedem znaków, które uczeń dopiero dopisze.</summary>
+    public bool HasKeySignSpace { get; init; }
+}
+
+/// <param name="Notes">Od najniższej.</param>
+/// <param name="Width">Szerokość w odstępach między liniami; główki stoją na środku.</param>
+/// <param name="Caption">Podpis pod miejscem, np. „T” albo „e¹”.</param>
+public sealed record SheetSlot(IReadOnlyList<SheetNote> Notes, double Width, string Caption = "")
+{
+    /// <summary>Numer miejsca, w którym można stawiać nuty.</summary>
+    public int? Index { get; init; }
+
+    /// <summary>Kolor tła, np. „#FFF4D1”.</summary>
+    public string? Background { get; init; }
+
+    public SheetBarLine EndLine { get; init; }
+}
+
 /// <param name="StartsClef">Przed taktem stoi klucz, nawet jeśli nie zaczyna on linii.</param>
 public sealed record SheetBar(bool Bass, IReadOnlyList<SheetNote> Notes, bool StartsClef, SheetBarLine EndLine)
 {

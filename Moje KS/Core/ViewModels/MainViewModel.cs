@@ -19,7 +19,6 @@ public partial class MainViewModel : ViewModelBase
     private const string RandomIntervalsSheet = "Losowe interwały";
     private const string NoteEditorSheet = "Edytor nut";
     private const string IntervalEditorSheet = "Edytor interwałów";
-    private const string DictationExercise = "Dyktanda";
 
     private readonly ExerciseSession _session;
     private readonly NoteRangeSettings _noteRange;
@@ -42,7 +41,8 @@ public partial class MainViewModel : ViewModelBase
             TonalityMaterials,
             NoteEditorSheet,
             IntervalEditorSheet,
-            DictationExercise
+            ExerciseSection.Dictations.Title,
+            ExerciseSection.Theory.Title
         };
 
         var results = StudyResults.Load();
@@ -98,7 +98,7 @@ public partial class MainViewModel : ViewModelBase
     {
         if (exercise.Kind is { } kind)
         {
-            SelectExercise(DictationExercise);
+            SelectExercise(kind.Group.Section.Title);
             Dictation.Practise(kind, exercise.IsRhythmOnly);
             return;
         }
@@ -120,7 +120,7 @@ public partial class MainViewModel : ViewModelBase
     {
         ShowPresetNotes();
         RestoreIntervals();
-        if (IsDictation || IsTonalityMaterials || IsSymbolExercise)
+        if (IsLesson || IsTonalityMaterials || IsSymbolExercise)
         {
             UpdateNoteRange();
         }
@@ -662,12 +662,13 @@ public partial class MainViewModel : ViewModelBase
 
     public ReviewViewModel Review { get; }
 
-    public bool IsDictation => SelectedExercise == DictationExercise;
+    /// <summary>Dział z ekranem wyboru ćwiczenia: „Dyktanda” albo „Teoria”.</summary>
+    public bool IsLesson => ExerciseSection.All.Any(section => section.Title == SelectedExercise);
 
     public DictationViewModel Dictation { get; }
 
-    /// <summary>Opcje wspólne ćwiczeń; tonacje i dyktanda mają własne.</summary>
-    public bool AreExerciseOptionsVisible => !IsTonalityMaterials && !IsDictation;
+    /// <summary>Opcje wspólne ćwiczeń; tonacje i działy z ekranem wyboru mają własne.</summary>
+    public bool AreExerciseOptionsVisible => !IsTonalityMaterials && !IsLesson;
 
     /// <summary>Włączona „Nauka z sową”; działa we wszystkich ćwiczeniach rozpoznawania.</summary>
     [ObservableProperty]
@@ -855,9 +856,9 @@ public partial class MainViewModel : ViewModelBase
         {
             CreateNewSymbolQuestion();
         }
-        else if (exercise == DictationExercise)
+        else if (ExerciseSection.All.FirstOrDefault(section => section.Title == exercise) is { } section)
         {
-            Dictation.ShowGallery();
+            Dictation.ShowSection(section);
         }
         else if (exercise != TonalityMaterials)
         {
@@ -1133,7 +1134,7 @@ public partial class MainViewModel : ViewModelBase
     {
         Editor.StopPlayback();
         Dictation.StopPlayback();
-        OnPropertyChanged(nameof(IsDictation));
+        OnPropertyChanged(nameof(IsLesson));
         OnPropertyChanged(nameof(IsLevelVisible));
         OnPropertyChanged(nameof(AreExerciseOptionsVisible));
         OnPropertyChanged(nameof(WindowTitle));
@@ -1223,9 +1224,9 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        if (IsDictation)
+        if (IsLesson)
         {
-            // Klawisze dyktanda obsługuje widok
+            // Klawisze tych ćwiczeń obsługuje widok
             return;
         }
 

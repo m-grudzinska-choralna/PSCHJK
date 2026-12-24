@@ -95,8 +95,8 @@ public sealed class SheetCanvas : Control
     public static readonly StyledProperty<ICommand?> PlaceNoteCommandProperty =
         AvaloniaProperty.Register<SheetCanvas, ICommand?>(nameof(PlaceNoteCommand));
 
-    // Takty, do których można wpisywać nuty; Top to wysokość górnej linii
-    private readonly List<(int Index, Rect Area, double Top, bool Bass, bool IsRhythmOnly)> _barAreas = new();
+    // Takty i miejsca, do których można wpisywać nuty. Top to wysokość górnej linii, a Center środek miejsca na nutę
+    private readonly List<(int Index, Rect Area, double Top, bool Bass, bool IsRhythmOnly, double? Center)> _barAreas = new();
     private (double X, double Line, double Top)? _hoveredPlace;
 
     private const double SelectionMargin = 0.35;
@@ -192,7 +192,7 @@ public sealed class SheetCanvas : Control
         SetHovered(note);
         SetHoveredPlace(isTouch || note is not null || FindBar(position) is not { IsRhythmOnly: false } bar
             ? null
-            : (position.X, ToLine(position.Y, bar.Top), bar.Top));
+            : (bar.Center ?? position.X, ToLine(position.Y, bar.Top), bar.Top));
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
@@ -207,16 +207,20 @@ public sealed class SheetCanvas : Control
     {
         var position = e.GetPosition(this);
         var note = FindNote(position);
-        if (note is null && PlaceNoteCommand is { } place && FindBar(position) is { } bar)
+        if (note is null && PlaceNoteCommand is { } command && GetPlace(position) is { } place)
         {
-            // KS2 Nuta.NumerLinii odwrotnie
-            var number = 23 + (int)Math.Round((ToLine(position.Y, bar.Top) - (bar.Bass ? 6 : 0)) * 2);
-            place.Execute(new SheetPlace(bar.Index, number));
+            command.Execute(place);
             return;
         }
 
         SelectNoteCommand?.Execute(note);
     }
+
+    /// <summary>Takt albo miejsce na nutę w podanym punkcie i numer nuty, która by tam stanęła.</summary>
+    internal SheetPlace? GetPlace(Point position) => FindBar(position) is { } bar
+        // KS2 Nuta.NumerLinii odwrotnie
+        ? new SheetPlace(bar.Index, 23 + (int)Math.Round((ToLine(position.Y, bar.Top) - (bar.Bass ? 6 : 0)) * 2))
+        : null;
 
     private void SetHoveredPlace((double X, double Line, double Top)? place)
     {
@@ -227,7 +231,7 @@ public sealed class SheetCanvas : Control
         }
     }
 
-    private (int Index, Rect Area, double Top, bool Bass, bool IsRhythmOnly)? FindBar(Point position)
+    private (int Index, Rect Area, double Top, bool Bass, bool IsRhythmOnly, double? Center)? FindBar(Point position)
     {
         foreach (var bar in _barAreas)
         {
@@ -552,6 +556,20 @@ public sealed class SheetCanvas : Control
                     top += GrandStaff.Height;
                     break;
 
+                case SheetSlotsRow slots:
+                    var slotStaff = new SlotStaff(slots);
+                    if (context is not null)
+                    {
+                        slotStaff.Draw(
+                            context, SideMargin, top * spacing, spacing, TextElement.GetFontFamily(this), note => note.Color is null ? null : GetBrush(note),
+                            ActiveBrush, ActivePen);
+                        _barAreas.AddRange(slotStaff.GetPlaces(SideMargin, top * spacing, spacing)
+                            .Select(place => (place.Index, place.Area, place.StaffTop, slots.Bass, false, (double?)place.Center)));
+                    }
+
+                    top += slotStaff.Height;
+                    break;
+
                 case SheetBarsRow bars:
                     var gapAbove = extent.GapAboveFirst;
                     IEnumerable<StaffLayout> staves = lines[index];
@@ -587,6 +605,7 @@ public sealed class SheetCanvas : Control
         .SelectMany(row => BreakIntoLines(row, (width - SideMargin) / spacing - 1))
         .Select(line => line.End)
         .Concat(rows.OfType<SheetChordsRow>().Select(row => new GrandStaff(row).Width))
+        .Concat(rows.OfType<SheetSlotsRow>().Select(row => new SlotStaff(row).Width))
         .ToList();
 
     private double FitToViewport(IReadOnlyList<SheetRow> rows, double width, double spacing)
@@ -610,6 +629,11 @@ public sealed class SheetCanvas : Control
         if (rows.Any(row => row is SheetChordsRow))
         {
             return GrandStaff.Height;
+        }
+
+        if (rows.Any(row => row is SheetSlotsRow))
+        {
+            return rows.OfType<SheetSlotsRow>().Sum(row => new SlotStaff(row).Height);
         }
 
         var empty = rows.OfType<SheetBarsRow>()
@@ -1148,7 +1172,7 @@ public sealed class SheetCanvas : Control
                 context.DrawText(number, new Point(area.Left + 2, area.Top - number.Height));
             }
 
-            _barAreas.Add((index, area, top, bar.Source.Bass, layout.IsRhythmOnly));
+            _barAreas.Add((index, area, top, bar.Source.Bass, layout.IsRhythmOnly, null));
         }
     }
 

@@ -153,7 +153,7 @@ internal sealed class GrandStaff
         DrawBrace(context, new Rect(new Point(X(0), Y(5, bass: false)), new Point(X(BraceWidth - 0.25), Y(1, bass: true))));
         foreach (var (text, center) in _captions)
         {
-            DrawCaption(context, text, X(center), Y(1, bass: true) + GapBeforeCaption * spacing, spacing, fontFamily);
+            DrawCaption(context, text, X(center), Y(1, bass: true) + GapBeforeCaption * spacing, CaptionSize * spacing, fontFamily);
         }
     }
 
@@ -175,19 +175,44 @@ internal sealed class GrandStaff
         context.DrawGeometry(Brushes.Black, null, geometry);
     }
 
-    /// <summary>Siódemkę z „D7” pisze się mniejszą u góry, a stopień z „TVI” u dołu.</summary>
-    private static void DrawCaption(DrawingContext context, string caption, double center, double top, double spacing, FontFamily fontFamily)
+    /// <summary>
+    /// Oznaczenie funkcji albo zwykły podpis. Cyfry z „D7” i „D6/5” pisze się mniejsze: samą u góry, a dwie jedną nad drugą.
+    /// Stopień z „TVI” stoi u dołu.
+    /// </summary>
+    /// <param name="maxWidth">Dłuższy podpis jest pisany mniejszą czcionką.</param>
+    internal static void DrawCaption(
+        DrawingContext context, string caption, double center, double top, double size, FontFamily fontFamily, double maxWidth = double.PositiveInfinity)
     {
         const double indexScale = 0.68;
-        var split = caption.IndexOfAny(new[] { '7', 'V' });
-        var main = Create(split < 0 ? caption : caption[..split], CaptionSize * spacing);
-        var index = Create(split < 0 ? string.Empty : caption[split..], CaptionSize * spacing * indexScale);
-        var left = center - (main.Width + index.Width) / 2;
-        context.DrawText(main, new Point(left, top));
-        var isRaised = split >= 0 && caption[split] == '7';
-        context.DrawText(index, new Point(left + main.Width, isRaised ? top - 0.1 * spacing : top + main.Height - index.Height * 0.85));
+        const double pairScale = 0.6;
+        const int symbolLength = 1;
 
-        FormattedText Create(string text, double size) => new(
-            text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(fontFamily, FontStyle.Normal, FontWeight.Bold), size, Brushes.Black);
+        // Stopień gamy, np. „VI”, i nazwa nuty, np. „des¹”, to nie funkcje
+        var symbol = caption.StartsWith('°') ? symbolLength + 1 : symbolLength;
+        var isFunction = caption.Length > symbol && caption[symbol - 1] is 'T' or 'S' or 'D' && caption[symbol] is 'V' or (>= '2' and <= '7');
+        var main = Create(isFunction ? caption[..symbol] : caption, size);
+        var digits = isFunction ? caption[symbol..].Split('/') : Array.Empty<string>();
+        var indexes = digits.Select(text => Create(text, size * (digits.Length > 1 ? pairScale : indexScale))).ToList();
+        var width = main.Width + indexes.Select(index => index.Width).DefaultIfEmpty(0).Max();
+        if (width > maxWidth)
+        {
+            // Mniejszy podpis zostaje na wysokości pozostałych
+            var smaller = size * maxWidth / width;
+            DrawCaption(context, caption, center, top + (size - smaller) / 2, smaller, fontFamily);
+            return;
+        }
+
+        var left = center - width / 2;
+        context.DrawText(main, new Point(left, top));
+        for (var number = 0; number < indexes.Count; number++)
+        {
+            var index = indexes[number];
+            var bottom = top + main.Height - index.Height * 0.85;
+            var isRaised = number == 0 && (digits.Length > 1 || digits[0] != "VI");
+            context.DrawText(index, new Point(left + main.Width, isRaised ? top - 0.07 * size : digits.Length > 1 ? bottom - 0.05 * size : bottom));
+        }
+
+        FormattedText Create(string text, double fontSize) => new(
+            text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(fontFamily, FontStyle.Normal, FontWeight.Bold), fontSize, Brushes.Black);
     }
 }

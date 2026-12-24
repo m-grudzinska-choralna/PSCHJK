@@ -20,13 +20,13 @@ public enum StudyArea
 /// <param name="FromClass">Klasa, od której program przewiduje to ćwiczenie.</param>
 public sealed record StudyExercise(string Code, string Title, StudyArea Area, int FromClass)
 {
-    /// <summary>Kafelek z „Dyktand”; null oznacza „Naukę z sową”.</summary>
+    /// <summary>Kafelek z „Dyktand” albo „Teorii”; null oznacza „Naukę z sową”.</summary>
     public DictationKindInfo? Kind { get; init; }
 
     /// <summary>Dyktando z melodią albo rytmem, zrobione na sam rytm.</summary>
     public bool IsRhythmOnly { get; init; }
 
-    /// <summary>Dział „Nauki z sową”; null oznacza kafelek z „Dyktand”.</summary>
+    /// <summary>Dział „Nauki z sową”; null oznacza kafelek z „Dyktand” albo „Teorii”.</summary>
     public ReviewKind? Review { get; init; }
 
     public static IReadOnlyList<StudyExercise> All { get; } = CreateAll().ToList();

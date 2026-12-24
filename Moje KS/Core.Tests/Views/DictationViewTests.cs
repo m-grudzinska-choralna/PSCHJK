@@ -25,7 +25,7 @@ public sealed class DictationViewTests : ScreenTests
 
     public override void Dispose()
     {
-        Screen.ShowGallery();
+        Screen.ShowGalleryCommand.Execute(null);
         base.Dispose();
     }
 
@@ -38,7 +38,7 @@ public sealed class DictationViewTests : ScreenTests
         get
         {
             var cases = new TheoryData<DictationKind, int, int>();
-            foreach (var info in DictationKindInfo.All.Where(info => info.IsRecognition))
+            foreach (var info in DictationKindInfo.All.Where(info => info.Group == ExerciseGroup.Listening))
             {
                 cases.Add(info.Kind, 1400, 900);
                 cases.Add(info.Kind, 1280, 593);
@@ -51,7 +51,7 @@ public sealed class DictationViewTests : ScreenTests
     private async Task Show(DictationKind kind, int width, int height)
     {
         Screen.SelectedLevel = Ask.Class(6);
-        Screen.RecognitionKinds.Single(tile => tile.Info.Kind == kind).SelectCommand.Execute(null);
+        Screen.Kinds.Single(tile => tile.Info.Kind == kind).SelectCommand.Execute(null);
         await Show(width, height);
     }
 
@@ -134,10 +134,10 @@ public sealed class DictationViewTests : ScreenTests
     public async Task Menu_opens_the_chosen_exercise()
     {
         await Show(DictationKind.Intervals, 1400, 900);
-        Screen.ShowGallery();
+        Screen.ShowGalleryCommand.Execute(null);
         await Settle();
         var tiles = View.GetVisualDescendants().OfType<Button>()
-            .Where(button => button.IsEffectivelyVisible && button.DataContext is DictationKindTile { Info.IsRecognition: true })
+            .Where(button => button.IsEffectivelyVisible && button.DataContext is DictationKindTile tile && tile.Info.Group == ExerciseGroup.Listening)
             .Select(button => (Tile: (DictationKindTile)button.DataContext!, Button: button))
             .ToList();
         var expected = new Dictionary<string, string>

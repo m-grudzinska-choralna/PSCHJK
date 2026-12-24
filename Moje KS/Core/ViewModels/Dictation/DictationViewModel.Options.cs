@@ -72,6 +72,9 @@ public partial class DictationViewModel
     [ObservableProperty]
     private bool _useSolmization;
 
+    /// <summary>Nagłówek listy, z której biorą się pytania albo zadania.</summary>
+    public string TopicsTitle => IsConstruction ? "Ćwiczę" : "Pytaj o";
+
     /// <summary>Lista „Pytaj o”. Zmiany są zapamiętywane osobno dla każdego zakresu i ćwiczenia.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TopicColumns), nameof(HasTopicChanges))]
@@ -118,8 +121,8 @@ public partial class DictationViewModel
 
     public bool IsMetreVisible => IsScored && Kind.Kind != DictationKind.Song;
     public bool IsBarCountVisible => IsMetreVisible;
-    public bool IsClefVisible => IsSeries ? _exercise?.HasClef == true : !IsCurrentRhythmOnly;
-    public bool IsSlowerVisible => Kind.IsRecognition && _exercise?.NeedsRecordings != true;
+    public bool IsClefVisible => _exercise?.HasClef ?? !IsCurrentRhythmOnly;
+    public bool IsSlowerVisible => !IsScored && !IsConstruction && _exercise?.NeedsRecordings != true;
     public bool IsRhythmAsMelodyVisible => IsCurrentRhythmOnly;
     public bool IsVoiceVisible => Kind.Kind == DictationKind.TwoVoices;
     public bool IsSongVisible => Kind.Kind == DictationKind.Song;
@@ -147,12 +150,12 @@ public partial class DictationViewModel
     private void PrepareKind()
     {
         var level = SelectedLevel;
-        _exercise = IsSeries ? CreateExercise(Kind.Kind) : null;
+        _exercise = IsSeries || IsConstruction ? CreateExercise(Kind.Kind) : null;
         PrepareTopics();
 
         // Najpierw puste wybory, żeby lista po zamianie pozycji nie została bez zaznaczenia
         SelectedTonality = null;
-        var tonalities = Kind.IsRecognition
+        var tonalities = !IsScored
             ? _exercise?.GetTonalities(ExerciseLevel) ?? Array.Empty<Tonality>()
             : Kind.Kind == DictationKind.Song ? EarKeys.Get(level, isMajor: true) : level.Tonalities;
         Tonalities = tonalities.Count == 0

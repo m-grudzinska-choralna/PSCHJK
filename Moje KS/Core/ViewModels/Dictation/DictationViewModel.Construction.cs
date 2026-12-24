@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using KsztalcenieSluchu.Controls;
+using KsztalcenieSluchu.Models;
+
+namespace KsztalcenieSluchu.ViewModels;
+
+/// <summary>Zadania z poleceniem, w których uczeń pisze na pięciolinii nuty, akordy i znaki.</summary>
+public partial class DictationViewModel
+{
+    private BuildTask? _task;
+    private BuildAnswer? _work;
+
+    // Wskazówka zadania albo wyjaśnienie ostatniej pomyłki. Wraca po chwilowej podpowiedzi, np. że nuta jest podana
+    private string _advice = string.Empty;
+
+    /// <summary>Zadanie razem z rozwiązaniem. Ekran go nie pokazuje, ale testy muszą je znać.</summary>
+    internal BuildTask? Assignment => _task;
+
+    /// <summary>To, co uczeń ma na pięciolinii. Też tylko dla testów.</summary>
+    internal BuildAnswer? Work => _work;
+
+    /// <summary>Druga część wypowiedzi sowy: wskazówka albo wyjaśnienie. Polecenie zostaje nad nią przez cały czas.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasComment))]
+    private string _comment = string.Empty;
+
+    public bool HasComment => Comment.Length > 0;
+
+    /// <summary>Przyciski znaków i przesuwania nut.</summary>
+    public bool IsTaskPaletteVisible => IsConstruction && !IsFinished && _task is not null;
+
+    public bool AreDoubleSignsVisible => _task?.HasDoubleSigns == true;
+
+    /// <summary>Uczeń sam dopisuje znaki przy kluczu.</summary>
+    public bool AreKeySignsVisible => _task?.Signs == BuildSigns.AtClef;
+
+    /// <summary>Znak zaznaczonej nuty; pusty, gdy żadna nie jest zaznaczona.</summary>
+    public string SelectedSign => _work?.SelectedNote?.ChromaticSign ?? string.Empty;
+
+    private void CreateTask(IReadOnlyList<string> topics)
+    {
+        _task = ((BuildExercise)_exercise!).Create(new EarRequest(ExerciseLevel, topics, SelectedSetting?.Code, SelectedTonality?.Value, IsBass));
+        _work = new BuildAnswer(_task);
+        _checks = 0;
+        _isEdited = false;
+        Message = _task.Text;
+        Comment = _advice = _task.Hint;
+        ShowWork();
+    }
+
+    private void ShowWork()
+    {
+        Rows = _work?.CreateRows(isEditable: !IsFinished);
+        NotifyState();
+    }
+
+    /// <param name="edit">Zmienia zapis albo zwraca podpowiedź, dlaczego się nie da.</param>
+    private void Edit(Func<BuildAnswer, string?> edit)
+    {
+        if (IsFinished || _work is not { } work)
+        {
+            return;
+        }
+
+        if (edit(work) is { } obstacle)
+        {
+            ShowHint(obstacle);
+        }
+        else
+        {
+            _isEdited = true;
+            Mood = MascotMood.Asking;
+            Comment = _advice;
+            if (work.SelectedNote is { } note)
+            {
+                PlayWritten(note);
+            }
+        }
+
+        ShowWork();
+    }
+
+    private void Edit(Action<BuildAnswer> edit) => Edit(work =>
+    {
+        edit(work);
+        return null;
+    });
+
+    /// <summary>Dodaje znak do zaznaczonej nuty albo go usuwa.</summary>
+    [RelayCommand]
+    private void SetSign(string sign) => Edit(work => work.SetSign(sign));
+
+    [RelayCommand]
+    private void AddKeySharp() => Edit(work => work.ChangeKey(1));
+
+    [RelayCommand]
+    private void AddKeyFlat() => Edit(work => work.ChangeKey(-1));
+
+    [RelayCommand]
+    private void MoveNoteUp() => MoveNote(1, changeSign: false);
+
+    [RelayCommand]
+    private void MoveNoteDown() => MoveNote(-1, changeSign: false);
+
+    private void MoveTaskNote(int step, bool changeSign) => Edit(work => changeSign ? work.ChangeSign(step) : work.Move(step));
+
+    private void EnterTaskLetter(char letter) => Edit(work => _task!.HasLetterKeys
+        ? work.Enter(letter)
+        : "Tu litery nie pomogą. Kliknij miejsce nuty na pięciolinii.");
+
+    /// <summary>Pierwsze sprawdzenie liczy się do wyniku, a potem można poprawiać aż do skutku.</summary>
+    private void CheckTask()
+    {
+        var (task, work) = (_task!, _work!);
+        if (work.MissingCount is > 0 and var missing)
+        {
+            ShowHint($"Brakuje jeszcze {PolishText.Count(missing, "nuty", "nut", "nut")}.");
+            return;
+        }
+
+        StopPlayback();
+        _checks++;
+        var check = work.Check();
+        if (_checks == 1)
+        {
+            Record(task.CreateResults(check).ToArray());
+        }
+
+        if (check.IsRight)
+        {
+            var isFirst = _checks == 1;
+            var (end, stars) = CloseQuestion(isFirst);
+            ShowWork();
+            Mood = MascotMood.Happy;
+            Comment = $"{(isFirst ? "Brawo!" : "Teraz jest dobrze!")} {task.Explanation}{end}{AddStars(stars)}";
+            PlayResult(NoteSound.CreateFeedback(isCorrect: true), task.CreateScore());
+            return;
+        }
+
+        _advice = task.Explain(check);
+        ShowWork();
+        Comfort(_advice);
+    }
+
+    private void ShowTaskSolution()
+    {
+        var (task, work) = (_task!, _work!);
+        var check = work.Check();
+
+        // Kto od razu ogląda rozwiązanie, ten jeszcze nie odpowiadał
+        if (_checks == 0 && _isEdited && work.IsStarted)
+        {
+            Record(task.CreateResults(check).ToArray());
+        }
+
+        var (end, stars) = CloseQuestion(isCorrect: false);
+        SolutionRows = task.CreateSolution();
+        ShowWork();
+        Mood = MascotMood.Comforting;
+        Comment = $"{task.Explanation}{end}{AddStars(stars)}";
+        PlayResult(task.CreateScore());
+    }
+
+    private void PlayResult(params IReadOnlyList<NoteSound.ScoreTone>[] parts)
+    {
+        if (IsSoundEnabled)
+        {
+            _ = Play(EarScore.Join(pause: 0.3, parts));
+        }
+    }
+
+    /// <summary>Dopóki zadanie trwa, słychać zapis ucznia, a potem rozwiązanie.</summary>
+    private IReadOnlyList<NoteSound.ScoreTone>? CreateTaskScore(bool isOwn) => _task is not { } task || _work is not { } work ? null
+        : !isOwn ? task.CreateScore()
+        : work.Notes.Any(notes => notes.Count > 0) ? task.CreateScore(work.Notes)
+        : null;
+}

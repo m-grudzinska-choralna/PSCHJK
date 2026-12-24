@@ -24,7 +24,13 @@ public enum DictationKind
     IntervalChain,
     IntervalSearch,
     MelodyEnds,
-    Instruments
+    Instruments,
+    WriteNotes,
+    WriteScale,
+    BuildInterval,
+    KeyChords,
+    BuildChord,
+    ResolvedIntervals
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -46,13 +52,37 @@ public enum DictationMode
     Search,
 
     /// <summary>Zapis kolejnych interwałów symbolami.</summary>
-    Chain
+    Chain,
+
+    /// <summary>Seria zadań, w których uczeń pisze na pięciolinii to, co każe polecenie.</summary>
+    Construction
+}
+
+/// <summary>Dział z ćwiczeniami: osobna pozycja w menu i ekran wyboru.</summary>
+/// <param name="Title">Nazwa w menu i nagłówek ekranu.</param>
+public sealed record ExerciseSection(string Title, string Description)
+{
+    private const string LaterCards = "Szare karty są dla starszych klas, ale możesz spróbować.";
+
+    public static ExerciseSection Dictations { get; } = new("Dyktanda", $"Wybierz klasę w opcjach i rodzaj ćwiczenia. {LaterCards}");
+
+    public static ExerciseSection Theory { get; } = new("Teoria", $"Wybierz klasę w opcjach i ćwiczenie. Piszesz i czytasz nuty, a posłuchać możesz potem. {LaterCards}");
+
+    public static IReadOnlyList<ExerciseSection> All { get; } = new[] { Dictations, Theory };
+}
+
+/// <summary>Grupa kafelków na ekranie wyboru.</summary>
+public sealed record ExerciseGroup(string Title, ExerciseSection Section)
+{
+    public static ExerciseGroup Writing { get; } = new("Zapisz, co słyszysz", ExerciseSection.Dictations);
+    public static ExerciseGroup Listening { get; } = new("Rozpoznaj ze słuchu", ExerciseSection.Dictations);
+    public static ExerciseGroup Building { get; } = new("Zbuduj i zapisz", ExerciseSection.Theory);
 }
 
 /// <summary>
-/// Rodzaj dyktanda albo ćwiczenia słuchu. Podział według programu nauczania kształcenia słuchu PSM I st. w Jeleniej Górze oraz wymagań
-/// edukacyjnych dla pierwszego etapu nauczania (dwugłos, zapis znanej piosenki). Rozpoznawanie ze słuchu obejmuje to, co wymienia
-/// podstawa programowa, a więc i test CEA w klasie 6.
+/// Rodzaj dyktanda, ćwiczenia słuchu albo zadania z teorii. Podział dyktand według programu nauczania kształcenia słuchu PSM I st.
+/// w Jeleniej Górze oraz wymagań edukacyjnych dla pierwszego etapu nauczania (dwugłos, zapis znanej piosenki). Rozpoznawanie ze słuchu
+/// i zapisywanie obejmują to, co wymienia podstawa programowa, a więc i test CEA w klasie 6.
 /// </summary>
 /// <param name="FromClass">Klasa cyklu sześcioletniego, od której program przewiduje to ćwiczenie.</param>
 /// <param name="Area">Dział na ekranie „Co już umiem”.</param>
@@ -81,11 +111,19 @@ public sealed record DictationKindInfo(
         new(DictationKind.Scales, "Gamy", "Rozpoznaj dur i odmiany moll", 3, StudyArea.Scales, DictationMode.Series),
         new(DictationKind.Functions, "Funkcje harmoniczne", "Tonika, subdominanta czy dominanta?", 4, StudyArea.Chords, DictationMode.Series),
         new(DictationKind.MelodyEnds, "Początek i koniec", "Jaki interwał zaczyna albo kończy melodię?", 4, StudyArea.Intervals, DictationMode.Series),
-        new(DictationKind.Cadences, "Kadencje", "Mała, wielka, zawieszona, plagalna czy zwodnicza?", 5, StudyArea.Chords, DictationMode.Series)
+        new(DictationKind.Cadences, "Kadencje", "Mała, wielka, zawieszona, plagalna czy zwodnicza?", 5, StudyArea.Chords, DictationMode.Series),
+        new(DictationKind.WriteNotes, "Zapisz nuty", "Postaw na pięciolinii nuty o podanych nazwach", 1, StudyArea.Notes, DictationMode.Construction),
+        new(DictationKind.WriteScale, "Zapisz gamę", "Durowa i odmiany molowej", 1, StudyArea.Scales, DictationMode.Construction),
+        new(DictationKind.BuildInterval, "Zbuduj interwał", "Dopisz nutę, żeby powstał podany interwał", 2, StudyArea.Intervals, DictationMode.Construction),
+        new(DictationKind.KeyChords, "Akordy w tonacji", "Triada, D7 z rozwiązaniem i trójdźwięki na stopniach", 2, StudyArea.Chords, DictationMode.Construction),
+        new(DictationKind.BuildChord, "Zbuduj trójdźwięk", "Dopisz do podanej nuty resztę akordu", 3, StudyArea.Chords, DictationMode.Construction),
+        new(DictationKind.ResolvedIntervals, "Rozwiąż interwał", "Trytony i interwały charakterystyczne", 5, StudyArea.Intervals, DictationMode.Construction)
     };
 
-    /// <summary>Uczeń rozpoznaje, a nie zapisuje melodii.</summary>
-    public bool IsRecognition => Mode is DictationMode.Series or DictationMode.Search or DictationMode.Chain;
+    /// <summary>Melodia albo rytm do zapisania, ułożenia lub wskazania.</summary>
+    public bool IsDictation => Mode is DictationMode.Writing or DictationMode.Puzzle or DictationMode.Choice;
+
+    public ExerciseGroup Group => Mode == DictationMode.Construction ? ExerciseGroup.Building : IsDictation ? ExerciseGroup.Writing : ExerciseGroup.Listening;
 
     /// <summary>Te dyktanda program przewiduje jako „melodyczne lub rytmiczne”.</summary>
     public bool IsMelodyOrRhythm => Kind is DictationKind.Choice or DictationKind.Puzzle or DictationKind.Gaps or DictationKind.Errors or DictationKind.Memory;

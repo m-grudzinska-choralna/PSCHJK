@@ -27,7 +27,7 @@
             <Setter Property="BorderBrush" Value="#D5E4F8" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="28" />
-            <Setter Property="Padding" Value="22,11" />
+            <Setter Property="Padding" Value="19,11" />
         </Style>
         <Style Selector=":is(Button).menu:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Foreground" Value="#183B6A" />
@@ -187,11 +187,24 @@
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
-            <Button Classes="menu" Classes.active="{Binding IsDictation}" Command="{Binding SelectExerciseCommand}" CommandParameter="Dyktanda">
+            <Button Classes="menu" Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Dyktanda}"
+                    Command="{Binding SelectExerciseCommand}" CommandParameter="Dyktanda">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <Path Width="24" Height="26" Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.4" StrokeLineCap="Round"
                           Data="M 5,10 C 5,-1 21,-1 21,10 C 21,16 15,16 15,21 C 15,26 8,26 8,21 M 9,10 C 9,4 17,4 17,10 C 17,13 13,13 13,16" />
                     <TextBlock Text="Dyktanda" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Classes="menu" Classes.active="{Binding SelectedExercise, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Teoria}"
+                    Command="{Binding SelectExerciseCommand}" CommandParameter="Teoria">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Grid Width="28" Height="26">
+                        <Path Data="M 1,5 H 27 M 1,10.5 H 27 M 1,16 H 27 M 1,21.5 H 27" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8"
+                              StrokeLineCap="Round" />
+                        <Path Data="M 9,18.5 A 4.4,3.6 -20 1 1 17.4,16.6 A 4.4,3.6 -20 1 1 9,18.5 Z M 15.6,17 V 1 H 18 V 17 Z"
+                              Fill="{Binding $parent[Button].Foreground}" />
+                    </Grid>
+                    <TextBlock Text="Teoria" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <Button Classes="menu" Classes.active="{Binding IsTonalityMaterials}" IsVisible="{Binding !IsStudentMode}"
@@ -249,9 +262,23 @@
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
-            <ToggleButton IsChecked="{Binding IsSoundEnabled, Mode=TwoWay}" Content="{Binding SoundButtonText}" Classes="menu"
-                    ToolTip.Tip="Włącza lub wyłącza odtwarzanie nut" />
-            <Button Classes="menu" Content="Ustawienia dźwięku">
+            <!-- Same rysunki, żeby działy mieściły się w jednym rzędzie bez zmniejszania -->
+            <ToggleButton IsChecked="{Binding IsSoundEnabled, Mode=TwoWay}" Classes="menu" Padding="16,11" ToolTip.Tip="{Binding SoundButtonText}"
+                          AutomationProperties.Name="{Binding SoundButtonText}">
+                <Grid Width="28" Height="26">
+                    <Path Data="M 1,9 H 6.5 L 13.5,3 V 23 L 6.5,17 H 1 Z" Fill="{Binding $parent[ToggleButton].Foreground}" />
+                    <Path Data="M 18,8.5 C 20.5,11 20.5,15 18,17.5 M 22,5 C 27,9.5 27,16.5 22,21" Stroke="{Binding $parent[ToggleButton].Foreground}"
+                          StrokeThickness="2.4" StrokeLineCap="Round" IsVisible="{Binding IsSoundEnabled}" />
+                    <Path Data="M 18,9 L 26,17 M 26,9 L 18,17" Stroke="#C62828" StrokeThickness="2.6" StrokeLineCap="Round"
+                          IsVisible="{Binding !IsSoundEnabled}" />
+                </Grid>
+            </ToggleButton>
+            <Button Classes="menu" Padding="16,11" ToolTip.Tip="Ustawienia dźwięku: głośność, długość i barwa" AutomationProperties.Name="Ustawienia dźwięku">
+                <Grid Width="26" Height="26">
+                    <Path Data="M 4,2 V 24 M 13,2 V 24 M 22,2 V 24" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.4" StrokeLineCap="Round" />
+                    <Path Data="M 0,15 A 4,4 0 1 1 8,15 A 4,4 0 1 1 0,15 Z M 9,8 A 4,4 0 1 1 17,8 A 4,4 0 1 1 9,8 Z M 18,18 A 4,4 0 1 1 26,18 A 4,4 0 1 1 18,18 Z"
+                          Fill="{Binding $parent[Button].Foreground}" />
+                </Grid>
                 <Button.Flyout>
                     <Flyout Placement="Bottom">
                         <StackPanel Width="300" Spacing="10" Margin="6">
@@ -324,7 +351,7 @@
                             </StackPanel>
                         </ToggleButton>
 
-                        <Panel IsVisible="{Binding IsDictation}">
+                        <Panel IsVisible="{Binding IsLesson}">
                             <views:DictationOptionsView DataContext="{Binding Dictation}" />
                         </Panel>
 
@@ -748,7 +775,7 @@
                                                  Notes="{Binding Editor.KeyboardNotes}" Labels="{Binding Editor.SelectedKeyLabels.Value}" />
                     </Grid>
                 </ScrollViewer>
-                <Panel IsVisible="{Binding IsDictation}">
+                <Panel IsVisible="{Binding IsLesson}">
                     <views:DictationView DataContext="{Binding Dictation}" />
                 </Panel>
                 <Panel IsVisible="{Binding IsQuestionVisible}">

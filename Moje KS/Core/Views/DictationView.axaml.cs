@@ -14,6 +14,9 @@ public partial class DictationView : UserControl
     /// <summary>W niższym widoku ćwiczenia ze słuchu mają mniejsze przyciski i karty.</summary>
     private const double LowHeight = 470;
 
+    /// <summary>W węższym widoku, np. na tablecie, długie polecenia zadań zajmują więcej linii.</summary>
+    private const double NarrowWidth = 800;
+
     /// <summary>Tyle miejsca zajmuje w pełnej skali pięciolinia z podpisami.</summary>
     private const double CaptionedMelodyHeight = 166;
 
@@ -23,17 +26,20 @@ public partial class DictationView : UserControl
         Exercise.PropertyChanged += OnExercisePropertyChanged;
         Solution.PropertyChanged += OnSolutionPropertyChanged;
         Work.SizeChanged += (_, _) => FitSheets();
-        IntervalSlots.PropertyChanged += OnChainPropertyChanged;
-        IntervalPalette.PropertyChanged += OnChainPropertyChanged;
+        IntervalSlots.PropertyChanged += OnPartPropertyChanged;
+        IntervalPalette.PropertyChanged += OnPartPropertyChanged;
+        TaskPalette.PropertyChanged += OnPartPropertyChanged;
+        TaskSolution.PropertyChanged += OnSolutionPropertyChanged;
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
         Exercise.Classes.Set("low", e.NewSize.Height < LowHeight);
+        Exercise.Classes.Set("narrow", e.NewSize.Width < NarrowWidth);
     }
 
-    private void OnChainPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    private void OnPartPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
     {
         if (change.Property == IsVisibleProperty || change.Property == BoundsProperty)
         {
@@ -60,6 +66,11 @@ public partial class DictationView : UserControl
         Melody.ShowNames = !IntervalSlots.IsVisible || melody >= CaptionedMelodyHeight;
         Melody.ViewportHeight = Math.Max(1, melody);
         SolutionSheet.ViewportHeight = Exercise.Classes.Contains("ear") ? Math.Max(1, Work.Bounds.Height - solutionTitle) : 0;
+
+        // Tak jak przy interwałach: skala nie zmienia się, gdy po odpowiedzi znikają przyciski
+        var task = Work.Bounds.Height - (TaskPalette.IsVisible ? 0 : TaskPalette.Bounds.Height + TaskPalette.Margin.Top);
+        Staff.ViewportHeight = Math.Max(1, task);
+        TaskSolutionSheet.ViewportHeight = Math.Max(1, task - TaskSolutionSheet.Margin.Top);
     }
 
     // Na małym ekranie rozwiązanie wypada poniżej widocznej części, a uczeń nie wie, że się pojawiło. Następne pytanie zaczyna się od góry
@@ -71,22 +82,20 @@ public partial class DictationView : UserControl
         }
 
         FitSheets();
-        if (Solution.IsVisible)
+        if (sender is Control { IsVisible: true } solution)
         {
-            Dispatcher.UIThread.Post(ShowSolution, DispatcherPriority.Background);
+            // Po szybkim Enterze może tu być już następne pytanie
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (solution.IsVisible)
+                {
+                    solution.BringIntoView();
+                }
+            }, DispatcherPriority.Background);
         }
         else
         {
             Work.Offset = default;
-        }
-    }
-
-    private void ShowSolution()
-    {
-        // Po szybkim Enterze może tu być już następne pytanie
-        if (Solution.IsVisible)
-        {
-            Solution.BringIntoView();
         }
     }
 

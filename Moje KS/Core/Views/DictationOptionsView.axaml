@@ -59,7 +59,7 @@
 
             <StackPanel IsVisible="{Binding HasTopics}" Spacing="6">
                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Topics.Count}">
-                    <TextBlock Classes="header" Text="Pytaj o" VerticalAlignment="Center" />
+                    <TextBlock Classes="header" Text="{Binding TopicsTitle}" VerticalAlignment="Center" />
                     <Button Grid.Column="1" Classes="link" Content="Przywróć" IsVisible="{Binding HasTopicChanges}" Command="{Binding ResetTopicsCommand}"
                             ToolTip.Tip="Zaznacza to, co przewiduje klasa" />
                 </Grid>
@@ -104,6 +104,9 @@
             </CheckBox>
             <CheckBox Content="Podaj pierwszą nutę" IsVisible="{Binding IsFirstNoteVisible}" IsChecked="{Binding GiveFirstNote, Mode=TwoWay}" />
             <CheckBox Content="Graj wolniej" IsVisible="{Binding IsSlowerVisible}" IsChecked="{Binding IsSlower, Mode=TwoWay}" />
+            <CheckBox IsVisible="{Binding IsConstruction}" IsChecked="{Binding PlaysWritten, Mode=TwoWay}">
+                <TextBlock Text="Graj nuty, które wpisuję" TextWrapping="Wrap" />
+            </CheckBox>
 
             <StackPanel IsVisible="{Binding IsScored}" Spacing="4">
                 <TextBlock Classes="header" Text="Słuchanie" />
