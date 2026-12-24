@@ -12,6 +12,14 @@ using KsztalcenieSluchu.Models;
 
 internal sealed partial class Program
 {
+    // Cloudflare przyjmuje pliki do 25 MiB, więc bank jest podzielony na części. Kolejność ma znaczenie.
+    // Cały plik leży w folderze soundfont obok projektów.
+    private static readonly string[] SoundFontParts =
+    {
+        "soundfont/GeneralUser-GS.sf2.part1",
+        "soundfont/GeneralUser-GS.sf2.part2"
+    };
+
     private static async Task Main(string[] args)
     {
         NoteSound.BrowserPlayer = KSweb.BrowserSound.PlayWav;
@@ -24,22 +32,31 @@ internal sealed partial class Program
             .StartBrowserAppAsync("out");
 
         // args[0] to adres strony (main.js). Bank jest duży, więc wczytujemy go już po starcie.
-        await LoadSoundFontAsync(new Uri(new Uri(args[0]), "soundfont/GeneralUser-GS.sf2"));
+        await LoadSoundFontAsync(new Uri(args[0]));
     }
 
-    private static async Task LoadSoundFontAsync(Uri address)
+    private static async Task LoadSoundFontAsync(Uri baseAddress)
     {
+        var current = string.Empty;
         try
         {
             using var client = new HttpClient();
-            byte[] bytes = await client.GetByteArrayAsync(address);
-            SampledInstruments.Load(new MemoryStream(bytes));
+            using var soundFont = new MemoryStream();
+            foreach (var part in SoundFontParts)
+            {
+                current = part;
+                soundFont.Write(await client.GetByteArrayAsync(new Uri(baseAddress, part)));
+            }
+
+            current = "połączone części";
+            soundFont.Position = 0;
+            SampledInstruments.Load(soundFont);
             Console.WriteLine("Wczytano bank brzmień.");
         }
         catch (Exception error)
         {
             // Bez banku aplikacja działa dalej na dźwięku syntetycznym
-            Console.WriteLine($"Nie udało się wczytać banku brzmień: {error.Message}");
+            Console.Error.WriteLine($"Nie udało się wczytać banku brzmień ({current}): {error.Message}");
         }
     }
 

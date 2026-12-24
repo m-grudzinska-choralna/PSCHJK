@@ -8,6 +8,13 @@
 - Fix for Avalonia .NET 8: Do NOT include XAML files as AvaloniaResource with wildcard patterns (e.g., `<AvaloniaResource Include="**/*.axaml" />`). This causes "Duplicate x:Class directive" errors in Avalonia 11.2.0+ with .NET 8. Solution: Only include static assets (`<AvaloniaResource Include="Assets/**" />`). XAML files are automatically loaded at runtime via AvaloniaXamlLoader.Load(this) in code-behind files.
 - Always build the application after making changes to verify there are no errors.
 
+## Publikacja na Cloudflare
+- Aplikacja webowa (`Moje KS/KSweb`) jest publikowana na Cloudflare. Wdrożenie wykonuje użytkownik; nie wdrażaj niczego samodzielnie.
+- Limit Cloudflare to 25 MiB (26 214 400 bajtów) na pojedynczy plik. Żaden plik w publikowanym `wwwroot` nie może go przekroczyć.
+- Większy plik podziel na części i sklej w aplikacji. Nie używaj R2 i nie zmniejszaj soundfonta.
+- Wzór: bank `GeneralUser-GS.sf2` leży w całości w `Moje KS/soundfont` (poza publikacją), a w `KSweb/wwwroot/soundfont` są tylko `.part1` i `.part2`, które `KSweb/Program.cs` łączy w tej kolejności. Po zmianie banku podziel go ponownie i porównaj SHA-256 połączonych części z oryginałem.
+- Po dodaniu lub zmianie zasobów usuń folder `Moje KS/KSweb/publish`, wykonaj w `Moje KS` polecenie `dotnet publish KSweb/KSweb.csproj -c Release -o KSweb/publish` i sprawdź rozmiary plików w `KSweb/publish/wwwroot`.
+
 ## Visual Design Preferences
 - For the music-themed header, use cheerful, lively-looking wavy staff lines and musical notes, avoiding a subdued or overly formal treatment.
 
