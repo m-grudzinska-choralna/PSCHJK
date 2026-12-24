@@ -128,9 +128,14 @@ public sealed class SheetCanvas : Control
         public double Height => Math.Clamp(0.3 + 0.08 * (End - Start), 0.5, 1);
     }
 
+    /// <summary>Interwał w zapisie harmonicznym; X i Width obejmują go razem ze znakami chromatycznymi.</summary>
+    /// <param name="Single">Jedyna widoczna nuta. Ma własną laskę, żeby nie zdradzała położenia ukrytej.</param>
+    private sealed record PlacedInterval(SheetNote Lower, SheetNote Upper, HarmonicInterval Drawing, PlacedNote? Single, double X, double Width);
+
     private sealed record StaffLayout(
         IReadOnlyList<(string Code, double Line, double X)> Symbols,
         IReadOnlyList<PlacedNote> Notes,
+        IReadOnlyList<PlacedInterval> Intervals,
         IReadOnlyList<(double X, SheetBarLine Kind)> BarLines,
         IReadOnlyList<BeamGroup> BeamGroups,
         IReadOnlyList<PlacedTie> Ties,
@@ -399,9 +404,17 @@ public sealed class SheetCanvas : Control
 
             if (row.Metre is null)
             {
-                foreach (var note in bar.Notes)
+                for (var noteIndex = 0; noteIndex < bar.Notes.Count; noteIndex++)
                 {
-                    builder.AddNote(note);
+                    if (noteIndex + 1 < bar.Notes.Count && bar.Notes[noteIndex + 1].Item.IsWithPrevious)
+                    {
+                        builder.AddInterval(bar.Notes[noteIndex], bar.Notes[noteIndex + 1]);
+                        noteIndex++;
+                    }
+                    else
+                    {
+                        builder.AddNote(bar.Notes[noteIndex]);
+                    }
                 }
 
                 builder.AddBarLine(bar.EndLine, GapAfterBarLine);
@@ -436,6 +449,7 @@ public sealed class SheetCanvas : Control
         private readonly Tonality _tonality;
         private readonly List<(string, double, double)> _symbols = new();
         private readonly List<PlacedNote> _notes = new();
+        private readonly List<PlacedInterval> _intervals = new();
         private readonly List<(double, SheetBarLine)> _barLines = new();
         private readonly List<BeamGroup> _beamGroups = new();
         private double _position = GapBeforeFirst;
@@ -477,6 +491,27 @@ public sealed class SheetCanvas : Control
                 + StaffCanvas.GetSymbolWidth(StaffCanvas.GetNoteSymbol(note.Item.Note.RhythmicValue.Name, line));
             _notes.Add(new PlacedNote(note.Item, _bass, note.Sign, _position, width));
             _position += width;
+            _pendingGap = GapAfterNote;
+        }
+
+        /// <summary>Dodaje dwie nuty stojące jedna nad drugą. Ukrycie którejś nie zmienia zajętego miejsca.</summary>
+        public void AddInterval(SignedNote lower, SignedNote upper)
+        {
+            AddPendingGap();
+            var drawing = new HarmonicInterval(lower.Item.Note, lower.Sign, upper.Item.Note, upper.Sign, _bass);
+            PlacedNote? single = null;
+            if (lower.Item.IsVisible != upper.Item.IsVisible)
+            {
+                var visible = lower.Item.IsVisible ? lower : upper;
+                var width = GetSignWidth(visible.Sign)
+                    + StaffCanvas.GetSymbolWidth(StaffCanvas.GetNoteSymbol(visible.Item.Note.RhythmicValue.Name, GetLine(visible)));
+                var x = _position + Math.Max(0, drawing.HeadsStart - GetSignWidth(visible.Sign));
+                single = new PlacedNote(visible.Item, _bass, visible.Sign, x, width);
+            }
+
+            _intervals.Add(new PlacedInterval(lower.Item, upper.Item, drawing, single, _position, drawing.Width));
+            Include(new[] { drawing.StemEnd, drawing.SignsBottom });
+            _position += drawing.Width;
             _pendingGap = GapAfterNote;
         }
 
@@ -528,7 +563,7 @@ public sealed class SheetCanvas : Control
         {
             var ties = CreateTies().ToList();
             Include(ties.Select(tie => tie.IsAbove ? tie.Line + tie.Height : tie.Line - tie.Height));
-            return new StaffLayout(_symbols, _notes, _barLines, _beamGroups, ties, _position) { Highest = _highest, Lowest = _lowest };
+            return new StaffLayout(_symbols, _notes, _intervals, _barLines, _beamGroups, ties, _position) { Highest = _highest, Lowest = _lowest };
         }
 
         private void AddMetre(Metre metre)
@@ -663,6 +698,12 @@ public sealed class SheetCanvas : Control
         double X(double position) => SideMargin + position * spacing;
         double Y(double line) => LineY(top, line, spacing);
 
+        void DrawCaption(string caption, double center)
+        {
+            var text = CreateText(caption, SignatureSize * spacing, FontWeight.Bold);
+            context.DrawText(text, new Point(X(center) - text.Width / 2, Y(signatureLine)));
+        }
+
         for (var line = 1; line <= 5; line++)
         {
             context.DrawLine(linePen, new Point(X(0), Y(line)), new Point(X(layout.End), Y(line)));
@@ -693,14 +734,31 @@ public sealed class SheetCanvas : Control
 
             if (ShowNames && item.Caption is { } caption)
             {
-                var text = CreateText(caption, SignatureSize * spacing, FontWeight.Bold);
-                context.DrawText(text, new Point(X(x + width / 2) - text.Width / 2, Y(signatureLine)));
+                DrawCaption(caption, x + width / 2);
             }
             else if (ShowNames)
             {
                 StaffCanvas.DrawSignature(
                     context, note, NoteNameMode.Letter, TextElement.GetFontFamily(this), Brushes.Black,
                     X(x + width / 2), Y(signatureLine), SignatureSize * spacing, spacing);
+            }
+        }
+
+        foreach (var interval in layout.Intervals)
+        {
+            if (ShowNotes && interval.Single is { } single)
+            {
+                StaffCanvas.DrawNote(
+                    context, single.Item.Note.Number, single.Sign, single.Rhythm, single.Bass, X(single.X), spacing, Y, linePen);
+            }
+            else if (ShowNotes && interval.Lower.IsVisible)
+            {
+                interval.Drawing.Draw(context, X(interval.X), spacing, Y, linePen);
+            }
+
+            if (ShowNames)
+            {
+                DrawCaption(interval.Lower.Caption ?? string.Empty, interval.X + interval.Width / 2);
             }
         }
 

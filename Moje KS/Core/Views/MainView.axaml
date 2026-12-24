@@ -410,8 +410,10 @@
                             <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding RandomIntervals.Tonalities}"
                                       SelectedItem="{Binding RandomIntervals.SelectedTonality}" />
-                            <CheckBox Content="Pokaż I nutę" IsChecked="{Binding RandomIntervals.ShowFirstNotes}" FontSize="16" Margin="4,0" />
-                            <CheckBox Content="Pokaż II nutę" IsChecked="{Binding RandomIntervals.ShowSecondNotes}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="Zapis harmoniczny" IsChecked="{Binding RandomIntervals.IsHarmonic}" FontSize="16" Margin="4,0"
+                                      ToolTip.Tip="Obie nuty interwału jedna nad drugą zamiast jednej za drugą" />
+                            <CheckBox Content="{Binding RandomIntervals.ShowFirstNotesText}" IsChecked="{Binding RandomIntervals.ShowFirstNotes}" FontSize="16" Margin="4,0" />
+                            <CheckBox Content="{Binding RandomIntervals.ShowSecondNotesText}" IsChecked="{Binding RandomIntervals.ShowSecondNotes}" FontSize="16" Margin="4,0" />
                             <CheckBox Content="Pokaż podpis" IsChecked="{Binding RandomIntervals.ShowCaptions}" FontSize="16" Margin="4,0" />
                             <CheckBox IsChecked="{Binding RandomIntervals.SkipIdenticalSigns}" FontSize="16" Margin="4,0">
                                 <TextBlock Text="Pomijaj identyczne znaki chromatyczne" TextWrapping="Wrap" />

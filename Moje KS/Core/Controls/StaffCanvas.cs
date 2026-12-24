@@ -361,37 +361,7 @@ public sealed class StaffCanvas : Control
         DrawSymbol(context, noteInfo, noteX, lineY(numberLine + noteInfo.Offset), spacing, out var noteWidth, brush);
         var totalWidth = signWidth + gapAfterSign + noteWidth;
 
-        if (numberLine > 5 || numberLine <= 0)
-        {
-            int first;
-            int last;
-            var maxLine = (int)(numberLine * 2) / 2;
-            if (numberLine > 5)
-            {
-                first = 6;
-                last = maxLine;
-            }
-            else
-            {
-                first = maxLine;
-                last = 0;
-            }
-
-            var extensionLeft = SignatureGapAfterAccidental * spacing;
-            var extensionRight = extensionLeft;
-            if (signWidth > 0)
-            {
-                extensionLeft = 0;
-            }
-
-            for (var line = first; line <= last; line++)
-            {
-                context.DrawLine(
-                    linePen,
-                    new Point(position + signWidth - extensionLeft, lineY(line)),
-                    new Point(position + totalWidth + extensionRight, lineY(line)));
-            }
-        }
+        DrawLedgerLines(context, numberLine, noteX, noteX + noteWidth, spacing, lineY, linePen);
 
         if (transfer != 0 && drawOctaveMark)
         {
@@ -400,6 +370,24 @@ public sealed class StaffCanvas : Control
         }
 
         return totalWidth;
+    }
+
+    /// <summary>Linie dodane dla główki na podanej linii, wystające poza jej brzegi.</summary>
+    internal static void DrawLedgerLines(
+        DrawingContext context, double noteLine, double left, double right, double spacing, Func<double, double> lineY, IPen linePen)
+    {
+        if (noteLine is > 0 and <= 5)
+        {
+            return;
+        }
+
+        var farthest = (int)(noteLine * 2) / 2;
+        var extension = SignatureGapAfterAccidental * spacing;
+        var (first, last) = noteLine > 5 ? (6, farthest) : (farthest, 0);
+        for (var line = first; line <= last; line++)
+        {
+            context.DrawLine(linePen, new Point(left - extension, lineY(line)), new Point(right + extension, lineY(line)));
+        }
     }
 
     /// <summary>Przenośnik oktawowy nad nutami (transfer 1) albo pod nutami (-1).</summary>
@@ -444,6 +432,10 @@ public sealed class StaffCanvas : Control
     /// <summary>Rysuje symbol o kodzie KS2 na wysokości podanej linii.</summary>
     internal static void DrawSymbol(DrawingContext context, string code, double x, double line, double spacing, Func<double, double> lineY) =>
         DrawSymbol(context, ImageInfos[code], x, lineY(line + ImageInfos[code].Offset), spacing, out _);
+
+    /// <summary>Jak daleko symbol sięga nad i pod linię, na której stoi.</summary>
+    internal static (double Above, double Below) GetSymbolReach(string code) =>
+        (ImageInfos[code].Offset, ImageInfos[code].Factor - ImageInfos[code].Offset);
 
     /// <summary>Szerokość symbolu o kodzie KS2 w odstępach między liniami.</summary>
     internal static double GetSymbolWidth(string code)

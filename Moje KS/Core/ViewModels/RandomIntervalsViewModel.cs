@@ -23,6 +23,15 @@ public partial class RandomIntervalsViewModel : ViewModelBase
     [ObservableProperty]
     private Tonality _selectedTonality = Tonality.CMajor;
 
+    /// <summary>Obie nuty interwału jedna nad drugą zamiast jednej za drugą.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowFirstNotesText), nameof(ShowSecondNotesText))]
+    private bool _isHarmonic;
+
+    public string ShowFirstNotesText => IsHarmonic ? "Pokaż dolną nutę" : "Pokaż I nutę";
+
+    public string ShowSecondNotesText => IsHarmonic ? "Pokaż górną nutę" : "Pokaż II nutę";
+
     [ObservableProperty]
     private bool _showFirstNotes = true;
 
@@ -69,6 +78,9 @@ public partial class RandomIntervalsViewModel : ViewModelBase
 
     partial void OnSkipIdenticalSignsChanged(bool value) => Restart();
 
+    // Ten sam ekran w drugim zapisie, bez losowania od nowa
+    partial void OnIsHarmonicChanged(bool value) => ShowCurrent();
+
     partial void OnShowFirstNotesChanged(bool value) => ShowCurrent();
 
     partial void OnShowSecondNotesChanged(bool value) => ShowCurrent();
@@ -94,7 +106,11 @@ public partial class RandomIntervalsViewModel : ViewModelBase
             new SheetBarsRow(
                 screen.Tonality,
                 SheetBuilder.CreateBars(
-                    screen.Bass, SheetBuilder.CreateIntervals(screen.Notes, ShowFirstNotes, ShowSecondNotes), barLength: 2))
+                    screen.Bass,
+                    IsHarmonic
+                        ? SheetBuilder.CreateHarmonicIntervals(screen.Notes, ShowFirstNotes, ShowSecondNotes)
+                        : SheetBuilder.CreateIntervals(screen.Notes, ShowFirstNotes, ShowSecondNotes),
+                    barLength: 2))
         }
         : null;
 }

@@ -54,7 +54,8 @@ public sealed record MusicInterval(string Name, string Quality, int Degrees, int
     /// Symbol interwału ze strzałką kierunku od pierwszej nuty do drugiej albo „?”, gdy nie ma takiego interwału
     /// (KS2 Nuta.InterwalDoNuty i Interwal.nazwa_wyswietlana).
     /// </summary>
-    public static string DescribeBetween(MusicNote first, MusicNote second)
+    /// <param name="showDirection">Bez strzałki, gdy obie nuty brzmią razem.</param>
+    public static string DescribeBetween(MusicNote first, MusicNote second, bool showDirection = true)
     {
         var steps = second.Number - first.Number;
         var semitones = second.MidiKey - first.MidiKey;
@@ -66,7 +67,7 @@ public sealed record MusicInterval(string Name, string Quality, int Degrees, int
             return "?";
         }
 
-        return interval.Symbol + direction switch { 1 => "↑", -1 => "↓", _ => string.Empty };
+        return interval.Symbol + (showDirection ? direction : 0) switch { 1 => "↑", -1 => "↓", _ => string.Empty };
     }
 
     /// <summary>

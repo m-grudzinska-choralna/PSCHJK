@@ -23,6 +23,25 @@ public static class SheetBuilder
             index % 2 == 0 && index < notes.Count - 1 ? MusicInterval.DescribeBetween(note, notes[index + 1]) : string.Empty,
             index % 2 == 0 ? showFirst : showSecond)).ToList();
 
+    /// <summary>
+    /// Pary nut w zapisie harmonicznym: niższa z podpisem, a nad nią wyższa. Obie mają wartość rytmiczną pierwszej wylosowanej,
+    /// bo stoją na wspólnej lasce.
+    /// </summary>
+    public static IReadOnlyList<SheetNote> CreateHarmonicIntervals(IReadOnlyList<MusicNote> notes, bool showLower, bool showUpper) =>
+        notes.Chunk(2).SelectMany(pair =>
+        {
+            var sorted = pair
+                .Select(note => note.WithRhythm(pair[0].RhythmicValue.Name, pair[0].IsDotted))
+                .OrderBy(note => note.Number)
+                .ThenBy(note => note.MidiKey)
+                .ToList();
+            return new[]
+            {
+                new SheetNote(sorted[0], MusicInterval.DescribeBetween(sorted[0], sorted[1], showDirection: false), showLower),
+                new SheetNote(sorted[1], string.Empty, showUpper, IsWithPrevious: true)
+            };
+        }).ToList();
+
     private static IReadOnlyList<SheetBar> CreateBars(bool bass, IReadOnlyList<IReadOnlyList<SheetNote>> bars) =>
         bars.Count == 0
             ? new[] { new SheetBar(bass, Array.Empty<SheetNote>(), StartsClef: true, SheetBarLine.None) }
