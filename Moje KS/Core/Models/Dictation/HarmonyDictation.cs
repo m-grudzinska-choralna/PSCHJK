@@ -18,7 +18,7 @@ public sealed record HarmonyAnswer(string Code, string Title, string Description
         new(code, title, description, intervals.Select(Interval).ToList(), inversion, fromClass);
 
     /// <summary>Rozpoznawanie przewrotów program przewiduje od klasy 4, a dominanty septymowej od klasy 5.</summary>
-    private static readonly HarmonyAnswer[] AllChords =
+    public static IReadOnlyList<HarmonyAnswer> AllChords { get; } = new HarmonyAnswer[]
     {
         Chord("dur", "dur", "durowy (+)", 1, 0, "3", "5"),
         Chord("moll", "moll", "molowy (o)", 1, 0, "3>", "5"),
@@ -31,9 +31,7 @@ public sealed record HarmonyAnswer(string Code, string Title, string Description
         Chord("d7", "D7", "dominanta septymowa", 5, 0, "3", "5", "7")
     };
 
-    public static IReadOnlyList<HarmonyAnswer> GetChords(DictationLevel level) => AllChords.Where(chord => chord.FromClass <= level.Number).ToList();
-
-    public static IReadOnlyList<HarmonyAnswer> GetIntervals(DictationLevel level) => level.Intervals
+    public static IReadOnlyList<HarmonyAnswer> GetIntervals(StudyLevel level) => level.Intervals
         // Kwarta zwiększona i kwinta zmniejszona brzmią tak samo
         .Select(interval => interval.Symbol == IntervalStep.Tritone
             ? new HarmonyAnswer(interval.Code, IntervalStep.TritoneText, "tryton", new[] { interval }, 0, level.Number)

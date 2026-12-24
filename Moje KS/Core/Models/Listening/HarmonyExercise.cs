@@ -30,9 +30,9 @@ public sealed class HarmonyExercise : EarExercise
 
     public override bool HasClef => true;
 
-    public override EarSetting GetSetting(DictationLevel level) => new("Sposób grania", Playbacks, Playbacks[0]);
+    public override EarSetting GetSetting(StudyLevel level) => new("Sposób grania", Playbacks, Playbacks[0]);
 
-    public override IReadOnlyList<EarTopic> GetTopics(DictationLevel level, string? setting) =>
+    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) =>
         GetAnswers(level).Select(answer => new EarTopic(answer.Code, answer.Title, answer.Description)).ToList();
 
     public override void Reset() => _generator.Reset();
@@ -54,8 +54,8 @@ public sealed class HarmonyExercise : EarExercise
         };
     }
 
-    private IReadOnlyList<HarmonyAnswer> GetAnswers(DictationLevel level) =>
-        _isChords ? HarmonyAnswer.GetChords(level) : HarmonyAnswer.GetIntervals(level);
+    private IReadOnlyList<HarmonyAnswer> GetAnswers(StudyLevel level) =>
+        _isChords ? level.Chords : HarmonyAnswer.GetIntervals(level);
 
     private string Explain(HarmonyAnswer answer) => _isChords && answer.Intervals.Count == 2
         ? $"To trójdźwięk {answer.Description}."

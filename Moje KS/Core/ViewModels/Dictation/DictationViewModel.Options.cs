@@ -1,21 +1,20 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using KsztalcenieSluchu.Models;
 
 namespace KsztalcenieSluchu.ViewModels;
 
 public partial class DictationViewModel
 {
-    private const string ClassKey = "moje-ks-dyktanda-klasa";
-
-    public IReadOnlyList<DictationLevel> Levels => DictationLevel.All;
-
-    /// <summary>Klasa ucznia, zapamiętywana między uruchomieniami.</summary>
-    [ObservableProperty]
-    private DictationLevel _selectedLevel = DictationLevel.All[0];
+    /// <summary>Klasa albo własny zakres, wspólny dla wszystkich ćwiczeń.</summary>
+    public StudyLevel SelectedLevel
+    {
+        get => _study.SelectedLevel;
+        set => _study.SelectedLevel = value;
+    }
 
     [ObservableProperty]
     private IReadOnlyList<DictationOption<Tonality>> _tonalities = Array.Empty<DictationOption<Tonality>>();
@@ -73,10 +72,15 @@ public partial class DictationViewModel
     [ObservableProperty]
     private bool _useSolmization;
 
-    /// <summary>Lista „Pytaj o”.</summary>
+    /// <summary>Lista „Pytaj o”. Zmiany są zapamiętywane osobno dla każdego zakresu i ćwiczenia.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TopicColumns))]
+    [NotifyPropertyChangedFor(nameof(TopicColumns), nameof(HasTopicChanges))]
     private IReadOnlyList<TopicToggle> _topics = Array.Empty<TopicToggle>();
+
+    /// <summary>Lista różni się od tej, którą przewiduje klasa.</summary>
+    public bool HasTopicChanges => Topics.Any(topic => topic.IsSelected != topic.Topic.IsSelected);
+
+    private string ExerciseCode => Kind.Kind.ToString();
 
     /// <summary>Symbole mieszczą się po trzy w rzędzie, a słowa po dwa.</summary>
     public int TopicColumns => Topics.Any(topic => topic.Topic.Title.Length > 8) ? 2 : 3;
@@ -91,9 +95,6 @@ public partial class DictationViewModel
     [ObservableProperty]
     private EarSettingItem? _selectedSetting;
 
-    // Ustawienia wybrane przez użytkownika wracają po zmianie klasy i po powrocie do ćwiczenia
-    private readonly Dictionary<DictationKind, string> _chosenSettings = new();
-
     [ObservableProperty]
     private IReadOnlyList<int> _chainLengths = Array.Empty<int>();
 
@@ -105,8 +106,8 @@ public partial class DictationViewModel
     [ObservableProperty]
     private bool _isSlower;
 
-    /// <summary>Zakres materiału rozpoznawania: klasa ucznia, a w ćwiczeniu dla starszych ta, od której się je robi.</summary>
-    private DictationLevel ExerciseLevel => Levels[Math.Max(SelectedLevel.Number, Kind.FromClass) - 1];
+    /// <summary>Zakres materiału rozpoznawania: wybrany przez ucznia, a w ćwiczeniu dla starszych klasa, od której się je robi.</summary>
+    private StudyLevel ExerciseLevel => SelectedLevel.Number >= Kind.FromClass ? SelectedLevel : StudyLevel.Classes[Kind.FromClass - 1];
 
     /// <summary>Te dyktanda program przewiduje jako „melodyczne lub rytmiczne”.</summary>
     public bool IsMaterialVisible =>
@@ -133,17 +134,6 @@ public partial class DictationViewModel
 
     private bool IsCurrentRhythmOnly => Kind.Kind == DictationKind.Rhythm || (IsMaterialVisible && IsRhythmOnly);
 
-    private void InitializeOptions()
-    {
-        if (int.TryParse(ReviewStorage.Read?.Invoke(ClassKey), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-            && Levels.FirstOrDefault(level => level.Number == number) is { } saved)
-        {
-            SelectedLevel = saved;
-        }
-
-        ApplyLevel();
-    }
-
     /// <summary>Listy zależne od klasy. Wybór wraca do losowania i domyślnej liczby taktów.</summary>
     private void ApplyLevel()
     {
@@ -166,7 +156,7 @@ public partial class DictationViewModel
         SelectedTonality = null;
         var tonalities = Kind.IsRecognition
             ? _exercise?.GetTonalities(ExerciseLevel) ?? Array.Empty<Tonality>()
-            : level.Tonalities.Where(tonality => Kind.Kind != DictationKind.Song || tonality.IsMajor).ToList();
+            : Kind.Kind == DictationKind.Song ? EarKeys.Get(level, isMajor: true) : level.Tonalities;
         Tonalities = tonalities.Count == 0
             ? Array.Empty<DictationOption<Tonality>>()
             : tonalities
@@ -176,8 +166,7 @@ public partial class DictationViewModel
         SelectedTonality = Tonalities.FirstOrDefault();
 
         SelectedMetre = null;
-        Metres = level.Metres
-            .Where(metre => DictationGenerator.IsMetreAvailable(Kind.Kind, metre))
+        Metres = DictationGenerator.GetMetres(Kind.Kind, level)
             .Select(metre => new DictationOption<Metre>(metre.ToString(), metre))
             .Prepend(new DictationOption<Metre>("losowe", null))
             .ToList();
@@ -206,24 +195,39 @@ public partial class DictationViewModel
     /// <summary>Lista „Pytaj o” i dodatkowa opcja według klasy.</summary>
     private void PrepareTopics()
     {
-        Topics = Array.Empty<TopicToggle>();
         SelectedSetting = null;
         Setting = _exercise?.GetSetting(ExerciseLevel);
-        var chosen = _chosenSettings.GetValueOrDefault(Kind.Kind);
+
+        // Opcja wybrana przez użytkownika wraca po zmianie klasy i po powrocie do ćwiczenia
+        var chosen = _study.GetOption(ExerciseCode);
         SelectedSetting = Setting?.Items.FirstOrDefault(item => item.Code == chosen) ?? Setting?.Default;
         CreateTopics();
     }
 
-    /// <summary>Pozycje, które już były na liście, zostają zaznaczone tak jak przedtem.</summary>
     private void CreateTopics()
     {
-        var previous = Topics.ToDictionary(topic => topic.Topic.Code, topic => topic.IsSelected);
         var topics = IsSearch
             ? IntervalSearchGenerator.GetTopics(ExerciseLevel)
             : _exercise?.GetTopics(ExerciseLevel, SelectedSetting?.Code) ?? Array.Empty<EarTopic>();
         Topics = topics
-            .Select(topic => new TopicToggle(topic, previous.TryGetValue(topic.Code, out var isSelected) ? isSelected : topic.IsSelected, StartNew))
+            .Select(topic => new TopicToggle(topic, _study.IsTopicSelected(ExerciseCode, topic.Code, topic.IsSelected), OnTopicChanged))
             .ToList();
+    }
+
+    private void OnTopicChanged(TopicToggle toggle)
+    {
+        _study.RememberTopic(ExerciseCode, toggle.Topic.Code, toggle.IsSelected, toggle.Topic.IsSelected);
+        OnPropertyChanged(nameof(HasTopicChanges));
+        StartNew();
+    }
+
+    /// <summary>Przywraca listę „Pytaj o”, którą przewiduje klasa.</summary>
+    [RelayCommand]
+    private void ResetTopics()
+    {
+        _study.ForgetTopics(ExerciseCode);
+        CreateTopics();
+        StartNew();
     }
 
     private void NotifyVisibility()
@@ -237,14 +241,9 @@ public partial class DictationViewModel
         OnPropertyChanged(nameof(IsFirstNoteVisible));
     }
 
-    partial void OnSelectedLevelChanged(DictationLevel value)
+    private void OnLevelChanged()
     {
-        if (_isLoading || value is null)
-        {
-            return;
-        }
-
-        ReviewStorage.Write?.Invoke(ClassKey, value.Number.ToString(CultureInfo.InvariantCulture));
+        OnPropertyChanged(nameof(SelectedLevel));
         _isLoading = true;
         ApplyLevel();
         _isLoading = false;
@@ -268,7 +267,7 @@ public partial class DictationViewModel
             return;
         }
 
-        _chosenSettings[Kind.Kind] = value.Code;
+        _study.RememberOption(ExerciseCode, value.Code);
         CreateTopics();
         StartNew();
     }

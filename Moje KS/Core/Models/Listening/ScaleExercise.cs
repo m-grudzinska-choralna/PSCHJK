@@ -39,10 +39,10 @@ public sealed class ScaleExercise : EarExercise
 
     public override bool HasClef => true;
 
-    public override EarSetting GetSetting(DictationLevel level) => new("Sposób grania", Playbacks, Playbacks[0]);
+    public override EarSetting GetSetting(StudyLevel level) => new("Sposób grania", Playbacks, Playbacks[0]);
 
     // W górę odmiana melodyczna brzmi tak samo jak dorycka
-    public override IReadOnlyList<EarTopic> GetTopics(DictationLevel level, string? setting) => Kinds
+    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => Kinds
         .Where(kind => kind.Variant != ScaleVariant.Melodic || setting is null or UpAndDown)
         .Select((kind, index) => new EarTopic(
             kind.Answer.Code, kind.ShortTitle, $"{kind.Answer.Title}: {kind.Answer.Description}", level.Number >= 4 || index < 3))

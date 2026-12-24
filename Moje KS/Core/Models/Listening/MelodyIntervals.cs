@@ -55,17 +55,18 @@ public sealed class IntervalChainGenerator
     /// <summary>Liczby interwałów do wyboru.</summary>
     public static IReadOnlyList<int> Lengths { get; } = new[] { 3, 4, 5, 6, 8 };
 
-    public static int GetDefaultLength(DictationLevel level) => level.Number switch { <= 2 => 3, 3 => 4, 4 => 5, _ => 6 };
+    public static int GetDefaultLength(StudyLevel level) => level.Number switch { <= 2 => 3, 3 => 4, 4 => 5, _ => 6 };
 
     /// <summary>Interwały klasy z obu kierunkami: najpierw w górę (z prymą), potem w dół.</summary>
-    public static IReadOnlyList<IntervalStep> GetPalette(DictationLevel level) => level.Intervals
+    public static IReadOnlyList<IntervalStep> GetPalette(StudyLevel level) => level.Intervals
         .Select(interval => new IntervalStep(interval, interval.Semitones == 0 ? 0 : 1))
         .Concat(level.Intervals.Where(interval => interval.Semitones > 0).Select(interval => new IntervalStep(interval, -1)))
         .ToList();
 
-    public IntervalChain Create(DictationLevel level, int length, bool bass)
+    /// <exception cref="NoMaterialException">Interwały własnego zakresu nie wystarczają na łańcuszek.</exception>
+    public IntervalChain Create(StudyLevel level, int length, bool bass)
     {
-        const int maxAttempts = 500;
+        const int maxAttempts = 100;
         var tonalities = EarKeys.Get(level);
         for (var attempt = 0; attempt < maxAttempts; attempt++)
         {
@@ -75,11 +76,11 @@ public sealed class IntervalChainGenerator
             }
         }
 
-        throw new InvalidOperationException("Nie udało się ułożyć łańcuszka interwałów.");
+        throw new NoMaterialException("Nie udało się ułożyć łańcuszka interwałów.");
     }
 
     // Null, gdy w trakcie nie ma już dokąd pójść
-    private IntervalChain? TryCreate(DictationLevel level, Tonality tonality, int length, bool bass)
+    private IntervalChain? TryCreate(StudyLevel level, Tonality tonality, int length, bool bass)
     {
         var palette = GetPalette(level);
         var (from, to) = level.GetRange(bass);
@@ -168,7 +169,7 @@ public sealed class IntervalSearchGenerator
     }
 
     /// <summary>Pryma to po prostu dwie jednakowe nuty, więc nie ma czego szukać.</summary>
-    public static IReadOnlyList<EarTopic> GetTopics(DictationLevel level) => level.Intervals
+    public static IReadOnlyList<EarTopic> GetTopics(StudyLevel level) => level.Intervals
         .Where(interval => interval.Semitones > 0)
         .Select(interval => interval.Symbol == IntervalStep.Tritone
             ? new EarTopic(interval.Code, IntervalStep.TritoneText, "tryton, czyli kwarta zwiększona albo kwinta zmniejszona")
@@ -177,22 +178,26 @@ public sealed class IntervalSearchGenerator
 
     public void Reset() => _deck.Reset();
 
-    public IntervalSearch Create(DictationLevel level, IReadOnlyList<string> topics, bool bass)
+    /// <exception cref="NoMaterialException">W tonacjach i na wysokościach zakresu nie ma szukanego interwału.</exception>
+    public IntervalSearch Create(StudyLevel level, IReadOnlyList<string> topics, bool bass)
     {
-        const int maxAttempts = 300;
+        const int maxAttempts = 120;
         const int searchAttempts = 25;
         var code = _deck.Draw(topics);
         var topic = GetTopics(level).First(item => item.Code == code);
         var target = level.Intervals.First(interval => interval.Code == code);
-        for (var attempt = 0; attempt < maxAttempts; attempt++)
+        var range = level.GetRange(bass);
+        var tonalities = level.Tonalities.Where(tonality => FindPairs(tonality, target, range).Any()).ToList();
+        for (var attempt = 0; attempt < maxAttempts && tonalities.Count > 0; attempt++)
         {
             var melody = _melodies.Create(new DictationRequest(
-                DictationKind.MelodyRhythm, level, Tonality: null, Metre: null, BarCount: level.Number == 2 ? 2 : 4, bass, IsRhythmOnly: false));
+                DictationKind.MelodyRhythm, level, tonalities[_random.Next(tonalities.Count)], Metre: null, BarCount: level.Number == 2 ? 2 : 4, bass,
+                IsRhythmOnly: false));
 
             // Rzadkich interwałów nie ma w większości melodii, więc po kilkunastu próbach program sam je wstawia
             if (attempt >= searchAttempts)
             {
-                melody = Plant(melody, target, level.GetRange(bass)) ?? melody;
+                melody = Plant(melody, target, range) ?? melody;
             }
 
             var pairs = FindPairs(melody, target);
@@ -202,7 +207,21 @@ public sealed class IntervalSearchGenerator
             }
         }
 
-        throw new InvalidOperationException($"Nie udało się ułożyć melodii z interwałem {topic.Title}.");
+        throw new NoMaterialException($"Nie udało się ułożyć melodii z interwałem {topic.Title}.");
+    }
+
+    /// <summary>Pary dźwięków gamy, które w podanym zakresie tworzą szukany interwał.</summary>
+    internal static IEnumerable<(int First, int Second)> FindPairs(Tonality tonality, MusicInterval target, (int From, int To) range)
+    {
+        const int anyDuration = 16;
+        var notes = Enumerable.Range(range.From, range.To - range.From + 1)
+            .Select(number => DictationGenerator.CreateScaleNote(tonality, number, anyDuration).Note)
+            .ToList();
+        return
+            from first in notes
+            from second in notes
+            where IsTarget(first, second, target)
+            select (first.Number, second.Number);
     }
 
     private static IReadOnlyList<int> FindPairs(Dictation melody, MusicInterval target)
@@ -275,37 +294,59 @@ public sealed class MelodyEndsExercise : EarExercise
 
     public override bool HasClef => true;
 
-    public override EarSetting GetSetting(DictationLevel level) => new("Miejsce w melodii", Places, Places[0]);
+    public override EarSetting GetSetting(StudyLevel level) => new("Miejsce w melodii", Places, Places[0]);
 
     // Tryton nie kończy melodii, a pryma i septymy zdarzają się na jej końcach rzadko, więc są dla chętnych
-    public override IReadOnlyList<EarTopic> GetTopics(DictationLevel level, string? setting) => GetIntervals(level)
+    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => GetIntervals(level)
         .Select(interval => new EarTopic(interval.Code, interval.Symbol, interval.FullName, interval.Degrees is not (1 or 7)))
         .ToList();
 
-    private static IEnumerable<MusicInterval> GetIntervals(DictationLevel level) =>
+    private static IEnumerable<MusicInterval> GetIntervals(StudyLevel level) =>
         level.Intervals.Where(interval => interval.Symbol != IntervalStep.Tritone);
 
     public override void Reset() => _deck.Reset();
 
     public override EarQuestion Create(EarRequest request)
     {
-        const int maxAttempts = 1000;
+        const int maxAttempts = 150;
         var intervals = GetIntervals(request.Level).Where(interval => request.Topics.Contains(interval.Code)).ToList();
         var code = _deck.Draw(intervals.Select(interval => interval.Code));
         var target = intervals.First(interval => interval.Code == code);
         var isEnding = request.Setting == Ending || (request.Setting is null or Mixed && Random.Next(2) == 0);
-        for (var attempt = 0; attempt < maxAttempts; attempt++)
+        var range = request.Level.GetRange(request.Bass);
+        var tonalities = GetTonalities(request.Level, target, isEnding, range);
+        if (tonalities.Count == 0 && request.Setting is null or Mixed)
+        {
+            isEnding = !isEnding;
+            tonalities = GetTonalities(request.Level, target, isEnding, range);
+        }
+
+        // Rytm klas 5 i 6 odwracałby uwagę od interwału, ale własny zakres ma taki, jaki wybrał nauczyciel
+        var rhythm = request.Level.IsOwn ? request.Level : StudyLevel.Classes[Math.Min(request.Level.Number, 4) - 1];
+        for (var attempt = 0; attempt < maxAttempts && tonalities.Count > 0; attempt++)
         {
             var melody = _melodies.Create(new DictationRequest(
-                DictationKind.MelodyRhythm, DictationLevel.All[Math.Min(request.Level.Number, 4) - 1], Pick(EarKeys.Get(request.Level)), Metre: null,
-                BarCount: 4, request.Bass, IsRhythmOnly: false));
-            if (TryPlace(melody, target, isEnding, request.Level.GetRange(request.Bass)) is { } bars)
+                DictationKind.MelodyRhythm, rhythm, Pick(tonalities), Metre: null, BarCount: 4, request.Bass, IsRhythmOnly: false));
+            if (TryPlace(melody, target, isEnding, range) is { } bars)
             {
                 return CreateQuestion(request, intervals, target, melody with { Bars = bars }, isEnding);
             }
         }
 
-        throw new InvalidOperationException($"Nie udało się ułożyć melodii z interwałem {target.Symbol} na {(isEnding ? "końcu" : "początku")}.");
+        throw new NoMaterialException($"Nie udało się ułożyć melodii z interwałem {target.Symbol} na {(isEnding ? "końcu" : "początku")}.");
+    }
+
+    /// <summary>Tonacje, w których ten interwał może stać na początku albo na końcu melodii.</summary>
+    private static IReadOnlyList<Tonality> GetTonalities(StudyLevel level, MusicInterval target, bool isEnding, (int From, int To) range) =>
+        EarKeys.Get(level).Where(tonality => FindPairs(tonality, target, isEnding, range).Any()).ToList();
+
+    // Zakończenie zawsze wchodzi na tonikę, a początek ma w sobie dźwięk trójdźwięku tonicznego
+    private static IEnumerable<(int First, int Second)> FindPairs(Tonality tonality, MusicInterval target, bool isEnding, (int From, int To) range)
+    {
+        int GetDegree(int number) => DictationGenerator.GetDegree(tonality, number);
+        return IntervalSearchGenerator.FindPairs(tonality, target, range).Where(pair => isEnding
+            ? GetDegree(pair.Second) == 0
+            : GetDegree(pair.First) is 0 or 2 or 4 || GetDegree(pair.Second) is 0 or 2 or 4);
     }
 
     private static EarQuestion CreateQuestion(
@@ -351,15 +392,10 @@ public sealed class MelodyEndsExercise : EarExercise
             return null;
         }
 
-        var pool = Enumerable.Range(range.From, range.To - range.From + 1).ToList();
-        int GetDegree(int number) => DictationGenerator.GetDegree(melody.Tonality, number);
         var pairs = (
-            from low in pool
-            from high in pool
-            let start = DictationGenerator.CreateScaleNote(melody.Tonality, low, notes[first].Duration)
-            let end = DictationGenerator.CreateScaleNote(melody.Tonality, high, notes[first + 1].Duration)
-            where IntervalSearchGenerator.IsTarget(start.Note, end.Note, target)
-                && (isEnding ? GetDegree(high) == 0 : GetDegree(low) is 0 or 2 or 4 || GetDegree(high) is 0 or 2 or 4)
+            from pair in FindPairs(melody.Tonality, target, isEnding, range)
+            let start = DictationGenerator.CreateScaleNote(melody.Tonality, pair.First, notes[first].Duration)
+            let end = DictationGenerator.CreateScaleNote(melody.Tonality, pair.Second, notes[first + 1].Duration)
             let inner = isEnding ? start : end
             let step = MusicInterval.FindBetween(isEnding ? neighbour.Note : inner.Note, isEnding ? inner.Note : neighbour.Note)
             where step is var (interval, _) && interval.Degrees <= longestStep && interval.Degrees > 1 && interval.Symbol != "2<"

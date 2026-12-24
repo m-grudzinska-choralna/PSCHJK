@@ -41,6 +41,10 @@ public sealed class Tonality
     /// <summary>Litery nut ze znakiem przykluczowym, w kolejności zapisu.</summary>
     public IReadOnlyList<string> KeySignLetters { get; }
 
+    /// <summary>Tonacja równoległa: ma te same znaki przykluczowe i przeciwny tryb.</summary>
+    public Tonality Relative => All.First(tonality =>
+        tonality.IsMajor != IsMajor && tonality.KeySign == KeySign && tonality.KeySignLetters.Count == KeySignLetters.Count);
+
     public string KeySignFor(MusicNote note) => KeySignLetters.Contains(note.BaseLetterName) ? KeySign : "brak";
 
     public override string ToString() => Name;

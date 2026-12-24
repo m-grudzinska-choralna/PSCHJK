@@ -58,6 +58,22 @@
             <Setter Property="Foreground" Value="White" />
             <Setter Property="Background" Value="#0E4688" />
         </Style>
+        <!-- Mało ważne polecenia w opcjach -->
+        <Style Selector="Button.link">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="8,3" />
+        </Style>
+        <Style Selector="Button.link /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#1257A8" />
+        </Style>
+        <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E5EFFD" />
+            <Setter Property="Foreground" Value="#1257A8" />
+        </Style>
         <Style Selector="MenuItem.active">
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="#1257A8" />
@@ -259,10 +275,27 @@
                     <StackPanel Spacing="11" Margin="0,0,14,0">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Border Width="38" Height="38" CornerRadius="19" Background="#E5EFFD">
-                                <TextBlock Text="⚙" FontFamily="Segoe UI Symbol" FontSize="22" Foreground="#164D90"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Path Width="22" Height="22" Fill="#164D90" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Data="F0 M 9.0,3.0 L 9.3,0.1 L 12.7,0.1 L 13.0,3.0 L 15.2,4.0 L 17.5,2.1 L 19.9,4.5 L 18.0,6.8 L 19.0,9.0 L 21.9,9.3 L 21.9,12.7 L 19.0,13.0 L 18.0,15.2 L 19.9,17.5 L 17.5,19.9 L 15.2,18.0 L 13.0,19.0 L 12.7,21.9 L 9.3,21.9 L 9.0,19.0 L 6.8,18.0 L 4.5,19.9 L 2.1,17.5 L 4.0,15.2 L 3.0,13.0 L 0.1,12.7 L 0.1,9.3 L 3.0,9.0 L 4.0,6.8 L 2.1,4.5 L 4.5,2.1 L 6.8,4.0 Z M 7.4,11 A 3.6,3.6 0 1 0 14.6,11 A 3.6,3.6 0 1 0 7.4,11 Z" />
                             </Border>
                             <TextBlock Text="Opcje" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsLevelVisible}" Spacing="6">
+                            <TextBlock Text="Klasa" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Study.Levels}"
+                                      SelectedItem="{Binding Study.SelectedLevel, Mode=TwoWay}"
+                                      ToolTip.Tip="Od klasy zależy materiał we wszystkich ćwiczeniach: nuty, tonacje, metra, rytmy, interwały i akordy">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:StudyLevel" x:CompileBindings="True">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="330" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Classes="link" Content="{Binding Study.EditButtonText}" Command="{Binding Study.EditCommand}"
+                                    ToolTip.Tip="Własny zestaw tonacji, metrów, rytmów, interwałów i akordów" />
+                            <TextBlock Text="Uwaga: ta przeglądarka nie zapisuje ustawień." IsVisible="{Binding Study.IsSaveFailing}"
+                                       FontSize="13" Foreground="#A33A00" TextWrapping="Wrap" Margin="4,0" />
                         </StackPanel>
 
                         <ToggleButton Classes="review" IsVisible="{Binding IsRecognition}" IsChecked="{Binding IsReview, Mode=TwoWay}"
@@ -308,7 +341,11 @@
 
                         <StackPanel IsVisible="{Binding AreExerciseOptionsVisible}" Spacing="11">
                         <StackPanel IsVisible="{Binding IsIntervalExercise}" Spacing="6">
-                            <TextBlock Text="Interwały" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Interwały" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="link" Content="Przywróć" IsVisible="{Binding HasIntervalChanges}"
+                                        Command="{Binding ResetIntervalsCommand}" ToolTip.Tip="Zaznacza interwały, które przewiduje klasa" />
+                            </Grid>
                             <ItemsControl ItemsSource="{Binding Intervals}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -627,12 +664,12 @@
                                          IsChecked="{Binding IsBassClefSelected, Mode=TwoWay}" FontSize="16" />
                         </StackPanel>
 
-                        <TextBlock Text="ZAKRES" FontSize="11" FontWeight="SemiBold" Foreground="#5B6B85" Margin="4,6,0,0" />
+                        <TextBlock Text="ZAKRES NUT" FontSize="11" FontWeight="SemiBold" Foreground="#5B6B85" Margin="4,6,0,0" />
                         <ComboBox HorizontalAlignment="Stretch" FontSize="14" ItemsSource="{Binding RangePresets}"
                                   SelectedItem="{Binding SelectedRangePreset}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:RangePresetOption" x:CompileBindings="True">
-                                    <TextBlock Text="{Binding Label}" />
+                                    <TextBlock Text="{Binding Name}" />
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
@@ -969,5 +1006,7 @@
         </Grid>
                 </Grid>
     </Border>
+
+    <views:StudyLevelView DataContext="{Binding Study}" />
     </Panel>
 </UserControl>

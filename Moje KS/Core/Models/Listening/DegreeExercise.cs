@@ -24,13 +24,13 @@ public sealed class DegreeExercise : EarExercise
 
     public override bool HasClef => true;
 
-    public override IReadOnlyList<Tonality> GetTonalities(DictationLevel level) => EarKeys.Get(level);
+    public override IReadOnlyList<Tonality> GetTonalities(StudyLevel level) => EarKeys.Get(level);
 
-    public override EarSetting GetSetting(DictationLevel level) =>
+    public override EarSetting GetSetting(StudyLevel level) =>
         new("Utrwalenie tonacji", KeyIntro.Items, KeyIntro.Items.First(item => item.Code == (level.Number <= 3 ? KeyIntro.Scale : KeyIntro.Triad)));
 
     // Najpierw stopnie trójdźwięku tonicznego, potem pierwsze pięć, a od klasy 3 cała gama
-    public override IReadOnlyList<EarTopic> GetTopics(DictationLevel level, string? setting) => Degrees
+    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => Degrees
         .Select((answer, index) => new EarTopic(
             answer.Code, answer.Title, answer.Description, level.Number switch { 1 => index is 0 or 2 or 4, 2 => index <= 4, _ => true }))
         .ToList();

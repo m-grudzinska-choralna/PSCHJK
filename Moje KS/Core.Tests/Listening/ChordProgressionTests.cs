@@ -94,9 +94,9 @@ public sealed class ChordProgressionTests
         Assert.Equal(voices.Distinct().Order(), voices);
         Assert.InRange(voices[3] - voices[1], 0, 12);
 
-        // Bas od C wielkiego do g małego, górne głosy od g małego do g dwukreślnego
-        Assert.InRange(voices[0], 36, 55);
-        Assert.All(voices.Skip(1), voice => Assert.InRange(voice, 55, 79));
+        // Bas od C wielkiego do g małego, górne głosy od g małego do g dwukreślnego. Numery nut, bo w cis-moll to g jest podwyższone
+        Assert.InRange(chord.Bass.Number, 9, 20);
+        Assert.All(chord.Upper, note => Assert.InRange(note.Number, 20, 34));
     }));
 
     [Theory]

@@ -1,39 +1,12 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System;
 
 namespace KsztalcenieSluchu.ViewModels;
 
-public partial class RangePresetOption : ObservableObject
+/// <summary>Gotowy zakres nut do czytania. Bez <paramref name="GetNotes"/> użytkownik sam wybiera nuty.</summary>
+/// <param name="GetNotes">Numery najniższej i najwyższej nuty w kluczu wiolinowym i w basowym.</param>
+public sealed record RangePresetOption(string Name, Func<((int From, int To) Treble, (int From, int To) Bass)>? GetNotes = null)
 {
-    public RangePresetOption(string name, string trebleFrom, string trebleTo, string bassFrom, string bassTo)
-    {
-        Name = name;
-        TrebleFrom = trebleFrom;
-        TrebleTo = trebleTo;
-        BassFrom = bassFrom;
-        BassTo = bassTo;
-        _label = name;
-    }
+    public bool IsCustom => GetNotes is null;
 
-    public RangePresetOption(string name)
-    {
-        Name = name;
-        IsCustom = true;
-        TrebleFrom = TrebleTo = BassFrom = BassTo = string.Empty;
-        _label = name;
-    }
-
-    public string Name { get; }
-    public bool IsCustom { get; }
-    public string TrebleFrom { get; }
-    public string TrebleTo { get; }
-    public string BassFrom { get; }
-    public string BassTo { get; }
-
-    [ObservableProperty]
-    private string _label;
-
-    public void UpdateLabel(bool isTreble)
-    {
-        Label = Name;
-    }
+    public override string ToString() => Name;
 }

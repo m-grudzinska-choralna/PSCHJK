@@ -1,0 +1,237 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Linq;
+using KsztalcenieSluchu.Models;
+using KsztalcenieSluchu.Tests.ViewModels;
+using KsztalcenieSluchu.ViewModels;
+using Xunit;
+
+namespace KsztalcenieSluchu.Tests.Levels;
+
+/// <summary>
+/// Losowe własne zakresy we wszystkich ćwiczeniach. Nauczyciel może zaznaczyć cokolwiek, więc program ma albo ułożyć zadanie z tego materiału,
+/// albo od razu powiedzieć, że się nie da.
+/// </summary>
+[DisplayName("16. Własny zakres w ćwiczeniach")]
+public sealed class OwnLevelExercisesTests
+{
+    private const int Ranges = 12;
+
+    public static TheoryData<int> Seeds => new(Enumerable.Range(1, Ranges));
+
+    /// <summary>Zakres z przypadkowym materiałem, często bardzo skąpym.</summary>
+    private static StudyLevel CreateRandom(int seed)
+    {
+        var random = new Random(seed);
+        List<string> Draw(IEnumerable<string> codes, int atLeast)
+        {
+            var all = codes.ToArray();
+            random.Shuffle(all);
+            return all.Take(random.Next(3) == 0 ? atLeast : random.Next(atLeast, all.Length + 1)).ToList();
+        }
+
+        return Ask.Own(random.Next(1, 7), own =>
+        {
+            own.Tonalities = Draw(StudyLevel.AllTonalities.Select(tonality => tonality.Name), 1);
+            own.Metres = Draw(StudyLevel.AllMetreItems.Select(metre => metre.ToString()), 1);
+            own.Intervals = Draw(StudyLevel.AllIntervals.Select(interval => interval.Symbol), 0);
+            own.Chords = Draw(HarmonyAnswer.AllChords.Select(chord => chord.Code), 0);
+            own.Rhythms = Draw(RhythmCell.All.Select(cell => cell.Code), 0);
+            own.TrebleFrom = random.Next(20, 40);
+            own.TrebleTo = random.Next(own.TrebleFrom + 1, 45);
+            own.BassFrom = random.Next(0, 22);
+            own.BassTo = random.Next(own.BassFrom + 1, 27);
+        });
+    }
+
+    private static string Describe(StudyLevel level) =>
+        $"klasa {level.Number}, {string.Join(" ", level.Tonalities)}, {string.Join(" ", level.Metres)}, {string.Join(" ", level.Intervals.Select(item => item.Symbol))}, "
+        + $"{string.Join(" ", level.Chords.Select(chord => chord.Code))}, {string.Join(" | ", level.Rhythms)}";
+
+    /// <summary>Czy takt da się złożyć z grup rytmicznych zakresu.</summary>
+    private static bool IsBuiltFrom(IReadOnlyList<int> durations, IReadOnlyList<RhythmCell> cells) =>
+        durations.Count == 0 || cells.Any(cell =>
+            durations.Take(cell.Durations.Length).SequenceEqual(cell.Durations) && IsBuiltFrom(durations.Skip(cell.Durations.Length).ToList(), cells));
+
+    private static List<int> GetDurations(IEnumerable<DictationNote> bar) => bar.Select(note => note.IsRest ? -note.Duration : note.Duration).ToList();
+
+    [Theory]
+    [MemberData(nameof(Seeds))]
+    public void Dictations_use_only_the_chosen_material(int seed)
+    {
+        var level = CreateRandom(seed);
+        var generator = new DictationGenerator(new Random(seed));
+        var simple = level.Rhythms.Where(cell => !cell.IsCompound).ToList();
+        var compound = level.Rhythms.Where(cell => cell.IsCompound).ToList();
+        foreach (var kind in new[] { DictationKind.Rhythm, DictationKind.Melody, DictationKind.MelodyRhythm, DictationKind.TwoVoices, DictationKind.Gaps })
+        {
+            foreach (var bars in new[] { 2, 4, 8 })
+            {
+                var dictation = generator.Create(
+                    new DictationRequest(kind, level, Tonality: null, Metre: null, bars, Bass: seed % 2 == 0, IsRhythmOnly: kind == DictationKind.Rhythm));
+                Assert.Contains(dictation.Tonality, level.Tonalities);
+                Assert.Contains(dictation.Metre, DictationGenerator.GetMetres(kind, level));
+                Assert.Equal(bars, dictation.Bars.Count);
+                Assert.All(dictation.Bars, bar => Assert.Equal(dictation.Metre.Length, bar.Sum(note => note.Duration)));
+                if (kind != DictationKind.Melody)
+                {
+                    var known = dictation.Metre.Unit == 8 ? compound : simple;
+                    Assert.All(dictation.Bars.SkipLast(1), bar => Assert.True(
+                        IsBuiltFrom(GetDurations(bar), known), $"{Describe(level)}: {string.Join(" ", GetDurations(bar))}"));
+                }
+            }
+        }
+    }
+
+    /// <summary>Całe ćwiczenie tak, jak widzi je uczeń: pytanie, zła odpowiedź i następne pytanie albo wyjaśnienie, dlaczego go nie ma.</summary>
+    [Theory]
+    [MemberData(nameof(Seeds))]
+    public void Every_exercise_works_or_explains_the_problem(int seed)
+    {
+        var level = CreateRandom(seed);
+        var student = new Student(level, DictationKind.Intervals);
+        var screen = student.Screen;
+        var missing = new List<DictationKind>();
+        foreach (var kind in DictationKindInfo.All.Select(info => info.Kind))
+        {
+            foreach (var isRhythmOnly in new[] { false, true })
+            {
+                // Sam rytm zamiast melodii można wybrać tylko w niektórych dyktandach
+                if (isRhythmOnly && !screen.IsMaterialVisible)
+                {
+                    continue;
+                }
+
+                var watch = Stopwatch.StartNew();
+                screen.IsRhythmOnly = isRhythmOnly;
+                student.Open(kind);
+                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(6), $"{kind}, {Describe(level)}: {watch.Elapsed.TotalSeconds:F1} s");
+                if (screen is { Dictation: null, Question: null, Search: null, Chain: null })
+                {
+                    Assert.True(screen.Message == DictationViewModel.NoMaterial, $"{kind}, {Describe(level)}: {screen.Message}");
+                    Assert.Empty(screen.Choices);
+                    Assert.Empty(screen.Fragments);
+                    Assert.False(screen.TogglePlaybackCommand.CanExecute(null));
+                    Assert.False(screen.CheckCommand.CanExecute(null));
+                    Assert.False(screen.ShowSolutionCommand.CanExecute(null));
+                    missing.Add(kind);
+                    continue;
+                }
+
+                Assert.NotEqual(DictationViewModel.NoMaterial, screen.Message);
+                CheckMaterial(screen, level);
+                if (screen.IsSeries)
+                {
+                    student.Answer(isRight: false);
+                    screen.NextCommand.Execute(null);
+                }
+                else if (screen.IsSearch)
+                {
+                    screen.SelectMelodyNoteCommand.Execute(screen.Search!.Pairs[0]);
+                    screen.SelectMelodyNoteCommand.Execute(screen.Search.Pairs[0] + 1);
+                    Assert.True(screen.IsFinished);
+                }
+                else if (screen.HasCheckButton)
+                {
+                    screen.ShowSolutionCommand.Execute(null);
+                    Assert.True(screen.IsFinished);
+                }
+            }
+        }
+
+        // Te ćwiczenia zawsze da się ułożyć: miara wypełnia każdy takt, a tonacja jest co najmniej jedna
+        Assert.DoesNotContain(missing, kind => kind is DictationKind.Rhythm or DictationKind.Melody or DictationKind.MelodyRhythm
+            or DictationKind.Gaps or DictationKind.Memory or DictationKind.TwoVoices or DictationKind.Song or DictationKind.Instruments);
+    }
+
+    private static void CheckMaterial(DictationViewModel screen, StudyLevel level)
+    {
+        // Młodsza klasa dostaje w ćwiczeniu dla starszych materiał klasy, w której się ono zaczyna
+        if (screen.Kind.IsRecognition && level.Number < screen.Kind.FromClass)
+        {
+            return;
+        }
+
+        if (screen.Chain is { } chain)
+        {
+            Assert.All(chain.Steps, step => Assert.Contains(level.Intervals, interval => interval.Semitones == step.Interval.Semitones));
+        }
+
+        if (screen.Search is { } search)
+        {
+            Assert.Contains(level.Intervals, interval => search.TargetSymbol.Contains(interval.Symbol));
+        }
+
+        if (screen.Kind.Kind == DictationKind.Intervals)
+        {
+            Assert.All(screen.Choices, card => Assert.Contains(level.Intervals, interval => card.Title.Contains(interval.Symbol)));
+        }
+
+        if (screen.Kind.Kind == DictationKind.Chords)
+        {
+            Assert.All(screen.Choices, card => Assert.Contains(level.Chords, chord => chord.Title == card.Title));
+        }
+    }
+
+    // Jedna jedyna grupa rytmiczna nie wystarcza na układankę ani na trzy różne zapisy, i to trzeba powiedzieć szybko
+    [Theory]
+    [InlineData(DictationKind.Choice)]
+    [InlineData(DictationKind.Errors)]
+    [InlineData(DictationKind.Puzzle)]
+    public void Too_little_rhythm_is_explained_quickly(DictationKind kind)
+    {
+        var level = Ask.Own(4, own =>
+        {
+            own.Metres = new List<string> { "2/4" };
+            own.Rhythms.Clear();
+        });
+        var student = new Student(level, DictationKind.Intervals);
+        student.Screen.IsRhythmOnly = true;
+        var watch = Stopwatch.StartNew();
+        student.Open(kind);
+        Assert.Equal(DictationViewModel.NoMaterial, student.Screen.Message);
+        Assert.Null(student.Screen.Rows);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(3), $"{watch.Elapsed.TotalSeconds:F1} s");
+
+        // Po dodaniu materiału ćwiczenie wraca
+        student.Screen.SelectedLevel = Ask.Class(4);
+        Assert.NotEqual(DictationViewModel.NoMaterial, student.Screen.Message);
+        Assert.NotNull(student.Screen.Dictation);
+    }
+
+    [Theory]
+    [InlineData(DictationKind.Intervals)]
+    [InlineData(DictationKind.Chords)]
+    [InlineData(DictationKind.IntervalChain)]
+    public void Range_without_intervals_and_chords_is_explained(DictationKind kind)
+    {
+        var level = Ask.Own(5, own =>
+        {
+            own.Intervals.Clear();
+            own.Chords.Clear();
+        });
+        Assert.Equal(DictationViewModel.NoMaterial, new Student(level, kind).Screen.Message);
+    }
+
+    // Oktawa kończąca melodię na tonice G-dur nie mieści się w zakresie głosu klasy 4, a kwinta tak
+    [Fact]
+    public void Impossible_topic_is_skipped()
+    {
+        var level = Ask.Own(4, own =>
+        {
+            own.Tonalities = new List<string> { "G-dur" };
+            own.Intervals = new List<string> { "5", "8" };
+        });
+        var student = new Student(level, DictationKind.MelodyEnds);
+        student.Choose("tylko koniec");
+        for (var number = 1; number <= 10; number++)
+        {
+            Assert.Equal($"Przykład {number} z 10", student.Screen.Details.Split(" · ")[0]);
+            Assert.NotNull(student.Screen.Question);
+            student.Answer(isRight: true);
+            student.Screen.NextCommand.Execute(null);
+        }
+    }
+}

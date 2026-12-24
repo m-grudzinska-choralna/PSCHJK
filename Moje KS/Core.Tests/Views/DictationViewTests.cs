@@ -1,13 +1,9 @@
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using KsztalcenieSluchu.Controls;
 using KsztalcenieSluchu.Models;
@@ -19,25 +15,22 @@ namespace KsztalcenieSluchu.Tests.Views;
 
 /// <summary>Cały ekran programu w dużym oknie i na małym laptopie.</summary>
 [DisplayName("Wygląd i klawiatura")]
-public sealed class DictationViewTests : IDisposable
+public sealed class DictationViewTests : ScreenTests
 {
-    private readonly MainViewModel _main = new() { IsSoundEnabled = false };
-    private readonly MainView _view;
-
     public DictationViewTests()
     {
         Recordings.Load();
-        _main.SelectExerciseCommand.Execute("Dyktanda");
-        _view = new MainView { DataContext = _main };
+        Main.SelectExerciseCommand.Execute("Dyktanda");
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         Screen.ShowGallery();
-        TestApp.Results.Stage.Child = null;
+        base.Dispose();
     }
 
-    private DictationViewModel Screen => _main.Dictation;
+    private DictationViewModel Screen => Main.Dictation;
+    private DictationView Exercise => GetView<DictationView>();
 
     /// <summary>Każde ćwiczenie słuchu w obu oknach. Drugie to przeglądarka na najmniejszym używanym laptopie.</summary>
     public static TheoryData<DictationKind, int, int> Cases
@@ -57,54 +50,9 @@ public sealed class DictationViewTests : IDisposable
 
     private async Task Show(DictationKind kind, int width, int height)
     {
-        (_view.Width, _view.Height) = (width, height);
-        TestApp.Results.Stage.Child = _view;
         Screen.SelectedLevel = Ask.Class(6);
         Screen.RecognitionKinds.Single(tile => tile.Info.Kind == kind).SelectCommand.Execute(null);
-        await Settle();
-
-        // Okienko powitalne zasłaniałoby podgląd
-        _view.GetVisualDescendants().OfType<Button>().Single(button => button.Content is "OK").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        await Settle();
-    }
-
-    /// <summary>Czeka, aż ekran się ułoży. Do rozwiązania przewija się dopiero potem, dlatego są dwa przebiegi.</summary>
-    private async Task Settle()
-    {
-        for (var pass = 0; pass < 2; pass++)
-        {
-            _view.UpdateLayout();
-            await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
-        }
-    }
-
-    private T Find<T>(string name) where T : Control =>
-        _view.GetVisualDescendants().OfType<DictationView>().Single().FindControl<T>(name)!;
-
-    /// <summary>Miejsce kontrolki w widocznej części ćwiczenia.</summary>
-    private Rect GetPlace(Control control, Control parent) => new Rect(control.Bounds.Size).TransformToAABB(control.TransformToVisual(parent)!.Value);
-
-    private void AssertFits(Control control, Control parent, string name)
-    {
-        const double tolerance = 1;
-        var place = GetPlace(control, parent);
-        Assert.True(
-            new Rect(parent.Bounds.Size).Inflate(tolerance).Contains(place), $"{name} wystaje poza widoczną część: {place} w {parent.Bounds.Size}");
-    }
-
-    /// <summary>Napisy mieszczą się w swoich przyciskach i nie są ucięte.</summary>
-    private void AssertTextsFit()
-    {
-        var texts = _view.GetVisualDescendants().OfType<DictationView>().Single().GetVisualDescendants().OfType<TextBlock>()
-            .Where(text => text.IsEffectivelyVisible && !string.IsNullOrEmpty(text.Text));
-        foreach (var text in texts)
-        {
-            Assert.True(text.TextLayout.Width <= text.Bounds.Width + 1, $"Ucięty napis „{text.Text}”");
-            if (text.FindAncestorOfType<Button>() is { } button)
-            {
-                AssertFits(text, button, $"„{text.Text}”");
-            }
-        }
+        await Show(width, height);
     }
 
     [Theory]
@@ -114,22 +62,22 @@ public sealed class DictationViewTests : IDisposable
         // Tyle jest zaznaczonych cech melodii, a każda ma inne karty
         const int questions = 5;
         await Show(kind, width, height);
-        var work = Find<ScrollViewer>("Work");
+        var work = Find<ScrollViewer>(Exercise, "Work");
         for (var number = 1; number <= questions; number++)
         {
             Control content = Screen.IsSeries
-                ? _view.GetVisualDescendants().OfType<EqualWrapPanel>().Single(panel => panel.IsEffectivelyVisible)
-                : Find<SheetCanvas>("Melody");
+                ? View.GetVisualDescendants().OfType<EqualWrapPanel>().Single(panel => panel.IsEffectivelyVisible)
+                : Find<SheetCanvas>(Exercise, "Melody");
             Assert.True(content.Bounds.Height > 20);
             AssertFits(content, work, "Pytanie");
-            AssertTextsFit();
+            AssertTextsFit(Exercise);
 
             Answer();
             await Settle();
-            AssertTextsFit();
+            AssertTextsFit(Exercise);
             if (Screen.HasSolution)
             {
-                AssertFits(Find<StackPanel>("Solution"), work, "Rozwiązanie");
+                AssertFits(Find<StackPanel>(Exercise, "Solution"), work, "Rozwiązanie");
             }
 
             Screen.NextCommand.Execute(null);
@@ -182,15 +130,13 @@ public sealed class DictationViewTests : IDisposable
         Assert.Null(Screen.Slots[0].Step);
     }
 
-    private void Press(Key key) => _view.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key });
-
     [Fact]
     public async Task Menu_opens_the_chosen_exercise()
     {
         await Show(DictationKind.Intervals, 1400, 900);
         Screen.ShowGallery();
         await Settle();
-        var tiles = _view.GetVisualDescendants().OfType<Button>()
+        var tiles = View.GetVisualDescendants().OfType<Button>()
             .Where(button => button.IsEffectivelyVisible && button.DataContext is DictationKindTile { Info.IsRecognition: true })
             .Select(button => (Tile: (DictationKindTile)button.DataContext!, Button: button))
             .ToList();

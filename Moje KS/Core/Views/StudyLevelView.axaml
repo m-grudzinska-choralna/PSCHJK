@@ -1,0 +1,170 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KsztalcenieSluchu.ViewModels"
+             xmlns:controls="using:KsztalcenieSluchu.Controls"
+             x:Class="KsztalcenieSluchu.Views.StudyLevelView"
+             x:DataType="vm:StudyViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.header">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#5B6B85" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ToggleButton.item">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="#E5EFFD" />
+            <Setter Property="Foreground" Value="#183B6A" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+        </Style>
+        <Style Selector="ToggleButton.item:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1257A8" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="ToggleButton.item:checked:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#6F9BD1" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.action">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="Background" Value="#E5EFFD" />
+            <Setter Property="Foreground" Value="#1257A8" />
+        </Style>
+        <Style Selector="Button.action.main">
+            <Setter Property="Background" Value="#1257A8" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.action.main:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1B66BF" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.action.danger">
+            <Setter Property="Background" Value="#FDECEC" />
+            <Setter Property="Foreground" Value="#B3261E" />
+        </Style>
+        <Style Selector="Button.action.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FAD7D5" />
+            <Setter Property="Foreground" Value="#B3261E" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="Overlay" Background="#80102A50" IsVisible="{Binding IsEditing}" KeyboardNavigation.TabNavigation="Cycle">
+        <Border x:Name="Card" Focusable="True" MaxWidth="1000" Margin="16,12" VerticalAlignment="Center" CornerRadius="22"
+                Background="#FBFCFF" TextElement.Foreground="#263B59" BoxShadow="0 8 30 0 #60102A50" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <StackPanel Margin="24,16,24,12" Spacing="10">
+                    <TextBlock Text="{Binding Editor.Title}" FontSize="22" FontWeight="Bold" Foreground="#102A50" />
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="header" Text="Nazwa" />
+                            <TextBox x:Name="NameBox" Text="{Binding Editor.Name, Mode=TwoWay}" Watermark="na przykład: 5a, grudzień" FontSize="16" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4" Margin="12,0,0,0">
+                            <TextBlock Classes="header" Text="Poziom" />
+                            <ComboBox MinWidth="130" FontSize="16" ItemsSource="{Binding Editor.Classes}"
+                                      SelectedItem="{Binding Editor.SelectedClass, Mode=TwoWay}"
+                                      ToolTip.Tip="Od klasy zależy trudność melodii i to, które ćwiczenia są zaznaczone jako dla starszych. Wybór klasy zaznacza jej materiał" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="action" Margin="12,0,0,0" VerticalAlignment="Bottom" Content="Zaznacz jak w klasie"
+                                Command="{Binding Editor.ResetCommand}" ToolTip.Tip="Zaznacza dokładnie to, co przewiduje wybrana klasa" />
+                    </Grid>
+                </StackPanel>
+
+                <Border Grid.Row="1" BorderBrush="#DFE9F7" BorderThickness="0,1">
+                    <ScrollViewer x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="24,10" Spacing="6">
+                            <ItemsControl ItemsSource="{Binding Editor.Sections}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="6" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StudySection">
+                                        <StackPanel Spacing="5">
+                                            <TextBlock Classes="header" Text="{Binding Title}" />
+                                            <TextBlock Classes="hint" Text="{Binding Hint}" IsVisible="{Binding HasHint}" />
+                                            <ItemsControl ItemsSource="{Binding Items}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:StudyToggle">
+                                                        <ToggleButton Classes="item" MinWidth="{Binding Width}" IsEnabled="{Binding CanChange}"
+                                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}" ToolTip.Tip="{Binding Description}"
+                                                                      AutomationProperties.Name="{Binding Description}">
+                                                            <Panel>
+                                                                <TextBlock Text="{Binding Title}" IsVisible="{Binding !HasRhythm}" />
+                                                                <controls:RhythmGroupIcon Rhythm="{Binding Rhythm}" IsVisible="{Binding HasRhythm}"
+                                                                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            </Panel>
+                                                        </ToggleButton>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="header" Text="Nuty do czytania" />
+                                <TextBlock Classes="hint" Text="Wysokość melodii w dyktandach zależy od poziomu, a nie od tych nut." />
+                                <WrapPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,28,6">
+                                        <TextBlock Text="Klucz wiolinowy: od" FontSize="15" VerticalAlignment="Center" />
+                                        <ComboBox MinWidth="96" FontSize="15" ItemsSource="{Binding Editor.TrebleNotes}"
+                                                  SelectedItem="{Binding Editor.TrebleFrom, Mode=TwoWay}" />
+                                        <TextBlock Text="do" FontSize="15" VerticalAlignment="Center" />
+                                        <ComboBox MinWidth="96" FontSize="15" ItemsSource="{Binding Editor.TrebleNotes}"
+                                                  SelectedItem="{Binding Editor.TrebleTo, Mode=TwoWay}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
+                                        <TextBlock Text="Klucz basowy: od" FontSize="15" VerticalAlignment="Center" />
+                                        <ComboBox MinWidth="96" FontSize="15" ItemsSource="{Binding Editor.BassNotes}"
+                                                  SelectedItem="{Binding Editor.BassFrom, Mode=TwoWay}" />
+                                        <TextBlock Text="do" FontSize="15" VerticalAlignment="Center" />
+                                        <ComboBox MinWidth="96" FontSize="15" ItemsSource="{Binding Editor.BassNotes}"
+                                                  SelectedItem="{Binding Editor.BassTo, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Panel Grid.Row="2" Margin="24,12,24,16">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" IsVisible="{Binding !Editor.IsDeleting}">
+                        <Button Classes="action danger" Content="Usuń" Command="{Binding Editor.AskDeleteCommand}" IsVisible="{Binding Editor.CanDelete}" />
+                        <Button Grid.Column="1" Classes="action" Margin="10,0,0,0" Content="Utwórz kopię" Command="{Binding CopyCommand}" IsVisible="{Binding Editor.CanDelete}"
+                                ToolTip.Tip="Zaczyna nowy zakres od tego, co jest teraz zaznaczone. Ten zostaje bez zmian" />
+                        <TextBlock Grid.Column="2" Text="{Binding Editor.Problem}" FontSize="15" FontWeight="SemiBold" Foreground="#A33A00"
+                                   TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Center" Margin="10,0" />
+                        <Button Grid.Column="3" Classes="action" Content="Anuluj" Command="{Binding CancelEditingCommand}" />
+                        <Button Grid.Column="4" Classes="action main" Margin="10,0,0,0" Content="Zapisz zakres" Command="{Binding SaveLevelCommand}" IsEnabled="{Binding Editor.CanSave}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding Editor.IsDeleting}">
+                        <TextBlock Text="Usunąć ten zakres na stałe?" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="action" Content="Nie usuwaj" Command="{Binding Editor.KeepCommand}" />
+                        <Button Grid.Column="2" Classes="action danger" Margin="10,0,0,0" Content="Usuń zakres" Command="{Binding DeleteLevelCommand}" />
+                    </Grid>
+                </Panel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

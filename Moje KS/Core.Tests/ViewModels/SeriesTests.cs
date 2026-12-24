@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using KsztalcenieSluchu.Controls;
@@ -193,27 +191,5 @@ public sealed class SeriesTests
         var selected = student.Screen.Topics.Where(topic => topic.IsSelected).Select(topic => topic.Topic.Title);
         Assert.Equal(expected, string.Join(", ", selected));
         Assert.True(student.Screen.RecognitionKinds.Single(tile => tile.Info.Kind == kind).IsLater);
-    }
-
-    [Fact]
-    public void Class_is_remembered_between_visits()
-    {
-        var saved = new Dictionary<string, string>();
-        var (read, write) = (ReviewStorage.Read, ReviewStorage.Write);
-        try
-        {
-            ReviewStorage.Read = saved.GetValueOrDefault;
-            ReviewStorage.Write = (key, text) =>
-            {
-                saved[key] = text;
-                return true;
-            };
-            _ = new DictationViewModel(new ReviewViewModel()) { SelectedLevel = Ask.Class(4) };
-            Assert.Equal(4, new DictationViewModel(new ReviewViewModel()).SelectedLevel.Number);
-        }
-        finally
-        {
-            (ReviewStorage.Read, ReviewStorage.Write) = (read, write);
-        }
     }
 }

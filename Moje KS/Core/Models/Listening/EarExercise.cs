@@ -28,7 +28,7 @@ public sealed record EarPart(string Label, IReadOnlyList<NoteSound.ScoreTone> Sc
 /// <param name="Topics">Kody zaznaczonych pozycji z <see cref="EarExercise.GetTopics"/>.</param>
 /// <param name="Setting">Kod wybranej pozycji z <see cref="EarExercise.GetSetting"/>.</param>
 /// <param name="Tonality">Null oznacza losową z zakresu klasy.</param>
-public sealed record EarRequest(DictationLevel Level, IReadOnlyList<string> Topics, string? Setting, Tonality? Tonality, bool Bass);
+public sealed record EarRequest(StudyLevel Level, IReadOnlyList<string> Topics, string? Setting, Tonality? Tonality, bool Bass);
 
 /// <summary>Wylosowane pytanie: co słychać, co można odpowiedzieć i co pokazać po odpowiedzi.</summary>
 /// <param name="Text">Pytanie, które zadaje maskotka.</param>
@@ -54,15 +54,15 @@ public abstract class EarExercise
     protected Random Random { get; }
 
     /// <summary>To, o co można pytać. Zależy też od ustawienia, bo np. gamy granej tylko w górę nie da się rozpoznać jako melodycznej.</summary>
-    public abstract IReadOnlyList<EarTopic> GetTopics(DictationLevel level, string? setting);
+    public abstract IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting);
 
     /// <summary>Z jednej pozycji zwykle nie byłoby czego wybierać.</summary>
     public virtual int MinTopics => 2;
 
-    public virtual EarSetting? GetSetting(DictationLevel level) => null;
+    public virtual EarSetting? GetSetting(StudyLevel level) => null;
 
     /// <summary>Tonacje do wyboru w opcjach; pusta lista, gdy wybór nic by nie dawał.</summary>
-    public virtual IReadOnlyList<Tonality> GetTonalities(DictationLevel level) => Array.Empty<Tonality>();
+    public virtual IReadOnlyList<Tonality> GetTonalities(StudyLevel level) => Array.Empty<Tonality>();
 
     /// <summary>Czy zapis po odpowiedzi może być w kluczu basowym.</summary>
     public virtual bool HasClef => false;
@@ -70,6 +70,7 @@ public abstract class EarExercise
     /// <summary>Bez nagrań instrumentów pytanie nie miałoby sensu.</summary>
     public virtual bool NeedsRecordings => false;
 
+    /// <exception cref="NoMaterialException">Z tego tematu i materiału nie da się ułożyć pytania.</exception>
     public abstract EarQuestion Create(EarRequest request);
 
     /// <summary>Nowa seria: losowanie zaczyna się od początku.</summary>
@@ -119,13 +120,19 @@ internal sealed class EarDeck
 /// <summary>Tonacje w ćwiczeniach słuchu.</summary>
 internal static class EarKeys
 {
-    /// <summary>Tonacje klasy, a w klasie 3 dodatkowo e-moll i d-moll: wtedy poznaje się odmiany gam molowych z jednym znakiem.</summary>
-    public static IReadOnlyList<Tonality> Get(DictationLevel level) => Tonality.All
-        .Where(tonality => level.Tonalities.Contains(tonality) || (level.Number == 3 && !tonality.IsMajor && tonality.KeySignLetters.Count <= 1))
+    /// <summary>Tonacje zakresu, a w klasie 3 dodatkowo e-moll i d-moll: wtedy poznaje się odmiany gam molowych z jednym znakiem.</summary>
+    public static IReadOnlyList<Tonality> Get(StudyLevel level) => Tonality.All
+        .Where(tonality => level.Tonalities.Contains(tonality)
+            || (level is { Number: 3, IsOwn: false } && !tonality.IsMajor && tonality.KeySignLetters.Count <= 1))
         .ToList();
 
-    public static IReadOnlyList<Tonality> Get(DictationLevel level, bool isMajor) =>
-        Get(level).Where(tonality => tonality.IsMajor == isMajor).ToList();
+    /// <summary>Tonacje w podanym trybie. Gdy własny zakres takich nie ma, zastępują je równoległe, które mają te same znaki.</summary>
+    public static IReadOnlyList<Tonality> Get(StudyLevel level, bool isMajor)
+    {
+        var known = Get(level);
+        var chosen = known.Where(tonality => tonality.IsMajor == isMajor).ToList();
+        return chosen.Count > 0 ? chosen : known.Select(tonality => tonality.Relative).ToList();
+    }
 
     /// <summary>Czy dźwięk jest zgodny ze znakami przykluczowymi.</summary>
     public static bool Contains(Tonality tonality, MusicNote note) =>

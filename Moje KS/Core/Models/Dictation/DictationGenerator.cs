@@ -9,7 +9,7 @@ namespace KsztalcenieSluchu.Models;
 /// <param name="WritesUpper">W dwugłosie uczeń dopisuje głos górny, a dolny ma podany.</param>
 public sealed record DictationRequest(
     DictationKind Kind,
-    DictationLevel Level,
+    StudyLevel Level,
     Tonality? Tonality,
     Metre? Metre,
     int BarCount,
@@ -21,16 +21,20 @@ public sealed record DictationRequest(
 /// <summary>Układa dyktanda: rytm z komórek poznanych w danej klasie, a melodię głównie krokami i dźwiękami triady, z końcem na tonice.</summary>
 public sealed class DictationGenerator
 {
-    private const int MaxAttempts = 200;
+    // W klasach wystarcza zwykle pierwsza próba, a najtrudniej jest o błędy w samym rytmie na 3/8, bo udaje się co piąta. Więcej prób niż
+    // potrzeba kazałoby tylko dłużej czekać na wiadomość, że własny zakres ma za mało materiału
+    private const int MaxAttempts = 60;
     private const int VariantCount = 3;
 
     // Po tylu nieudanych próbach lepiej ułożyć nowe dyktando niż szukać dalej
     private const int MaxDraws = 20;
+    private const int MaxMisses = 6;
 
     private readonly Random _random;
 
     public DictationGenerator(Random? random = null) => _random = random ?? new Random();
 
+    /// <exception cref="NoMaterialException">Własny zakres ma za mało materiału na takie dyktando.</exception>
     public Dictation Create(DictationRequest request)
     {
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
@@ -41,7 +45,7 @@ public sealed class DictationGenerator
             }
         }
 
-        throw new InvalidOperationException($"Nie udało się ułożyć dyktanda: {request.Kind}.");
+        throw new NoMaterialException($"Nie udało się ułożyć dyktanda: {request.Kind}.");
     }
 
     // Null, gdy z wylosowanej melodii nie da się zrobić układanki, błędów albo wariantów
@@ -54,7 +58,7 @@ public sealed class DictationGenerator
             return CreateSong(request);
         }
 
-        var metres = level.Metres.Where(metre => IsMetreAvailable(request.Kind, metre)).ToList();
+        var metres = GetMetres(request.Kind, level);
         var metre = request.Metre is { } chosen && metres.Contains(chosen) ? chosen : Pick(metres);
         if (request.Kind == DictationKind.TwoVoices)
         {
@@ -64,7 +68,7 @@ public sealed class DictationGenerator
         var isEven = request.Kind == DictationKind.Melody;
         var rhythm = request.Kind == DictationKind.Puzzle && request.IsRhythmOnly
             ? CreateDistinctRhythm(level, metre, request.BarCount)
-            : CreateRhythm(level, metre, request.BarCount, isEven, cell => true);
+            : CreateRhythm(level, metre, request.BarCount, isEven, durations => true);
         var range = level.GetRange(request.Bass);
         var bars = AddPitches(rhythm, tonality, metre, range, level.Number, request.Bass);
         var dictation = new Dictation(request.Kind, tonality, metre, request.Bass, request.IsRhythmOnly, bars);
@@ -81,16 +85,27 @@ public sealed class DictationGenerator
         };
     }
 
-    /// <summary>Same wysokości i dwugłos zapisuje się w równych wartościach, więc tylko w taktach ćwierćnutowych.</summary>
-    public static bool IsMetreAvailable(DictationKind kind, Metre metre) =>
-        kind is not (DictationKind.Melody or DictationKind.TwoVoices) || metre.Unit == 4;
+    /// <summary>
+    /// Metra dyktanda. Same wysokości i dwugłos zapisuje się w równych wartościach, więc tylko w taktach ćwierćnutowych, także wtedy,
+    /// gdy własny zakres ma same ósemkowe.
+    /// </summary>
+    public static IReadOnlyList<Metre> GetMetres(DictationKind kind, StudyLevel level)
+    {
+        if (kind is not (DictationKind.Melody or DictationKind.TwoVoices))
+        {
+            return level.Metres;
+        }
+
+        var metres = level.Metres.Where(metre => metre.Unit == 4).ToList();
+        return metres.Count > 0 ? metres : StudyLevel.Classes[0].Metres;
+    }
 
     private Dictation CreateSong(DictationRequest request)
     {
         // Melodie są durowe
         var tonality = request.Tonality is { IsMajor: true } chosen
             ? chosen
-            : Pick(request.Level.Tonalities.Where(item => item.IsMajor).ToList());
+            : Pick(EarKeys.Get(request.Level, isMajor: true));
         var song = request.Song ?? Pick(DictationSong.All.Where(item => item.FromClass <= request.Level.Number).ToList());
         return new Dictation(request.Kind, tonality, song.Metre, request.Bass, request.IsRhythmOnly, song.CreateBars(tonality, request.Bass))
         {
@@ -98,7 +113,7 @@ public sealed class DictationGenerator
         };
     }
 
-    private List<List<int>> CreateRhythm(DictationLevel level, Metre metre, int barCount, bool isEven, Func<RhythmCell, bool> isAllowed)
+    private List<List<int>> CreateRhythm(StudyLevel level, Metre metre, int barCount, bool isEven, Func<IReadOnlyList<int>, bool> isAllowed)
     {
         var bars = new List<List<int>>();
         for (var index = 0; index < barCount; index++)
@@ -110,8 +125,7 @@ public sealed class DictationGenerator
             }
             else if (isLast)
             {
-                var endings = level.GetEndings(metre).Where(isAllowed).ToList();
-                bars.Add(PickWeighted(endings, cell => cell.Weight).Durations.ToList());
+                bars.Add(PickWeighted(level.GetEndings(metre, isAllowed), ending => ending.Weight).Durations.ToList());
             }
             else if (barCount >= 4 && index == barCount / 2 && _random.Next(2) == 0)
             {
@@ -131,16 +145,16 @@ public sealed class DictationGenerator
     /// Rytm układanki: takty się nie powtarzają, dopóki starcza rytmów poznanych w klasie.
     /// W klasie 3 na 3/8 są tylko trzy różne takty, więc w dłuższej układance któryś musi wystąpić dwa razy.
     /// </summary>
-    private List<List<int>> CreateDistinctRhythm(DictationLevel level, Metre metre, int barCount)
+    private List<List<int>> CreateDistinctRhythm(StudyLevel level, Metre metre, int barCount)
     {
-        var bars = CreateRhythm(level, metre, barCount, isEven: false, cell => true);
+        var bars = CreateRhythm(level, metre, barCount, isEven: false, durations => true);
 
         // Od końca, bo ostatni takt jest zakończeniem i zostaje
         for (var index = barCount - 2; index >= 0; index--)
         {
             for (var draw = 0; draw < MaxDraws && bars.Skip(index + 1).Any(bar => bar.SequenceEqual(bars[index])); draw++)
             {
-                bars[index] = CreateBar(level, metre, isFirst: index == 0, cell => true);
+                bars[index] = CreateBar(level, metre, isFirst: index == 0, durations => true);
             }
         }
 
@@ -159,9 +173,9 @@ public sealed class DictationGenerator
             : new List<int> { metre.Length };
     }
 
-    private List<int> CreateBar(DictationLevel level, Metre metre, bool isFirst, Func<RhythmCell, bool> isAllowed)
+    private List<int> CreateBar(StudyLevel level, Metre metre, bool isFirst, Func<IReadOnlyList<int>, bool> isAllowed)
     {
-        var cells = level.GetCells(metre).Where(isAllowed).ToList();
+        var cells = level.GetCells(metre).Where(cell => isAllowed(cell.Durations)).ToList();
         var bar = new List<int>();
         for (var position = 0; position < metre.Length;)
         {
@@ -353,7 +367,7 @@ public sealed class DictationGenerator
     {
         // Oba głosy mają ten sam rytm (nota przeciw nocie), bez wartości krótszych od ćwierćnuty
         var rhythm = CreateRhythm(
-            request.Level, metre, request.BarCount, isEven: false, cell => cell.Durations.All(duration => duration is 16 or 32 or 48 or 64));
+            request.Level, metre, request.BarCount, isEven: false, durations => durations.All(duration => duration is 16 or 32 or 48 or 64));
         var upper = AddPitches(rhythm, tonality, metre, (27, 34), request.Level.Number, bass: false);
         var lowerRange = request.Bass ? (From: 12, To: 23) : (From: 20, To: 27);
         var pool = Enumerable.Range(lowerRange.From, lowerRange.To - lowerRange.From + 1).ToList();
@@ -437,7 +451,7 @@ public sealed class DictationGenerator
     }
 
     /// <summary>Zmienia losowe takty. Null, gdy zmienić można mniej taktów niż <paramref name="atLeast"/>.</summary>
-    private IReadOnlyList<IReadOnlyList<DictationNote>>? ChangeBars(Dictation dictation, DictationLevel level, int atLeast, int atMost)
+    private IReadOnlyList<IReadOnlyList<DictationNote>>? ChangeBars(Dictation dictation, StudyLevel level, int atLeast, int atMost)
     {
         var bars = dictation.Bars.ToList();
         var changed = 0;
@@ -456,7 +470,7 @@ public sealed class DictationGenerator
         return changed >= atLeast ? bars : null;
     }
 
-    private IReadOnlyList<DictationNote>? ChangeBar(Dictation dictation, DictationLevel level, int index)
+    private IReadOnlyList<DictationNote>? ChangeBar(Dictation dictation, StudyLevel level, int index)
     {
         if (dictation.IsRhythmOnly)
         {
@@ -468,7 +482,7 @@ public sealed class DictationGenerator
         return (changesRhythm ? ChangeRhythm(dictation, level, index) : null) ?? ChangePitch(dictation, level, index);
     }
 
-    private IReadOnlyList<IReadOnlyList<IReadOnlyList<DictationNote>>>? CreateVariants(Dictation dictation, DictationLevel level)
+    private IReadOnlyList<IReadOnlyList<IReadOnlyList<DictationNote>>>? CreateVariants(Dictation dictation, StudyLevel level)
     {
         // W młodszych klasach zapisy różnią się bardziej
         var changes = level.Number <= 3 ? 2 : 1;
@@ -476,18 +490,19 @@ public sealed class DictationGenerator
         string Describe(IReadOnlyList<IReadOnlyList<DictationNote>> bars) =>
             string.Join("|", bars.Select(bar => DictationNote.Describe(bar, dictation.IsRhythmOnly)));
 
-        for (var draw = 0; draw < MaxDraws && variants.Count < VariantCount; draw++)
+        for (var misses = 0; misses < MaxMisses && variants.Count < VariantCount; misses++)
         {
             if (ChangeBars(dictation, level, atLeast: 1, changes) is { } variant && variants.All(item => Describe(item) != Describe(variant)))
             {
                 variants.Add(variant);
+                misses = 0;
             }
         }
 
         return variants.Count == VariantCount ? Shuffle(variants) : null;
     }
 
-    private IReadOnlyList<DictationNote>? ChangePitch(Dictation dictation, DictationLevel level, int barIndex)
+    private IReadOnlyList<DictationNote>? ChangePitch(Dictation dictation, StudyLevel level, int barIndex)
     {
         var bar = dictation.Bars[barIndex];
         var (from, to) = level.GetRange(dictation.Bass);
@@ -506,7 +521,7 @@ public sealed class DictationGenerator
         return bar.Select((item, index) => index == changed ? note : item).ToList();
     }
 
-    private IReadOnlyList<DictationNote>? ChangeRhythm(Dictation dictation, DictationLevel level, int index)
+    private IReadOnlyList<DictationNote>? ChangeRhythm(Dictation dictation, StudyLevel level, int index)
     {
         var bar = dictation.Bars[index];
         var original = bar.Select(note => note.IsRest ? -note.Duration : note.Duration).ToList();
@@ -539,9 +554,9 @@ public sealed class DictationGenerator
     }
 
     /// <summary>Takty, jakie generator mógłby wstawić w to miejsce.</summary>
-    private IEnumerable<List<int>> DrawRhythms(DictationLevel level, Metre metre, bool isFirst, bool isLast) => isLast
-        ? level.GetEndings(metre).Select(cell => cell.Durations.ToList())
-        : Enumerable.Range(0, MaxDraws / 2).Select(_ => CreateBar(level, metre, isFirst, cell => true));
+    private IEnumerable<List<int>> DrawRhythms(StudyLevel level, Metre metre, bool isFirst, bool isLast) => isLast
+        ? level.GetEndings(metre).Select(ending => ending.Durations.ToList())
+        : Enumerable.Range(0, MaxDraws / 2).Select(_ => CreateBar(level, metre, isFirst, durations => true));
 
     /// <summary>Chwile, w których zaczynają się nuty, liczone od początku taktu.</summary>
     private static IEnumerable<int> GetOnsets(IReadOnlyList<int> rhythm)
@@ -559,7 +574,7 @@ public sealed class DictationGenerator
     }
 
     /// <summary>Rytmy z tą samą liczbą nut, czasem też pierwotny: zmieniona kolejność wartości albo inny podział dwóch sąsiednich.</summary>
-    private IEnumerable<List<int>> FindSimilarRhythms(IReadOnlyList<int> original, Metre metre, DictationLevel level)
+    private IEnumerable<List<int>> FindSimilarRhythms(IReadOnlyList<int> original, Metre metre, StudyLevel level)
     {
         var values = level.GetValues(metre).Where(value => value > 0).ToHashSet();
         var candidates = new List<List<int>>();
@@ -580,11 +595,11 @@ public sealed class DictationGenerator
             }
         }
 
-        return candidates.DistinctBy(item => string.Join(' ', item)).Where(item => IsReadable(item, metre, level.Number));
+        return candidates.DistinctBy(item => string.Join(' ', item)).Where(item => IsReadable(item, metre, level.HasSyncopation));
     }
 
-    // Wartość zaczęta poza początkiem grupy nie wychodzi z niej, oprócz synkopy od klasy 4
-    private static bool IsReadable(IReadOnlyList<int> bar, Metre metre, int level)
+    // Wartość zaczęta poza początkiem grupy nie wychodzi z niej, oprócz synkopy
+    private static bool IsReadable(IReadOnlyList<int> bar, Metre metre, bool hasSyncopation)
     {
         // Dwie ósemki z kropką w grupie trójkowej to duola, której szkoła I stopnia nie wprowadza
         if (metre.Unit == 8 && Enumerable.Range(1, bar.Count - 1).Any(index => bar[index - 1] == 12 && bar[index] == 12))
@@ -600,7 +615,7 @@ public sealed class DictationGenerator
             var (start, length) = metre.GetGroup(position);
             var isInside = position + duration <= start + length;
             var isOnBeat = position == start && (length == 24 || metre.Length != 64 || position % 32 == 0 || duration <= 16 || metre.Length - position <= 32);
-            var isSyncopation = level >= 4 && length == 16 && position % 16 == 8 && duration == 16;
+            var isSyncopation = hasSyncopation && length == 16 && position % 16 == 8 && duration == 16;
             if (!(isInside || isOnBeat || isSyncopation) || (value < 0 && isRest))
             {
                 return false;

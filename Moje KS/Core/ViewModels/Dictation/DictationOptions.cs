@@ -153,9 +153,9 @@ public partial class DictationCard : ObservableObject
 /// <summary>Pozycja listy „Pytaj o”.</summary>
 public partial class TopicToggle : ObservableObject
 {
-    private readonly Action _changed;
+    private readonly Action<TopicToggle> _changed;
 
-    public TopicToggle(EarTopic topic, bool isSelected, Action changed)
+    public TopicToggle(EarTopic topic, bool isSelected, Action<TopicToggle> changed)
     {
         Topic = topic;
         _isSelected = isSelected;
@@ -167,7 +167,7 @@ public partial class TopicToggle : ObservableObject
     [ObservableProperty]
     private bool _isSelected;
 
-    partial void OnIsSelectedChanged(bool value) => _changed();
+    partial void OnIsSelectedChanged(bool value) => _changed(this);
 }
 
 /// <summary>Miejsce na jeden interwał łańcuszka.</summary>

@@ -8,11 +8,13 @@ namespace KsztalcenieSluchu.Tests;
 /// <summary>Wiadomości z teorii muzyki zapisane niezależnie od programu, żeby testy nie powtarzały jego obliczeń.</summary>
 internal static class Textbook
 {
-    // Tonacje do trzech znaków, czyli wszystkie z sześciu klas: odległość toniki od c w półtonach
+    // Tonacje sześciu klas i te do czterech znaków, które można dodać do własnego zakresu: odległość toniki od c w półtonach
     private static readonly Dictionary<string, int> Tonics = new()
     {
-        ["C-dur"] = 0, ["G-dur"] = 7, ["D-dur"] = 2, ["A-dur"] = 9, ["F-dur"] = 5, ["B-dur"] = 10, ["Es-dur"] = 3,
-        ["a-moll"] = 9, ["e-moll"] = 4, ["h-moll"] = 11, ["fis-moll"] = 6, ["d-moll"] = 2, ["g-moll"] = 7, ["c-moll"] = 0
+        ["C-dur"] = 0, ["G-dur"] = 7, ["D-dur"] = 2, ["A-dur"] = 9, ["E-dur"] = 4, ["F-dur"] = 5, ["B-dur"] = 10, ["Es-dur"] = 3,
+        ["As-dur"] = 8,
+        ["a-moll"] = 9, ["e-moll"] = 4, ["h-moll"] = 11, ["fis-moll"] = 6, ["cis-moll"] = 1, ["d-moll"] = 2, ["g-moll"] = 7,
+        ["c-moll"] = 0, ["f-moll"] = 5
     };
 
     public static IReadOnlyList<Tonality> Keys { get; } = Tonality.All.Where(tonality => Tonics.ContainsKey(tonality.Name)).ToList();

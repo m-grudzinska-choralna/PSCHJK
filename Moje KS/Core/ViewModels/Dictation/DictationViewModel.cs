@@ -24,19 +24,27 @@ public partial class DictationViewModel : ViewModelBase
     private readonly Random _random = new();
     private readonly DictationGenerator _generator = new();
     private readonly ReviewViewModel _review;
+    private readonly StudyViewModel _study;
     private Dictation? _dictation;
+
+    /// <summary>Dyktando razem z rozwiązaniem. Ekran go nie pokazuje, ale testy muszą je znać.</summary>
+    internal Dictation? Dictation => _dictation;
+
     private DictationAnswer? _answer;
     private CancellationTokenSource? _playback;
     private int _checks;
     private bool _isLoading = true;
 
     /// <param name="review">Zbiera gwiazdki i naklejki, wspólne z „Nauką z sową”.</param>
-    public DictationViewModel(ReviewViewModel review)
+    /// <param name="study">Zakres materiału wspólny z „Rozpoznawaniem”.</param>
+    public DictationViewModel(ReviewViewModel review, StudyViewModel? study = null)
     {
         _review = review;
+        _study = study ?? new StudyViewModel();
         Kinds = DictationKindInfo.All.Select(info => new DictationKindTile(info, Open)).ToList();
-        InitializeOptions();
+        ApplyLevel();
         _isLoading = false;
+        _study.LevelChanged += OnLevelChanged;
         SampledInstruments.LoadingFinished += OnRecordingsLoadingFinished;
     }
 
@@ -123,7 +131,7 @@ public partial class DictationViewModel : ViewModelBase
     /// <summary>W dyktandzie pamięciowym słucha się najwyżej cztery razy, tylko przed pisaniem i zawsze w całości.</summary>
     private bool CanListen => Kind.IsRecognition
         ? GetRecognitionScore() is not null
-        : Kind.Kind != DictationKind.Memory || IsFinished || (_plays < MemoryPlays && _answer?.IsStarted != true);
+        : _dictation is not null && (Kind.Kind != DictationKind.Memory || IsFinished || (_plays < MemoryPlays && _answer?.IsStarted != true));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPaletteVisible), nameof(AreIntervalKeysVisible), nameof(IsEditing), nameof(HasOwnPlayback))]
@@ -198,6 +206,8 @@ public partial class DictationViewModel : ViewModelBase
         _dictation = null;
         _answer = null;
         _chain = null;
+        _question = null;
+        _search = null;
         IsFinished = false;
         SolutionRows = null;
         Mood = MascotMood.Asking;
@@ -213,9 +223,19 @@ public partial class DictationViewModel : ViewModelBase
             return;
         }
 
-        var dictation = _generator.Create(new DictationRequest(
-            Kind.Kind, SelectedLevel, SelectedTonality?.Value, SelectedMetre?.Value, SelectedBarCount ?? SelectedLevel.DefaultBars, IsBass,
-            Kind.Kind == DictationKind.Rhythm || (IsMaterialVisible && IsRhythmOnly), WritesUpper, SelectedSong?.Value));
+        Dictation dictation;
+        try
+        {
+            dictation = _generator.Create(new DictationRequest(
+                Kind.Kind, SelectedLevel, SelectedTonality?.Value, SelectedMetre?.Value, SelectedBarCount ?? SelectedLevel.DefaultBars, IsBass,
+                IsCurrentRhythmOnly, WritesUpper, SelectedSong?.Value));
+        }
+        catch (NoMaterialException)
+        {
+            ShowNoMaterial();
+            return;
+        }
+
         _dictation = dictation;
         CreateFragments(dictation);
         Details = (dictation.IsRhythmOnly ? string.Empty : $"{dictation.Tonality} · ") + $"{dictation.Metre} · {DescribeBars(dictation.Bars.Count)}";
@@ -232,6 +252,23 @@ public partial class DictationViewModel : ViewModelBase
             StartWriting(dictation);
         }
 
+        NotifyState();
+    }
+
+    internal const string NoMaterial =
+        "Z tego zakresu nie da się ułożyć takiego ćwiczenia. Dodaj materiał przyciskiem „Zmień ten zakres” albo wybierz inne opcje.";
+
+    /// <summary>Puste ćwiczenie z wyjaśnieniem: własny zakres ma za mało materiału, np. sam jeden rytm do układanki.</summary>
+    private void ShowNoMaterial()
+    {
+        Rows = null;
+        Fragments = Array.Empty<DictationFragment>();
+        Choices = Pool = Placed = Array.Empty<DictationCard>();
+        Slots = Array.Empty<IntervalSlot>();
+        IntervalKeys = Array.Empty<IntervalKeyPair>();
+        AreValuesVisible = ArePitchesVisible = AreSignsVisible = false;
+        Details = string.Empty;
+        Message = NoMaterial;
         NotifyState();
     }
 
@@ -257,7 +294,7 @@ public partial class DictationViewModel : ViewModelBase
 
     private void NotifyState()
     {
-        PlaysText = Kind.Kind != DictationKind.Memory || IsFinished ? string.Empty
+        PlaysText = Kind.Kind != DictationKind.Memory || IsFinished || _dictation is null ? string.Empty
             : _answer?.IsStarted == true ? "Teraz piszesz z pamięci"
             : $"Zostało odsłuchań: {MemoryPlays - _plays}";
         OnPropertyChanged(nameof(NextButtonText));
@@ -994,7 +1031,7 @@ public partial class DictationViewModel : ViewModelBase
         NotifyState();
     }
 
-    private bool CanShowSolution() => !IsFinished && HasCheckButton;
+    private bool CanShowSolution() => !IsFinished && HasCheckButton && (_dictation is not null || _chain is not null);
 
     private static IReadOnlyList<SheetRow> CreateSolution(Dictation dictation) => new SheetRow[]
     {

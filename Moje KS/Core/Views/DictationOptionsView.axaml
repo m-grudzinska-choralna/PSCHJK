@@ -39,10 +39,6 @@
     </UserControl.Styles>
 
     <StackPanel Spacing="6">
-        <TextBlock Classes="header" Text="Klasa" />
-        <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel, Mode=TwoWay}"
-                  ToolTip.Tip="Od klasy zależą tonacje, metra, wartości rytmiczne, interwały, akordy i instrumenty" />
-
         <StackPanel IsVisible="{Binding IsExercise}" Spacing="6">
             <StackPanel IsVisible="{Binding IsMaterialVisible}" Spacing="2">
                 <TextBlock Classes="header" Text="Słucham i zapisuję" />
@@ -62,7 +58,11 @@
             </StackPanel>
 
             <StackPanel IsVisible="{Binding HasTopics}" Spacing="6">
-                <TextBlock Classes="header" Text="Pytaj o" />
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Topics.Count}">
+                    <TextBlock Classes="header" Text="Pytaj o" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="link" Content="Przywróć" IsVisible="{Binding HasTopicChanges}" Command="{Binding ResetTopicsCommand}"
+                            ToolTip.Tip="Zaznacza to, co przewiduje klasa" />
+                </Grid>
                 <ItemsControl ItemsSource="{Binding Topics}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>

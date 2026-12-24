@@ -68,22 +68,49 @@ public partial class DictationViewModel
             return;
         }
 
-        _questionNumber++;
-        if (IsSearch)
+        if (!TryCreate(topics))
         {
-            CreateSearch(topics);
-        }
-        else
-        {
-            CreateQuestion(topics);
+            ShowNoMaterial();
+            return;
         }
 
+        _questionNumber++;
         ShowSeries();
         NotifyState();
         if (play && IsSoundEnabled && GetRecognitionScore() is { } score)
         {
             _ = PlayForRecognition(score);
         }
+    }
+
+    /// <summary>
+    /// Układa pytanie. Własny zakres może nie dawać któregoś z tematów, np. oktawy kończącej melodię w jedynej tonacji, a talia tematów
+    /// za każdym razem przechodzi dalej.
+    /// </summary>
+    private bool TryCreate(IReadOnlyList<string> topics)
+    {
+        for (var attempt = 0; attempt <= topics.Count; attempt++)
+        {
+            try
+            {
+                if (IsSearch)
+                {
+                    CreateSearch(topics);
+                }
+                else
+                {
+                    CreateQuestion(topics);
+                }
+
+                return true;
+            }
+            catch (NoMaterialException)
+            {
+                // Następny temat może się udać
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Powód, dla którego nie ma o co zapytać, albo null.</summary>
@@ -99,6 +126,7 @@ public partial class DictationViewModel
         // Interwału w nutach można szukać także wtedy, gdy jest tylko jeden
         var needed = _exercise?.MinTopics ?? 1;
         return topicCount >= needed ? null
+            : Topics.Count < needed ? NoMaterial
             : needed == 1 ? "Wybierz w panelu „Opcje” co najmniej jedną pozycję."
             : "Wybierz w panelu „Opcje” co najmniej dwie pozycje.";
     }

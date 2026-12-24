@@ -15,7 +15,7 @@ public sealed class MelodyFeatureExercise : EarExercise
     /// <param name="FromClass">Klasa, od której cecha jest na liście.</param>
     /// <param name="SelectedFrom">Klasy, w których jest od razu zaznaczona.</param>
     private sealed record Feature(
-        string Code, string Title, string Description, int FromClass, int SelectedFrom, int SelectedTo, Func<DictationLevel, EarQuestion> Create);
+        string Code, string Title, string Description, int FromClass, int SelectedFrom, int SelectedTo, Func<StudyLevel, EarQuestion> Create);
 
     private readonly IReadOnlyList<Feature> _features;
     private readonly DictationGenerator _melodies;
@@ -41,7 +41,7 @@ public sealed class MelodyFeatureExercise : EarExercise
 
     public override int MinTopics => 1;
 
-    public override IReadOnlyList<EarTopic> GetTopics(DictationLevel level, string? setting) => _features
+    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => _features
         .Where(feature => feature.FromClass <= level.Number)
         .Select(feature => new EarTopic(
             feature.Code, feature.Title, feature.Description, level.Number >= feature.SelectedFrom && level.Number <= feature.SelectedTo))
@@ -70,13 +70,16 @@ public sealed class MelodyFeatureExercise : EarExercise
         return answers.First(answer => answer.Code == code);
     }
 
-    private static DictationLevel GetLevel(int number) => DictationLevel.All[number - 1];
+    private static StudyLevel GetLevel(int number) => StudyLevel.Classes[number - 1];
 
-    private Tonality PickMajor(DictationLevel level) => Pick(EarKeys.Get(level, isMajor: true));
+    // Rytm klas 5 i 6 odwracałby uwagę od tego, o co pyta ćwiczenie, ale własny zakres ma taki, jaki wybrał nauczyciel
+    private static StudyLevel GetCalmRhythm(StudyLevel level) => level.IsOwn ? level : GetLevel(Math.Min(level.Number, 4));
+
+    private Tonality PickMajor(StudyLevel level) => Pick(EarKeys.Get(level, isMajor: true));
 
     /// <summary>Melodia, która spełnia warunek.</summary>
     /// <param name="rhythm">Klasa, od której zależy rytm.</param>
-    private Dictation CreateMelody(DictationLevel rhythm, Tonality? tonality, Metre? metre, int bars, Func<Dictation, bool> isGood, DictationKind kind)
+    private Dictation CreateMelody(StudyLevel rhythm, Tonality? tonality, Metre? metre, int bars, Func<Dictation, bool> isGood, DictationKind kind)
     {
         const int maxAttempts = 500;
         for (var attempt = 0; attempt < maxAttempts; attempt++)
@@ -88,7 +91,7 @@ public sealed class MelodyFeatureExercise : EarExercise
             }
         }
 
-        throw new InvalidOperationException("Nie udało się ułożyć melodii.");
+        throw new NoMaterialException("Nie udało się ułożyć melodii.");
     }
 
     // ---- Kierunek ----
@@ -99,7 +102,7 @@ public sealed class MelodyFeatureExercise : EarExercise
     private static readonly EarAnswer Arch = new("arch", "w górę i w dół", string.Empty, "kierunek-luk");
     private static readonly EarAnswer Valley = new("valley", "w dół i w górę", string.Empty, "kierunek-dolina");
 
-    private EarQuestion CreateDirection(DictationLevel level)
+    private EarQuestion CreateDirection(StudyLevel level)
     {
         var answers = level.Number == 1 ? new[] { Up, Down, Flat } : new[] { Up, Down, Arch, Valley };
         var answer = DrawAnswer("direction", answers);
@@ -150,7 +153,7 @@ public sealed class MelodyFeatureExercise : EarExercise
     private static readonly EarAnswer Same = new("same", "takie same", string.Empty, "takie-same");
     private static readonly EarAnswer Different = new("different", "różne", string.Empty, "rozne");
 
-    private EarQuestion CreateSame(DictationLevel level)
+    private EarQuestion CreateSame(StudyLevel level)
     {
         var answers = new[] { Same, Different };
         var answer = DrawAnswer("same", answers);
@@ -197,7 +200,7 @@ public sealed class MelodyFeatureExercise : EarExercise
     private static readonly EarAnswer Triple = new("3", "na trzy", "np. 3/4", "metrum-3");
     private static readonly EarAnswer Sextuple = new("6", "na sześć", "np. 6/8", "metrum-6");
 
-    private EarQuestion CreateMetre(DictationLevel level)
+    private EarQuestion CreateMetre(StudyLevel level)
     {
         // Takt 4/4 brzmi jak dwa takty 2/4, więc nie ma go wśród odpowiedzi
         var answers = level.Number <= 3 ? new[] { Duple, Triple } : new[] { Duple, Triple, Sextuple };
@@ -227,12 +230,12 @@ public sealed class MelodyFeatureExercise : EarExercise
     private static readonly EarAnswer Major = new("major", "dur", "wesoło, jasno", "dur");
     private static readonly EarAnswer Minor = new("minor", "moll", "smutno, łagodnie", "moll");
 
-    private EarQuestion CreateMode(DictationLevel level)
+    private EarQuestion CreateMode(StudyLevel level)
     {
         var answers = new[] { Major, Minor };
         var answer = DrawAnswer("mode", answers);
         var tonality = Pick(EarKeys.Get(level, answer == Major));
-        var melody = CreateMelody(GetLevel(Math.Min(level.Number, 4)), tonality, metre: null, bars: 4, HasClearThird, DictationKind.MelodyRhythm);
+        var melody = CreateMelody(GetCalmRhythm(level), tonality, metre: null, bars: 4, HasClearThird, DictationKind.MelodyRhythm);
         return new EarQuestion(
             "Dur czy moll?", answers, answer, EarScore.CreateBars(melody.Bars, melody.Metre, level.DefaultTempo + 24),
             $"To melodia {(answer == Major ? "durowa" : "molowa")}, w tonacji {tonality}.")
@@ -255,7 +258,7 @@ public sealed class MelodyFeatureExercise : EarExercise
     private static readonly EarAnswer Pure = new("pure", "tylko dźwięki gamy", "żaden nie jest zmieniony", "sama-gama");
     private static readonly EarAnswer Foreign = new("foreign", "jest obcy dźwięk", "podwyższony albo obniżony", "obcy-dzwiek");
 
-    private EarQuestion CreateForeign(DictationLevel level)
+    private EarQuestion CreateForeign(StudyLevel level)
     {
         var answers = new[] { Pure, Foreign };
         var answer = DrawAnswer("foreign", answers);
@@ -339,7 +342,7 @@ public sealed class MelodyFeatureExercise : EarExercise
         ("3/4", new[] { "0:16 1:16 2:16", "0:32 1:8 2:8", "2:16 1:16 0:16", "0:16 2:16 1:16", "0:8 1:8 2:16 0:16" })
     };
 
-    private EarQuestion CreateSequence(DictationLevel level)
+    private EarQuestion CreateSequence(StudyLevel level)
     {
         // Każde powtórzenie motywu ma swój kolor
         var colors = new[] { "#1257A8", EarSheet.Accent, "#7B2CBF" };

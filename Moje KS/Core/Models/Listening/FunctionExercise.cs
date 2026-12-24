@@ -21,9 +21,9 @@ public sealed class FunctionExercise : EarExercise
 
     public FunctionExercise(Random? random = null) : base(random) => _deck = new EarDeck(Random);
 
-    public override IReadOnlyList<Tonality> GetTonalities(DictationLevel level) => EarKeys.Get(level);
+    public override IReadOnlyList<Tonality> GetTonalities(StudyLevel level) => EarKeys.Get(level);
 
-    public override IReadOnlyList<EarTopic> GetTopics(DictationLevel level, string? setting) => Functions
+    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => Functions
         .Where(item => item.FromClass <= level.Number)
         .Select(item => new EarTopic(item.Answer.Code, item.Answer.Title, item.Answer.Description))
         .ToList();
@@ -92,11 +92,11 @@ public sealed class CadenceExercise : EarExercise
 
     public CadenceExercise(Random? random = null) : base(random) => _deck = new EarDeck(Random);
 
-    public override IReadOnlyList<Tonality> GetTonalities(DictationLevel level) => EarKeys.Get(level);
+    public override IReadOnlyList<Tonality> GetTonalities(StudyLevel level) => EarKeys.Get(level);
 
-    public override EarSetting GetSetting(DictationLevel level) => new("Dominanta", Dominants, Dominants[level.Number >= 6 ? 2 : 0]);
+    public override EarSetting GetSetting(StudyLevel level) => new("Dominanta", Dominants, Dominants[level.Number >= 6 ? 2 : 0]);
 
-    public override IReadOnlyList<EarTopic> GetTopics(DictationLevel level, string? setting) => Cadences
+    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => Cadences
         .Select((cadence, index) => new EarTopic(
             cadence.Answer.Code, cadence.ShortTitle, $"Kadencja {cadence.Answer.Title}: {cadence.Answer.Description}", level.Number >= 6 || index < 3))
         .ToList();

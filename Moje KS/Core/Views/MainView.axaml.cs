@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -65,15 +66,29 @@ public partial class MainView : UserControl
                 }
             },
             Padding = new Thickness(24, 4),
-            Child = new TextBlock
+            Child = new StackPanel
             {
-                Text = "⚠  Uwaga!",
-                TextAlignment = TextAlignment.Center,
+                Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Foreground = Brushes.White,
-                FontFamily = new FontFamily("Arial"),
-                FontSize = 16,
-                FontWeight = FontWeight.Bold
+                Spacing = 8,
+                Children =
+                {
+                    // Narysowany, bo czcionka programu nie ma takiego znaku
+                    new Path
+                    {
+                        Data = Geometry.Parse("F0 M 9,0 L 18,16 H 0 Z M 8.1,5.4 L 8.4,11 H 9.6 L 9.9,5.4 Z M 8.1,12.2 H 9.9 V 14 H 8.1 Z"),
+                        Fill = Brushes.White,
+                        VerticalAlignment = VerticalAlignment.Center
+                    },
+                    new TextBlock
+                    {
+                        Text = "Uwaga!",
+                        Foreground = Brushes.White,
+                        FontSize = 16,
+                        FontWeight = FontWeight.Bold,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                }
             }
         };
 
@@ -85,10 +100,9 @@ public partial class MainView : UserControl
             {
                 new TextBlock
                 {
-                    Text = "Niniejszy program powstał na WYŁĄCZNY użytek nauczycielki\n i osób przez nią upoważnionych.",
+                    Text = "Niniejszy program powstał na WYŁĄCZNY użytek\nnauczycielki i osób przez nią upoważnionych.",
                     TextAlignment = TextAlignment.Center,
                     Foreground = new SolidColorBrush(Color.Parse("#8E1B1B")),
-                    FontFamily = new FontFamily("Arial"),
                     FontSize = 18,
                     FontWeight = FontWeight.SemiBold,
                     TextWrapping = TextWrapping.Wrap
@@ -98,7 +112,6 @@ public partial class MainView : UserControl
                     Text = "P, 2026",
                     TextAlignment = TextAlignment.Center,
                     Foreground = new SolidColorBrush(Color.Parse("#D84343")),
-                    FontFamily = new FontFamily("Arial"),
                     FontSize = 15,
                     FontStyle = FontStyle.Italic,
                     TextWrapping = TextWrapping.Wrap
@@ -135,9 +148,12 @@ public partial class MainView : UserControl
         okButton.Focus();
     }
 
+    // Układanie zakresu ma pole z nazwą, więc spacja i litery nie mogą wtedy sterować ćwiczeniem
+    private bool IsEditingLevel => DataContext is MainViewModel { Study.IsEditing: true };
+
     private void OnKeyUp(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space)
+        if (e.Key == Key.Space && !IsEditingLevel)
         {
             e.Handled = true;
         }
@@ -244,7 +260,7 @@ public partial class MainView : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (DataContext is not MainViewModel viewModel)
+        if (DataContext is not MainViewModel viewModel || IsEditingLevel)
         {
             return;
         }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using KsztalcenieSluchu.Models;
@@ -7,7 +8,15 @@ namespace KsztalcenieSluchu.Tests;
 /// <summary>Zadaje pytania tak, jak robi to ekran ćwiczenia. Ustawienia i tematy podaje się nazwami z panelu „Opcje”.</summary>
 internal static class Ask
 {
-    public static DictationLevel Class(int number) => DictationLevel.All[number - 1];
+    public static StudyLevel Class(int number) => StudyLevel.Classes[number - 1];
+
+    /// <summary>Własny zakres, który od klasy różni się tylko podanymi zmianami.</summary>
+    public static StudyLevel Own(int classNumber, Action<OwnLevel> change)
+    {
+        var own = Class(classNumber).ToOwn("w1", "Mój zakres");
+        change(own);
+        return StudyLevel.Create(own);
+    }
 
     /// <summary>Tematy z listy „Pytaj o” w podanej klasie.</summary>
     public static IReadOnlyList<EarTopic> GetTopics(EarExercise exercise, int classNumber, string? setting = null) =>

@@ -7,10 +7,14 @@ namespace KsztalcenieSluchu.Tests.ViewModels;
 /// <summary>Uczeń przy ćwiczeniu: wybiera je z menu, odpowiada i czyta to, co pokazuje ekran.</summary>
 internal sealed class Student
 {
-    public Student(int classNumber, DictationKind kind)
+    public Student(int classNumber, DictationKind kind) : this(Ask.Class(classNumber), kind)
+    {
+    }
+
+    public Student(StudyLevel level, DictationKind kind)
     {
         Recordings.Load();
-        Screen = new DictationViewModel(Review) { IsSoundEnabled = false, SelectedLevel = Ask.Class(classNumber) };
+        Screen = new DictationViewModel(Review) { IsSoundEnabled = false, SelectedLevel = level };
         Open(kind);
     }
 
@@ -20,7 +24,8 @@ internal sealed class Student
     public DictationCard RightCard => Screen.Choices.Single(card => card.Answer == Screen.Question!.Correct);
     public DictationCard WrongCard => Screen.Choices.First(card => card.Answer != Screen.Question!.Correct);
 
-    public void Open(DictationKind kind) => Screen.RecognitionKinds.Single(tile => tile.Info.Kind == kind).SelectCommand.Execute(null);
+    public void Open(DictationKind kind) =>
+        Screen.WritingKinds.Concat(Screen.RecognitionKinds).Single(tile => tile.Info.Kind == kind).SelectCommand.Execute(null);
 
     public void Answer(bool isRight) => (isRight ? RightCard : WrongCard).SelectCommand.Execute(null);
 

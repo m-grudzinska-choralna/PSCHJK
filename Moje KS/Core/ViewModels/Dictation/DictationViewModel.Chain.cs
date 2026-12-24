@@ -25,7 +25,17 @@ public partial class DictationViewModel
 
     private void StartChain()
     {
-        var chain = _chains.Create(ExerciseLevel, SelectedChainLength ?? IntervalChainGenerator.GetDefaultLength(ExerciseLevel), IsBass);
+        IntervalChain chain;
+        try
+        {
+            chain = _chains.Create(ExerciseLevel, SelectedChainLength ?? IntervalChainGenerator.GetDefaultLength(ExerciseLevel), IsBass);
+        }
+        catch (NoMaterialException)
+        {
+            ShowNoMaterial();
+            return;
+        }
+
         _chain = chain;
         Slots = Enumerable.Range(0, chain.Steps.Count).Select(index => new IntervalSlot(index, SelectSlot)).ToList();
         Slots[0].IsSelected = true;

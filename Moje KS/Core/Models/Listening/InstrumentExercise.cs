@@ -129,9 +129,9 @@ public sealed class InstrumentExercise : EarExercise
 
     public override bool NeedsRecordings => true;
 
-    public override EarSetting GetSetting(DictationLevel level) => new("Zgaduj", Subjects, Subjects[0]);
+    public override EarSetting GetSetting(StudyLevel level) => new("Zgaduj", Subjects, Subjects[0]);
 
-    public override IReadOnlyList<EarTopic> GetTopics(DictationLevel level, string? setting)
+    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting)
     {
         var instruments = GetInstruments(level);
         return setting == AskGroup
@@ -143,7 +143,7 @@ public sealed class InstrumentExercise : EarExercise
             : instruments.Select(instrument => new EarTopic(instrument.Code, instrument.Title, instrument.Group.Kind)).ToList();
     }
 
-    private static IReadOnlyList<Instrument> GetInstruments(DictationLevel level) =>
+    private static IReadOnlyList<Instrument> GetInstruments(StudyLevel level) =>
         Instruments.Where(instrument => instrument.FromClass <= level.Number).ToList();
 
     public override void Reset()

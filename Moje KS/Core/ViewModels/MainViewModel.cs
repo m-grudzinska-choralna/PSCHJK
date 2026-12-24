@@ -45,13 +45,20 @@ public partial class MainViewModel : ViewModelBase
             DictationExercise
         };
 
-        Dictation = new DictationViewModel(Review);
+        Dictation = new DictationViewModel(Review, Study);
         _session = new ExerciseSession(exerciseModes);
         _noteRange = new NoteRangeSettings();
         Notes = new ObservableCollection<string>(NoteRangeSettings.Notes);
         TrebleNotes = new ObservableCollection<string>(NoteRangeSettings.TrebleNotes);
         BassNotes = new ObservableCollection<string>(NoteRangeSettings.BassNotes);
-        Intervals = MusicInterval.All.Select(interval => new IntervalOption(interval, CreateNewIntervalQuestion)).ToList();
+        Intervals = MusicInterval.All.Select(interval => new IntervalOption(interval, OnIntervalToggled)).ToList();
+        RestoreIntervals();
+        RangePresets = new RangePresetOption[]
+        {
+            new("Według klasy", () => (Study.SelectedLevel.TrebleNotes, Study.SelectedLevel.BassNotes)),
+            new("Pełny zakres", () => ((20, 44), (0, 26))),
+            new("Własny wybór")
+        };
         SelectedExercise = _session.SelectedExercise;
         CurrentRound = _session.CurrentRound;
         SelectedClef = _noteRange.Clef;
@@ -59,17 +66,39 @@ public partial class MainViewModel : ViewModelBase
         TrebleTo = _noteRange.TrebleTo;
         BassFrom = _noteRange.BassFrom;
         BassTo = _noteRange.BassTo;
-        SelectedRangePreset = RangePresets[1];
+        SelectedRangePreset = RangePresets[0];
+        ShowPresetNotes();
+        UpdateNoteRange();
         SelectedKeyboardRange = KeyboardRanges[0];
         KeyboardFromOctave = KeyboardOctaves[3];
         KeyboardToOctave = KeyboardOctaves[5];
-        UpdateRangePresetLabels();
         CurrentQuestion = _questionGenerator.Create(_noteRange, ShowSequential);
         SelectedTimbre = Timbres[1];
         NoteSound.Volume = SoundVolume / 100.0;
         Review.NameMode = NameMode;
+        Study.LevelChanged += OnLevelChanged;
         _isInitialized = true;
         StatusMessage = "Gotowe do rozpoczęcia ćwiczenia.";
+    }
+
+    /// <summary>Klasa albo własny zakres, wspólny dla wszystkich ćwiczeń.</summary>
+    public StudyViewModel Study { get; } = new();
+
+    /// <summary>Od klasy nie zależą tylko podgląd tonacji i rozpoznawanie symboli.</summary>
+    public bool IsLevelVisible => !IsTonalityMaterials && !IsSymbolExercise;
+
+    private void OnLevelChanged()
+    {
+        ShowPresetNotes();
+        RestoreIntervals();
+        if (IsDictation || IsTonalityMaterials || IsSymbolExercise)
+        {
+            UpdateNoteRange();
+        }
+        else
+        {
+            ApplyNoteRange();
+        }
     }
 
     public bool IsStudentMode { get; } = Parametry.Ograniczenie.edycjaProgramu == "uczniowie";
@@ -78,15 +107,7 @@ public partial class MainViewModel : ViewModelBase
 
     private static string N(int number) => NoteRangeSettings.Notes[number];
 
-    public IReadOnlyList<RangePresetOption> RangePresets { get; } = new[]
-    {
-        new RangePresetOption("Klasa 1", N(22), N(32), N(19), N(23)),
-        new RangePresetOption("Klasa 2", N(20), N(34), N(16), N(23)),
-        new RangePresetOption("Klasa 3", N(20), N(37), N(13), N(25)),
-        new RangePresetOption("Klasa 4", N(20), N(37), N(9), N(26)),
-        new RangePresetOption("Pełny zakres", N(20), N(44), N(0), N(26)),
-        new RangePresetOption("Własny wybór")
-    };
+    public IReadOnlyList<RangePresetOption> RangePresets { get; }
 
     private bool _isApplyingPreset;
 
@@ -115,13 +136,25 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
+        ShowPresetNotes();
+        ApplyNoteRange();
+    }
+
+    /// <summary>Wpisuje nuty gotowego zakresu; własny wybór zostaje bez zmian.</summary>
+    private void ShowPresetNotes()
+    {
+        if (SelectedRangePreset?.GetNotes?.Invoke() is not var (treble, bass))
+        {
+            return;
+        }
+
         _isApplyingPreset = true;
         try
         {
-            TrebleFrom = value.TrebleFrom;
-            TrebleTo = value.TrebleTo;
-            BassFrom = value.BassFrom;
-            BassTo = value.BassTo;
+            TrebleFrom = N(treble.From);
+            TrebleTo = N(treble.To);
+            BassFrom = N(bass.From);
+            BassTo = N(bass.To);
         }
         finally
         {
@@ -130,16 +163,8 @@ public partial class MainViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(SelectedRangeText));
         OnPropertyChanged(nameof(BassRangeText));
-        ApplyNoteRange();
     }
 
-    private void UpdateRangePresetLabels()
-    {
-        foreach (var preset in RangePresets)
-        {
-            preset.UpdateLabel(IsTrebleClefSelected);
-        }
-    }
     public ObservableCollection<string> TrebleNotes { get; }
     public ObservableCollection<string> BassNotes { get; }
 
@@ -536,6 +561,47 @@ public partial class MainViewModel : ViewModelBase
     }
 
     public IReadOnlyList<IntervalOption> Intervals { get; }
+
+    private bool _isRestoringIntervals;
+
+    /// <summary>Zaznaczono inne interwały, niż przewiduje klasa.</summary>
+    public bool HasIntervalChanges => Intervals.Any(option => option.IsSelected != option.IsKnown);
+
+    // W nutach tryton jest zapisany jako kwarta zwiększona albo jako kwinta zmniejszona
+    private bool IsKnown(MusicInterval interval) => Study.SelectedLevel.Intervals.Any(known =>
+        known == interval || (known.Symbol == IntervalStep.Tritone && known.Semitones == interval.Semitones));
+
+    private void RestoreIntervals()
+    {
+        _isRestoringIntervals = true;
+        foreach (var option in Intervals)
+        {
+            option.IsKnown = IsKnown(option.Interval);
+            option.IsSelected = Study.IsTopicSelected(IntervalExercise, option.Interval.Symbol, option.IsKnown);
+        }
+
+        _isRestoringIntervals = false;
+        OnPropertyChanged(nameof(HasIntervalChanges));
+    }
+
+    private void OnIntervalToggled(IntervalOption option)
+    {
+        if (!_isRestoringIntervals)
+        {
+            Study.RememberTopic(IntervalExercise, option.Interval.Symbol, option.IsSelected, option.IsKnown);
+            OnPropertyChanged(nameof(HasIntervalChanges));
+            CreateNewIntervalQuestion();
+        }
+    }
+
+    /// <summary>Zaznacza interwały, które przewiduje klasa.</summary>
+    [RelayCommand]
+    private void ResetIntervals()
+    {
+        Study.ForgetTopics(IntervalExercise);
+        RestoreIntervals();
+        CreateNewIntervalQuestion();
+    }
 
     public bool IsIntervalExercise => SelectedExercise == IntervalExercise;
 
@@ -957,9 +1023,8 @@ public partial class MainViewModel : ViewModelBase
     }
 
     private bool IsCurrentRange(RangePresetOption preset) =>
-        !preset.IsCustom
-        && preset.TrebleFrom == TrebleFrom && preset.TrebleTo == TrebleTo
-        && preset.BassFrom == BassFrom && preset.BassTo == BassTo;
+        preset.GetNotes?.Invoke() is var (treble, bass)
+        && N(treble.From) == TrebleFrom && N(treble.To) == TrebleTo && N(bass.From) == BassFrom && N(bass.To) == BassTo;
 
     private bool UpdateNoteRange()
     {
@@ -991,7 +1056,6 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsBassCustomRange));
         OnPropertyChanged(nameof(SelectedRangeText));
         OnPropertyChanged(nameof(BassRangeText));
-        UpdateRangePresetLabels();
         if (_isInitialized && !_isApplyingPreset)
         {
             ApplyNoteRange();
@@ -1041,6 +1105,7 @@ public partial class MainViewModel : ViewModelBase
         Editor.StopPlayback();
         Dictation.StopPlayback();
         OnPropertyChanged(nameof(IsDictation));
+        OnPropertyChanged(nameof(IsLevelVisible));
         OnPropertyChanged(nameof(AreExerciseOptionsVisible));
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(IsIntervalExercise));

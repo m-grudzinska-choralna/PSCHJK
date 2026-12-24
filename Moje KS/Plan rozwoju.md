@@ -2,9 +2,9 @@
 
 Stan na 24 grudnia 2026 r.
 
-Dokument opisuje wszystkie punkty z listy propozycji: sześć zrobionych i te,
-które zostały. Osobna część dotyczy egzaminu CEA w klasie 6: co na nim jest,
-co program już ćwiczy i czego jeszcze brakuje.
+Dokument opisuje wszystkie punkty z listy propozycji, zrobione i te, które
+zostały. Osobna część dotyczy egzaminu CEA w klasie 6: co na nim jest, co program
+już ćwiczy i czego jeszcze brakuje.
 
 Zakres to szkoła muzyczna I stopnia w cyklu sześcioletnim. Docelowo mają powstać
 wszystkie punkty, w kolejności opisanej w części
@@ -29,7 +29,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zostało | średni | 5 |
 | 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zostało | duży | 2 |
 | 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zostało | średni | 2 |
-| 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zostało | średni | 1 |
+| 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zrobione | | |
 | 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zostało | duży | 6 |
 | 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | zostało | mały albo duży | 6 |
 | 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zostało | średni | 4 |
@@ -59,13 +59,12 @@ Kolejność wynika z trzech zasad:
 3. Na końcu to, czego pisemny test nie sprawdza, i punkty najbardziej ryzykowne.
 
 Następny jest zawsze pierwszy punkt w tabeli. Po zrobieniu znika z niej, a jego
-opis przechodzi do części „Zrobione”. Numery punktów się nie zmieniają: „zrób 16”
-to zawsze „Własny zakres materiału”.
+opis przechodzi do części „Zrobione”. Numery punktów się nie zmieniają: „zrób 19”
+to zawsze „Próbny test CEA”.
 
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 1. Podstawy i teoria** | | |
-| [16. Własny zakres materiału](#16-własny-zakres-materiału) | średni | Z zakresu korzysta każde ćwiczenie. Gdyby powstał później, nowe trzeba by przerabiać. |
 | [20. Co już umiem](#20-co-już-umiem) | średni | Wyniki zaczną się zbierać dopiero od tego punktu. Korzystają z nich 19 i 21. |
 | [7. Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | średni | Powstaną akordy na jednej pięciolinii i sprawdzanie wpisanych nut, potrzebne do 8, 12, 24 i 25. |
 | [8. Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | średni | Razem z 7 wypełnia największą lukę w teorii. |
@@ -96,10 +95,9 @@ to zawsze „Własny zakres materiału”.
 | [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
-Przy jednym punkcie na tydzień, licząc od 4 stycznia 2027 r., próbny test (19)
-byłby gotowy 11 kwietnia, a cały materiał do testu 23 maja. Gdyby prace szły
-wolniej, 19 warto zrobić najpóźniej w połowie kwietnia. Konieczne są przed nim
-tylko 7 i 8, a każdy późniejszy punkt dołoży do testu swoje zadania.
+Próbny test (19) powinien być gotowy najpóźniej w połowie kwietnia 2027 r., żeby
+został czas na ćwiczenie. Konieczne są przed nim tylko 7 i 8, a każdy późniejszy
+punkt dołoży do testu swoje zadania.
 
 ### Kiedy punkt jest gotowy
 
@@ -110,8 +108,8 @@ tylko 7 i 8, a każdy późniejszy punkt dołoży do testu swoje zadania.
 - Ten plik jest uaktualniony: stan w przeglądzie, kolejka, opis w części
   „Zrobione” i część o egzaminie CEA.
 
-Zapisanie zmian w repozytorium i wdrożenie na Cloudflare robi się osobno, po
-sprawdzeniu programu.
+Po każdym punkcie zmiany są od razu zapisywane w repozytorium. Wdrożenie na
+Cloudflare robi się osobno, po sprawdzeniu programu.
 
 ### Co przygotować wcześniej
 
@@ -126,13 +124,14 @@ Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etap
 | 23e | nagrania burczybasa, diabelskich skrzypiec, ligawki i liry korbowej |
 | 18b | informacja, na jakim sprzęcie uczniowie ćwiczą w domu i czy mają mikrofon |
 
-## Zrobione: punkty 1–6
+## Zrobione
 
-Ćwiczenia są w menu „Dyktanda”, w części „Rozpoznaj ze słuchu”. Kod i testy są
-w repozytorium na gałęzi „Dzwiek”, w zmianie o nazwie „1-6”.
+Kod i testy są w repozytorium na gałęzi „Dzwiek”. Punkty 1–6 są w zmianie „1-6”,
+a nazwa każdej następnej zaczyna się od numeru punktu.
 
-### Co mają wspólnego
+### Co mają wspólnego ćwiczenia 1–6
 
+- Są w menu „Dyktanda”, w części „Rozpoznaj ze słuchu”.
 - Seria ma dziesięć pytań. Uczeń słucha, wybiera kartę z odpowiedzią i od razu
   widzi, czy trafił. Za każde trzy dobre odpowiedzi w serii dostaje gwiazdkę.
   Inaczej działa tylko „Łańcuszek interwałów”, opisany w punkcie 5.
@@ -140,9 +139,9 @@ w repozytorium na gałęzi „Dzwiek”, w zmianie o nazwie „1-6”.
   jeszcze raz posłuchać całości, a w wielu ćwiczeniach także krótkich
   fragmentów.
 - Wszystkie odpowiedzi trafiają się równie często, więc zgadywanie nie pomaga.
-- Klasę wybiera się w „Opcjach” i program ją pamięta. Ćwiczenie dla starszych
-  klas też można otworzyć: używa wtedy materiału najniższej klasy, dla której
-  jest przewidziane.
+- Klasę albo własny zakres wybiera się w „Opcjach” i program pamięta wybór.
+  Ćwiczenie dla starszych klas też można otworzyć: używa wtedy materiału
+  najniższej klasy, dla której jest przewidziane.
 - Na liście „Pytaj o” zaznacza się, o co program ma pytać. „Graj wolniej”
   zwalnia przykłady, a „Klucz basowy” zmienia klucz w zapisie. Każda z tych
   opcji jest tylko tam, gdzie ma sens.
@@ -292,6 +291,31 @@ przy punkcie 23a.
 
 Wymagania: podstawa, s. 218 (rozpoznawanie instrumentów ze słuchu).
 
+### 16. Własny zakres materiału
+
+Klasy 1–6. Klasę albo własny zakres wybiera się na górze „Opcji”, w jednym
+miejscu dla całego programu: dla „Dyktand”, nut, klawiszy i interwałów.
+
+Pod listą klas jest przycisk „Ułóż własny zakres”. Zaznacza się tam tonacje,
+metra, grupy rytmiczne narysowane nutami, interwały, trójdźwięki i D7 oraz nuty
+do czytania w obu kluczach.
+
+- Nowy zakres zaczyna się od materiału wybranej klasy, więc zwykle wystarczy
+  zmienić kilka pozycji.
+- Zakres ma nazwę, np. „5a, grudzień”, i trafia na listę pod klasami. Zakresów
+  może być kilka. Można je zmieniać, kopiować i usuwać.
+- „Poziom” to klasa, z której program bierze resztę: wysokość i trudność
+  melodii, długość dyktand i tempo.
+- Można dodać tonacje z czterema znakami, których nie ma w żadnej klasie: E-dur,
+  As-dur, cis-moll i f-moll.
+- Program pamięta też zmiany na listach „Pytaj o”, osobno dla każdej klasy
+  i każdego zakresu. „Przywróć” wraca do ustawień zakresu.
+- Gdy z zakresu nie da się ułożyć ćwiczenia, np. bo nie ma w nim żadnego
+  interwału, sowa mówi, co zrobić.
+
+Zakresy są tylko w przeglądarce, w której powstały. Przekazywanie ich uczniom to
+punkt 21.
+
 ### Poprawki w starszych ćwiczeniach
 
 - „Która melodia?” z opcją „Sam rytm” potrafiła zawiesić program na wiele minut.
@@ -304,19 +328,24 @@ Wymagania: podstawa, s. 218 (rozpoznawanie instrumentów ze słuchu).
 - Zniknęły oznaczenia cyklu czteroletniego.
 - Ćwiczenia mieszczą się także w małych oknach. Sprawdzono pięć rozmiarów, w tym
   1024×700 i 1280×593.
+- „Rozpoznawanie nut”, „klawiszy” i „interwałów” ma materiał dla każdej z sześciu
+  klas. Wcześniej były tylko zakresy nut dla klas 1–4, których program nie
+  pamiętał.
+- W „Opcjach” wróciło koło zębate, a w oknie powitalnym napis „Uwaga!” i równy
+  podział wierszy.
 
 ### Testy
 
-- Projekt `Core.Tests` ma 623 testy, pogrupowane według punktów 1–6. Wszystkie
-  przechodzą, także w 12 uruchomieniach całości z rzędu.
+- Projekt `Core.Tests` ma 736 testów, pogrupowane według punktów. Wszystkie
+  przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
-  w przeglądarce”. Trwają około dwóch minut.
+  w przeglądarce”. Trwają od dwóch do pięciu minut.
 - Polecenie `dotnet test` ich nie uruchamia. Testy działają w przeglądarce, bo
   Smart App Control w Windows blokuje świeżo zbudowane biblioteki.
 - Testy znalazły dwie usterki w małym oknie: ucięte rozwiązanie w „Gamach”
   i niepotrzebne przewijanie „Łańcuszka interwałów”. Obie są poprawione.
-- Same testy też sprawdzono: wykryły wszystkie 25 błędów wprowadzonych do kodu
-  celowo.
+- Testy ćwiczeń 1–6 też sprawdzono: wykryły wszystkie 25 błędów wprowadzonych
+  do kodu celowo.
 
 ### Co warto jeszcze sprawdzić
 
@@ -325,18 +354,11 @@ Wymagania: podstawa, s. 218 (rozpoznawanie instrumentów ze słuchu).
 - Pozycji „Testy w przeglądarce” nie sprawdzono kliknięciem w VS Code. Te same
   polecenia działały w terminalu.
 
-Usterki poza ćwiczeniami, do poprawienia razem z pierwszym punktem z kolejki:
-
-- obok napisu „Opcje” widać pusty prostokąt zamiast koła zębatego;
-- w oknie powitalnym czerwony pasek jest pusty, a powinien mieć napis
-  „⚠ Uwaga!”;
-- w tym samym oknie słowo „nauczycielki” zostaje samo w wierszu.
-
-## Zostało: punkty 7–23
+## Zostało
 
 Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
-co trzeba dodać. Punkty 16 i 19–22 nie wynikają wprost z podstawy: pomagają
-w nauce i w pracy nauczyciela.
+co trzeba dodać. Punkty 19–22 nie wynikają wprost z podstawy: pomagają w nauce
+i w pracy nauczyciela.
 
 ### 7. Zbuduj na pięciolinii
 
@@ -562,27 +584,6 @@ gamy. Dziś przy wpisywaniu są tylko dźwięki tonacji i podwyższony VII stopi
 **Wymagania:** podstawa, s. 213 (dźwięki chromatycznie zmienione, odmiany skali
 molowej). Powtarzany schemat rytmiczny jest w wymaganiach dla klas 5 i 6 oraz
 w teście ze Skawiny (zadanie 7).
-
-### 16. Własny zakres materiału
-
-Klasy 1–6, nakład średni. Potrzebne do punktu 21 i do wszystkich nowych ćwiczeń.
-
-Zamiast gotowego zakresu klasy można samemu zaznaczyć interwały, trójdźwięki,
-grupy rytmiczne, metra i tonacje. Program pamięta wybór. Warto też móc zapisać
-kilka zakresów pod nazwami, np. „5a, grudzień”.
-
-Szkoły wprowadzają materiał w różnej kolejności, więc gotowy podział na klasy nie
-każdej pasuje.
-
-**Program ma już:** zapamiętaną klasę i listę „Pytaj o” w ćwiczeniach słuchowych.
-Lista wraca jednak do ustawień klasy po ponownym otwarciu programu.
-W dyktandach można wybrać jedną tonację i jedno metrum albo losowanie, a grup
-rytmicznych wcale.
-
-**Trzeba dodać:** ekran z zakresem, zapisywanie i użycie go we wszystkich
-ćwiczeniach. Klasę ustawia się dziś w dwóch miejscach: „Dyktanda” mają klasy 1–6,
-a „Rozpoznawanie” tylko zakresy nut dla klas 1–4, których nie pamięta. Trzeba to
-połączyć w jedno ustawienie.
 
 ### 17. Wystukiwanie rytmu
 
