@@ -33,6 +33,29 @@
                 "-Restart"
             ],
             "dependsOn": "publish KSweb"
+        },
+        {
+            "label": "Publikuj na Cloudflare",
+            "detail": "Buduje wersję Release, sprawdza limit 25 MiB i otwiera folder do wgrania",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/.vscode/publish-cloudflare.ps1"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": "$msCompile"
         }
     ]
 }
