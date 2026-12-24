@@ -103,7 +103,7 @@
                 <TextBlock Text="{Binding Tempo, StringFormat='Tempo: {0:F0} ćwierćnut na minutę'}" FontSize="14" Margin="4,0,0,0" />
                 <Slider Minimum="40" Maximum="120" TickFrequency="2" IsSnapToTickEnabled="True" Focusable="False" Margin="4,0"
                         Value="{Binding Tempo, Mode=TwoWay}" />
-                <CheckBox Content="Odlicz takt przed" IsChecked="{Binding HasCountIn, Mode=TwoWay}" />
+                <CheckBox Content="Odlicz dwa takty przed" IsChecked="{Binding HasCountIn, Mode=TwoWay}" />
                 <CheckBox Content="Stukaj puls" IsChecked="{Binding HasPulse, Mode=TwoWay}" />
                 <CheckBox IsVisible="{Binding IsRhythmAsMelodyVisible}" IsChecked="{Binding RhythmAsMelody, Mode=TwoWay}">
                     <TextBlock Text="Graj rytm jako melodię" TextWrapping="Wrap" />

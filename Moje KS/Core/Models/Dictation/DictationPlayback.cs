@@ -14,10 +14,12 @@ public static class DictationPlayback
     private const int StrongClick = 96;
     private const int WeakClick = 88;
 
+    private const int CountInBars = 2;
+
     /// <param name="voices">Głosy brzmiące razem, każdy podzielony na takty.</param>
     /// <param name="tempo">Liczba ćwierćnut na minutę.</param>
     /// <param name="isFlat">Wszystkie nuty na jednej wysokości.</param>
-    /// <param name="countIn">Takt stukania przed początkiem.</param>
+    /// <param name="countIn">Dwa takty stukania jednym dźwiękiem przed początkiem.</param>
     /// <param name="hasPulse">Stukanie przez cały czas.</param>
     public static IReadOnlyList<NoteSound.ScoreTone> Create(
         IReadOnlyList<IReadOnlyList<IReadOnlyList<DictationNote>>> voices, Metre metre, double tempo, bool isFlat, bool countIn, bool hasPulse)
@@ -28,8 +30,11 @@ public static class DictationPlayback
         var start = 0;
         if (countIn)
         {
-            AddClicks(0);
-            start = metre.Length;
+            for (var bar = 0; bar < CountInBars; bar++)
+            {
+                AddClicks(start, isSameSound: true);
+                start += metre.Length;
+            }
         }
 
         foreach (var voice in voices)
@@ -51,21 +56,22 @@ public static class DictationPlayback
         {
             for (var bar = 0; bar < voices[0].Count; bar++)
             {
-                AddClicks(start + bar * metre.Length);
+                AddClicks(start + bar * metre.Length, isSameSound: false);
             }
         }
 
         return tones;
 
-        void AddClicks(int from)
+        void AddClicks(int from, bool isSameSound)
         {
-            // Mocniejsze stuknięcie na początku każdej grupy, w taktach ćwierćnutowych tylko na początku taktu
+            // Mocniejsze stuknięcie na początku każdej grupy, w taktach ćwierćnutowych tylko na początku taktu.
+            // Przy jednym dźwięku różni się tylko głośnością, żeby nadal było słychać metrum
             var step = 64 / metre.Unit;
             for (var position = 0; position < metre.Length; position += step)
             {
                 var isStrong = position == 0 || (metre.Unit == 8 && metre.IsGroupBorder(position));
                 tones.Add(new NoteSound.ScoreTone(
-                    (from + position) * unit, isStrong ? StrongClick : WeakClick, ClickSeconds, isStrong ? 0.35 : 0.2, NoteTimbre.Xylophone));
+                    (from + position) * unit, isStrong || isSameSound ? StrongClick : WeakClick, ClickSeconds, isStrong ? 0.35 : 0.2, NoteTimbre.Xylophone));
             }
         }
     }
