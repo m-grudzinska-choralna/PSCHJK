@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Input;
 using Avalonia.Media;
 using KsztalcenieSluchu.Models;
 
@@ -68,10 +70,29 @@ public sealed class SheetCanvas : Control
     public static readonly StyledProperty<bool> UseEditorScaleProperty =
         AvaloniaProperty.Register<SheetCanvas, bool>(nameof(UseEditorScale));
 
+    /// <summary>
+    /// Włącza podświetlanie nut pod kursorem i wybieranie ich kliknięciem. Dostaje <see cref="SheetNote.Index"/> albo null po
+    /// kliknięciu obok nut.
+    /// </summary>
+    public static readonly StyledProperty<ICommand?> SelectNoteCommandProperty =
+        AvaloniaProperty.Register<SheetCanvas, ICommand?>(nameof(SelectNoteCommand));
+
+    private const double SelectionMargin = 0.35;
+    private static readonly IBrush HoverBrush = new SolidColorBrush(Color.Parse("#DCE8FA"));
+    private static readonly IBrush ActiveBrush = new SolidColorBrush(Color.Parse("#C8DEFF"));
+    private static readonly IPen ActivePen = new Pen(new SolidColorBrush(Color.Parse("#1257A8")), 2);
+    private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
+
+    // Położenia narysowanych nut, które można wybrać
+    private readonly List<(int Index, Rect Area)> _noteAreas = new();
+    private int? _hoveredIndex;
+
+    public SheetCanvas() => Tapped += OnTapped;
+
     static SheetCanvas()
     {
         AffectsMeasure<SheetCanvas>(RowsProperty, ViewportHeightProperty, UseEditorScaleProperty);
-        AffectsRender<SheetCanvas>(RowsProperty, ShowNamesProperty, ShowNotesProperty, ViewportHeightProperty, UseEditorScaleProperty);
+        AffectsRender<SheetCanvas>(RowsProperty, ShowNamesProperty, ShowNotesProperty, ViewportHeightProperty, UseEditorScaleProperty, SelectNoteCommandProperty);
     }
 
     public IReadOnlyList<SheetRow>? Rows
@@ -104,6 +125,58 @@ public sealed class SheetCanvas : Control
         set => SetValue(UseEditorScaleProperty, value);
     }
 
+    public ICommand? SelectNoteCommand
+    {
+        get => GetValue(SelectNoteCommandProperty);
+        set => SetValue(SelectNoteCommandProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == RowsProperty)
+        {
+            // Pod kursorem może być już inna nuta; pokaże to następny ruch myszy
+            SetHovered(null);
+        }
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        SetHovered(e.Pointer.Type == PointerType.Touch ? null : FindNote(e.GetPosition(this)));
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        SetHovered(null);
+    }
+
+    // Tapped zamiast naciśnięcia, żeby przewijanie palcem nie zaznaczało nut
+    private void OnTapped(object? sender, TappedEventArgs e) => SelectNoteCommand?.Execute(FindNote(e.GetPosition(this)));
+
+    private void SetHovered(int? index)
+    {
+        if (_hoveredIndex != index)
+        {
+            _hoveredIndex = index;
+            Cursor = index is null ? null : HandCursor;
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>Nuta w podanym miejscu, a w gęstym zapisie najbliższa z nich.</summary>
+    private int? FindNote(Point position)
+    {
+        const double tolerance = 5;
+        return _noteAreas
+            .Where(note => note.Area.Inflate(tolerance).Contains(position))
+            .OrderBy(note => Math.Abs(note.Area.Center.X - position.X))
+            .Select(note => (int?)note.Index)
+            .FirstOrDefault();
+    }
+
     private readonly Dictionary<(FontFamily, string LetterName, int Octave), double> _captionWidths = new();
 
     /// <param name="Width">Szerokość znaku chromatycznego z nutą; podpis stoi pod jej środkiem.</param>
@@ -120,6 +193,15 @@ public sealed class SheetCanvas : Control
 
         public string Rhythm => IsBeamed ? StaffCanvas.NoteHead : Item.Note.RhythmicValue.Name;
         public double Line => StaffCanvas.EffectiveLineNumber(Item.Note.Number, Bass, out _);
+
+        /// <summary>Linie obejmujące pięciolinię i nutę z laską.</summary>
+        public (double Bottom, double Top) GetVerticalRange()
+        {
+            const double head = 0.8;
+            const double stem = 4;
+            var isStemUp = StemUp ?? Line < 3;
+            return (Math.Min(0.5, Line - (isStemUp ? head : stem)), Math.Max(5.5, Line + (isStemUp ? stem : head)));
+        }
     }
 
     /// <summary>Łuk łączący części nuty przeciętej kreską taktową.</summary>
@@ -206,6 +288,13 @@ public sealed class SheetCanvas : Control
     public override void Render(DrawingContext context)
     {
         base.Render(context);
+        _noteAreas.Clear();
+        if (SelectNoteCommand is not null)
+        {
+            // Bez tła mysz trafiałaby tylko w narysowane kreski
+            context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        }
+
         ProcessRows(context, Bounds.Width, GetSpacing(Bounds.Width));
     }
 
@@ -702,6 +791,28 @@ public sealed class SheetCanvas : Control
         {
             var text = CreateText(caption, SignatureSize * spacing, FontWeight.Bold);
             context.DrawText(text, new Point(X(center) - text.Width / 2, Y(signatureLine)));
+        }
+
+        if (SelectNoteCommand is not null && ShowNotes)
+        {
+            foreach (var placed in layout.Notes)
+            {
+                if (placed.Item is not { IsVisible: true, Index: { } index })
+                {
+                    continue;
+                }
+
+                var (bottom, highest) = placed.GetVerticalRange();
+                var area = new Rect(
+                    new Point(X(placed.X - SelectionMargin), Y(highest)),
+                    new Point(X(Math.Max(placed.End, placed.X + placed.Width) + SelectionMargin), Y(bottom)));
+                _noteAreas.Add((index, area));
+                if (placed.Item.IsActive || index == _hoveredIndex)
+                {
+                    context.DrawRectangle(
+                        placed.Item.IsActive ? ActiveBrush : HoverBrush, placed.Item.IsActive ? ActivePen : null, area, 6, 6);
+                }
+            }
         }
 
         for (var line = 1; line <= 5; line++)

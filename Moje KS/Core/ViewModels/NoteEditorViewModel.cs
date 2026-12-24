@@ -119,6 +119,14 @@ public partial class NoteEditorViewModel : ViewModelBase
     [ObservableProperty]
     private int _keyboardTo;
 
+    public bool HasActiveNote => _editor?.ActiveIndex is not null;
+
+    public string SelectionHint => !HasActiveNote
+        ? "Kliknij nutę na pięciolinii, żeby ją zaznaczyć i zmienić."
+        : "Zmieniasz zaznaczoną nutę. Strzałki w górę i w dół: wysokość, z Shift: znak; litera: inna nuta; "
+            + (IsNoteMode ? "przyciski lub cyfry: wartość; " : string.Empty)
+            + "Backspace: usuń; Esc: koniec.";
+
     public NoteEditorSettings? Settings => _editor?.Settings;
 
     /// <summary>Zaczyna od pustego arkusza z domyślnymi ustawieniami.</summary>
@@ -203,13 +211,31 @@ public partial class NoteEditorViewModel : ViewModelBase
         playback?.Cancel();
     }
 
-    public void AddNote(char letter)
+    /// <summary>Zaznacza klikniętą nutę. Ponowne kliknięcie albo kliknięcie obok nut (null) usuwa zaznaczenie.</summary>
+    [RelayCommand]
+    private void SelectNote(int? index)
     {
-        _editor?.Add(letter);
+        _editor?.Select(index == _editor.ActiveIndex ? null : index);
         ShowCurrent();
     }
 
-    public void MoveLastNote(int step, bool changeSign)
+    /// <summary>Dopisuje nutę na końcu albo zmienia zaznaczoną.</summary>
+    public void EnterNote(char letter)
+    {
+        if (HasActiveNote)
+        {
+            _editor?.ChangeLetter(letter);
+        }
+        else
+        {
+            _editor?.Add(letter);
+        }
+
+        ShowCurrent();
+    }
+
+    /// <summary>Zmienia zaznaczoną nutę, a bez zaznaczenia ostatnią.</summary>
+    public void MoveNote(int step, bool changeSign)
     {
         if (changeSign)
         {
@@ -223,19 +249,20 @@ public partial class NoteEditorViewModel : ViewModelBase
         ShowCurrent();
     }
 
-    public void RemoveLastNote()
+    public void RemoveNote()
     {
-        _editor?.RemoveLast();
+        _editor?.Remove();
         ShowCurrent();
     }
 
-    /// <summary>Wybiera wartość następnych nut albo zmienia wartość ostatniej, w obu przypadkach bez kropki.</summary>
+    /// <summary>Wybiera wartość następnych nut albo zmienia wartość zaznaczonej lub ostatniej, w obu przypadkach bez kropki.</summary>
     /// <param name="key">Cyfra na klawiaturze, od 1 do 7.</param>
     public void SetRhythmicValue(int key, bool changeLast)
     {
         var option = RhythmicValues.First(item => item.Key == key);
         if (changeLast)
         {
+            // Zmienia zaznaczoną, a bez zaznaczenia ostatnią
             _editor?.ChangeRhythm(option.Value.Name);
             ShowCurrent();
         }
@@ -245,7 +272,7 @@ public partial class NoteEditorViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Dodaje albo usuwa kropkę przy następnych nutach albo przy ostatniej.</summary>
+    /// <summary>Dodaje albo usuwa kropkę przy następnych nutach albo przy zaznaczonej lub ostatniej.</summary>
     public void ToggleDot(bool changeLast)
     {
         if (changeLast)
@@ -260,12 +287,28 @@ public partial class NoteEditorViewModel : ViewModelBase
     }
 
     [RelayCommand(CanExecute = nameof(CanToggleNextDot))]
-    private void ToggleNextDot() => IsDotted = !IsDotted;
+    private void ToggleNextDot()
+    {
+        if (HasActiveNote)
+        {
+            ToggleDot(changeLast: true);
+        }
+        else
+        {
+            IsDotted = !IsDotted;
+        }
+    }
 
     private bool CanToggleNextDot() => SelectedRhythmicValue.Value.CanBeDotted;
 
     private void SelectRhythmicValue(RhythmicValueOption option)
     {
+        if (HasActiveNote)
+        {
+            SetRhythmicValue(option.Key, changeLast: true);
+            return;
+        }
+
         IsDotted = false;
         SelectedRhythmicValue = option;
     }
@@ -315,8 +358,9 @@ public partial class NoteEditorViewModel : ViewModelBase
         {
             Tonality = SelectedTonality,
             Metre = SelectedMetre,
-            RhythmicValueName = SelectedRhythmicValue.Value.Name,
-            IsDotted = IsDotted,
+            // Przy zaznaczonej nucie przyciski pokazują jej wartość, a nie wartość następnych nut
+            RhythmicValueName = HasActiveNote ? _editor.Settings.RhythmicValueName : SelectedRhythmicValue.Value.Name,
+            IsDotted = HasActiveNote ? _editor.Settings.IsDotted : IsDotted,
             GroupNotes = GroupNotes,
             Tempo = Tempo,
             ShowNotes = ShowNotes,
@@ -327,6 +371,14 @@ public partial class NoteEditorViewModel : ViewModelBase
             ShowKeyboard = ShowKeyboard,
             KeyLabels = SelectedKeyLabels.Value
         };
+
+        // Nie da się zmieniać nuty, której nie widać
+        if (_editor.ActiveIndex is { } index
+            && !(ShowStaff && (IsNoteMode ? ShowNotes : index % 2 == 0 ? ShowFirstNotes : ShowSecondNotes)))
+        {
+            _editor.Select(null);
+        }
+
         ShowCurrent();
     }
 
@@ -343,8 +395,6 @@ public partial class NoteEditorViewModel : ViewModelBase
         {
             SelectedTonality = settings.Tonality;
             SelectedMetre = settings.Metre;
-            SelectedRhythmicValue = RhythmicValues.First(option => option.Value.Name == settings.RhythmicValueName);
-            IsDotted = settings.IsDotted;
             GroupNotes = settings.GroupNotes;
             Tempo = settings.Tempo;
             ShowNotes = settings.ShowNotes;
@@ -363,6 +413,24 @@ public partial class NoteEditorViewModel : ViewModelBase
         ShowCurrent();
     }
 
+    /// <summary>Przyciski wartości pokazują zaznaczoną nutę, a bez zaznaczenia wartość następnych nut.</summary>
+    private void ShowRhythm(NoteEditor editor)
+    {
+        var (name, isDotted) = editor.ActiveNote is { } note
+            ? (note.RhythmicValue.Name, note.IsDotted)
+            : (editor.Settings.RhythmicValueName, editor.Settings.IsDotted);
+        _isLoading = true;
+        try
+        {
+            SelectedRhythmicValue = RhythmicValues.First(option => option.Value.Name == name);
+            IsDotted = isDotted;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
     private void ShowCurrent()
     {
         if (_editor is null)
@@ -370,8 +438,10 @@ public partial class NoteEditorViewModel : ViewModelBase
             return;
         }
 
-        KeyboardFrom = _editor.Settings.From;
-        KeyboardTo = _editor.Settings.To;
+        ShowRhythm(_editor);
+        OnPropertyChanged(nameof(HasActiveNote));
+        OnPropertyChanged(nameof(SelectionHint));
+        (KeyboardFrom, KeyboardTo) = _editor.GetKeyboardRange();
         KeyboardNotes = _editor.Notes.ToList();
         Rows = new[] { _editor.CreateRow(IsIntervalMode) };
         TogglePlaybackCommand.NotifyCanExecuteChanged();

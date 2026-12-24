@@ -158,13 +158,19 @@ public partial class MainView : UserControl
         switch (e.Key)
         {
             case Key.C or Key.D or Key.E or Key.F or Key.G or Key.A or Key.H when !isShift:
-                editor.AddNote(char.ToLowerInvariant(e.Key.ToString()[0]));
+                editor.EnterNote(char.ToLowerInvariant(e.Key.ToString()[0]));
                 return true;
             case Key.Up or Key.Down:
-                editor.MoveLastNote(e.Key == Key.Up ? 1 : -1, changeSign: isShift);
+                editor.MoveNote(e.Key == Key.Up ? 1 : -1, changeSign: isShift);
                 return true;
             case Key.Back when !isShift:
-                editor.RemoveLastNote();
+                editor.RemoveNote();
+                return true;
+            case Key.Delete when editor.HasActiveNote && !isShift:
+                editor.RemoveNote();
+                return true;
+            case Key.Escape when editor.HasActiveNote && !isShift:
+                editor.SelectNoteCommand.Execute(null);
                 return true;
             case Key.Space when editor.IsNoteMode && !isShift:
                 editor.TogglePlaybackCommand.Execute(null);

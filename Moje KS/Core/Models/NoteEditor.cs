@@ -49,7 +49,7 @@ public sealed record NoteEditorSettings
     };
 }
 
-/// <summary>Edytor nut i interwałów według KS2 (Edytor.NacisniecieKlawisza): zmiany dotyczą zawsze ostatniej nuty.</summary>
+/// <summary>Edytor nut i interwałów według KS2 (Edytor.NacisniecieKlawisza): zmiany dotyczą zaznaczonej nuty, a bez zaznaczenia ostatniej.</summary>
 public sealed class NoteEditor
 {
     private const string Letters = "cdefgah";
@@ -77,10 +77,28 @@ public sealed class NoteEditor
 
     public IReadOnlyList<MusicNote> Notes => _navigator.Current.Notes;
 
-    /// <summary>Następny ekran, a na ostatnim nowy pusty.</summary>
-    public void Next() => _navigator.Next(showAnswers: false);
+    /// <summary>Numer zaznaczonej nuty bieżącego ekranu.</summary>
+    public int? ActiveIndex { get; private set; }
 
-    public void Previous() => _navigator.Previous(showAnswers: false);
+    public MusicNote? ActiveNote => ActiveIndex is { } index ? Notes[index] : null;
+
+    private int EditedIndex => ActiveIndex ?? Notes.Count - 1;
+
+    /// <summary>Zaznacza nutę; null usuwa zaznaczenie.</summary>
+    public void Select(int? index) => ActiveIndex = index >= 0 && index < Notes.Count ? index : null;
+
+    /// <summary>Następny ekran, a na ostatnim nowy pusty.</summary>
+    public void Next()
+    {
+        ActiveIndex = null;
+        _navigator.Next(showAnswers: false);
+    }
+
+    public void Previous()
+    {
+        ActiveIndex = null;
+        _navigator.Previous(showAnswers: false);
+    }
 
     /// <summary>
     /// Dopisuje nutę o wybranej wartości w oktawie ostatniej nuty (pierwszą w oktawie środka zakresu); poza zakresem przesuwa ją
@@ -111,7 +129,29 @@ public sealed class NoteEditor
         _navigator.Current.Notes.Add(new MusicNote(number, "none", settings.RhythmicValueName, settings.IsDotted));
     }
 
-    /// <summary>Przesuwa ostatnią nutę o stopień, w granicach najszerszego zakresu klucza.</summary>
+    /// <summary>Zamienia edytowaną nutę na najbliższą o podanej nazwie, bez znaku i z tą samą wartością.</summary>
+    public void ChangeLetter(char letter)
+    {
+        var index = Letters.IndexOf(letter);
+        if (index < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(letter));
+        }
+
+        if (Notes.Count == 0)
+        {
+            return;
+        }
+
+        var note = Notes[EditedIndex];
+        var (from, to) = GetAvailableRange();
+        var number = Enumerable.Range(from, to - from + 1)
+            .Where(item => (item + 5) % 7 == index)
+            .MinBy(item => Math.Abs(item - note.Number));
+        ReplaceEdited(new MusicNote(number, "none", note.RhythmicValue.Name, note.IsDotted));
+    }
+
+    /// <summary>Przesuwa edytowaną nutę o stopień, w granicach najszerszego zakresu klucza.</summary>
     public void MoveStep(int step)
     {
         if (Notes.Count == 0)
@@ -119,16 +159,16 @@ public sealed class NoteEditor
             return;
         }
 
-        var note = Notes[^1];
+        var note = Notes[EditedIndex];
         var number = note.Number + step;
-        var available = Settings.Bass ? NoteRangeSettings.BassNotes : NoteRangeSettings.TrebleNotes;
-        if (number >= NoteRangeSettings.NoteNumber(available[0]) && number <= NoteRangeSettings.NoteNumber(available[^1]))
+        var (from, to) = GetAvailableRange();
+        if (number >= from && number <= to)
         {
-            ReplaceLast(new MusicNote(number, note.ChromaticSign, note.RhythmicValue.Name, note.IsDotted));
+            ReplaceEdited(new MusicNote(number, note.ChromaticSign, note.RhythmicValue.Name, note.IsDotted));
         }
     }
 
-    /// <summary>Zmienia znak ostatniej nuty o półton, od podwójnego bemola do podwójnego krzyżyka.</summary>
+    /// <summary>Zmienia znak edytowanej nuty o półton, od podwójnego bemola do podwójnego krzyżyka.</summary>
     public void MoveSign(int step)
     {
         if (Notes.Count == 0)
@@ -136,38 +176,69 @@ public sealed class NoteEditor
             return;
         }
 
-        var note = Notes[^1];
+        var note = Notes[EditedIndex];
         var index = Array.IndexOf(SignsAscending, note.ChromaticSign) + step;
         if (index >= 0 && index < SignsAscending.Length)
         {
-            ReplaceLast(new MusicNote(note.Number, SignsAscending[index], note.RhythmicValue.Name, note.IsDotted));
+            ReplaceEdited(new MusicNote(note.Number, SignsAscending[index], note.RhythmicValue.Name, note.IsDotted));
         }
     }
 
-    /// <summary>Zmienia wartość rytmiczną ostatniej nuty na podaną, bez kropki.</summary>
+    /// <summary>Zmienia wartość rytmiczną edytowanej nuty na podaną, bez kropki.</summary>
     public void ChangeRhythm(string rhythmicValueName)
     {
         if (Notes.Count > 0)
         {
-            ReplaceLast(Notes[^1].WithRhythm(rhythmicValueName, isDotted: false));
+            ReplaceEdited(Notes[EditedIndex].WithRhythm(rhythmicValueName, isDotted: false));
         }
     }
 
-    /// <summary>Dodaje albo usuwa kropkę przy ostatniej nucie.</summary>
+    /// <summary>Dodaje albo usuwa kropkę przy edytowanej nucie.</summary>
     public void ToggleDot()
     {
-        if (Notes.Count > 0 && Notes[^1] is { RhythmicValue.CanBeDotted: true } note)
+        if (Notes.Count > 0 && Notes[EditedIndex] is { RhythmicValue.CanBeDotted: true } note)
         {
-            ReplaceLast(note.WithRhythm(note.RhythmicValue.Name, !note.IsDotted));
+            ReplaceEdited(note.WithRhythm(note.RhythmicValue.Name, !note.IsDotted));
         }
     }
 
-    public void RemoveLast()
+    /// <summary>Usuwa edytowaną nutę. Zaznaczenie przechodzi na poprzednią, żeby następne usunięcie nie objęło końca melodii.</summary>
+    public void Remove()
     {
-        if (Notes.Count > 0)
+        if (Notes.Count == 0)
         {
-            _navigator.Current.Notes.RemoveAt(Notes.Count - 1);
+            return;
         }
+
+        _navigator.Current.Notes.RemoveAt(EditedIndex);
+        if (ActiveIndex is { } index)
+        {
+            Select(Math.Max(0, index - 1));
+        }
+    }
+
+    /// <summary>
+    /// Pierwszy i ostatni biały klawisz klawiatury: zakres z ustawień, rozszerzony tak, by obejmował w całości klawisze
+    /// wszystkich nut ekranu.
+    /// </summary>
+    public (int From, int To) GetKeyboardRange()
+    {
+        var (from, to) = (Settings.From, Settings.To);
+        foreach (var note in Notes)
+        {
+            // Decyduje klawisz, a nie numer nuty: np. his leży na klawiszu c
+            while (from > 0 && new MusicNote(from).MidiKey > note.MidiKey)
+            {
+                from--;
+            }
+
+            while (to < NoteRangeSettings.Notes.Count - 1 && new MusicNote(to).MidiKey < note.MidiKey)
+            {
+                to++;
+            }
+        }
+
+        return (from, to);
     }
 
     /// <summary>Arkusz bieżącego ekranu; nuty spoza zakresu są wyróżnione.</summary>
@@ -180,7 +251,12 @@ public sealed class NoteEditor
             ? SheetBuilder.CreateIntervals(Notes, settings.ShowFirstNotes, settings.ShowSecondNotes)
             : Notes.Select(note => new SheetNote(note, IsVisible: settings.ShowNotes)).ToList();
         var marked = notes
-            .Select(item => item with { IsHighlighted = item.Note.Number < settings.From || item.Note.Number > settings.To })
+            .Select((item, index) => item with
+            {
+                IsHighlighted = item.Note.Number < settings.From || item.Note.Number > settings.To,
+                Index = index,
+                IsActive = index == ActiveIndex
+            })
             .ToList();
         return intervals
             ? new SheetBarsRow(settings.Tonality, SheetBuilder.CreateBars(settings.Bass, marked, notesInInterval))
@@ -188,5 +264,11 @@ public sealed class NoteEditor
                 settings.Tonality, SheetBuilder.CreateBars(settings.Bass, marked, settings.Metre, settings.GroupNotes), settings.Metre);
     }
 
-    private void ReplaceLast(MusicNote note) => _navigator.Current.Notes[^1] = note;
+    private (int From, int To) GetAvailableRange()
+    {
+        var available = Settings.Bass ? NoteRangeSettings.BassNotes : NoteRangeSettings.TrebleNotes;
+        return (NoteRangeSettings.NoteNumber(available[0]), NoteRangeSettings.NoteNumber(available[^1]));
+    }
+
+    private void ReplaceEdited(MusicNote note) => _navigator.Current.Notes[EditedIndex] = note;
 }

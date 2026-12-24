@@ -26,7 +26,7 @@ public partial class RhythmicValueOption : ObservableObject
 
     public string Label => Value.ReciprocalLength > 1 ? $"1/{Value.ReciprocalLength}" : "1";
 
-    public string Tip => $"{_name} (klawisz {Key}; Shift+{Key} zmienia ostatnią nutę)";
+    public string Tip => $"{_name} (klawisz {Key}; Shift+{Key} zmienia ostatnią nutę; zaznaczoną zmienia sam klawisz)";
 
     [ObservableProperty]
     private bool _isSelected;

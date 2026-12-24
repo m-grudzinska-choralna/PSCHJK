@@ -479,13 +479,14 @@
                                 </ItemsControl>
                                 <Button Grid.Row="1" Grid.Column="3" Classes="rhythm" Classes.selected="{Binding Editor.IsDotted}"
                                         Command="{Binding Editor.ToggleNextDotCommand}"
-                                        ToolTip.Tip="Kropka przedłuża nutę o połowę (klawisz kropki; Shift+kropka zmienia ostatnią nutę)">
+                                        ToolTip.Tip="Kropka przedłuża nutę o połowę (klawisz kropki; Shift+kropka zmienia ostatnią nutę; zaznaczoną zmienia sam klawisz)">
                                     <StackPanel Spacing="3">
                                         <controls:RhythmIcon Rhythm="cwiercnuta" IsDotted="True" Width="30" Height="38" />
                                         <TextBlock Text="kropka" FontSize="12" HorizontalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </Grid>
+                            <TextBlock Text="{Binding Editor.SelectionHint}" FontSize="13" TextWrapping="Wrap" Margin="4,0" />
                             <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Editor.Tonalities}"
                                       SelectedItem="{Binding Editor.SelectedTonality}" />
@@ -645,6 +646,7 @@
                     <Grid RowDefinitions="Auto,*" MinHeight="{Binding #EditorScroll.Bounds.Height}">
                         <controls:SheetCanvas Rows="{Binding Editor.Rows}" ShowNames="{Binding Editor.ShowCaptions}"
                                               UseEditorScale="True" IsVisible="{Binding Editor.ShowStaff}"
+                                              SelectNoteCommand="{Binding Editor.SelectNoteCommand}"
                                               ViewportHeight="{Binding #EditorScroll.Bounds.Height}" />
                         <controls:KeyboardCanvas Grid.Row="1" MinHeight="180" IsVisible="{Binding Editor.ShowKeyboard}"
                                                  FromNumber="{Binding Editor.KeyboardFrom}" ToNumber="{Binding Editor.KeyboardTo}"

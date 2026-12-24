@@ -39,6 +39,8 @@ public enum SheetBarLine
 /// <param name="IsTiedFromPrevious">Dalszy ciąg nuty, która nie zmieściła się w takcie.</param>
 /// <param name="IsTiedToNext">Nuta trwa dalej w następnej, połączonej łukiem.</param>
 /// <param name="IsWithPrevious">Nuta brzmi razem z poprzednią, niższą, i stoi nad nią (zapis harmoniczny). Tylko w taktach bez metrum.</param>
+/// <param name="Index">Numer nuty w edytorze, wspólny dla wszystkich jej części połączonych łukiem.</param>
+/// <param name="IsActive">Nuta zaznaczona w edytorze.</param>
 public sealed record SheetNote(
     MusicNote Note,
     string? Caption = null,
@@ -48,4 +50,6 @@ public sealed record SheetNote(
     bool HookLeft = false,
     bool IsTiedFromPrevious = false,
     bool IsTiedToNext = false,
-    bool IsWithPrevious = false);
+    bool IsWithPrevious = false,
+    int? Index = null,
+    bool IsActive = false);
