@@ -1,0 +1,901 @@
+# Plan rozwoju programu „Moje KS”
+
+Stan na 24 grudnia 2026 r.
+
+Dokument opisuje wszystkie punkty z listy propozycji: sześć zrobionych i te,
+które zostały. Osobna część dotyczy egzaminu CEA w klasie 6: co na nim jest,
+co program już ćwiczy i czego jeszcze brakuje.
+
+Zakres to szkoła muzyczna I stopnia w cyklu sześcioletnim. Punkty od 7 wzwyż
+czekają na wybór.
+
+## Przegląd
+
+| Nr | Punkt | Klasy | Stan | Nakład | Uwagi |
+|---|---|---|---|---|---|
+| 1 | [Gamy ze słuchu](#1-gamy-ze-słuchu) | 3–6 | zrobione | | |
+| 2 | [Funkcje harmoniczne i kadencje](#2-funkcje-harmoniczne-i-kadencje) | 4–6 | zrobione | | |
+| 3 | [Stopnie gamy](#3-stopnie-gamy) | 1–6 | zrobione | | |
+| 4 | [Cechy melodii](#4-cechy-melodii) | 1–6 | zrobione | | |
+| 5 | [Interwały w melodii](#5-interwały-w-melodii) | 2–6 | zrobione | | |
+| 6 | [Jaki to instrument?](#6-jaki-to-instrument) | 1–6 | zrobione | | |
+| 7 | [Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | 1–6 | zostało | średni | potrzebne do 19 |
+| 8 | [Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | 1–6 | zostało | średni | potrzebne do 19 |
+| 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zostało | średni | |
+| 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zostało | średni | |
+| 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zostało | średni | triole dopiero po 14 |
+| 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | |
+| 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zostało | średni | |
+| 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zostało | duży | można podzielić na dwa etapy |
+| 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zostało | średni | |
+| 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zostało | mały | potrzebne do 21 |
+| 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zostało | duży | |
+| 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | zostało | mały albo duży | 18a bez mikrofonu, 18b z mikrofonem |
+| 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zostało | średni | po 7 i 8 |
+| 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zostało | średni | |
+| 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zostało | średni | po 16; do domu od klasy 4 |
+| 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | triole i łuki dopiero po 14 |
+| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | zostało | duży | trzeba dołożyć brzmienia |
+| 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | nowy punkt | średni | łatwiej po 7 |
+| 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | nowy punkt | średni | |
+
+Nakład pracy:
+
+- **mały**: rozbudowa gotowego ćwiczenia;
+- **średni**: nowe ćwiczenie z części, które program już ma;
+- **duży**: mechanizm, którego program jeszcze nie ma.
+
+Klasy podano według programów nauczania szkół, bo podstawa programowa nie dzieli
+materiału na klasy. Interwały są zapisane tak jak w programie: `3>` to tercja
+mała, `3` wielka, `4<` kwarta zwiększona, `5>` kwinta zmniejszona.
+
+## Od czego zacząć
+
+Kolejność zależy od celu. Domyślna propozycja to zacząć od 7 i 8.
+
+**Przygotowanie do egzaminu CEA w czerwcu 2027 r.**
+
+1. Punkty 7 i 8. Bez nich program nie ćwiczy budowania interwałów, akordów i gam
+   ani rozpoznawania akordów, gam i tonacji z zapisu, czyli dużej części zadań
+   teoretycznych.
+2. Punkty 25, 24, 15 i 14. Uzupełniają część słuchową.
+3. Punkt 23, części a i b. W teście z 2025 r. na 14 zadań 6 dotyczyło audycji
+   muzycznych, a z tego działu program ćwiczy dziś tylko instrumenty.
+4. Punkty 9–13.
+5. Punkt 19 na końcu, bo próbny test bierze zadania z pozostałych punktów.
+   Najlepiej, żeby był gotowy przed majem i uczniowie zdążyli z niego skorzystać.
+
+**Mniej pracy dla nauczyciela.** Najpierw 16, a po nim 21.
+
+**Klasy 1–3.** Punkty 10, 17 i 18a.
+
+## Zrobione: punkty 1–6
+
+Ćwiczenia są w menu „Dyktanda”, w części „Rozpoznaj ze słuchu”. Kod i testy są
+w repozytorium na gałęzi „Dzwiek”, w zmianie o nazwie „1-6”.
+
+### Co mają wspólnego
+
+- Seria ma dziesięć pytań. Uczeń słucha, wybiera kartę z odpowiedzią i od razu
+  widzi, czy trafił. Za każde trzy dobre odpowiedzi w serii dostaje gwiazdkę.
+  Inaczej działa tylko „Łańcuszek interwałów”, opisany w punkcie 5.
+- Po odpowiedzi pojawia się wyjaśnienie pełnym zdaniem i zapis w nutach. Można
+  jeszcze raz posłuchać całości, a w wielu ćwiczeniach także krótkich
+  fragmentów.
+- Wszystkie odpowiedzi trafiają się równie często, więc zgadywanie nie pomaga.
+- Klasę wybiera się w „Opcjach” i program ją pamięta. Ćwiczenie dla starszych
+  klas też można otworzyć: używa wtedy materiału najniższej klasy, dla której
+  jest przewidziane.
+- Na liście „Pytaj o” zaznacza się, o co program ma pytać. „Graj wolniej”
+  zwalnia przykłady, a „Klucz basowy” zmienia klucz w zapisie. Każda z tych
+  opcji jest tylko tam, gdzie ma sens.
+- Klawiatura: cyfry 1–9 wybierają kartę, Enter przechodzi dalej, spacja
+  odtwarza.
+
+Materiał zależy od klasy:
+
+| Klasa | Tonacje | Metra | Interwały | Trójdźwięki i akordy |
+|---|---|---|---|---|
+| 1 | C-dur | 2/4, 3/4 | `1`, `3>`, `3`, `5`, `8` | dur, moll |
+| 2 | także G-dur i F-dur | także 4/4 | także `2>`, `2`, `4` | dur, moll |
+| 3 | także D-dur, B-dur i a-moll; w rozpoznawaniu ze słuchu również e-moll i d-moll | także 3/8 i 6/8 | wszystkie proste | także zmniejszony i zwiększony |
+| 4 | do 2 znaków | jak w klasie 3 | także tryton | także przewroty dur i moll |
+| 5 | do 3 znaków | jak w klasie 3 | jak w klasie 4 | także D7 |
+| 6 | do 3 znaków | jak w klasie 3 | jak w klasie 4 | jak w klasie 5 |
+
+### 1. Gamy ze słuchu
+
+Ćwiczenie „Gamy”, klasy 3–6.
+
+Uczeń słucha gamy i wskazuje, czy to dur, czy jedna z odmian moll: naturalna,
+harmoniczna, dorycka albo melodyczna. W klasie 3 od razu zaznaczone są dur, moll
+naturalna i harmoniczna, a od klasy 4 wszystkie pięć.
+
+- „Sposób grania” ma trzy możliwości: gama w górę i w dół, gama tylko w górę
+  albo melodia w tej gamie.
+- Moll melodyczna jest dostępna tylko przy graniu w górę i w dół. W górę brzmi
+  tak samo jak dorycka, więc nie dałoby się jej rozpoznać.
+- Po odpowiedzi podwyższone stopnie mają w nutach inny kolor, a wyjaśnienie
+  podaje ich nazwy, np. „To a-moll harmoniczna: podwyższony jest VII stopień
+  (gis).”
+
+Wymagania: podstawa, s. 213 (skala durowa oraz molowa naturalna, harmoniczna
+i dorycka). Odmianę melodyczną dodają programy szkół.
+
+### 2. Funkcje harmoniczne i kadencje
+
+**„Funkcje harmoniczne”, klasy 4–6.** Najpierw słychać akordy T – S – D – T,
+które utrwalają tonację, a po chwili jeden akord. Uczeń wskazuje, czy to tonika,
+subdominanta czy dominanta, a od klasy 5 także dominanta septymowa. Po odpowiedzi
+akord rozwiązuje się na tonikę: słychać to i widać w nutach. Osobno można
+posłuchać tonacji, samego akordu i rozwiązania.
+
+**„Kadencje”, klasy 5–6.** Uczeń słucha kilku akordów i nazywa kadencję:
+
+- w klasie 5 doskonałą małą (D – T), doskonałą wielką (S – D – T) i zawieszoną
+  (kończy się na D);
+- w klasie 6 także plagalną (S – T) i zwodniczą (D – TVI). W klasie 5 można je
+  zaznaczyć samemu.
+
+Dominanta może być trójdźwiękiem (tak jest na początek w klasie 5), może mieć
+septymę albo zmieniać się losowo (tak jest na początek w klasie 6).
+
+Akordy są czterogłosowe, z poprawnym łączeniem głosów i symbolami funkcji,
+w moll °T i °S. W obu ćwiczeniach można wybrać tonację.
+
+Wymagania: podstawa, s. 213 (triada harmoniczna, D7 z rozwiązaniem).
+Rozpoznawanie kadencji jest w programach szkół dla klas 5 i 6.
+
+### 3. Stopnie gamy
+
+Ćwiczenie „Stopnie gamy”, klasy 1–6.
+
+Program utrwala tonację, a potem gra jeden dźwięk. Uczeń wskazuje, który to
+stopień gamy: w klasie 1 I, III albo V, w klasie 2 od I do V, od klasy 3
+wszystkie siedem.
+
+- Tonację utrwala gama (na początek w klasach 1–3), trójdźwięk toniczny albo
+  triada harmoniczna (na początek od klasy 4).
+- Po odpowiedzi można posłuchać drogi od tego dźwięku do toniki.
+- Są tonacje durowe i molowe harmoniczne. Tonację można wybrać.
+
+Wymagania: rozpoznawanie stopni z rozwiązaniem na tonikę jest w wymaganiach
+edukacyjnych dla klas 4–6.
+
+### 4. Cechy melodii
+
+Ćwiczenie „Cechy melodii”, klasy 1–6. Na liście „Pytaj o” wystarczy zaznaczyć
+jedną cechę.
+
+| Cecha | Od klasy | Co rozpoznaje uczeń |
+|---|---|---|
+| kierunek | 1 | w górę, w dół albo w miejscu; od klasy 2 w górę, w dół, w górę i w dół albo w dół i w górę |
+| takie same? | 1 | czy dwie krótkie melodie są takie same, czy różne |
+| metrum | 1 | na dwa czy na trzy, od klasy 4 także na sześć; melodia ma akompaniament |
+| tryb | 3 | dur czy moll |
+| obcy dźwięk | 5 | czy w melodii jest dźwięk spoza gamy i jaki |
+| progresja | 5 | motyw idzie w górę, w dół czy tylko się powtarza |
+
+W klasach 5–6 kierunek trzeba zaznaczyć samemu, a w klasie 5 także progresję.
+
+Wymagania: podstawa, s. 213–214 (dźwięki chromatycznie zmienione w melodii,
+progresje), a w podstawach rytmiki s. 216 (kierunek melodii, metrum dwudzielne
+i trójdzielne).
+
+### 5. Interwały w melodii
+
+**„Łańcuszek interwałów”, klasy 2–6.** Uczeń słucha krótkiej melodii i zapisuje
+kolejne interwały symbolami ze strzałką, np. `3>↑`.
+
+- Łańcuszek ma 3, 4, 5, 6 albo 8 interwałów.
+- Nuty pojawiają się w miarę wpisywania. Można posłuchać każdego interwału
+  osobno i własnego zapisu.
+- Tryton jest jedną odpowiedzią, bo ze słuchu nie wiadomo, czy zapisano go jako
+  `4<`, czy jako `5>`.
+- Za bezbłędny zapis za pierwszym razem są trzy gwiazdki, po poprawkach jedna.
+
+**„Znajdź interwał”, klasy 2–6.** Uczeń widzi melodię w nutach i wskazuje dwie
+sąsiednie nuty, które tworzą podany interwał. W klasie 2 melodia ma dwa takty,
+później cztery.
+
+**„Początek i koniec”, klasy 4–6.** Uczeń słucha melodii i wskazuje interwał,
+którym się zaczyna albo kończy. Prymę i septymy trzeba zaznaczyć samemu, bo na
+końcach melodii zdarzają się rzadko. Trytonu nie ma, bo nie kończy melodii.
+
+Wymagania: podstawa, s. 213 (interwały ze słuchu i w zapisie). Łańcuszek ze
+strzałkami jest w zbiorze zadań z Konina, a interwał początkowy i końcowy
+w teście z Odolanowa.
+
+### 6. Jaki to instrument?
+
+Ćwiczenie „Jaki to instrument?”, klasy 1–6.
+
+Uczeń słucha krótkiego motywu i wskazuje instrument albo grupę instrumentów. Każdy
+instrument gra w swoim rejestrze i w typowy dla siebie sposób. Na kartach są
+rysunki, najwyżej sześć naraz.
+
+| Klasa | Dochodzą instrumenty |
+|---|---|
+| 1 | fortepian, organy, skrzypce, gitara, flet, trąbka |
+| 2 | klarnet, werbel |
+| 3 | kotły, ksylofon |
+| 4 | klawesyn, wiolonczela, obój, waltornia, puzon |
+| 5 | kontrabas, saksofon, harfa, marimba |
+| 6 | wibrafon, dzwony rurowe, fagot, tuba, akordeon |
+
+Grupy: smyczkowe, szarpane, dęte drewniane, dęte blaszane, klawiszowe
+i perkusyjne.
+
+**Do rozważenia:** program nauczania z Jeleniej Góry dzieli instrumenty inaczej.
+Strunowe to smyczkowe, szarpane i uderzane, a dęte to drewniane, blaszane
+i miechowe. W „Moje KS” fortepian, klawesyn, organy i akordeon są razem, jako
+klawiszowe. Jeśli szkoła uczy podziału z Jeleniej Góry, grupy warto zmienić.
+
+Wymagania: podstawa, s. 218 (rozpoznawanie instrumentów ze słuchu).
+
+### Poprawki w starszych ćwiczeniach
+
+- „Która melodia?” z opcją „Sam rytm” potrafiła zawiesić program na wiele minut.
+  Proponowała też zapisy różniące się samą pauzą, których nie da się odróżnić
+  ze słuchu.
+- „Układanka” z opcją „Sam rytm” przy niektórych ustawieniach kończyła się
+  błędem, np. w klasie 3 w takcie 3/8.
+- „Interwały” i „Trójdźwięki” w klasach 1–3 mają w zapisie najwyżej jeden znak
+  chromatyczny.
+- Zniknęły oznaczenia cyklu czteroletniego.
+- Ćwiczenia mieszczą się także w małych oknach. Sprawdzono pięć rozmiarów, w tym
+  1024×700 i 1280×593.
+
+### Testy
+
+- Projekt `Core.Tests` ma 623 testy, pogrupowane według punktów 1–6. Wszystkie
+  przechodzą, także w 12 uruchomieniach całości z rzędu.
+- Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
+  w przeglądarce”. Trwają około dwóch minut.
+- Polecenie `dotnet test` ich nie uruchamia. Testy działają w przeglądarce, bo
+  Smart App Control w Windows blokuje świeżo zbudowane biblioteki.
+- Testy znalazły dwie usterki w małym oknie: ucięte rozwiązanie w „Gamach”
+  i niepotrzebne przewijanie „Łańcuszka interwałów”. Obie są poprawione.
+- Same testy też sprawdzono: wykryły wszystkie 25 błędów wprowadzonych do kodu
+  celowo.
+
+### Co warto jeszcze sprawdzić
+
+- Brzmienie sprawdzono pomiarami, a nie słuchem. Najlepiej samemu posłuchać
+  kadencji i instrumentów.
+- Pozycji „Testy w przeglądarce” nie sprawdzono kliknięciem w VS Code. Te same
+  polecenia działały w terminalu.
+
+Usterki poza ćwiczeniami, jeszcze niepoprawione:
+
+- obok napisu „Opcje” widać pusty prostokąt zamiast koła zębatego;
+- w oknie powitalnym czerwony pasek jest pusty, a powinien mieć napis
+  „⚠ Uwaga!”;
+- w tym samym oknie słowo „nauczycielki” zostaje samo w wierszu.
+
+## Zostało: punkty 7–23
+
+Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
+co trzeba dodać. Punkty 16 i 19–22 nie wynikają wprost z podstawy: pomagają
+w nauce i w pracy nauczyciela.
+
+### 7. Zbuduj na pięciolinii
+
+Klasy 1–6, nakład średni. Potrzebne do punktu 19.
+
+Uczeń dostaje polecenie, np. „Zbuduj od e¹ sekstę małą w górę”, i wpisuje nuty na
+pięciolinii. Program sprawdza każdą nutę: wysokość, pisownię (fis to nie to samo
+co ges) i znak chromatyczny. Potem gra wersję ucznia i wersję poprawną.
+
+Materiał według klas:
+
+- **1**: podana nuta w kluczu wiolinowym i basowym, gama C-dur;
+- **2**: gamy G-dur i F-dur ze znakami przykluczowymi, triada harmoniczna,
+  interwały do kwinty i oktawa w górę;
+- **3**: gamy D-dur i B-dur, a-moll w odmianach, wszystkie interwały proste,
+  trójdźwięki dur, moll, zmniejszony i zwiększony;
+- **4**: gamy do 2 znaków, interwały także w dół, przewroty trójdźwięków, triada
+  z symbolami funkcji;
+- **5**: gamy do 3 znaków, interwały charakterystyczne z rozwiązaniem, w tym
+  trytony, D7 z rozwiązaniem;
+- **6**: trójdźwięki na wszystkich stopniach gamy. Przewroty D7 są w programach
+  szkół, ale nie w podstawie.
+
+**Program ma już:** wpisywanie i odtwarzanie nut w „Edytorze nut” i „Edytorze
+interwałów”, ale bez zadań i sprawdzania. Umie też poprawnie zapisać każdy
+interwał, gamę we wszystkich odmianach i D7 z rozwiązaniem.
+
+**Trzeba dodać:** polecenia dla każdej klasy, sprawdzanie nuta po nucie
+i podpowiedzi. Serie i gwiazdki mogą działać jak w punktach 1–6.
+
+**Wymagania:** podstawa, s. 213, część „zapisuje”, litery a–h. Takie zadania są
+w teście ze Skawiny (2, 4 i 6) i w zbiorze z Konina (D7 z rozwiązaniem).
+
+### 8. Trójdźwięki, gamy i tonacje z zapisu
+
+Klasy 1–6, nakład średni. Potrzebne do punktu 19.
+
+Nowe działy w „Rozpoznawaniu” i w „Nauce z sową”. Uczeń patrzy na nuty i nazywa:
+
+- trójdźwięk: tryb, postać i przewrót, a potem także D7;
+- gamę: tryb i odmianę;
+- tonację, najpierw po samych znakach przykluczowych, potem po fragmencie
+  melodii;
+- funkcję zapisanego trójdźwięku w podanej tonacji.
+
+Materiał według klas:
+
+- **1**: gama C-dur, trójdźwięki dur i moll;
+- **2**: znaki przykluczowe G-dur i F-dur, triada;
+- **3**: trójdźwięki zmniejszony i zwiększony, D-dur, B-dur i a-moll z odmianami;
+- **4**: przewroty trójdźwięków, tonacje do 2 znaków;
+- **5**: tonacje do 3 znaków, D7;
+- **6**: trójdźwięki na stopniach gamy, tonacje do 7 znaków.
+
+**Program ma już:** te same ekrany dla nut, symboli, klawiszy i interwałów.
+„Materiały” pokazują 30 tonacji z gamami, tetrachordami i półtonami, ale o nic
+nie pytają.
+
+**Trzeba dodać:** losowanie nowych pytań i karty do „Nauki z sową”. Powtórki po
+1, 3, 7, 14, 30, 60 i 120 dniach zadziałają od razu.
+
+**Wymagania:** podstawa, s. 213, części „rozpoznaje ze słuchu i w zapisie”
+i „rozpoznaje w zapisie”. W zbiorze z Konina: „Określ tonację przykładu”.
+
+### 9. Koło kwintowe
+
+Klasy 4–6, nakład średni.
+
+Koło z tonacjami, które można oglądać i uzupełniać. Uczeń ustawia tonacje
+w kolejności, podaje liczbę znaków i wskazuje gamę równoległą, jednoimienną oraz
+spokrewnione kwintowo. Po kliknięciu tonacji widać jej znaki przykluczowe w obu
+kluczach i słychać gamę.
+
+Materiał według klas:
+
+- **4**: tonacje do 2 znaków;
+- **5**: tonacje do 3 znaków i wszystkie trzy rodzaje pokrewieństwa;
+- **6**: całe koło, do 7 znaków.
+
+**Program ma już:** wszystkie 30 tonacji ze znakami przykluczowymi i gamami.
+
+**Trzeba dodać:** rysunek koła, pokrewieństwa i pytania.
+
+**Wymagania:** podstawa, s. 213: „wyjaśnia pokrewieństwo tonacji (równoległość,
+równoimienność, pokrewieństwo kwintowe)”. W zbiorze z Konina jest zadanie
+z podpisywaniem gam równoległych i znaków przykluczowych.
+
+### 10. Znaki i określenia
+
+Klasy 1–6, nakład średni.
+
+Więcej kart w „Rozpoznawaniu symboli” i w „Nauce z sową”, w dwie strony: od znaku
+do nazwy i od nazwy do znaku. Dynamikę, artykulację i tempo można też usłyszeć.
+
+Materiał według klas:
+
+- **1**: klucz wiolinowy i basowy, krzyżyk, bemol, kasownik, znak repetycji;
+- **2**: pierwsza i druga volta, fermata, łuk;
+- **3**: dynamika od pp do ff, crescendo i diminuendo, legato i staccato,
+  najczęstsze tempa;
+- **4**: przenośniki oktawowe, tempa wolne, średnie i szybkie, przyspieszenie,
+  zwolnienie i powrót do tempa;
+- **5–6**: dwie kropki przy nucie, określenia wyrazowe, skróty pisowni.
+
+**Program ma już:** 14 symboli: pięć wartości nut, pięć pauz, krzyżyk, bemol,
+podwójny krzyżyk i podwójny bemol. Pełne nazwy z oktawą są w „Rozpoznawaniu nut”.
+
+**Trzeba dodać:** rysunki nowych znaków, opisy określeń i przykłady dźwiękowe.
+
+**Wymagania:** podstawa, s. 212 (notacja muzyczna) i s. 213 (skróty pisowni),
+a w wiedzy o muzyce s. 218 (dynamika, artykulacja, agogika).
+
+### 11. Porządek w takcie
+
+Klasy 2–6, nakład średni.
+
+Trzy rodzaje zadań:
+
+- postaw kreski taktowe w podanym metrum;
+- popraw grupowanie, tak żeby belki pokazywały miary taktu;
+- uzupełnij takt brakującą nutą albo pauzą.
+
+Materiał według klas:
+
+- **2**: 2/4, 3/4 i 4/4 z ćwierćnutami, ósemkami i półnutami;
+- **3**: 3/8, 6/8 i szesnastki;
+- **4–6**: synkopy i coraz trudniejsze grupy, triole po punkcie 14.
+
+**Program ma już:** zasady grupowania. Sam łączy nuty belkami w edytorze
+i w dyktandach, więc ma gotowy wzór do porównania.
+
+**Trzeba dodać:** ekran, na którym uczeń stawia kreski i łączy belki, oraz
+losowanie zadań.
+
+**Wymagania:** podstawa, s. 213 (zasady grupowania w taktach 2/4, 3/4, 4/4, 3/8
+i 6/8). W zbiorze z Konina: „postaw kreski taktowe, ugrupuj prawidłowo wartości
+rytmiczne, dopisz brakujące kropki”.
+
+### 12. Transpozycja i progresja
+
+Klasy 4–6, nakład średni.
+
+- **Transpozycja:** uczeń przepisuje krótką melodię o podany interwał albo do
+  podanej tonacji. Program sprawdza nuty i znaki.
+- **Progresja:** uczeń wskazuje w nutach motyw i jego powtórzenia, określa
+  kierunek i dopisuje następne ogniwo.
+
+Materiał według klas:
+
+- **4**: pojęcie transpozycji i proste przykłady: o podany interwał i do podanej
+  tonacji;
+- **5**: transpozycja o sekundę wielką i małą;
+- **6**: transpozycja o tercję wielką i małą, progresja.
+
+**Program ma już:** progresję ze słuchu w „Cechach melodii” i wpisywanie nut
+w dyktandach.
+
+**Trzeba dodać:** zadania z transpozycją i wskazywanie motywu w nutach.
+
+**Wymagania:** podstawa, s. 214: „dostrzega w zapisie i w słuchanej melodii
+progresje” oraz „dokonuje pisemnie transpozycji”.
+
+### 13. Dokończ melodię
+
+Klasy 4–6, nakład średni.
+
+Program pokazuje i gra poprzednik, a uczeń dopisuje następnik. Program sprawdza,
+czy takty są pełne, czy dźwięki należą do tonacji i czy melodia kończy się na
+tonice. Urody nie ocenia. Na koniec można porównać swoją wersję z przykładową
+i posłuchać obu.
+
+**Program ma już:** układanie melodii, które kończą się na tonice, i wpisywanie
+nut.
+
+**Trzeba dodać:** melodie zbudowane z poprzednika i następnika oraz sprawdzanie
+dowolnej odpowiedzi, a nie jednej właściwej.
+
+**Wymagania:** podstawa, s. 214 (improwizacja głosem, tutaj na piśmie). Programy
+szkół mają w klasach 4–6 improwizowanie następnika. W zbiorze z Konina: „Dopisz
+brakujący następnik”.
+
+### 14. Triola, przedtakt i łuk
+
+Klasy 2–6, nakład duży. Potrzebne do punktu 22, jeśli w dyktandach są triole,
+łuki albo przedtakt.
+
+Dyktanda mają dziś tylko pełne takty i zwykłe wartości nut. Brakuje trzech rzeczy
+z podstawy:
+
+- przedtaktu i niepełnego taktu na końcu;
+- łuku przedłużającego wartość, w takcie i przez kreskę taktową;
+- trioli ósemkowej, którą według wymagań edukacyjnych uczeń zna po klasie 4.
+
+Punkt można podzielić na dwa etapy.
+
+1. **Przedtakt i łuk.** Nakład średni. Rysowanie łuków już jest: „Edytor nut”
+   łączy łukiem nutę, która nie mieści się w takcie.
+2. **Triola.** Nakład duży. Program liczy długości w sześćdziesięcioczwórkach.
+   Zwykła ósemka to 8 takich jednostek, a ósemka w trioli to 5⅓, czyli liczba
+   ułamkowa. Trzeba zmienić jednostkę w całym programie: w losowaniu rytmów,
+   zapisie, belkach, sprawdzaniu i odtwarzaniu.
+
+**Wymagania:** podstawa, s. 212–213 (triola ósemkowa, przedtakt i takt niepełny,
+znaki przedłużające wartości).
+
+### 15. Bogatsze melodie
+
+Klasy 4–6, nakład średni.
+
+- **Odmiany moll.** Dziś melodie w dyktandach molowych mają zawsze podwyższony
+  VII stopień. Doszłyby melodie w moll naturalnej i doryckiej.
+- **Dźwięki zmienione.** Dziś uczeń może tylko usłyszeć obcy dźwięk w „Cechach
+  melodii”. Tutaj by go zapisał.
+- **Powtarzany rytm.** Melodia z jednym schematem rytmicznym w każdym takcie.
+  Uczeń zapisuje ten schemat i metrum.
+
+**Program ma już:** wszystkie odmiany moll i układanie melodii z jednym dźwiękiem
+zmienionym.
+
+**Trzeba dodać:** nowe zasady układania melodii i przyciski z dźwiękami spoza
+gamy. Dziś przy wpisywaniu są tylko dźwięki tonacji i podwyższony VII stopień.
+
+**Wymagania:** podstawa, s. 213 (dźwięki chromatycznie zmienione, odmiany skali
+molowej). Powtarzany schemat rytmiczny jest w wymaganiach dla klas 5 i 6 oraz
+w teście ze Skawiny (zadanie 7).
+
+### 16. Własny zakres materiału
+
+Klasy 1–6, nakład mały. Potrzebne do punktu 21.
+
+Zamiast gotowego zakresu klasy można samemu zaznaczyć interwały, trójdźwięki,
+grupy rytmiczne, metra i tonacje. Program pamięta wybór. Warto też móc zapisać
+kilka zakresów pod nazwami, np. „5a, grudzień”.
+
+Szkoły wprowadzają materiał w różnej kolejności, więc gotowy podział na klasy nie
+każdej pasuje.
+
+**Program ma już:** zapamiętaną klasę i listę „Pytaj o” w ćwiczeniach słuchowych.
+Lista wraca jednak do ustawień klasy po ponownym otwarciu programu.
+W dyktandach można wybrać jedną tonację i jedno metrum albo losowanie, a grup
+rytmicznych wcale.
+
+**Trzeba dodać:** ekran z zakresem, zapisywanie i użycie go we wszystkich
+ćwiczeniach.
+
+### 17. Wystukiwanie rytmu
+
+Klasy 1–6, nakład duży.
+
+Uczeń widzi rytm, słyszy odliczanie i wystukuje go klawiszem albo palcem. Program
+pokazuje pod nutami, które uderzenia były za wcześnie, a które za późno, i czy
+uczeń ogólnie przyspiesza, czy zwalnia. Drugi wariant to powtarzanie usłyszanego
+rytmu, a dla klasy 6 rytm na dwie ręce.
+
+**Program ma już:** losowanie rytmów według klas, odliczanie i puls.
+
+**Trzeba dodać:** dokładny pomiar czasu uderzeń i ustawienie opóźnienia dźwięku,
+bo na przykład słuchawki Bluetooth odtwarzają go z opóźnieniem.
+
+**Ograniczenie:** uderzenie pokazuje tylko początek nuty. Długość nut i pauz
+można sprawdzić najwyżej po tym, jak długo klawisz jest wciśnięty.
+
+**Wymagania:** podstawa, s. 214 (realizacja jedno- i dwugłosowych rytmów, także
+a vista). Pisemny test CEA tego nie sprawdza.
+
+### 18. Czytanie nut głosem
+
+Klasy 1–6. Punkt ma dwie niezależne części.
+
+- **18a, bez mikrofonu, nakład mały.** Program podaje tonikę i odlicza, uczeń
+  śpiewa z nut, potem słyszy wzór i sam ocenia, jak poszło.
+- **18b, z mikrofonem, nakład duży.** Program słucha i pokazuje, które dźwięki
+  były za nisko albo za wysoko. To najbardziej ryzykowny punkt na liście: głosy
+  dzieci, hałas i różne mikrofony utrudniają ocenę. Nagranie powinno zostać na
+  urządzeniu ucznia i nigdzie nie być wysyłane.
+
+**Program ma już:** melodie dla każdej klasy, podawanie toniki i odliczanie.
+
+**Trzeba dodać:** w 18a ekran z zapisem i samooceną, w 18b rozpoznawanie
+wysokości śpiewanego dźwięku.
+
+**Wymagania:** podstawa, s. 213–214 (śpiew a vista i transponowanie głosem).
+Pisemny test CEA tego nie sprawdza.
+
+### 19. Próbny test CEA
+
+Klasa 6, nakład średni. Po punktach 7 i 8.
+
+Zestaw zadań na czas, ułożony jak prawdziwy test. W części słuchowej każdy
+przykład gra określoną liczbę razy i nie można go cofnąć. Potem jest część
+teoretyczna. Zadania są za każdym razem inne. Na końcu uczeń widzi wynik każdego
+działu i może od razu przejść do ćwiczenia, które poszło najsłabiej.
+
+**Program ma już:** zadania słuchowe z punktów 1–6 i dyktanda.
+
+**Trzeba dodać:** zegar, ograniczoną liczbę odtworzeń, arkusz odpowiedzi
+i podsumowanie. Bez punktów 7 i 8 test miałby tylko część słuchową. Każdy
+następny punkt (9–15 i 23–25) dodaje kolejny rodzaj zadań.
+
+**Przyda się:** arkusz CEA z poprzednich lat, jeśli szkoła go ma.
+
+Na pierwszej liście był tu także egzamin do szkoły II stopnia. Odpadł, bo program
+ma dotyczyć tylko szkoły I stopnia.
+
+### 20. Co już umiem
+
+Klasy 1–6, nakład średni.
+
+Ekran z działami: interwały, trójdźwięki, gamy, rytm i tak dalej. Przy każdym
+jest wynik z ostatnich serii i podpowiedź, co poćwiczyć, np. „Mylisz kwartę
+z kwintą”.
+
+**Program ma już:** gwiazdki, naklejki i postępy „Nauki z sową”. Z ćwiczeń
+słuchowych i dyktand zostają dziś tylko gwiazdki.
+
+**Trzeba dodać:** zapisywanie wyników, ekran z podsumowaniem i przenoszenie
+wyników na inne urządzenie, np. w pliku. Dane są tylko w przeglądarce, w której
+uczeń ćwiczył.
+
+### 21. Zestawy dla uczniów
+
+Klasy 1–6, nakład średni. Po punkcie 16.
+
+Nauczyciel wybiera ćwiczenie, zakres i liczbę przykładów. Program tworzy link dla
+każdego ucznia, w każdym inne przykłady, i klucz odpowiedzi dla nauczyciela. Uczeń
+otwiera link, rozwiązuje zestaw i na końcu dostaje krótki kod z wynikiem, który
+przekazuje nauczycielowi.
+
+- Zestawy zastąpiłyby przygotowywanie nagrań i dokumentów w „Przebiegach
+  rytmicznych”.
+- Uczniowie mają numery. W linkach i kodach nie ma nazwisk.
+- Wynik jest kodem, bo automatyczne zbieranie wymagałoby serwera z danymi dzieci.
+- Do domu tylko od klasy 4, zobacz [prace domowe](#o-czym-pamiętać).
+
+**Program ma już:** losowanie, które z tego samego numeru daje te same przykłady.
+Korzystają z niego testy.
+
+**Trzeba dodać:** ekran nauczyciela, linki, klucz i odczytywanie kodów. W linku
+musi być też wersja losowania. Po jego zmianie ten sam numer dałby inne przykłady
+i klucz przestałby pasować.
+
+### 22. Własne dyktanda z MuseScore
+
+Klasy 1–6, zależnie od plików. Nakład średni.
+
+Nauczyciel eksportuje dyktando z MuseScore jako plik MusicXML i wczytuje je do
+programu. Program gra je i sprawdza odpowiedzi tak jak we własnych dyktandach:
+jako zapis całości, uzupełniankę, układankę albo szukanie błędów. Plik zostaje na
+komputerze nauczyciela.
+
+**Program ma już:** wszystkie te rodzaje dyktand, ale tylko z melodiami, które
+sam ułoży.
+
+**Trzeba dodać:** odczytywanie plików i jasny komunikat, gdy plik ma coś, czego
+program nie umie zapisać. Do czasu punktu 14 dotyczy to trioli, łuków
+i przedtaktu.
+
+### 23. Wiedza o muzyce
+
+Klasy 4–6, nakład duży. W teście CEA to osobna część: w 2025 r. miała 6 zadań
+z 14. Punkt najlepiej robić po kolei.
+
+- **23a. Głosy i zespoły** (klasa 4): sopran, mezzosopran, alt, tenor, baryton
+  i bas; kwartet smyczkowy, kwintet dęty, kwintet fortepianowy, orkiestra, chór.
+  To rozszerzenie ćwiczenia „Jaki to instrument?”.
+- **23b. Elementy dzieła, faktura i formy** (klasy 4–5): melodyka, rytmika,
+  harmonika, dynamika, artykulacja, tempo; faktura jednogłosowa, homofoniczna
+  i polifoniczna; formy AB, ABA, rondo, wariacje, kanon i forma sonatowa. Krótkie
+  przykłady program może ułożyć sam.
+- **23c. Tańce narodowe i muzyka ludowa** (klasa 5): krakowiak, kujawiak, mazur,
+  oberek i polonez po rytmie, metrum i tempie; instrumenty ludowe z podstawy:
+  burczybas, cymbały, diabelskie skrzypce, dudy, ligawka, lira korbowa.
+- **23d. Epoki i kompozytorzy** (klasa 6): od średniowiecza do XXI wieku,
+  przyporządkowanie utworu i kompozytora do epoki, także kompozytorzy polscy.
+
+Zawody muzyczne, festiwale i patron szkoły to pytania bez dźwięku. Można je dodać
+jako karty w „Nauce z sową”.
+
+**Program ma już:** 24 instrumenty w sześciu grupach, a w „Cechach melodii”
+rozpoznawanie metrum, trybu i progresji.
+
+**Brzmienia.** Ustalenie z 24 grudnia 2026 r.: brzmienia, których brakuje,
+zostaną dołożone.
+
+| Potrzebne | Stan |
+|---|---|
+| zespoły instrumentalne i chór | program złoży je z banku brzmień, który już ma |
+| altówka, flet piccolo, rożek angielski, cymbały, dudy | są w banku; trzeba je podłączyć i posłuchać, czy brzmią wystarczająco dobrze |
+| głosy solowe: sopran, mezzosopran, alt, tenor, baryton, bas | trzeba dołożyć |
+| burczybas, diabelskie skrzypce, ligawka, lira korbowa | trzeba dołożyć |
+| fragmenty utworów z różnych epok | trzeba dołożyć nagrania albo nuty, które program sam zagra |
+
+Źródeł tych nagrań jeszcze nie szukano. Muszą mieć licencję, która pozwala użyć
+ich na stronie, a jeden plik może mieć najwyżej 25 MiB. Żeby program nie
+uruchamiał się wolniej, powinny wczytywać się dopiero po wejściu do ćwiczenia.
+
+**Dwie podstawy programowe.** Uczniowie, którzy zaczęli szkołę przed 1 września
+2023 r., czyli obecne klasy 5 i 6, mają jeszcze „audycje muzyczne” według podstawy
+z 2019 r. Wymienia ona wprost budowę okresową i ewolucyjną, inwencję, fugę, suitę,
+symfonię, koncert i operę, a nie wymienia instrumentów ludowych. Regulamin CEA
+mówi tylko o „obowiązującej podstawie”, więc na egzamin w 2027 r. najbezpieczniej
+ćwiczyć najpierw to, co jest w obu.
+
+**Wymagania:** podstawa, s. 217–219.
+
+## Nowe punkty: 24 i 25
+
+Nie było ich na pierwszej liście. Wyszły przy porównaniu programu z podstawą
+i z przykładowymi testami.
+
+### 24. Zapisywanie kadencji
+
+Klasy 5–6, nakład średni. Łatwiej po punkcie 7.
+
+Uczeń słucha kadencji i ją zapisuje, na jednym z trzech poziomów: same funkcje
+(T, S, D, D7), bas albo najwyższy głos, brakujące akordy na dwóch pięcioliniach.
+Program zaznacza błędy i gra wersję ucznia oraz wersję poprawną.
+
+**Program ma już:** wszystkie kadencje z punktu 2, poprawne łączenie głosów
+i zapis na dwóch pięcioliniach.
+
+**Trzeba dodać:** wpisywanie nut na dwóch pięcioliniach i sprawdzanie akordów.
+
+**Wymagania:** podstawa, s. 214: uczeń „zapisuje, uzupełnia i koryguje” także
+kadencje.
+
+### 25. Porównaj z zapisem
+
+Klasy 2–6, nakład średni.
+
+Uczeń widzi nuty i słucha przykładu. Rodzaje zadań:
+
+- **prawda czy fałsz**: czy zabrzmiał ten akord, interwał albo gama;
+- **kolejność**: w jakiej kolejności zabrzmiały cztery zapisane interwały albo
+  trójdźwięki;
+- **takie same czy różne**: dwa trójdźwięki jeden po drugim;
+- **ile razy**: ile razy w melodii wystąpiła na przykład seksta.
+
+**Program ma już:** karty z zapisem nutowym w „Która melodia?” oraz losowanie
+interwałów, akordów i gam.
+
+**Trzeba dodać:** ustawianie kolejności, pytania o liczbę i nowe zestawy kart.
+
+**Wymagania:** podstawa, s. 213 („percepcja słuchowa, wzrokowa
+i słuchowo-wzrokowa”). Takie są zadanie 7 z testu w Odolanowie i kilka zadań ze
+zbioru z Konina.
+
+## Egzamin CEA w klasie 6
+
+Wtorek, 8 czerwca 2027 r., godz. 16:30, 60 minut.
+
+### Najważniejsze fakty
+
+- Formalnie to nie egzamin, tylko badanie jakości kształcenia. Udział szkoły jest
+  obowiązkowy.
+- Klasy VI cyklu sześcioletniego piszą test z kształcenia słuchu i wiedzy
+  o muzyce. Zadania są teoretyczne i słuchowe, zgodne z podstawą programową.
+- 60 minut obejmuje także czynności organizacyjne.
+- Szkoła dostaje arkusz w PDF i nagranie w MP3.
+- Test za rok 2024/25 miał 8 zadań z kształcenia słuchu i 6 z audycji
+  muzycznych. Wzór protokołu za rok 2025/26 nie podaje liczby zadań.
+- Terminy dla szkoły: dane uczniów w systemie CEA do 29 stycznia 2027 r., a po
+  26 lutego poprawki tylko przez wizytatora; próba techniczna 26–27 kwietnia
+  2027 r.
+- Szkoła dostaje średnie wyniki zadań. Wynik jednego ucznia CEA udostępnia na
+  wniosek rodzica, który podaje kod z dnia testu. Wniosek można złożyć w ciągu
+  trzech miesięcy od udostępnienia szkole protokołu.
+
+### Czego jeszcze brakuje
+
+Wcześniejsze podsumowanie wymieniało trzy braki w części słuchowej: głosy ludzkie,
+zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
+
+**Część słuchowa**
+
+- zapisywanie kadencji (punkt 24);
+- porównywanie brzmienia z zapisem (25);
+- triola, przedtakt i takt niepełny (14);
+- melodie w moll naturalnej i doryckiej, zapisywanie dźwięków zmienionych,
+  powtarzany schemat rytmiczny (15);
+- głosy, zespoły, elementy dzieła, faktura, formy, tańce, instrumenty ludowe
+  i epoki (23).
+
+**Teoria i zapis**
+
+- budowanie interwałów, trójdźwięków, gam, triady i D7 z rozwiązaniem (7);
+- trójdźwięki, gamy i tonacje z zapisu (8);
+- pokrewieństwo tonacji (9);
+- kasownik, łuk, przenośniki oktawowe, znaki zakończenia, skróty pisowni (10);
+- kreski taktowe i grupowanie (11);
+- transpozycja i progresja w zapisie (12);
+- dopisywanie następnika (13).
+
+Podstawa wymaga też śpiewania z nut i wykonywania rytmów (18 i 17), ale test
+pisemny tego nie sprawdza.
+
+### Moll melodyczna
+
+Nie ma jej w podstawie, więc test nie powinien o nią pytać. Jest jednak
+w programach szkół i dlatego jest w ćwiczeniu „Gamy”. Można ją odznaczyć na
+liście „Pytaj o”.
+
+### Arkusze z poprzednich lat
+
+Nie udało się ich zdobyć: strona CEA bjk.cea-art.pl miała 24 grudnia 2026 r.
+nieważny certyfikat. Zadania poniżej pochodzą z testów dwóch szkół i ze zbioru
+zadań dla nauczycieli, a nie z oficjalnych arkuszy.
+
+### Podstawa programowa a program: kształcenie słuchu
+
+W ostatniej kolumnie są numery punktów, które uzupełnią brak.
+
+| Wymaganie | Co jest w programie | Czego brakuje |
+|---|---|---|
+| **Wiedza, s. 212–213** | | |
+| klucze, nuty, pauzy, znaki | „Rozpoznawanie” nut, symboli i klawiszy | pozostałe znaki (10) |
+| interwały | „Rozpoznawanie interwałów” | budowanie (7) |
+| trójdźwięki i D7 | – | 7, 8 |
+| skale do 3 znaków | podgląd w „Materiałach” | pytania i zapis (7, 8) |
+| pokrewieństwo tonacji | – | 9 |
+| triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii” | w zapisie (7, 8, 12) |
+| wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach | triola (14), grupowanie (11) |
+| **Rozpoznawanie ze słuchu, s. 213** | | |
+| interwały | „Interwały”, „Łańcuszek interwałów”, „Początek i koniec” | porównanie z zapisem (25) |
+| dźwięki zmienione w melodii | „Cechy melodii” | zapisywanie ich (15) |
+| trójdźwięki z przewrotami | „Trójdźwięki” | porównanie z zapisem (25) |
+| D7 z rozwiązaniem | „Funkcje harmoniczne”, „Trójdźwięki” | – |
+| skala durowa i odmiany molowej | „Gamy” | – |
+| **Rozpoznawanie w zapisie, s. 213** | | |
+| interwały | „Rozpoznawanie interwałów”, „Znajdź interwał” | – |
+| trójdźwięki, D7, skale, triada | – | 8 |
+| wartości, grupy rytmiczne, pauzy | „Rozpoznawanie symboli” | grupy (11) |
+| przedtakt i takt niepełny | – | 14 |
+| **Zapisywanie, s. 213** | | |
+| dźwięki, interwały, trójdźwięki, D7, skale, triada | dźwięki w dyktandach | 7 |
+| grupowanie wartości | – | 11 |
+| przedtakt, skróty pisowni | – | 14, 10 |
+| **Czytanie nut, s. 213–214** | | |
+| śpiew a vista, transponowanie głosem | – | 18 |
+| wykonywanie rytmów | – | 17 |
+| **Pamięć i wyobraźnia, s. 214** | | |
+| zapis, uzupełnianie i poprawianie melodii i rytmów | „Rytmiczne”, „Melodyczne”, „Melodyczno-rytmiczne”, „Uzupełnianka”, „Znajdź błędy” | bogatszy materiał (14, 15) |
+| kadencje | rozpoznawanie w „Kadencjach” | zapis (24) |
+| zapis z pamięci | „Pamięciowe”, „Znana piosenka” | – |
+| progresje w słuchaniu i w zapisie | „Cechy melodii” | w zapisie (12) |
+| transpozycja pisemna | – | 12 |
+| improwizacja głosem | – | na piśmie (13) |
+
+Z wiedzy o muzyce (s. 217–219) program ma tylko rozpoznawanie instrumentów. Reszta
+to punkt 23.
+
+### Przykładowe zadania
+
+Liczby to numery zadań w testach z Odolanowa i Skawiny z maja 2020 r. „Konin” to
+zbiór zadań dla nauczycieli z 2017 r.
+
+| Zadanie | Skąd | W programie |
+|---|---|---|
+| Rozpoznaj interwały | Odolanów 1, Skawina 1 | „Interwały” |
+| Rozpoznaj trójdźwięki i D7 | Odolanów 2 i 3, Skawina 3 | „Trójdźwięki” |
+| Określ tryb i odmianę gamy | Odolanów 4, Skawina 5, Konin | „Gamy” |
+| Uzupełnij dyktando | Odolanów 5, Konin | „Uzupełnianka” |
+| Popraw błędy w zapisie | Odolanów 6, Konin | „Znajdź błędy” |
+| Zapisz dyktando jednogłosowe | Skawina 8 | „Melodyczno-rytmiczne” |
+| Jaki interwał zaczyna i kończy melodię? | Odolanów 8, Konin | „Początek i koniec” |
+| Ustal kolejność usłyszanych motywów | Odolanów 9 | „Układanka” |
+| Zapisz łańcuszek interwałów ze strzałkami | Konin | „Łańcuszek interwałów” |
+| Wskaż właściwy zapis rytmu | Konin | „Która melodia?” z opcją „Sam rytm” |
+| Na jakim zjawisku oparty jest fragment? (progresja) | Konin | „Cechy melodii” |
+| Podpisz funkcje akordów | Konin | „Funkcje harmoniczne”, po jednym akordzie |
+| Nazwij oktawę, w której leży melodia | Konin | „Rozpoznawanie nut” z pełnymi nazwami |
+| Rozpoznaj instrument i jego grupę | Konin | „Jaki to instrument?” |
+| Porównaj brzmienie z zapisem: prawda czy fałsz, kolejność, takie same czy różne | Odolanów 7, Konin | brak, punkt 25 |
+| Zapisz powtarzany schemat rytmiczny i metrum | Skawina 7 | brak, punkt 15 |
+| Zbuduj interwał, trójdźwięk albo D7, zapisz gamę i triadę | Skawina 2, 4 i 6, Konin | brak, punkt 7 |
+| Określ tonację przykładu | Konin | brak, punkt 8 |
+| Koło kwintowe, gama równoległa i jednoimienna | Konin | brak, punkt 9 |
+| Postaw kreski taktowe i pogrupuj wartości | Konin | brak, punkt 11 |
+| Dopisz następnik | Konin | brak, punkt 13 |
+| Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | brak, punkt 23 |
+
+## O czym pamiętać
+
+- **Prace domowe.** Od 1 września 2026 r. w klasach 1–3 nie wolno zadawać
+  pisemnych prac domowych z kształcenia słuchu. W klasach 4–6 wolno i mogą być
+  oceniane. Z wiedzy o muzyce są tylko dla chętnych i bez oceny.
+- **Dane uczniów.** W linkach, kodach i plikach nie umieszczać nazwisk. Postępy
+  zostają w przeglądarce ucznia.
+- **Wielkość plików.** Cloudflare przyjmuje pliki do 25 MiB. Większe trzeba
+  dzielić, tak jak bank brzmień.
+- **Testy.** Każde nowe ćwiczenie powinno dostać testy w `Core.Tests`.
+
+## Źródła
+
+Przepisy i dokumenty CEA:
+
+- [podstawa programowa, Dz.U. 2026 poz. 1601](https://api.sejm.gov.pl/eli/acts/DU/2026/1601/text/O/D20261601.pdf):
+  kształcenie słuchu s. 212–214, podstawy rytmiki s. 215–217, wiedza o muzyce
+  s. 217–219;
+- [podstawa programowa z 2019 r., Dz.U. 2019 poz. 1637](https://api.sejm.gov.pl/eli/acts/DU/2019/1637/text.html):
+  audycje muzyczne dla obecnych klas 5 i 6;
+- [prace domowe, Dz.U. 2026 poz. 1146](https://api.sejm.gov.pl/eli/acts/DU/2026/1146/text/O/D20261146.pdf),
+  zmieniony § 8;
+- [regulamin badania CEA w roku szkolnym 2026/27](https://www.gov.pl/attachment/82998383-037c-44be-acb6-dff581fe780d);
+- [wzór protokołu testu za rok 2024/25](https://www.gov.pl/attachment/2ba9cf1b-0e04-4031-8f28-7dc33d4ed10c)
+  z liczbą zadań.
+
+Programy i wymagania szkół:
+
+- [programy nauczania PSM I st. w Jeleniej Górze](https://www.gov.pl/web/psmjeleniagora/programy-nauczania):
+  [kształcenie słuchu, klasy 1–6](https://www.gov.pl/attachment/37fcc3ec-aff6-42bd-a642-e3e6a6221a6f)
+  i [wiedza o muzyce, klasy 4–6](https://www.gov.pl/attachment/5d7fdda8-95b0-4bb4-afe7-38c412ab6f1b);
+- wymagania edukacyjne z kształcenia słuchu:
+  [klasy 1–3](https://www.gov.pl/attachment/39168312-85f2-4ca3-90a3-fcea2d083e60)
+  i [klasy 4–6](https://www.gov.pl/attachment/88d6861b-7a48-4be7-b35b-c18b7678b2f5).
+
+Przykładowe zadania:
+
+- [zbiór zadań z kształcenia słuchu i audycji muzycznych, Konin 2017](http://www.psmkonin.pl/Upload/file/Zbi%C3%B3r%20zada%C5%84%20Kszta%C5%82cenia%20s%C5%82uchu%20i%20Audycji%20muzycznych%20.pdf);
+- [test słuchowy dla klasy 6, Odolanów](http://sm.odolanow.pl/wp-content/uploads/2020/05/klasa-6C6-KS-TEST-PODSUMOWUJ%C4%84CY-S%C5%81UCHOWY.pdf);
+- [testy końcowe, Skawina](http://smuzskawina.edu.pl/testy-dla-dyplomantow/).
