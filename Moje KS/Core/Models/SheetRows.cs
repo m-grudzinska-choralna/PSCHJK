@@ -18,7 +18,8 @@ public sealed record SheetStaffRow(
     IReadOnlyList<(int First, int Last)> Brackets) : SheetRow;
 
 /// <summary>Takty rysowane jeden za drugim; za długi system jest dzielony na kreskach taktowych, a klucz się powtarza.</summary>
-public sealed record SheetBarsRow(Tonality Tonality, IReadOnlyList<SheetBar> Bars) : SheetRow;
+/// <param name="Metre">Metrum taktów wypełnionych według wartości rytmicznych. Bez niego wszystkie nuty mają jednakowe odstępy.</param>
+public sealed record SheetBarsRow(Tonality Tonality, IReadOnlyList<SheetBar> Bars, Metre? Metre = null) : SheetRow;
 
 /// <param name="StartsClef">Przed taktem stoi klucz, nawet jeśli nie zaczyna on linii.</param>
 public sealed record SheetBar(bool Bass, IReadOnlyList<SheetNote> Notes, bool StartsClef, SheetBarLine EndLine);
@@ -33,4 +34,16 @@ public enum SheetBarLine
 /// <param name="Caption">Podpis zamiast nazwy nuty; pusty oznacza brak podpisu.</param>
 /// <param name="IsVisible">Ukryta nuta zostawia puste miejsce, a jej podpis jest nadal widoczny.</param>
 /// <param name="IsHighlighted">Nuta narysowana na czerwono, np. spoza zakresu.</param>
-public sealed record SheetNote(MusicNote Note, string? Caption = null, bool IsVisible = true, bool IsHighlighted = false);
+/// <param name="BeamsToNext">Liczba belek łączących nutę z następną w grupie rytmicznej; 0 na końcu grupy.</param>
+/// <param name="HookLeft">Belka, której nie ma z czym połączyć, wystaje w lewo zamiast w prawo.</param>
+/// <param name="IsTiedFromPrevious">Dalszy ciąg nuty, która nie zmieściła się w takcie.</param>
+/// <param name="IsTiedToNext">Nuta trwa dalej w następnej, połączonej łukiem.</param>
+public sealed record SheetNote(
+    MusicNote Note,
+    string? Caption = null,
+    bool IsVisible = true,
+    bool IsHighlighted = false,
+    int BeamsToNext = 0,
+    bool HookLeft = false,
+    bool IsTiedFromPrevious = false,
+    bool IsTiedToNext = false);

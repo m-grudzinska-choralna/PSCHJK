@@ -599,7 +599,7 @@ public partial class MainViewModel : ViewModelBase
 
     public bool AreNoteNamesVisible => IsNoteNameExercise || IsIntervalExercise;
 
-    /// <summary>W edytorze znaki ustawia się przy nucie, a wszystkie nuty są całe.</summary>
+    /// <summary>W edytorze znaki ustawia się przy nucie, a edytor nut ma własny wybór wartości rytmicznych.</summary>
     public bool AreChromaticSignsVisible => !IsEditor;
 
     public bool AreRhythmicValuesVisible => !IsKeyExercise && !IsEditor;

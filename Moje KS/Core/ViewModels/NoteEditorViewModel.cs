@@ -1,14 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using KsztalcenieSluchu.Models;
 
 namespace KsztalcenieSluchu.ViewModels;
-
-public sealed record BarLengthOption(int Value)
-{
-    public override string ToString() => $"{Value}/1";
-}
 
 public sealed record KeyLabelsOption(KeyLabels Value, string Name)
 {
@@ -18,13 +14,17 @@ public sealed record KeyLabelsOption(KeyLabels Value, string Name)
 /// <summary>Edytor nut i edytor interwałów: opcje i domyślne wartości jak w KS2 Parametry.Edytor.</summary>
 public partial class NoteEditorViewModel : ViewModelBase
 {
+    private static readonly string[] RhythmicValueNames =
+        { "Cała nuta", "Półnuta", "Ćwierćnuta", "Ósemka", "Szesnastka", "Trzydziestodwójka", "Sześćdziesięcioczwórka" };
+
     private NoteEditor? _editor;
     private bool _isLoading;
 
     public IReadOnlyList<Tonality> Tonalities => Tonality.All;
 
-    public IReadOnlyList<BarLengthOption> BarLengths { get; } =
-        Enumerable.Range(1, 5).Select(value => new BarLengthOption(value)).ToList();
+    public IReadOnlyList<Metre> Metres => Metre.All;
+
+    public IReadOnlyList<RhythmicValueOption> RhythmicValues { get; }
 
     public IReadOnlyList<KeyLabelsOption> KeyLabelOptions { get; } = new KeyLabelsOption[]
     {
@@ -36,7 +36,13 @@ public partial class NoteEditorViewModel : ViewModelBase
 
     public NoteEditorViewModel()
     {
-        _selectedBarLength = BarLengths[0];
+        // Klawisze jak w MuseScore: 1 to sześćdziesięcioczwórka, 7 to cała nuta
+        RhythmicValues = RhythmicValue.All
+            .Zip(RhythmicValueNames, (value, name) => (Value: value, Name: name))
+            .Select((item, index) => new RhythmicValueOption(item.Value, item.Name, RhythmicValueNames.Length - index, SelectRhythmicValue))
+            .ToList();
+        _selectedRhythmicValue = RhythmicValues[0];
+        _selectedRhythmicValue.IsSelected = true;
         _selectedKeyLabels = KeyLabelOptions[0];
     }
 
@@ -51,7 +57,19 @@ public partial class NoteEditorViewModel : ViewModelBase
     private Tonality _selectedTonality = Tonality.CMajor;
 
     [ObservableProperty]
-    private BarLengthOption _selectedBarLength;
+    private Metre _selectedMetre = Metre.Default;
+
+    /// <summary>Wartość następnych nut.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ToggleNextDotCommand))]
+    private RhythmicValueOption _selectedRhythmicValue;
+
+    [ObservableProperty]
+    private bool _isDotted;
+
+    /// <summary>Nuty połączone belkami w grupy rytmiczne według metrum.</summary>
+    [ObservableProperty]
+    private bool _groupNotes = true;
 
     [ObservableProperty]
     private bool _showNotes = true;
@@ -92,7 +110,7 @@ public partial class NoteEditorViewModel : ViewModelBase
     public void Reset(NoteRangeSettings range, bool intervals)
     {
         IsIntervalMode = intervals;
-        _editor = new NoteEditor(new NoteEditorSettings { BarLength = intervals ? 2 : 1 }.WithRange(range));
+        _editor = new NoteEditor(new NoteEditorSettings().WithRange(range));
         LoadScreen();
     }
 
@@ -145,9 +163,64 @@ public partial class NoteEditorViewModel : ViewModelBase
         ShowCurrent();
     }
 
+    /// <summary>Wybiera wartość następnych nut albo zmienia wartość ostatniej, w obu przypadkach bez kropki.</summary>
+    /// <param name="key">Cyfra na klawiaturze, od 1 do 7.</param>
+    public void SetRhythmicValue(int key, bool changeLast)
+    {
+        var option = RhythmicValues.First(item => item.Key == key);
+        if (changeLast)
+        {
+            _editor?.ChangeRhythm(option.Value.Name);
+            ShowCurrent();
+        }
+        else
+        {
+            SelectRhythmicValue(option);
+        }
+    }
+
+    /// <summary>Dodaje albo usuwa kropkę przy następnych nutach albo przy ostatniej.</summary>
+    public void ToggleDot(bool changeLast)
+    {
+        if (changeLast)
+        {
+            _editor?.ToggleDot();
+            ShowCurrent();
+        }
+        else if (CanToggleNextDot())
+        {
+            ToggleNextDot();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanToggleNextDot))]
+    private void ToggleNextDot() => IsDotted = !IsDotted;
+
+    private bool CanToggleNextDot() => SelectedRhythmicValue.Value.CanBeDotted;
+
+    private void SelectRhythmicValue(RhythmicValueOption option)
+    {
+        IsDotted = false;
+        SelectedRhythmicValue = option;
+    }
+
     partial void OnSelectedTonalityChanged(Tonality value) => SaveSettings();
 
-    partial void OnSelectedBarLengthChanged(BarLengthOption value) => SaveSettings();
+    partial void OnSelectedMetreChanged(Metre value) => SaveSettings();
+
+    partial void OnSelectedRhythmicValueChanged(RhythmicValueOption value)
+    {
+        foreach (var option in RhythmicValues)
+        {
+            option.IsSelected = option == value;
+        }
+
+        SaveSettings();
+    }
+
+    partial void OnIsDottedChanged(bool value) => SaveSettings();
+
+    partial void OnGroupNotesChanged(bool value) => SaveSettings();
 
     partial void OnShowNotesChanged(bool value) => SaveSettings();
 
@@ -173,7 +246,10 @@ public partial class NoteEditorViewModel : ViewModelBase
         _editor.Settings = _editor.Settings with
         {
             Tonality = SelectedTonality,
-            BarLength = SelectedBarLength.Value,
+            Metre = SelectedMetre,
+            RhythmicValueName = SelectedRhythmicValue.Value.Name,
+            IsDotted = IsDotted,
+            GroupNotes = GroupNotes,
             ShowNotes = ShowNotes,
             ShowFirstNotes = ShowFirstNotes,
             ShowSecondNotes = ShowSecondNotes,
@@ -197,7 +273,10 @@ public partial class NoteEditorViewModel : ViewModelBase
         try
         {
             SelectedTonality = settings.Tonality;
-            SelectedBarLength = BarLengths[settings.BarLength - 1];
+            SelectedMetre = settings.Metre;
+            SelectedRhythmicValue = RhythmicValues.First(option => option.Value.Name == settings.RhythmicValueName);
+            IsDotted = settings.IsDotted;
+            GroupNotes = settings.GroupNotes;
             ShowNotes = settings.ShowNotes;
             ShowFirstNotes = settings.ShowFirstNotes;
             ShowSecondNotes = settings.ShowSecondNotes;

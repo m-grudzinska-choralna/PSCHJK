@@ -24,6 +24,16 @@ public sealed class StaffCanvas : Control
     private const double SignatureHeight = 2.4;
     private const double PointsToPixels = 96d / 72d;
 
+    /// <summary>Główka bez laski: nuta w grupie rytmicznej ma laskę sięgającą do belki.</summary>
+    internal const string NoteHead = "glowka";
+
+    /// <summary>Średnica kropki przedłużającej nutę, w odstępach między liniami.</summary>
+    internal const double DotSize = 0.42;
+
+    /// <summary>Zasięg przenośnika oktawowego przed lewym brzegiem nuty i za nim, w odstępach między liniami.</summary>
+    internal const double OctaveMarkBefore = 2;
+    internal const double OctaveMarkAfter = 2.8;
+
     private static readonly IBrush SignatureBrush = new SolidColorBrush(Color.Parse("#1257A8")).ToImmutable();
 
     private static readonly Dictionary<string, Bitmap> Images = new();
@@ -43,6 +53,14 @@ public sealed class StaffCanvas : Control
         ["cwiercnuta_w_dol"] = new("cwiercnuta_w_dol", 3.7, 0.5),
         ["osemka_w_dol"] = new("osemka_w_dol", 3.7, 0.5),
         ["szesnastka_w_dol"] = new("szesnastka_w_dol", 3.7, 0.5),
+
+        // Nut krótszych od szesnastki nie ma w KS2; każda następna chorągiewka przedłuża laskę
+        ["trzydziestodwojka_w_gore"] = new("trzydziestodwojka_w_gore", 4.447, 3.947),
+        ["szescdziesiecioczworka_w_gore"] = new("szescdziesiecioczworka_w_gore", 5.195, 4.695),
+        ["trzydziestodwojka_w_dol"] = new("trzydziestodwojka_w_dol", 4.451, 0.5),
+        ["szescdziesiecioczworka_w_dol"] = new("szescdziesiecioczworka_w_dol", 5.202, 0.5),
+        ["glowka_w_gore"] = new("glowka_w_gore", 0.997, 0.497),
+        ["glowka_w_dol"] = new("glowka_w_dol", 1.005, 0.5),
         ["bemol"] = new("bemol", 2.4, 1.8),
         ["krzyzyk"] = new("krzyzyk", 2.4, 1.2),
         ["podwojny_bemol"] = new("podwojny_bemol", 2.4, 1.8),
@@ -52,7 +70,16 @@ public sealed class StaffCanvas : Control
         ["pauza_polnutowa_z_linia"] = new("pauza_polnutowa_z_linia", 0.75, 3.75),
         ["pauza_cwiercnutowa"] = new("pauza_cwiercnutowa", 2.9, 4.6),
         ["pauza_osemkowa"] = new("pauza_osemkowa", 1.8, 3.8),
-        ["pauza_szesnastkowa"] = new("pauza_szesnastkowa", 2.8, 3.77)
+        ["pauza_szesnastkowa"] = new("pauza_szesnastkowa", 2.8, 3.77),
+        ["metrum_1"] = new("metrum_1", 2, 0),
+        ["metrum_2"] = new("metrum_2", 2, 0),
+        ["metrum_3"] = new("metrum_3", 2, 0),
+        ["metrum_4"] = new("metrum_4", 2, 0),
+        ["metrum_5"] = new("metrum_5", 2, 0),
+        ["metrum_6"] = new("metrum_6", 2, 0),
+        ["metrum_7"] = new("metrum_7", 2, 0),
+        ["metrum_8"] = new("metrum_8", 2, 0),
+        ["metrum_9"] = new("metrum_9", 2, 0)
     };
 
     public static readonly StyledProperty<string> ClefProperty =
@@ -291,10 +318,20 @@ public sealed class StaffCanvas : Control
     }
 
     /// <summary>Kod symbolu nuty; laska w górę poniżej środkowej linii, od niej wzwyż w dół.</summary>
-    internal static string GetNoteSymbol(string rhythm, double line) =>
-        rhythm == "cala_nuta" ? rhythm : rhythm + (line < 3 ? "_w_gore" : "_w_dol");
+    internal static string GetNoteSymbol(string rhythm, double line) => GetNoteSymbol(rhythm, stemUp: line < 3);
+
+    internal static string GetNoteSymbol(string rhythm, bool stemUp) =>
+        rhythm == "cala_nuta" ? rhythm : rhythm + (stemUp ? "_w_gore" : "_w_dol");
+
+    /// <summary>Linia, na której kończy się laska nuty z główką na podanej linii.</summary>
+    internal static double GetStemEnd(string rhythm, double line, bool stemUp)
+    {
+        var info = ImageInfos[GetNoteSymbol(rhythm, stemUp)];
+        return line + info.Offset - (stemUp ? 0 : info.Factor);
+    }
 
     // KS2 RysunekWierszaNutowego.RysujNute; zwraca szerokość nuty ze znakiem chromatycznym. Kolor nie dotyczy linii dodanych.
+    // Kierunek laski wynika z położenia nuty, chyba że narzuca go grupa rytmiczna.
     internal static double DrawNote(
         DrawingContext context,
         int noteNumber,
@@ -305,7 +342,9 @@ public sealed class StaffCanvas : Control
         double spacing,
         Func<double, double> lineY,
         IPen linePen,
-        IBrush? brush = null)
+        IBrush? brush = null,
+        bool? stemUp = null,
+        bool drawOctaveMark = true)
     {
         var numberLine = EffectiveLineNumber(noteNumber, isBassClef, out var transfer);
 
@@ -317,7 +356,7 @@ public sealed class StaffCanvas : Control
             gapAfterSign = SignatureGapAfterAccidental * spacing;
         }
 
-        var noteInfo = ImageInfos[GetNoteSymbol(rhythm, numberLine)];
+        var noteInfo = ImageInfos[GetNoteSymbol(rhythm, stemUp ?? numberLine < 3)];
         var noteX = position + signWidth + gapAfterSign;
         DrawSymbol(context, noteInfo, noteX, lineY(numberLine + noteInfo.Offset), spacing, out var noteWidth, brush);
         var totalWidth = signWidth + gapAfterSign + noteWidth;
@@ -354,21 +393,35 @@ public sealed class StaffCanvas : Control
             }
         }
 
-        if (transfer != 0)
+        if (transfer != 0 && drawOctaveMark)
         {
-            var x = position - 2 * spacing;
-            var y = transfer == 1 ? lineY(9.5) : lineY(-4.5);
-            var eight = new FormattedText("8", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Arial"), spacing * PointsToPixels, Brushes.Black);
-            context.DrawText(eight, new Point(x, transfer == 1 ? y - 0.4 * spacing : y - 1.1 * spacing));
-
-            var thickness = Math.Max(1, spacing * 0.09);
-            var dotted = new Pen(Brushes.Black, thickness, new DashStyle(new double[] { 1, 2 }, 0));
-            context.DrawLine(dotted, new Point(x + 1.3 * spacing, y), new Point(x + 4.4 * spacing, y));
-            context.DrawLine(linePen, new Point(x + 4.4 * spacing, y), new Point(x + 4.8 * spacing, y));
-            context.DrawLine(linePen, new Point(x + 4.8 * spacing, y), new Point(x + 4.8 * spacing, y + 0.3 * spacing * transfer));
+            DrawOctaveMark(
+                context, transfer, position - OctaveMarkBefore * spacing, position + OctaveMarkAfter * spacing, spacing, lineY, linePen);
         }
 
         return totalWidth;
+    }
+
+    /// <summary>Przenośnik oktawowy nad nutami (transfer 1) albo pod nutami (-1).</summary>
+    internal static void DrawOctaveMark(
+        DrawingContext context, int transfer, double start, double end, double spacing, Func<double, double> lineY, IPen linePen)
+    {
+        var y = transfer == 1 ? lineY(9.5) : lineY(-4.5);
+        var eight = new FormattedText("8", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Arial"), spacing * PointsToPixels, Brushes.Black);
+        context.DrawText(eight, new Point(start, transfer == 1 ? y - 0.4 * spacing : y - 1.1 * spacing));
+
+        var thickness = Math.Max(1, spacing * 0.09);
+        var dotted = new Pen(Brushes.Black, thickness, new DashStyle(new double[] { 1, 2 }, 0));
+        context.DrawLine(dotted, new Point(start + 1.3 * spacing, y), new Point(end - 0.4 * spacing, y));
+        context.DrawLine(linePen, new Point(end - 0.4 * spacing, y), new Point(end, y));
+        context.DrawLine(linePen, new Point(end, y), new Point(end, y + 0.3 * spacing * transfer));
+    }
+
+    /// <summary>Kropka przedłużająca nutę; x to jej lewy brzeg.</summary>
+    internal static void DrawDot(DrawingContext context, IBrush brush, double x, double centerY, double spacing)
+    {
+        var radius = DotSize / 2 * spacing;
+        context.DrawEllipse(brush, null, new Point(x + radius, centerY), radius, radius);
     }
 
     // KS2 Rysowanie.RysujSymbol
@@ -399,6 +452,34 @@ public sealed class StaffCanvas : Control
         return image.Size.Width * factor / image.Size.Height;
     }
 
+    /// <summary>Szerokość podpisu literowego z numerem oktawy.</summary>
+    internal static double GetSignatureWidth(MusicNote note, FontFamily fontFamily, double fontSize)
+    {
+        var (first, second) = CreateSignatureTexts(note, NoteNameMode.Letter, fontFamily, Brushes.Black, fontSize);
+        return first.Width + second.Width;
+    }
+
+    private static (FormattedText Name, FormattedText Octave) CreateSignatureTexts(
+        MusicNote note, NoteNameMode nameMode, FontFamily fontFamily, IBrush brush, double fontSize)
+    {
+        var octave = note.OctaveNumber;
+        var isLetter = nameMode == NoteNameMode.Letter;
+        var letterName = octave > 2 ? note.LetterName : note.LetterName.ToUpperInvariant();
+        return (
+            CreateSignatureText(isLetter ? letterName : note.SolmizationName, fontFamily, brush, fontSize),
+            CreateSignatureText(
+                isLetter && octave >= 4 ? (octave - 3).ToString(CultureInfo.InvariantCulture) : string.Empty,
+                fontFamily, brush, fontSize * 0.65));
+    }
+
+    private static FormattedText CreateSignatureText(string text, FontFamily fontFamily, IBrush brush, double fontSize) => new(
+        text,
+        CultureInfo.CurrentCulture,
+        FlowDirection.LeftToRight,
+        new Typeface(fontFamily, FontStyle.Normal, FontWeight.Bold),
+        fontSize,
+        brush);
+
     // KS2 Rysowanie.RysujPodpisNuty; nazwa pełna (tylko w tej wersji) ma oktawę w drugim wierszu
     internal static void DrawSignature(
         DrawingContext context,
@@ -411,37 +492,23 @@ public sealed class StaffCanvas : Control
         double fontSize,
         double spacing)
     {
-        FormattedText CreateSignatureText(string text, double size) => new(
-            text,
-            CultureInfo.CurrentCulture,
-            FlowDirection.LeftToRight,
-            new Typeface(fontFamily, FontStyle.Normal, FontWeight.Bold),
-            size,
-            brush);
-
-        var octave = note.OctaveNumber;
         if (nameMode == NoteNameMode.Full)
         {
-            var name = CreateSignatureText(note.LetterName, fontSize * 0.65);
-            var octaveName = CreateSignatureText(note.Octave.NoteName, fontSize * 0.5);
+            var name = CreateSignatureText(note.LetterName, fontFamily, brush, fontSize * 0.65);
+            var octaveName = CreateSignatureText(note.Octave.NoteName, fontFamily, brush, fontSize * 0.5);
             context.DrawText(name, new Point(centerX - name.Width / 2, y));
             context.DrawText(octaveName, new Point(centerX - octaveName.Width / 2, y + name.Height));
             return;
         }
 
-        var isLetter = nameMode == NoteNameMode.Letter;
-        var letterName = octave > 2 ? note.LetterName : note.LetterName.ToUpperInvariant();
-        var first = CreateSignatureText(isLetter ? letterName : note.SolmizationName, fontSize);
-        var second = CreateSignatureText(
-            isLetter && octave >= 4 ? (octave - 3).ToString(CultureInfo.InvariantCulture) : string.Empty,
-            fontSize * 0.65);
+        var (first, second) = CreateSignatureTexts(note, nameMode, fontFamily, brush, fontSize);
         var startX = centerX - (first.Width + second.Width) / 2;
         context.DrawText(first, new Point(startX, y));
         context.DrawText(second, new Point(startX + first.Width, y));
 
         // Oktawa kontra: jedno podkreślenie, subkontra: dwa
         var underlinePen = new Pen(brush, Math.Max(1, spacing * 0.12));
-        for (var line = 0; line < 2 - octave; line++)
+        for (var line = 0; line < 2 - note.OctaveNumber; line++)
         {
             var lineY = y + first.Baseline + spacing * (0.25 + 0.3 * line);
             context.DrawLine(underlinePen, new Point(startX, lineY), new Point(startX + first.Width, lineY));

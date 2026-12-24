@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
 
 namespace KsztalcenieSluchu.Models;
 
@@ -7,15 +9,38 @@ public sealed record NoteOctave(int Number, string Name, string NoteName);
 
 public sealed record RhythmicValue(string Name, float ReciprocalLength, float Length)
 {
+    /// <summary>Wszystkie wartości od najdłuższej do najkrótszej.</summary>
+    public static IReadOnlyList<RhythmicValue> All { get; } = new RhythmicValue[]
+    {
+        new("cala_nuta", 1, 1),
+        new("polnuta", 2, 0.5f),
+        new("cwiercnuta", 4, 0.25f),
+        new("osemka", 8, 0.125f),
+        new("szesnastka", 16, 1 / 16.0f),
+        new("trzydziestodwojka", 32, 1 / 32.0f),
+        new("szescdziesiecioczworka", 64, 1 / 64.0f)
+    };
+
     public static IReadOnlyDictionary<string, RhythmicValue> Values { get; } =
-        new Dictionary<string, RhythmicValue>(StringComparer.Ordinal)
-        {
-            ["cala_nuta"] = new("cala_nuta", 1, 1),
-            ["polnuta"] = new("polnuta", 2, 0.5f),
-            ["cwiercnuta"] = new("cwiercnuta", 4, 0.25f),
-            ["osemka"] = new("osemka", 8, 0.125f),
-            ["szesnastka"] = new("szesnastka", 16, 1 / 16.0f)
-        };
+        All.ToDictionary(value => value.Name, StringComparer.Ordinal);
+
+    /// <summary>Długość bez kropki w sześćdziesięcioczwórkach.</summary>
+    public int Duration => (int)(64 / ReciprocalLength);
+
+    /// <summary>Liczba chorągiewek, a w grupie rytmicznej belek.</summary>
+    public int Flags => Math.Max(0, BitOperations.Log2((uint)ReciprocalLength) - 2);
+
+    /// <summary>Kropka przy sześćdziesięcioczwórce wymagałaby wartości krótszej od niej.</summary>
+    public bool CanBeDotted => Duration > 1;
+
+    /// <summary>Wartość o podanej długości, także z kropką. Null, gdy taką długość zapisuje się kilkoma nutami.</summary>
+    public static (RhythmicValue Value, bool IsDotted)? FromDuration(int duration)
+    {
+        var value = All.First(item => item.Duration <= duration);
+        return duration == value.Duration ? (value, false)
+            : duration * 2 == value.Duration * 3 ? (value, true)
+            : null;
+    }
 
     public static RhythmicValue Get(string name)
     {
@@ -62,6 +87,11 @@ public sealed class MusicNote
     public string ChromaticSign { get; }
     public string Ks2ChromaticSign { get; }
     public RhythmicValue RhythmicValue { get; }
+    public bool IsDotted { get; }
+
+    /// <summary>Długość nuty w sześćdziesięcioczwórkach; kropka przedłuża ją o połowę.</summary>
+    public int Duration => IsDotted ? RhythmicValue.Duration * 3 / 2 : RhythmicValue.Duration;
+
     public int NumberInOctave { get; }
     public int DistanceToNext { get; }
     public int DistanceToPrevious { get; }
@@ -76,7 +106,7 @@ public sealed class MusicNote
     public string SignatureType { get; set; } = "brak";
     public string? OtherSignature { get; set; }
 
-    public MusicNote(int number, string chromaticSign = "none", string rhythmicValueName = "cala_nuta")
+    public MusicNote(int number, string chromaticSign = "none", string rhythmicValueName = "cala_nuta", bool isDotted = false)
     {
         if (number < 0 || number >= NoteRangeSettings.Notes.Count)
         {
@@ -87,6 +117,12 @@ public sealed class MusicNote
         ChromaticSign = NormalizeChromaticSign(chromaticSign);
         Ks2ChromaticSign = ToKs2ChromaticSign(ChromaticSign);
         RhythmicValue = RhythmicValue.Get(rhythmicValueName);
+        if (isDotted && !RhythmicValue.CanBeDotted)
+        {
+            throw new ArgumentException("This rhythmic value cannot be dotted.", nameof(isDotted));
+        }
+
+        IsDotted = isDotted;
 
         OctaveNumber = (Number + 5) / 7;
         Octave = Octaves[OctaveNumber];
@@ -111,6 +147,9 @@ public sealed class MusicNote
         };
         MidiKey = 12 * (OctaveNumber + 2) + SemitonesInLetter[NumberInOctave] + alteration;
     }
+
+    /// <summary>Ta sama wysokość z inną wartością rytmiczną.</summary>
+    public MusicNote WithRhythm(string rhythmicValueName, bool isDotted) => new(Number, ChromaticSign, rhythmicValueName, isDotted);
 
     public static MusicNote FromDisplayName(string note, string chromaticSign = "none", string rhythmicValueName = "cala_nuta")
     {

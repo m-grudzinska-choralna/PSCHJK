@@ -378,12 +378,64 @@
                                 <Button Grid.Column="2" Content="Dalej" Command="{Binding GoNextCommand}" Focusable="False" FontSize="16"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                             </Grid>
+                            <TextBlock Text="Wartość rytmiczna" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding Editor.IsNoteMode}" />
+                            <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="66,66" IsVisible="{Binding Editor.IsNoteMode}">
+                                <Grid.Styles>
+                                    <Style Selector="Button.rhythm">
+                                        <Setter Property="Background" Value="#F3F7FD" />
+                                        <Setter Property="BorderBrush" Value="#DFE9F7" />
+                                        <Setter Property="BorderThickness" Value="2" />
+                                        <Setter Property="CornerRadius" Value="10" />
+                                        <Setter Property="Margin" Value="1" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Focusable" Value="False" />
+                                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                        <Setter Property="VerticalAlignment" Value="Stretch" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Center" />
+                                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                                    </Style>
+                                    <Style Selector="Button.rhythm:disabled">
+                                        <Setter Property="Opacity" Value="0.35" />
+                                    </Style>
+                                    <Style Selector="Button.selected /template/ ContentPresenter#PART_ContentPresenter">
+                                        <Setter Property="Background" Value="#C8DEFF" />
+                                        <Setter Property="BorderBrush" Value="#1257A8" />
+                                    </Style>
+                                </Grid.Styles>
+                                <ItemsControl Grid.RowSpan="2" Grid.ColumnSpan="4" ItemsSource="{Binding Editor.RhythmicValues}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="4" Rows="2" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:RhythmicValueOption">
+                                            <Button Classes="rhythm" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}"
+                                                    ToolTip.Tip="{Binding Tip}">
+                                                <StackPanel Spacing="3">
+                                                    <controls:RhythmIcon Rhythm="{Binding Value.Name}" Width="30" Height="38" />
+                                                    <TextBlock Text="{Binding Label}" FontSize="12" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Grid.Row="1" Grid.Column="3" Classes="rhythm" Classes.selected="{Binding Editor.IsDotted}"
+                                        Command="{Binding Editor.ToggleNextDotCommand}"
+                                        ToolTip.Tip="Kropka przedłuża nutę o połowę (klawisz kropki; Shift+kropka zmienia ostatnią nutę)">
+                                    <StackPanel Spacing="3">
+                                        <controls:RhythmIcon Rhythm="cwiercnuta" IsDotted="True" Width="30" Height="38" />
+                                        <TextBlock Text="kropka" FontSize="12" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
                             <TextBlock Text="Tonacja" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
                             <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Editor.Tonalities}"
                                       SelectedItem="{Binding Editor.SelectedTonality}" />
                             <TextBlock Text="Metrum" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" IsVisible="{Binding Editor.IsNoteMode}" />
-                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Editor.BarLengths}"
-                                      SelectedItem="{Binding Editor.SelectedBarLength}" IsVisible="{Binding Editor.IsNoteMode}" />
+                            <ComboBox HorizontalAlignment="Stretch" FontSize="16" ItemsSource="{Binding Editor.Metres}"
+                                      SelectedItem="{Binding Editor.SelectedMetre}" IsVisible="{Binding Editor.IsNoteMode}" />
+                            <CheckBox Content="Grupy rytmiczne" IsChecked="{Binding Editor.GroupNotes}" IsVisible="{Binding Editor.IsNoteMode}" FontSize="16" Margin="4,0" />
                             <CheckBox Content="Pokaż nutę" IsChecked="{Binding Editor.ShowNotes}" IsVisible="{Binding Editor.IsNoteMode}" FontSize="16" Margin="4,0" />
                             <CheckBox Content="Pokaż I nutę" IsChecked="{Binding Editor.ShowFirstNotes}" IsVisible="{Binding Editor.IsIntervalMode}" FontSize="16" Margin="4,0" />
                             <CheckBox Content="Pokaż II nutę" IsChecked="{Binding Editor.ShowSecondNotes}" IsVisible="{Binding Editor.IsIntervalMode}" FontSize="16" Margin="4,0" />

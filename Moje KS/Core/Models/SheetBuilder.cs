@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -7,17 +8,13 @@ namespace KsztalcenieSluchu.Models;
 public static class SheetBuilder
 {
     /// <summary>Takty po <paramref name="barLength"/> nut, z podwójną kreską na końcu. Bez nut zostaje sam klucz.</summary>
-    public static IReadOnlyList<SheetBar> CreateBars(bool bass, IReadOnlyList<SheetNote> notes, int barLength)
-    {
-        if (notes.Count == 0)
-        {
-            return new[] { new SheetBar(bass, notes, StartsClef: true, SheetBarLine.None) };
-        }
+    public static IReadOnlyList<SheetBar> CreateBars(bool bass, IReadOnlyList<SheetNote> notes, int barLength) =>
+        CreateBars(bass, notes.Chunk(barLength).ToList());
 
-        var chunks = notes.Chunk(barLength).ToList();
-        return chunks.Select((chunk, index) => new SheetBar(
-            bass, chunk, StartsClef: index == 0, index == chunks.Count - 1 ? SheetBarLine.Final : SheetBarLine.Single)).ToList();
-    }
+    /// <summary>Takty wypełnione według metrum i wartości rytmicznych nut.</summary>
+    /// <param name="groupNotes">Łączy krótkie nuty belkami w grupy rytmiczne; bez tego każda ma własne chorągiewki.</param>
+    public static IReadOnlyList<SheetBar> CreateBars(bool bass, IReadOnlyList<SheetNote> notes, Metre metre, bool groupNotes) =>
+        CreateBars(bass, RhythmicGrouping.CreateBars(notes, metre, groupNotes));
 
     /// <summary>Nuty parami: pierwsza z pary ma podpis z interwałem do drugiej. Nuta bez pary nie ma podpisu.</summary>
     public static IReadOnlyList<SheetNote> CreateIntervals(IReadOnlyList<MusicNote> notes, bool showFirst, bool showSecond) =>
@@ -25,4 +22,10 @@ public static class SheetBuilder
             note,
             index % 2 == 0 && index < notes.Count - 1 ? MusicInterval.DescribeBetween(note, notes[index + 1]) : string.Empty,
             index % 2 == 0 ? showFirst : showSecond)).ToList();
+
+    private static IReadOnlyList<SheetBar> CreateBars(bool bass, IReadOnlyList<IReadOnlyList<SheetNote>> bars) =>
+        bars.Count == 0
+            ? new[] { new SheetBar(bass, Array.Empty<SheetNote>(), StartsClef: true, SheetBarLine.None) }
+            : bars.Select((bar, index) => new SheetBar(
+                bass, bar, StartsClef: index == 0, index == bars.Count - 1 ? SheetBarLine.Final : SheetBarLine.Single)).ToList();
 }

@@ -10,8 +10,15 @@ public sealed record NoteEditorSettings
     public bool Bass { get; init; }
     public Tonality Tonality { get; init; } = Tonality.CMajor;
 
-    /// <summary>Liczba nut w takcie (górna wartość metrum).</summary>
-    public int BarLength { get; init; } = 1;
+    /// <summary>Metrum edytora nut. W edytorze interwałów takt to zawsze para nut.</summary>
+    public Metre Metre { get; init; } = Metre.Default;
+
+    /// <summary>Wartość rytmiczna następnych nut.</summary>
+    public string RhythmicValueName { get; init; } = "cala_nuta";
+    public bool IsDotted { get; init; }
+
+    /// <summary>Krótkie nuty połączone belkami w grupy rytmiczne zamiast osobnych chorągiewek.</summary>
+    public bool GroupNotes { get; init; } = true;
 
     public int TrebleFrom { get; init; }
     public int TrebleTo { get; init; }
@@ -72,7 +79,10 @@ public sealed class NoteEditor
 
     public void Previous() => _navigator.Previous(showAnswers: false);
 
-    /// <summary>Dopisuje nutę w oktawie ostatniej nuty (pierwszą w oktawie środka zakresu); poza zakresem przesuwa ją o oktawę.</summary>
+    /// <summary>
+    /// Dopisuje nutę o wybranej wartości w oktawie ostatniej nuty (pierwszą w oktawie środka zakresu); poza zakresem przesuwa ją
+    /// o oktawę.
+    /// </summary>
     public void Add(char letter)
     {
         var index = Letters.IndexOf(letter);
@@ -95,7 +105,7 @@ public sealed class NoteEditor
             number -= 7;
         }
 
-        _navigator.Current.Notes.Add(new MusicNote(number));
+        _navigator.Current.Notes.Add(new MusicNote(number, "none", settings.RhythmicValueName, settings.IsDotted));
     }
 
     /// <summary>Przesuwa ostatnią nutę o stopień, w granicach najszerszego zakresu klucza.</summary>
@@ -111,7 +121,7 @@ public sealed class NoteEditor
         var available = Settings.Bass ? NoteRangeSettings.BassNotes : NoteRangeSettings.TrebleNotes;
         if (number >= NoteRangeSettings.NoteNumber(available[0]) && number <= NoteRangeSettings.NoteNumber(available[^1]))
         {
-            ReplaceLast(new MusicNote(number, note.ChromaticSign));
+            ReplaceLast(new MusicNote(number, note.ChromaticSign, note.RhythmicValue.Name, note.IsDotted));
         }
     }
 
@@ -127,7 +137,25 @@ public sealed class NoteEditor
         var index = Array.IndexOf(SignsAscending, note.ChromaticSign) + step;
         if (index >= 0 && index < SignsAscending.Length)
         {
-            ReplaceLast(new MusicNote(note.Number, SignsAscending[index]));
+            ReplaceLast(new MusicNote(note.Number, SignsAscending[index], note.RhythmicValue.Name, note.IsDotted));
+        }
+    }
+
+    /// <summary>Zmienia wartość rytmiczną ostatniej nuty na podaną, bez kropki.</summary>
+    public void ChangeRhythm(string rhythmicValueName)
+    {
+        if (Notes.Count > 0)
+        {
+            ReplaceLast(Notes[^1].WithRhythm(rhythmicValueName, isDotted: false));
+        }
+    }
+
+    /// <summary>Dodaje albo usuwa kropkę przy ostatniej nucie.</summary>
+    public void ToggleDot()
+    {
+        if (Notes.Count > 0 && Notes[^1] is { RhythmicValue.CanBeDotted: true } note)
+        {
+            ReplaceLast(note.WithRhythm(note.RhythmicValue.Name, !note.IsDotted));
         }
     }
 
@@ -143,6 +171,7 @@ public sealed class NoteEditor
     /// <param name="intervals">Podpisuje interwały między nutami pary zamiast nazw nut.</param>
     public SheetBarsRow CreateRow(bool intervals)
     {
+        const int notesInInterval = 2;
         var settings = Settings;
         var notes = intervals
             ? SheetBuilder.CreateIntervals(Notes, settings.ShowFirstNotes, settings.ShowSecondNotes)
@@ -150,7 +179,10 @@ public sealed class NoteEditor
         var marked = notes
             .Select(item => item with { IsHighlighted = item.Note.Number < settings.From || item.Note.Number > settings.To })
             .ToList();
-        return new SheetBarsRow(settings.Tonality, SheetBuilder.CreateBars(settings.Bass, marked, settings.BarLength));
+        return intervals
+            ? new SheetBarsRow(settings.Tonality, SheetBuilder.CreateBars(settings.Bass, marked, notesInInterval))
+            : new SheetBarsRow(
+                settings.Tonality, SheetBuilder.CreateBars(settings.Bass, marked, settings.Metre, settings.GroupNotes), settings.Metre);
     }
 
     private void ReplaceLast(MusicNote note) => _navigator.Current.Notes[^1] = note;
