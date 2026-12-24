@@ -511,8 +511,8 @@ public partial class MainViewModel : ViewModelBase
     {
         Editor.StopPlayback();
 
-        // Próbka: a mała (A4 = 440 Hz), niezależnie od bieżącej nuty
-        NoteSound.Play(new MusicNote(21));
+        // Próbka: a razkreślne (A4 = 440 Hz), niezależnie od bieżącej nuty
+        NoteSound.Play(new MusicNote(28));
     }
 
     partial void OnCurrentQuestionChanged(NoteQuestion value)

@@ -97,8 +97,8 @@ public sealed class MusicNote
     public int DistanceToPrevious { get; }
 
     /// <summary>
-    /// Wysokość dźwięku jako numer MIDI (C4 = 60): oktawa o indeksie k zawiera c..h w oktawie C(k+2),
-    /// np. oktawa „mała” (3) to c1 = C4 = 261,6 Hz.
+    /// Wysokość dźwięku jako numer MIDI (C4 = 60): oktawa o indeksie k zawiera c..h w oktawie Ck,
+    /// np. oktawa „razkreślna” (4) zaczyna się od c¹ = C4 = 261,6 Hz.
     /// </summary>
     public int MidiKey { get; }
 
@@ -145,7 +145,7 @@ public sealed class MusicNote
             "double-flat" => -2,
             _ => 0
         };
-        MidiKey = 12 * (OctaveNumber + 2) + SemitonesInLetter[NumberInOctave] + alteration;
+        MidiKey = 12 * (OctaveNumber + 1) + SemitonesInLetter[NumberInOctave] + alteration;
     }
 
     /// <summary>Ta sama wysokość z inną wartością rytmiczną.</summary>
