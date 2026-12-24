@@ -7,7 +7,7 @@ using KsztalcenieSluchu.Models;
 
 namespace KsztalcenieSluchu.ViewModels;
 
-/// <summary>Serie pytań: z odpowiedziami na kartach i ze wskazywaniem interwału w nutach.</summary>
+/// <summary>Serie pytań o to, co słychać albo widać: z odpowiedziami na kartach i ze wskazywaniem interwału w nutach.</summary>
 public partial class DictationViewModel
 {
     private readonly IntervalSearchGenerator _searches = new();
@@ -43,6 +43,10 @@ public partial class DictationViewModel
         DictationKind.KeyChords => new KeyChordsExercise(),
         DictationKind.BuildChord => new BuildChordExercise(),
         DictationKind.ResolvedIntervals => new ResolvedIntervalsExercise(),
+        DictationKind.ReadChords => new ReadChordsExercise(),
+        DictationKind.ReadKeys => new ReadKeysExercise(),
+        DictationKind.ReadFunctions => new ReadFunctionsExercise(),
+        DictationKind.ReadScales => new ReadScalesExercise(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
@@ -55,9 +59,11 @@ public partial class DictationViewModel
         ShowQuestion(play: false);
     }
 
+    private List<string> GetSelectedTopics() => Topics.Where(topic => topic.IsSelected).Select(topic => topic.Topic.Code).ToList();
+
     private void ShowQuestion(bool play)
     {
-        var topics = Topics.Where(topic => topic.IsSelected).Select(topic => topic.Topic.Code).ToList();
+        var topics = GetSelectedTopics();
         _question = null;
         _search = null;
         _task = null;
@@ -169,7 +175,13 @@ public partial class DictationViewModel
         }
         else
         {
-            Comfort($"{explanation} Posłuchaj jeszcze raz.{end}", stars);
+            Comfort($"{explanation}{(IsReading ? string.Empty : " Posłuchaj jeszcze raz.")}{end}", stars);
+        }
+
+        // To, co uczeń czytał, od razu słychać
+        if (IsReading && _question is { } question)
+        {
+            PlayResult(NoteSound.CreateFeedback(isCorrect), question.Score);
         }
 
         NotifyState();
@@ -189,10 +201,20 @@ public partial class DictationViewModel
 
     // ---- Odpowiedzi na kartach ----
 
+    /// <summary>Zapis, na który trzeba spojrzeć przed odpowiedzią.</summary>
+    public bool IsSheetShown => _question?.Sheet is not null;
+
+    /// <summary>Karty stoją pod nutami, a nie obok.</summary>
+    public bool IsSheetWide => _question?.IsWide == true;
+
+    private EarRequest CreateRequest(IReadOnlyList<string> topics) =>
+        new(ExerciseLevel, topics, SelectedSetting?.Code, SelectedTonality?.Value, IsBass);
+
     private void CreateQuestion(IReadOnlyList<string> topics)
     {
-        var question = ((EarExercise)_exercise!).Create(new EarRequest(ExerciseLevel, topics, SelectedSetting?.Code, SelectedTonality?.Value, IsBass));
+        var question = ((EarExercise)_exercise!).Create(CreateRequest(topics));
         _question = question;
+        Rows = question.Sheet;
         Choices = question.Answers.Select((answer, index) => new DictationCard(SelectAnswer)
         {
             Index = index,
@@ -223,10 +245,28 @@ public partial class DictationViewModel
         }
 
         Record(StudyAnswer.Create(question.Correct.Name, isCorrect ? null : card.Answer!.Name));
-        SolutionRows = question.Solution;
+        if (question.Sheet is null)
+        {
+            SolutionRows = question.Solution;
+        }
+        else
+        {
+            Rows = question.Solution ?? question.Sheet;
+        }
+
         Fragments = CreateFragments(question.Parts.Concat(question.SolutionParts));
         FinishQuestion(isCorrect, question.Explanation);
     }
+
+    // ---- Nauka z sową ----
+
+    /// <summary>Dział „Nauki z sową” z materiałem tego ćwiczenia; null, gdy go nie ma.</summary>
+    public ReviewKind? ReviewKind => (_exercise as ReadingExercise)?.Review;
+
+    /// <summary>Karty z pozycji zaznaczonych w opcjach.</summary>
+    public IReadOnlyList<ReviewCard> CreateReviewCards() => _exercise is ReadingExercise exercise
+        ? exercise.CreateCards(CreateRequest(GetSelectedTopics()))
+        : Array.Empty<ReviewCard>();
 
     // ---- Szukanie interwału w nutach ----
 

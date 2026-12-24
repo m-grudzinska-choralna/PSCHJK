@@ -102,7 +102,7 @@ public sealed class WriteNotesExercise : BuildExercise
     {
         "double-sharp" => note.DistanceToNext != 1,
         "double-flat" => note.DistanceToPrevious != 1,
-        _ => level.Number >= 5 || !IsOdd(note)
+        _ => level.Number >= 5 || !TheoryNotes.IsOdd(note)
     };
 
     private static string GetSymbol(string sign) => sign switch

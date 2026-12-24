@@ -40,7 +40,7 @@ public sealed class BuildIntervalExercise : BuildExercise
         var code = DrawTopic(request.Topics);
         var interval = MusicInterval.All.First(item => item.Code == code);
         var direction = GetDirection(request.Setting);
-        var notes = PickNotes(request, given =>
+        var notes = TheoryNotes.Pick(Random, request, given =>
             (direction > 0 ? interval.Above(given) : interval.Below(given)) is { } target ? new[] { given, target } : null);
         var (first, second) = (notes[0], notes[1]);
         var isPrime = interval.Semitones == 0;

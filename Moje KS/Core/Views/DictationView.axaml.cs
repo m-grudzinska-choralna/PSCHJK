@@ -15,7 +15,7 @@ public partial class DictationView : UserControl
     private const double LowHeight = 470;
 
     /// <summary>W węższym widoku, np. na tablecie, długie polecenia zadań zajmują więcej linii.</summary>
-    private const double NarrowWidth = 800;
+    internal const double NarrowWidth = 800;
 
     /// <summary>Tyle miejsca zajmuje w pełnej skali pięciolinia z podpisami.</summary>
     private const double CaptionedMelodyHeight = 166;
@@ -25,6 +25,8 @@ public partial class DictationView : UserControl
         InitializeComponent();
         Exercise.PropertyChanged += OnExercisePropertyChanged;
         Solution.PropertyChanged += OnSolutionPropertyChanged;
+        QuestionSheet.PropertyChanged += OnPartPropertyChanged;
+        Answers.PropertyChanged += OnPartPropertyChanged;
         Work.SizeChanged += (_, _) => FitSheets();
         IntervalSlots.PropertyChanged += OnPartPropertyChanged;
         IntervalPalette.PropertyChanged += OnPartPropertyChanged;
@@ -67,6 +69,10 @@ public partial class DictationView : UserControl
         Melody.ViewportHeight = Math.Max(1, melody);
         SolutionSheet.ViewportHeight = Exercise.Classes.Contains("ear") ? Math.Max(1, Work.Bounds.Height - solutionTitle) : 0;
 
+        // Długi zapis stoi nad kartami, więc razem muszą zmieścić się w oknie
+        QuestionSheet.ViewportHeight = Math.Max(
+            1, Work.Bounds.Height - (DockPanel.GetDock(QuestionSheet) == Dock.Top ? Answers.Bounds.Height + QuestionSheet.Margin.Bottom : 0));
+
         // Tak jak przy interwałach: skala nie zmienia się, gdy po odpowiedzi znikają przyciski
         var task = Work.Bounds.Height - (TaskPalette.IsVisible ? 0 : TaskPalette.Bounds.Height + TaskPalette.Margin.Top);
         Staff.ViewportHeight = Math.Max(1, task);
@@ -99,16 +105,31 @@ public partial class DictationView : UserControl
         }
     }
 
-    // Avalonia nie przelicza rozmiaru kontrolki, która zmieniła się tuż przed ukryciem panelu
     private void OnExercisePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
     {
         if (change.Property == IsVisibleProperty && Exercise.IsVisible)
         {
             Work.Offset = default;
-            foreach (var control in Exercise.GetVisualDescendants().OfType<Layoutable>())
-            {
-                control.InvalidateMeasure();
-            }
+            Remeasure();
+        }
+    }
+
+    // Widok wraca po „Nauce z sową”, a w międzyczasie mogły zmienić się opcje
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty && IsVisible)
+        {
+            Remeasure();
+        }
+    }
+
+    // Avalonia nie przelicza rozmiaru kontrolki, która zmieniła się tuż przed ukryciem panelu
+    private void Remeasure()
+    {
+        foreach (var control in Exercise.GetVisualDescendants().OfType<Layoutable>())
+        {
+            control.InvalidateMeasure();
         }
     }
 }

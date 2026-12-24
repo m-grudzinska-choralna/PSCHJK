@@ -443,9 +443,9 @@ public sealed class BuildAnswerTests
     public void Space_for_signs_is_reserved()
     {
         var atClef = CreateMelody("G-dur", BuildSigns.AtClef, numbers: new[] { 27, 28 });
-        Assert.True(new BuildAnswer(atClef).CreateRows(true).Cast<SheetSlotsRow>().All(row => row.HasKeySignSpace));
-        Assert.True(atClef.CreateSolution().Cast<SheetSlotsRow>().All(row => row.HasKeySignSpace));
+        Assert.True(new BuildAnswer(atClef).CreateRows(true).Cast<SheetSlotsRow>().All(row => row.KeySignSpace == 7));
+        Assert.True(atClef.CreateSolution().Cast<SheetSlotsRow>().All(row => row.KeySignSpace == 7));
         var given = CreateMelody("G-dur", numbers: new[] { 27, 28 });
-        Assert.True(new BuildAnswer(given).CreateRows(true).Cast<SheetSlotsRow>().All(row => !row.HasKeySignSpace));
+        Assert.True(new BuildAnswer(given).CreateRows(true).Cast<SheetSlotsRow>().All(row => row.KeySignSpace == 0));
     }
 }

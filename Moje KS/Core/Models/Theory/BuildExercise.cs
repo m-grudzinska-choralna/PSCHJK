@@ -116,68 +116,6 @@ public abstract class BuildExercise : TopicExercise
         $"Gama {tonality} {(tonality.KeySignLetters.Count == 0 ? string.Empty : "ma ")}{TheoryText.DescribeKeySigns(tonality)}"
         + (tonality.IsMajor ? "." : ", a w odmianie harmonicznej podwyższa się VII stopień.");
 
-    // ---- Dobór nut ----
-
-    /// <summary>Kolejne wysokości z zakresu ze znakami. Bez znaku są częściej, tak jak w podręcznikach.</summary>
-    private static IEnumerable<MusicNote> GetNotes(int from, int to) => Enumerable.Range(from, to - from + 1)
-        .SelectMany(number => new[] { "none", "none", "sharp", "flat" }.Select(sign => new MusicNote(number, sign)));
-
-    /// <summary>Zapis, który uczeń tej klasy umie przeczytać: bez podwójnych znaków, a w młodszych klasach też bez eis, his, ces i fes.</summary>
-    private static bool IsReadable(IReadOnlyCollection<MusicNote> notes, StudyLevel level) =>
-        notes.Count(note => note.ChromaticSign != "none") <= level.Number switch { <= 3 => 1, 4 => 2, _ => 3 }
-        && notes.All(note => note.ChromaticSign is "none" or "sharp" or "flat" && (level.Number >= 5 || !IsOdd(note)));
-
-    /// <summary>Eis, his, ces i fes brzmią jak sąsiednia nuta bez znaku.</summary>
-    protected static bool IsOdd(MusicNote note) =>
-        (note.ChromaticSign == "flat" && note.DistanceToPrevious == 1) || (note.ChromaticSign == "sharp" && note.DistanceToNext == 1);
-
-    /// <summary>
-    /// Losuje jeden z układów nut, które mieszczą się w zakresie czytania klasy. Gdy zakres jest na to za wąski, bierze układy
-    /// z całej pięciolinii.
-    /// </summary>
-    /// <param name="create">Układ od podanej nuty, null, gdy się go nie da zapisać.</param>
-    /// <exception cref="NoMaterialException">Nie ma żadnego układu.</exception>
-    protected IReadOnlyList<MusicNote> PickNotes(EarRequest request, Func<MusicNote, IReadOnlyList<MusicNote>?> create)
-    {
-        var known = request.Bass ? request.Level.BassNotes : request.Level.TrebleNotes;
-        foreach (var (from, to) in new[] { known, request.Bass ? (9, 26) : (20, 37) })
-        {
-            var candidates = GetNotes(from, to)
-                .Select(create)
-                .OfType<IReadOnlyList<MusicNote>>()
-                .Where(notes => notes.All(note => note.Number >= from && note.Number <= to) && IsReadable(notes, request.Level))
-                .ToList();
-            if (candidates.Count > 0)
-            {
-                return Pick(candidates);
-            }
-        }
-
-        throw new NoMaterialException("Tego układu nut nie da się zapisać w zakresie klasy.");
-    }
-
-    // ---- Dźwięki gamy ----
-
-    /// <summary>Dźwięk gamy durowej albo molowej harmonicznej.</summary>
-    protected static MusicNote GetScaleNote(Tonality tonality, int number)
-    {
-        var note = DictationGenerator.CreateScaleNote(tonality, number, duration: 64).Note;
-        return new MusicNote(note.Number, note.ChromaticSign);
-    }
-
-    /// <summary>Przesuwa nuty o tyle oktaw, żeby leżały jak najbliżej środka pięciolinii.</summary>
-    protected static int GetCentredShift(IEnumerable<int> numbers, bool bass)
-    {
-        const int octave = 7;
-        var middle = bass ? 17 : 29;
-        return (int)Math.Round((middle - numbers.Average()) / octave) * octave;
-    }
-
-    /// <summary>Numer nuty na podanym stopniu gamy w pobliżu środka pięciolinii.</summary>
-    /// <param name="degree">Stopień liczony od 0.</param>
-    protected static int GetNumber(Tonality tonality, int degree, bool bass) =>
-        Enumerable.Range(bass ? 14 : 26, 7).First(number => DictationGenerator.GetDegree(tonality, number) == degree);
-
     /// <param name="given">To, co wyszło uczniowi; null, gdy nie ma to nazwy.</param>
     protected static StudyAnswer CreateResult(string asked, bool isRight, string? given = null) =>
         isRight ? StudyAnswer.Create(asked, given: null)

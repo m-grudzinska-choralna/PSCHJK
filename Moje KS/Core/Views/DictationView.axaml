@@ -46,10 +46,10 @@
             <Setter Property="FontSize" Value="16" />
         </Style>
         <!-- Zmiana wskazówki na dłuższe wyjaśnienie nie przesuwa pięciolinii -->
-        <Style Selector="Grid.task Border.message">
+        <Style Selector="Grid.theory Border.message">
             <Setter Property="MinHeight" Value="80" />
         </Style>
-        <Style Selector="Grid.task.narrow Border.message">
+        <Style Selector="Grid.theory.narrow Border.message">
             <Setter Property="MinHeight" Value="122" />
         </Style>
         <Style Selector="WrapPanel.listen">
@@ -64,6 +64,21 @@
         </Style>
         <Style Selector="Grid.ear controls|SheetCanvas.solution">
             <Setter Property="FixedSpacing" Value="13" />
+        </Style>
+        <!-- Nuty, o które pyta ćwiczenie, stoją obok kart, a długie nad nimi -->
+        <Style Selector="controls|SheetCanvas.question">
+            <Setter Property="DockPanel.Dock" Value="Left" />
+            <Setter Property="FixedSpacing" Value="20" />
+            <Setter Property="Margin" Value="0,0,16,0" />
+        </Style>
+        <Style Selector="Grid.narrow controls|SheetCanvas.question">
+            <Setter Property="FixedSpacing" Value="13.5" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+        </Style>
+        <Style Selector="DockPanel.wide controls|SheetCanvas.question">
+            <Setter Property="DockPanel.Dock" Value="Top" />
+            <Setter Property="FixedSpacing" Value="13" />
+            <Setter Property="Margin" Value="0,0,0,4" />
         </Style>
         <Style Selector="StackPanel.work">
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -132,6 +147,14 @@
         </Style>
         <Style Selector="Button.answer.picture TextBlock.title">
             <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style Selector="Button.answer TextBlock.description">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="DockPanel.wide Button.answer">
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="MinHeight" Value="54" />
         </Style>
         <Style Selector="Button.answer controls|EarPicture">
             <Setter Property="Width" Value="100" />
@@ -303,15 +326,24 @@
             <Style Selector="^ Border.message TextBlock.comment">
                 <Setter Property="FontSize" Value="14" />
             </Style>
-            <Style Selector="^.task Border.message">
+            <Style Selector="^.theory Border.message">
                 <Setter Property="MinHeight" Value="64" />
             </Style>
-            <Style Selector="^.task.narrow Border.message">
+            <Style Selector="^.theory.narrow Border.message">
                 <Setter Property="MinHeight" Value="100" />
             </Style>
             <Style Selector="^ controls|SheetCanvas.solution">
                 <Setter Property="FixedSpacing" Value="11" />
             </Style>
+        </Style>
+        <!-- W wąskim oknie obok nut mieszczą się trzy karty, a pod nutami sześć krótkich -->
+        <Style Selector="Grid.theory.narrow Button.answer">
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="MinWidth" Value="100" />
+        </Style>
+        <Style Selector="Grid.theory.narrow Button.answer TextBlock.description">
+            <Setter Property="FontSize" Value="12" />
         </Style>
     </UserControl.Styles>
 
@@ -338,7 +370,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.task="{Binding IsConstruction}" IsVisible="{Binding IsExercise}"
+        <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" IsVisible="{Binding IsExercise}"
               RowDefinitions="Auto,Auto,*,Auto,Auto">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <controls:MascotCanvas Mood="{Binding Mood}" />
@@ -459,25 +491,29 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <ItemsControl ItemsSource="{Binding Choices}" IsVisible="{Binding IsSeries}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <controls:EqualWrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:DictationCard">
-                                <Button Classes="card answer" Classes.picture="{Binding HasPicture}" Classes.right="{Binding IsRight}"
-                                        Classes.mistake="{Binding IsMistake}" Classes.faded="{Binding IsFaded}" Command="{Binding SelectCommand}">
-                                    <StackPanel>
-                                        <controls:EarPicture Picture="{Binding Answer.Picture}" IsVisible="{Binding HasPicture}" />
-                                        <TextBlock Classes="title" Text="{Binding Title}" />
-                                        <TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" FontSize="13" HorizontalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <DockPanel Classes.wide="{Binding IsSheetWide}" IsVisible="{Binding IsSeries}">
+                        <controls:SheetCanvas x:Name="QuestionSheet" Classes="question" Rows="{Binding Rows}" IsVisible="{Binding IsSheetShown}"
+                                              HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <ItemsControl x:Name="Answers" ItemsSource="{Binding Choices}" VerticalAlignment="Top">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <controls:EqualWrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DictationCard">
+                                    <Button Classes="card answer" Classes.picture="{Binding HasPicture}" Classes.right="{Binding IsRight}"
+                                            Classes.mistake="{Binding IsMistake}" Classes.faded="{Binding IsFaded}" Command="{Binding SelectCommand}">
+                                        <StackPanel>
+                                            <controls:EarPicture Picture="{Binding Answer.Picture}" IsVisible="{Binding HasPicture}" />
+                                            <TextBlock Classes="title" Text="{Binding Title}" />
+                                            <TextBlock Classes="description" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
 
                     <!-- Rozwiązanie krótkiego zadania stoi obok zapisu ucznia, a długiego pod nim -->
                     <WrapPanel IsVisible="{Binding IsConstruction}">

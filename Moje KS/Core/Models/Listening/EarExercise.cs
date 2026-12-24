@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace KsztalcenieSluchu.Models;
 
-/// <summary>Odpowiedź do wyboru w rozpoznawaniu ze słuchu.</summary>
+/// <summary>Odpowiedź do wyboru w rozpoznawaniu ze słuchu i z nut.</summary>
 /// <param name="Title">Krótki napis na karcie.</param>
 /// <param name="Description">Pełna nazwa albo wyjaśnienie; może być puste.</param>
 /// <param name="Picture">Nazwa rysunku na karcie; null oznacza kartę z samym tekstem.</param>
@@ -29,11 +29,17 @@ public sealed record EarQuestion(
     /// <summary>Fragmenty, które zdradzałyby odpowiedź, więc pojawiają się dopiero po niej.</summary>
     public IReadOnlyList<EarPart> SolutionParts { get; init; } = Array.Empty<EarPart>();
 
+    /// <summary>Zapis nutowy, na który uczeń patrzy przed odpowiedzią. Potem w tym samym miejscu staje <see cref="Solution"/>.</summary>
+    public IReadOnlyList<SheetRow>? Sheet { get; init; }
+
+    /// <summary>Zapis jest długi, więc karty stoją pod nim, a nie obok.</summary>
+    public bool IsWide { get; init; }
+
     /// <summary>Zapis nutowy pokazywany po odpowiedzi.</summary>
     public IReadOnlyList<SheetRow>? Solution { get; init; }
 }
 
-/// <summary>Ćwiczenie, w którym uczeń słucha i wybiera jedną z odpowiedzi.</summary>
+/// <summary>Ćwiczenie, w którym uczeń słucha albo patrzy na nuty i wybiera jedną z odpowiedzi.</summary>
 public abstract class EarExercise : TopicExercise
 {
     protected EarExercise(Random? random) : base(random)

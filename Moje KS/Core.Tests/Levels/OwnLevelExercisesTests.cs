@@ -169,9 +169,16 @@ public sealed class OwnLevelExercisesTests
             Assert.All(screen.Choices, card => Assert.Contains(level.Intervals, interval => card.Title.Contains(interval.Symbol)));
         }
 
-        if (screen.Kind.Kind == DictationKind.Chords)
+        if (screen.Kind.Kind is DictationKind.Chords or DictationKind.ReadChords)
         {
             Assert.All(screen.Choices, card => Assert.Contains(level.Chords, chord => chord.Title == card.Title));
+        }
+
+        if (screen.Kind.Kind is DictationKind.ReadKeys or DictationKind.ReadFunctions or DictationKind.ReadScales)
+        {
+            // Gdy zakres nie ma tonacji w potrzebnym trybie, zastępuje ją równoległa
+            var key = screen.Rows![0] switch { SheetSlotsRow row => row.Tonality, SheetBarsRow row => row.Tonality, _ => null };
+            Assert.Contains(level.Tonalities, tonality => tonality == key || tonality.Relative == key);
         }
 
         if (screen.Assignment is { } task)
@@ -195,7 +202,7 @@ public sealed class OwnLevelExercisesTests
                     task.Text.Contains($"({interval.Symbol})") || (interval.Symbol == "4<" && task.Text.Contains("(5>)")));
                 break;
             case DictationKind.BuildChord:
-                Assert.Contains(BuildChordExercise.Identify(notes), level.Chords);
+                Assert.Contains(TheoryChords.Identify(notes), level.Chords);
                 break;
             default:
                 // Gdy zakres nie ma tonacji w potrzebnym trybie, zastępuje ją równoległa

@@ -15,6 +15,9 @@ public sealed class Tonality
     private static readonly string[] SharpOrder = { "f", "c", "g", "d", "a", "e", "h" };
     private static readonly string[] FlatOrder = { "h", "e", "a", "d", "g", "c", "f" };
 
+    /// <summary>Tyle najwięcej znaków może stać przy kluczu.</summary>
+    public const int MaxKeySigns = 7;
+
     /// <summary>Wszystkie tonacje w kolejności listy KS2: najpierw durowe, potem molowe, od siedmiu bemoli do siedmiu krzyżyków.</summary>
     public static IReadOnlyList<Tonality> All { get; } =
         CreateGroup(FlatMajor, "C-dur", SharpMajor).Concat(CreateGroup(FlatMinor, "a-moll", SharpMinor)).ToList();

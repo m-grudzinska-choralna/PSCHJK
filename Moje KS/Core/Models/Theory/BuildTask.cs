@@ -140,7 +140,7 @@ public sealed record BuildTask(string Text, string Hint, string Explanation, Ton
 
     internal IReadOnlyList<SheetRow> CreateRows(Tonality key, IReadOnlyList<SheetSlot> slots, string? keySignColor = null) => new SheetRow[]
     {
-        new SheetSlotsRow(key, Bass, slots, Range) { KeySignColor = keySignColor, HasKeySignSpace = Signs == BuildSigns.AtClef }
+        new SheetSlotsRow(key, Bass, slots, Range) { KeySignColor = keySignColor, KeySignSpace = Signs == BuildSigns.AtClef ? Tonality.MaxKeySigns : 0 }
     };
 
     // Bardzo niski dźwięk, którego nie trzeba pisać, tylko utrudniałby czytanie

@@ -333,7 +333,7 @@
                                        FontSize="13" Foreground="#A33A00" TextWrapping="Wrap" Margin="4,0" />
                         </StackPanel>
 
-                        <ToggleButton Classes="review" IsVisible="{Binding IsRecognition}" IsChecked="{Binding IsReview, Mode=TwoWay}"
+                        <ToggleButton Classes="review" IsVisible="{Binding IsReviewAvailable}" IsChecked="{Binding IsReview, Mode=TwoWay}"
                                       Focusable="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                       CornerRadius="18" Padding="8,6" BorderThickness="2" BorderBrush="#F0B429">
                             <ToggleButton.Styles>
@@ -775,8 +775,8 @@
                                                  Notes="{Binding Editor.KeyboardNotes}" Labels="{Binding Editor.SelectedKeyLabels.Value}" />
                     </Grid>
                 </ScrollViewer>
-                <Panel IsVisible="{Binding IsLesson}">
-                    <views:DictationView DataContext="{Binding Dictation}" />
+                <Panel>
+                    <views:DictationView DataContext="{Binding Dictation}" IsVisible="{Binding $parent[Panel].DataContext.IsLessonVisible}" />
                 </Panel>
                 <Panel IsVisible="{Binding IsQuestionVisible}">
                 <Grid IsVisible="{Binding IsIntervalExercise}">
@@ -910,7 +910,7 @@
 
                     <ScrollViewer x:Name="ReviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <Grid RowDefinitions="Auto,*,Auto" MinHeight="{Binding #ReviewScroll.Bounds.Height}">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Grid x:Name="ReviewHeader" ColumnDefinitions="Auto,*,Auto">
                                 <controls:MascotCanvas Width="96" Height="96" Mood="{Binding Review.Mood}" />
                                 <Border Grid.Column="1" Margin="10,0,16,0" Background="#F1F6FF" BorderBrush="#C7DDFB" BorderThickness="2"
                                         CornerRadius="20" Padding="18,10" HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -932,7 +932,9 @@
                                 </Button>
                             </Grid>
 
-                            <Panel Grid.Row="1" MinHeight="118" Margin="0,8">
+                            <Panel x:Name="ReviewArea" Grid.Row="1" MinHeight="118" Margin="0,8">
+                                <controls:SheetCanvas x:Name="ReviewSheet" Rows="{Binding Review.SheetRows}" FixedSpacing="22" IsVisible="{Binding Review.IsSheetQuestion}"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <controls:StaffCanvas MinHeight="0" Notes="{Binding Review.Question.Notes}" Clef="{Binding Review.Clef}"
                                                       NameMode="{Binding Review.NameMode}" ShowAnswers="{Binding Review.IsAnswered}"
                                                       IsVisible="{Binding Review.IsStaffQuestion}" />
@@ -943,7 +945,7 @@
                                         IsVisible="{Binding Review.IsFinished}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Panel>
 
-                            <Grid Grid.Row="2" ColumnDefinitions="*,150" Height="92">
+                            <Grid x:Name="ReviewTiles" Grid.Row="2" ColumnDefinitions="*,150" Height="92">
                                 <ItemsControl ItemsSource="{Binding Review.Choices}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>

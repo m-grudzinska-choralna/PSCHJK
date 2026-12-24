@@ -43,7 +43,7 @@ public partial class DictationViewModel
 
     private void CreateTask(IReadOnlyList<string> topics)
     {
-        _task = ((BuildExercise)_exercise!).Create(new EarRequest(ExerciseLevel, topics, SelectedSetting?.Code, SelectedTonality?.Value, IsBass));
+        _task = ((BuildExercise)_exercise!).Create(CreateRequest(topics));
         _work = new BuildAnswer(_task);
         _checks = 0;
         _isEdited = false;

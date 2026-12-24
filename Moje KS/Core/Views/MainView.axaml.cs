@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
@@ -23,6 +24,23 @@ public partial class MainView : UserControl
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
         Loaded += OnLoaded;
+        ReviewScroll.PropertyChanged += OnReviewLayoutChanged;
+        ReviewHeader.PropertyChanged += OnReviewLayoutChanged;
+    }
+
+    // Zapis z ćwiczenia zajmuje w „Nauce z sową” całe miejsce między sową a kafelkami
+    private void OnReviewLayoutChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property != BoundsProperty)
+        {
+            return;
+        }
+
+        // W wąskim oknie odpowiedź sowy zajmuje trzy wiersze. Nuty nie mogą się przez nią przesunąć
+        ReviewHeader.MinHeight = ReviewScroll.Bounds.Width < DictationView.NarrowWidth ? 112 : 0;
+        ReviewSheet.ViewportHeight = Math.Max(
+            ReviewArea.MinHeight,
+            ReviewScroll.Bounds.Height - ReviewHeader.Bounds.Height - ReviewTiles.Height - ReviewArea.Margin.Top - ReviewArea.Margin.Bottom);
     }
 
     private void OnLoaded(object? sender, RoutedEventArgs e)
@@ -270,7 +288,7 @@ public partial class MainView : UserControl
             return;
         }
 
-        if (viewModel.IsLesson && HandleDictationKey(viewModel.Dictation, e))
+        if (viewModel.IsLessonVisible && HandleDictationKey(viewModel.Dictation, e))
         {
             e.Handled = true;
             return;

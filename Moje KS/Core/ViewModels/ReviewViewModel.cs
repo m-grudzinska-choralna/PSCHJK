@@ -23,8 +23,10 @@ public partial class ReviewChoice : ObservableObject
     public ReviewAnswer Answer { get; }
     public bool IsCorrect { get; }
 
-    /// <summary>Nazwy z dwóch słów (np. „pauza ósemkowa”) zajmują dwa wiersze, żeby zmieścić się na kafelku.</summary>
-    public IReadOnlyList<string> TitleLines => Answer.Title.Split(' ', 2);
+    /// <summary>Nazwy z dwóch słów (np. „pauza ósemkowa”) zajmują dwa wiersze, żeby zmieścić się na kafelku. Symbol „dur 6” zostaje w jednym.</summary>
+    public IReadOnlyList<string> TitleLines => Answer.Title.Split(' ', 2) is [_, { } second] lines && char.IsLetter(second[0])
+        ? lines
+        : new[] { Answer.Title };
 
     public bool HasSubtitle => Answer.Subtitle.Length > 0;
     public bool HasFirstLowLine => Answer.LowLines >= 1;
@@ -118,6 +120,7 @@ public partial class ReviewViewModel : ViewModelBase
     private IReadOnlyList<ReviewChoice> _choices = Array.Empty<ReviewChoice>();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SheetRows))]
     private bool _isAnswered;
 
     [ObservableProperty]
@@ -131,13 +134,18 @@ public partial class ReviewViewModel : ViewModelBase
     private bool _isSaveFailing;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsStaffQuestion), nameof(IsKeyQuestion), nameof(IsSymbolQuestion), nameof(KeyNote))]
+    [NotifyPropertyChangedFor(
+        nameof(IsStaffQuestion), nameof(IsKeyQuestion), nameof(IsSymbolQuestion), nameof(IsSheetQuestion), nameof(KeyNote), nameof(SheetRows))]
     private ReviewQuestion? _question;
 
     public bool IsStaffQuestion => Question is not null && _kind is ReviewKind.Notes or ReviewKind.Intervals;
     public bool IsKeyQuestion => Question is not null && _kind == ReviewKind.Keys;
     public bool IsSymbolQuestion => Question is not null && _kind == ReviewKind.Symbols;
+    public bool IsSheetQuestion => Question?.Sheet is not null;
     public MusicNote? KeyNote => Question?.Notes.FirstOrDefault();
+
+    /// <summary>Zapis z ćwiczenia, a po odpowiedzi ten sam z zaznaczonym rozwiązaniem.</summary>
+    public IReadOnlyList<SheetRow>? SheetRows => IsAnswered ? Question?.Solution ?? Question?.Sheet : Question?.Sheet;
 
     [ObservableProperty]
     private string _clef = "wiolinowy";
@@ -151,8 +159,17 @@ public partial class ReviewViewModel : ViewModelBase
     [ObservableProperty]
     private NoteNameMode _nameMode;
 
-    /// <summary>Zaczyna powtórki materiału wybranego w opcjach.</summary>
+    /// <summary>Zaczyna powtórki nut, klawiszy, interwałów albo symboli wybranych w opcjach.</summary>
     public void Reset(ReviewKind kind, IReadOnlyList<ReviewCard> cards, NoteRangeSettings range)
+    {
+        Clef = range.Clef;
+        KeyboardFrom = range.KeyboardFromNumber;
+        KeyboardTo = range.KeyboardToNumber;
+        Reset(kind, cards);
+    }
+
+    /// <summary>Zaczyna powtórki materiału, którego karty same mają zapis nutowy.</summary>
+    public void Reset(ReviewKind kind, IReadOnlyList<ReviewCard> cards)
     {
         _kind = kind;
         _hasAnswered = false;
@@ -160,9 +177,6 @@ public partial class ReviewViewModel : ViewModelBase
         Reward = null;
         IsAlbumOpen = false;
         Question = null;
-        Clef = range.Clef;
-        KeyboardFrom = range.KeyboardFromNumber;
-        KeyboardTo = range.KeyboardToNumber;
         IsEmpty = cards.Count == 0;
         _session = new ReviewSession(_progress, cards);
         if (IsEmpty)
@@ -256,7 +270,7 @@ public partial class ReviewViewModel : ViewModelBase
         Question = card.CreateQuestion();
         CreateChoices();
         Mood = MascotMood.Asking;
-        Message = _kind switch
+        Message = Question.Text ?? _kind switch
         {
             ReviewKind.Notes => "Jaka to nuta?",
             ReviewKind.Keys => "Jak nazywa się ten klawisz?",
@@ -296,8 +310,8 @@ public partial class ReviewViewModel : ViewModelBase
         }
 
         var isMastered = _session.Answer(choice.IsCorrect);
-        var correctName = GetName(Choices.First(item => item.IsCorrect).Answer);
-        _results.Add(StudyExercise.Get(_kind), StudyAnswer.Create(correctName, choice.IsCorrect ? null : GetName(choice.Answer)));
+        var correct = Choices.First(item => item.IsCorrect).Answer;
+        _results.Add(StudyExercise.Get(_kind), StudyAnswer.Create(GetName(correct), choice.IsCorrect ? null : GetName(choice.Answer)));
         if (choice.IsCorrect)
         {
             Mood = MascotMood.Happy;
@@ -309,7 +323,7 @@ public partial class ReviewViewModel : ViewModelBase
         else
         {
             Mood = MascotMood.Comforting;
-            Message = $"{Comforts[_random.Next(Comforts.Length)]} To jest {correctName}.";
+            Message = $"{Comforts[_random.Next(Comforts.Length)]} To jest {Describe(correct)}.";
         }
 
         Save();
@@ -321,11 +335,16 @@ public partial class ReviewViewModel : ViewModelBase
         }
     }
 
+    // Np. „moll 6 (molowy, I przewrót)”
+    private string Describe(ReviewAnswer answer) => answer.Name is null ? GetName(answer)
+        : answer.Subtitle.Length == 0 ? answer.Title
+        : $"{answer.Title} ({answer.Subtitle})";
+
     // Pełna nazwa, jeśli jest na kafelku, a w solmizacji nazwa razem ze znakiem. Podkreśleń w zwykłym tekście nie ma
-    private string GetName(ReviewAnswer answer) => answer.Subtitle.Length == 0
+    private string GetName(ReviewAnswer answer) => answer.Name ?? (answer.Subtitle.Length == 0
             ? answer.Title + answer.LowLines switch { 1 => " kontra", 2 => " subkontra", _ => string.Empty }
         : NameMode == NoteNameMode.Solmization ? $"{answer.Title} {answer.Subtitle}"
-        : answer.Subtitle;
+        : answer.Subtitle);
 
     private void Finish()
     {

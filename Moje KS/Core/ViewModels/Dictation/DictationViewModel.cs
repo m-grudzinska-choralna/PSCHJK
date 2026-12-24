@@ -79,7 +79,7 @@ public partial class DictationViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(
         nameof(IsWriting), nameof(IsPuzzle), nameof(IsChoice), nameof(IsSeries), nameof(IsSearch), nameof(IsChain), nameof(IsConstruction),
-        nameof(HasTopics), nameof(TopicsTitle),
+        nameof(IsReading), nameof(IsTheory), nameof(HasTopics), nameof(TopicsTitle),
         nameof(IsMelodyShown), nameof(IsScored), nameof(HasCheckButton), nameof(HasRemoveButton), nameof(RemoveButtonText),
         nameof(IsMaterialVisible), nameof(IsTonalityVisible), nameof(IsTonicVisible), nameof(IsMetreVisible), nameof(IsBarCountVisible),
         nameof(IsFirstNoteVisible), nameof(IsRhythmAsMelodyVisible), nameof(IsVoiceVisible), nameof(IsSongVisible), nameof(IsSlowerVisible),
@@ -88,10 +88,17 @@ public partial class DictationViewModel : ViewModelBase
 
     public bool IsPuzzle => Kind.Mode == DictationMode.Puzzle;
     public bool IsChoice => Kind.Mode == DictationMode.Choice;
-    public bool IsSeries => Kind.Mode == DictationMode.Series;
+
+    /// <summary>Seria pytań z odpowiedziami na kartach.</summary>
+    public bool IsSeries => Kind.Mode is DictationMode.Series or DictationMode.Reading;
+
     public bool IsSearch => Kind.Mode == DictationMode.Search;
     public bool IsChain => Kind.Mode == DictationMode.Chain;
     public bool IsConstruction => Kind.Mode == DictationMode.Construction;
+    public bool IsReading => Kind.Mode == DictationMode.Reading;
+
+    /// <summary>Ćwiczenie z działu „Teoria”: uczeń pisze albo czyta nuty, a dźwięk tylko pomaga.</summary>
+    public bool IsTheory => IsConstruction || IsReading;
 
     /// <summary>Dyktando zapisywane nutami.</summary>
     public bool IsWriting => Kind.Mode == DictationMode.Writing;
@@ -232,6 +239,9 @@ public partial class DictationViewModel : ViewModelBase
         StartNew();
     }
 
+    /// <summary>Zaczęła się nowa seria: z menu, po ostatnim pytaniu poprzedniej albo po zmianie opcji.</summary>
+    public event Action? Started;
+
     /// <summary>Nowe dyktando albo nowa seria pytań według opcji.</summary>
     private void StartNew()
     {
@@ -259,6 +269,7 @@ public partial class DictationViewModel : ViewModelBase
         if (HasTopics)
         {
             StartSeries();
+            Started?.Invoke();
             return;
         }
 
@@ -343,6 +354,8 @@ public partial class DictationViewModel : ViewModelBase
             : _answer?.IsStarted == true ? "Teraz piszesz z pamięci"
             : $"Zostało odsłuchań: {MemoryPlays - _plays}";
         OnPropertyChanged(nameof(NextButtonText));
+        OnPropertyChanged(nameof(IsSheetShown));
+        OnPropertyChanged(nameof(IsSheetWide));
         OnPropertyChanged(nameof(HasOwnPlayback));
         OnPropertyChanged(nameof(IsPaletteVisible));
         OnPropertyChanged(nameof(AreIntervalKeysVisible));
@@ -385,6 +398,7 @@ public partial class DictationViewModel : ViewModelBase
     private IReadOnlyList<NoteSound.ScoreTone>? GetRecognitionScore() => Kind.Mode switch
     {
         DictationMode.Series => _question?.Score,
+        DictationMode.Reading => IsFinished ? _question?.Score : null,
         DictationMode.Search when _search is { } search =>
             EarScore.CreateBars(search.Melody.Bars, search.Melody.Metre, ExerciseLevel.DefaultTempo + 12),
         DictationMode.Chain when _chain is { } chain => CreateChainScore(chain.Notes),
@@ -663,7 +677,7 @@ public partial class DictationViewModel : ViewModelBase
     // W zadaniach polecenie zostaje na ekranie, więc sowa mówi pod nim
     private void Say(string text)
     {
-        if (IsConstruction)
+        if (IsTheory)
         {
             Comment = text;
         }

@@ -34,66 +34,62 @@ public sealed class ConstructionViewTests : ScreenTests
     private SheetCanvas Staff => Find<SheetCanvas>(Exercise, "Staff");
     private ScrollViewer Work => Find<ScrollViewer>(Exercise, "Work");
 
-    public static TheoryData<DictationKind, int, int> Cases
-    {
-        get
-        {
-            var cases = new TheoryData<DictationKind, int, int>();
-            foreach (var info in DictationKindInfo.All.Where(info => info.Group == ExerciseGroup.Building))
-            {
-                foreach (var (width, height) in new[] { (1400, 900), (1366, 633), (1280, 593), (1024, 768), (1024, 700) })
-                {
-                    cases.Add(info.Kind, width, height);
-                }
-            }
+    public static TheoryData<DictationKind> Kinds =>
+        new(DictationKindInfo.All.Where(info => info.Group == ExerciseGroup.Building).Select(info => info.Kind));
 
-            return cases;
-        }
-    }
-
-    private async Task Open(DictationKind kind, int width, int height)
+    private void Open(DictationKind kind)
     {
         Screen.SelectedLevel = Ask.Class(6);
         Screen.Kinds.Single(tile => tile.Info.Kind == kind).SelectCommand.Execute(null);
-        await Show(width, height);
     }
 
-    [Theory]
-    [MemberData(nameof(Cases))]
-    public async Task Staff_and_buttons_are_visible(DictationKind kind, int width, int height)
+    private Task Open(DictationKind kind, int width, int height)
     {
-        await Open(kind, width, height);
+        Open(kind);
+        return Show(width, height);
+    }
 
-        // Wszystkie tematy, bo od nich zależy długość poleceń i liczba miejsc
+    /// <summary>Wszystkie tematy, także te dla chętnych, bo od nich zależy długość poleceń i liczba miejsc.</summary>
+    private void SelectAllTopics()
+    {
         foreach (var topic in Screen.Topics)
         {
             topic.IsSelected = true;
         }
+    }
 
-        await Settle();
-        var place = GetPlace(Staff);
-        for (var number = 1; number <= 5; number++)
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public async Task Staff_and_buttons_are_visible(DictationKind kind)
+    {
+        Open(kind);
+        SelectAllTopics();
+        await InEveryWindow(async () =>
         {
-            AssertVisible();
-            Assert.True(Staff.Bounds.Height > 100, $"Pięciolinia ma tylko {Staff.Bounds.Height}");
+            var place = GetPlace(Staff);
+            for (var number = 1; number <= 5; number++)
+            {
+                AssertVisible();
+                Assert.True(Staff.Bounds.Height > 100, $"Pięciolinia ma tylko {Staff.Bounds.Height}");
 
-            // Podpowiedź i wyjaśnienie nie przesuwają pięciolinii
-            WriteWrongNotes();
-            Screen.CheckCommand.Execute(null);
-            await Settle();
-            Assert.False(Screen.IsFinished);
-            AssertVisible();
-            Assert.Equal(place.Y, GetPlace(Staff).Y);
+                // Podpowiedź i wyjaśnienie nie przesuwają pięciolinii
+                WriteWrongNotes();
+                Screen.CheckCommand.Execute(null);
+                await Settle();
+                Assert.False(Screen.IsFinished);
+                AssertVisible();
+                Assert.Equal(place.Y, GetPlace(Staff).Y);
 
-            Screen.ShowSolutionCommand.Execute(null);
-            await Settle();
-            AssertTextsFit(Exercise);
-            AssertFits(Find<Panel>(Exercise, "TaskSolution"), Work, "Rozwiązanie");
-            Screen.NextCommand.Execute(null);
-            await Settle();
-            Assert.Equal(0, Work.Offset.Y);
-            Assert.Equal(place.Y, GetPlace(Staff).Y);
-        }
+                Screen.ShowSolutionCommand.Execute(null);
+                await Settle();
+                AssertTextsFit(Exercise);
+                AssertFits(Find<Panel>(Exercise, "TaskSolution"), Work, "Rozwiązanie");
+                Screen.NextCommand.Execute(null);
+                await Settle();
+                Assert.Equal(0, Work.Offset.Y);
+                Assert.Equal(place.Y, GetPlace(Staff).Y);
+            }
+        });
 
         void AssertVisible()
         {
@@ -123,27 +119,30 @@ public sealed class ConstructionViewTests : ScreenTests
 
     // Polecenia, wskazówki i wyjaśnienia mają różną długość, a pięciolinia stoi zawsze w tym samym miejscu
     [Theory]
-    [MemberData(nameof(Cases))]
-    public async Task Longest_texts_do_not_move_the_staff(DictationKind kind, int width, int height)
+    [MemberData(nameof(Kinds))]
+    public async Task Longest_texts_do_not_move_the_staff(DictationKind kind)
     {
-        await Open(kind, width, height);
-        var bubble = Exercise.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("message"));
-        var texts = bubble.GetVisualDescendants().OfType<TextBlock>().ToList();
-        var place = GetPlace(Staff);
-        var highest = (Size: bubble.Bounds.Size, Text: Screen.Message);
-        foreach (var (message, comment) in GetTexts(kind).OrderByDescending(pair => pair.Message.Length + pair.Comment.Length).Take(60))
+        Open(kind);
+        var longest = GetTexts(kind).OrderByDescending(pair => pair.Message.Length + pair.Comment.Length).Take(60).ToList();
+        await InEveryWindow(() =>
         {
-            texts[0].SetCurrentValue(TextBlock.TextProperty, message);
-            texts[1].SetCurrentValue(TextBlock.TextProperty, comment);
-            View.UpdateLayout();
-            if (bubble.Bounds.Height > highest.Size.Height)
+            var bubble = Exercise.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("message"));
+            SetMessage(bubble, "Dopisz nutę.", string.Empty);
+            var place = GetPlace(Staff);
+            var highest = (bubble.Bounds.Size, Text: string.Empty);
+            foreach (var (message, comment) in longest)
             {
-                highest = (bubble.Bounds.Size, $"„{message}” „{comment}”");
+                SetMessage(bubble, message, comment);
+                if (bubble.Bounds.Height > highest.Size.Height)
+                {
+                    highest = (bubble.Bounds.Size, $"„{message}” „{comment}”");
+                }
             }
-        }
 
-        Assert.True(highest.Size.Height <= bubble.MinHeight, $"Dymek {highest.Size}, a miejsca jest na {bubble.MinHeight}: {highest.Text}");
-        Assert.Equal(place.Y, GetPlace(Staff).Y);
+            Assert.True(highest.Size.Height <= bubble.MinHeight, $"Dymek {highest.Size}, a miejsca jest na {bubble.MinHeight}: {highest.Text}");
+            Assert.Equal(place.Y, GetPlace(Staff).Y);
+            return Task.CompletedTask;
+        });
     }
 
     private static IEnumerable<(string Message, string Comment)> GetTexts(DictationKind kind)
@@ -197,43 +196,42 @@ public sealed class ConstructionViewTests : ScreenTests
 
     // Każdą linię i każde pole da się kliknąć także w najmniejszym oknie
     [Theory]
-    [MemberData(nameof(Cases))]
-    public async Task Every_line_and_space_can_be_clicked(DictationKind kind, int width, int height)
+    [MemberData(nameof(Kinds))]
+    public async Task Every_line_and_space_can_be_clicked(DictationKind kind)
     {
         const double smallest = 4;
         const int step = 3;
-        await Open(kind, width, height);
-        foreach (var topic in Screen.Topics)
+        Open(kind);
+        SelectAllTopics();
+        await InEveryWindow(async () =>
         {
-            topic.IsSelected = true;
-        }
-
-        for (var number = 0; number < 2; number++)
-        {
-            await Settle();
-            Draw();
-            var task = Screen.Assignment!;
-            var middle = Staff.Bounds.Height / 3;
-            var columns = Enumerable.Range(0, (int)Staff.Bounds.Width / step)
-                .Select(index => (X: index * step, Staff.GetPlace(new Point(index * step, middle))?.BarIndex))
-                .Where(item => item.BarIndex is not null)
-                .ToLookup(item => item.BarIndex!.Value, item => item.X);
-            Assert.Equal(Enumerable.Range(0, task.Slots.Count).Where(slot => task.Slots[slot].IsEditable), columns.Select(item => item.Key));
-            Assert.All(columns, column => Assert.True(column.Count() * step >= 24, $"Miejsce {column.Key} ma szerokość {column.Count() * step}"));
-            foreach (var column in new[] { columns.First(), columns.Last() })
+            for (var number = 0; number < 2; number++)
             {
-                var x = column.ElementAt(column.Count() / 2);
-                var numbers = Enumerable.Range(0, (int)Staff.Bounds.Height).Select(y => Staff.GetPlace(new Point(x, y))?.NoteNumber).OfType<int>().ToList();
-                Assert.Equal(numbers.OrderDescending(), numbers);
-                Assert.Empty(Enumerable.Range(task.Range.From, task.Range.To - task.Range.From + 1).Except(numbers));
+                await Settle();
+                Draw();
+                var task = Screen.Assignment!;
+                var middle = Staff.Bounds.Height / 3;
+                var columns = Enumerable.Range(0, (int)Staff.Bounds.Width / step)
+                    .Select(index => (X: index * step, Staff.GetPlace(new Point(index * step, middle))?.BarIndex))
+                    .Where(item => item.BarIndex is not null)
+                    .ToLookup(item => item.BarIndex!.Value, item => item.X);
+                Assert.Equal(Enumerable.Range(0, task.Slots.Count).Where(slot => task.Slots[slot].IsEditable), columns.Select(item => item.Key));
+                Assert.All(columns, column => Assert.True(column.Count() * step >= 24, $"Miejsce {column.Key} ma szerokość {column.Count() * step}"));
+                foreach (var column in new[] { columns.First(), columns.Last() })
+                {
+                    var x = column.ElementAt(column.Count() / 2);
+                    var numbers = Enumerable.Range(0, (int)Staff.Bounds.Height).Select(y => Staff.GetPlace(new Point(x, y))?.NoteNumber).OfType<int>().ToList();
+                    Assert.Equal(numbers.OrderDescending(), numbers);
+                    Assert.Empty(Enumerable.Range(task.Range.From, task.Range.To - task.Range.From + 1).Except(numbers));
 
-                // Wysokość jednego stopnia w pikselach
-                Assert.True((double)numbers.Count / numbers.Distinct().Count() >= smallest, $"{numbers.Count} pikseli na {numbers.Distinct().Count()} stopni");
+                    // Wysokość jednego stopnia w pikselach
+                    Assert.True((double)numbers.Count / numbers.Distinct().Count() >= smallest, $"{numbers.Count} pikseli na {numbers.Distinct().Count()} stopni");
+                }
+
+                Screen.ShowSolutionCommand.Execute(null);
+                Screen.NextCommand.Execute(null);
             }
-
-            Screen.ShowSolutionCommand.Execute(null);
-            Screen.NextCommand.Execute(null);
-        }
+        });
     }
 
     // Miejsca na nuty są znane dopiero po narysowaniu, a przeglądarka robi to w swoim czasie
@@ -273,7 +271,8 @@ public sealed class ConstructionViewTests : ScreenTests
     [Fact]
     public async Task Keys_change_and_remove_notes()
     {
-        await Open(DictationKind.BuildChord, 1400, 900);
+        // Tu nie ma podanych nut, które mogłyby zająć to miejsce
+        await Open(DictationKind.WriteNotes, 1400, 900);
         Screen.PlaceNoteCommand.Execute(new SheetPlace(0, 33));
         Press(Key.Down);
         Assert.NotEqual(33, Screen.Work!.SelectedNote!.Number);
@@ -295,9 +294,13 @@ public sealed class ConstructionViewTests : ScreenTests
     {
         await Show(1400, 900);
         Assert.Equal("Teoria", GetHeading());
-        Assert.Equal(new[] { "Zbuduj i zapisz" }, GetGroups());
+        Assert.Equal(new[] { "Zbuduj i zapisz", "Rozpoznaj w zapisie" }, GetGroups());
         Assert.Equal(
-            new[] { "Zapisz nuty", "Zapisz gamę", "Zbuduj interwał", "Akordy w tonacji", "Zbuduj trójdźwięk", "Rozwiąż interwał" }, GetTiles());
+            new[]
+            {
+                "Zapisz nuty", "Zapisz gamę", "Zbuduj interwał", "Akordy w tonacji", "Zbuduj trójdźwięk", "Rozwiąż interwał",
+                "Trójdźwięki w zapisie", "Jaka to tonacja?", "Funkcje w zapisie", "Gamy w zapisie"
+            }, GetTiles());
         Assert.Equal(new[] { "Teoria" }, GetActiveMenu());
         AssertTextsFit(Exercise);
 

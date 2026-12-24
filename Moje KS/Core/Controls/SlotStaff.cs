@@ -22,7 +22,6 @@ internal sealed class SlotStaff
     private const double GapBeforeCaption = 0.2;
     private const double CaptionSize = 1.5;
     private const double CaptionHeight = 2;
-    private const int MaxKeySigns = 7;
 
     // Tło sąsiednich miejsc rozdziela wąski pasek
     private const double SlotMargin = 0.15;
@@ -52,13 +51,8 @@ internal sealed class SlotStaff
             position += StaffCanvas.GetSymbolWidth(sign);
         }
 
-        if (row.HasKeySignSpace)
-        {
-            position = Math.Max(
-                position, keySigns + MaxKeySigns * Math.Max(StaffCanvas.GetSymbolWidth("krzyzyk"), StaffCanvas.GetSymbolWidth("bemol")));
-        }
-
-        position += GapAfterKeySigns;
+        position = GapAfterKeySigns + Math.Max(
+            position, keySigns + row.KeySignSpace * Math.Max(StaffCanvas.GetSymbolWidth("krzyzyk"), StaffCanvas.GetSymbolWidth("bemol")));
         var accidentals = new Ks2AccidentalState(row.Tonality.KeySignFor);
         foreach (var slot in row.Slots)
         {

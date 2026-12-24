@@ -100,13 +100,7 @@ public sealed class KeyChordsExercise : BuildExercise
         string text, Tonality tonality, bool bass, BuildSigns signs, IReadOnlyList<int> degrees, IReadOnlyList<string> captions,
         Func<int, string> explainRoot)
     {
-        var chords = degrees.Select(degree =>
-        {
-            var root = GetNumber(tonality, degree, bass);
-            var numbers = new[] { root, root + 2, root + 4 };
-            var shift = GetCentredShift(numbers, bass);
-            return (IReadOnlyList<MusicNote>)numbers.Select(number => GetScaleNote(tonality, number + shift)).ToList();
-        }).ToList();
+        var chords = degrees.Select(degree => TheoryNotes.CreateChord(tonality, degree, bass)).ToList();
         return new BuildTask(
             text, $"{DescribeSigns(signs)}Każdy akord zapisz w postaci zasadniczej: trzy nuty co tercję.",
             string.Join(", ", captions.Zip(chords, (caption, chord) => $"{caption} to {string.Join("–", chord.Select(note => note.LetterName))}")) + ".",
@@ -147,9 +141,9 @@ public sealed class KeyChordsExercise : BuildExercise
 
     private static BuildTask CreateSeventh(SeventhForm form, Tonality tonality, bool bass, BuildSigns signs)
     {
-        var root = GetNumber(tonality, Dominant, bass);
-        root += GetCentredShift(form.Chord.Concat(form.Tonic).Select(step => root + step), bass);
-        IReadOnlyList<MusicNote> Create(IEnumerable<int> steps) => steps.Select(step => GetScaleNote(tonality, root + step)).ToList();
+        var root = TheoryNotes.GetNumber(tonality, Dominant, bass);
+        root += TheoryNotes.GetCentredShift(form.Chord.Concat(form.Tonic).Select(step => root + step), bass);
+        IReadOnlyList<MusicNote> Create(IEnumerable<int> steps) => steps.Select(step => TheoryNotes.GetScaleNote(tonality, root + step)).ToList();
         var (chord, tonic) = (Create(form.Chord), Create(form.Tonic));
         var symbol = ChordProgression.GetSymbol(HarmonicFunction.Tonic, tonality);
         string List(IEnumerable<MusicNote> notes) => string.Join("–", notes.Select(note => note.LetterName));

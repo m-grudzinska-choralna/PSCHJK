@@ -50,8 +50,10 @@ public sealed record SheetSlotsRow(Tonality Tonality, bool Bass, IReadOnlyList<S
     /// <summary>Kolor znaków przykluczowych; null to czarny.</summary>
     public string? KeySignColor { get; init; }
 
-    /// <summary>Za kluczem jest miejsce na siedem znaków, które uczeń dopiero dopisze.</summary>
-    public bool HasKeySignSpace { get; init; }
+    /// <summary>
+    /// Za kluczem jest miejsce na tyle znaków, choćby stało ich mniej: uczeń dopiero je dopisze albo następne pytanie ma inną tonację.
+    /// </summary>
+    public int KeySignSpace { get; init; }
 }
 
 /// <param name="Notes">Od najniższej.</param>

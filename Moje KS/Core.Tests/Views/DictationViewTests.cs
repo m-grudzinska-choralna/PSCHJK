@@ -130,6 +130,25 @@ public sealed class DictationViewTests : ScreenTests
         Assert.Null(Screen.Slots[0].Step);
     }
 
+    // Lista pokazuje tylko tyle napisu, ile się w niej mieści
+    [Fact]
+    public async Task Options_are_not_cut_off()
+    {
+        await Show(DictationKind.Intervals, 1400, 900);
+        var options = GetView<DictationOptionsView>();
+        foreach (var tile in Screen.Kinds)
+        {
+            Main.SelectExerciseCommand.Execute(tile.Info.Group.Section.Title);
+            tile.SelectCommand.Execute(null);
+            foreach (var item in Screen.Setting?.Items.Cast<EarSettingItem?>() ?? new EarSettingItem?[] { null })
+            {
+                Screen.SelectedSetting = item;
+                await Settle();
+                AssertTextsFit(options);
+            }
+        }
+    }
+
     [Fact]
     public async Task Menu_opens_the_chosen_exercise()
     {

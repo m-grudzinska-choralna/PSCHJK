@@ -41,7 +41,7 @@ internal static class Ask
         return Enumerable.Range(0, count).Select(_ => exercise.Create(request)).ToList();
     }
 
-    private static EarRequest CreateRequest(
+    internal static EarRequest CreateRequest(
         TopicExercise exercise, int classNumber, string? setting, IReadOnlyList<string>? topics, Tonality? tonality, bool bass)
     {
         var codes = GetTopics(exercise, classNumber, setting)

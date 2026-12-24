@@ -143,20 +143,27 @@ public sealed class ResultsViewTests : ScreenTests
             .Where(button => button.IsEffectivelyVisible && button.Content is string and not "Ćwicz").Select(button => (string)button.Content!);
     }
 
-    public static TheoryData<string> Exercises => new(StudyExercise.All.Select(exercise => exercise.Code));
-
-    [Theory]
-    [MemberData(nameof(Exercises))]
-    public async Task Practise_opens_the_exercise(string code)
+    [Fact]
+    public async Task Practise_opens_the_exercise()
     {
-        await Open(1400, 900);
-        var row = Rows.Single(row => row.Exercise.Code == code);
-        Click(Panel.GetVisualDescendants().OfType<Button>().Single(button => button.DataContext == row));
+        await Show(1400, 900);
+        Main.Study.SelectedLevel = Ask.Class(6);
+        foreach (var exercise in StudyExercise.All)
+        {
+            await Named(exercise.Code, () => CheckPractise(exercise));
+        }
+    }
+
+    private async Task CheckPractise(StudyExercise exercise)
+    {
+        Click(GetHeaderButton());
+        await Settle();
+        Click(Panel.GetVisualDescendants().OfType<Button>().Single(button => button.DataContext is ResultRow row && row.Exercise == exercise));
         await Settle();
         Assert.False(Main.HasDialog);
-        var exercise = row.Exercise;
-        Assert.Equal(exercise.Review is null, Main.IsLesson);
-        if (exercise.Kind is { } kind)
+        Assert.Equal((exercise.Kind ?? exercise.ReviewSource) is not null, Main.IsLesson);
+        Assert.Equal(exercise.Review is not null, Main.IsReviewVisible);
+        if ((exercise.Kind ?? exercise.ReviewSource) is { } kind)
         {
             Assert.Equal((kind, false), (Main.Dictation.Kind, Main.Dictation.IsGallery));
             Assert.Equal(kind.Group.Section.Title, Main.SelectedExercise);
@@ -167,9 +174,9 @@ public sealed class ResultsViewTests : ScreenTests
         else
         {
             Assert.Equal($"Rozpoznawanie {exercise.Review switch { ReviewKind.Notes => "nut", ReviewKind.Keys => "klawiszy", ReviewKind.Symbols => "symboli", _ => "interwałów" }}", Main.SelectedExercise);
-            Assert.True(Main.IsReviewVisible);
-            Assert.NotEmpty(Main.Review.Choices);
         }
+
+        Assert.True(exercise.Review is null || Main.Review.Choices.Count > 0);
     }
 
     private Button GetButton(string text) =>

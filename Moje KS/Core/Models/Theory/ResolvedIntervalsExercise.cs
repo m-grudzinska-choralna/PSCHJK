@@ -63,11 +63,12 @@ public sealed class ResolvedIntervalsExercise : BuildExercise
     private static BuildTask CreateTask(Characteristic item, Tonality tonality, bool bass, BuildSigns signs)
     {
         var interval = Find(item.Symbol);
-        var lower = GetNumber(tonality, item.Lower, bass);
+        var lower = TheoryNotes.GetNumber(tonality, item.Lower, bass);
         var upper = lower + (item.Upper - item.Lower + DegreeCount) % DegreeCount;
         var resolved = (Lower: lower + GetStep(item.Lower), Upper: upper + GetStep(item.Upper));
-        var shift = GetCentredShift(new[] { lower, upper, resolved.Lower, resolved.Upper }, bass);
-        IReadOnlyList<MusicNote> Create(int first, int second) => new[] { GetScaleNote(tonality, first + shift), GetScaleNote(tonality, second + shift) };
+        var shift = TheoryNotes.GetCentredShift(new[] { lower, upper, resolved.Lower, resolved.Upper }, bass);
+        IReadOnlyList<MusicNote> Create(int first, int second) =>
+            new[] { TheoryNotes.GetScaleNote(tonality, first + shift), TheoryNotes.GetScaleNote(tonality, second + shift) };
         var (tense, calm) = (Create(lower, upper), Create(resolved.Lower, resolved.Upper));
         var target = MusicInterval.FindBetween(calm[0], calm[1])!.Value.Interval;
 

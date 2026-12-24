@@ -7,20 +7,6 @@ namespace KsztalcenieSluchu.Models;
 /// <summary>Zapisywanie gam durowych i odmian gamy molowej.</summary>
 public sealed class WriteScaleExercise : BuildExercise
 {
-    private const int Octave = 8;
-
-    /// <param name="Accusative">Odmiana w poleceniu, np. „harmoniczną”.</param>
-    private sealed record ScaleKind(string Code, string Title, string Description, string Accusative, ScaleVariant Variant, bool IsMajor = false);
-
-    private static readonly ScaleKind[] Kinds =
-    {
-        new("dur", "dur", "gama durowa", string.Empty, ScaleVariant.Natural, IsMajor: true),
-        new("moll-n", "naturalna", "moll naturalna: bez podwyższonych stopni", "naturalną", ScaleVariant.Natural),
-        new("moll-h", "harmoniczna", "moll harmoniczna: podwyższony VII stopień", "harmoniczną", ScaleVariant.Harmonic),
-        new("moll-d", "dorycka", "moll dorycka: podwyższone VI i VII stopień", "dorycką", ScaleVariant.Dorian),
-        new("moll-m", "melodyczna", "moll melodyczna: w górę dorycka, w dół naturalna", "melodyczną w górę i w dół", ScaleVariant.Melodic)
-    };
-
     public WriteScaleExercise(Random? random = null) : base(random)
     {
     }
@@ -33,44 +19,47 @@ public sealed class WriteScaleExercise : BuildExercise
         EarKeys.Get(level) is { Count: > 1 } known ? known : Array.Empty<Tonality>();
 
     // Odmiana melodyczna jest dla chętnych, bo podstawa programowa jej nie wymaga
-    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => Kinds
+    public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => ScaleKind.All
         .Where(kind => EarKeys.Get(level).Any(tonality => tonality.IsMajor == kind.IsMajor))
-        .Select(kind => new EarTopic(kind.Code, kind.Title, kind.Description, kind.Variant != ScaleVariant.Melodic))
+        .Select(kind => kind.CreateTopic(isSelected: kind.Variant != ScaleVariant.Melodic))
         .ToList();
 
     public override BuildTask Create(EarRequest request)
     {
         // Tonacja wybrana w opcjach jest ważniejsza niż lista: gdy do a-moll zaznaczono samo „dur”, zostają zwykłe odmiany moll
-        var fitting = Kinds.Where(kind => request.Tonality is not { } key || key.IsMajor == kind.IsMajor).ToList();
-        var kinds = fitting.Where(kind => request.Topics.Contains(kind.Code)).ToList();
+        var fitting = ScaleKind.All.Where(kind => request.Tonality is not { } key || key.IsMajor == kind.IsMajor).ToList();
+        var kinds = fitting.Where(kind => request.Topics.Contains(kind.Answer.Code)).ToList();
         if (kinds.Count == 0)
         {
             kinds = fitting.Where(kind => kind.Variant != ScaleVariant.Melodic).ToList();
         }
 
-        var code = DrawTopic(kinds.Select(kind => kind.Code));
-        var kind = kinds.First(item => item.Code == code);
+        var kind = ScaleKind.Get(DrawTopic(kinds.Select(item => item.Answer.Code)));
         var tonality = DrawTonality(request, EarKeys.Get(request.Level, kind.IsMajor));
         var signs = GetSigns(request.Setting);
         var notes = tonality.CreateScale(kind.Variant, request.Bass);
         return new BuildTask(
-            $"Zapisz gamę {tonality}{(kind.IsMajor ? string.Empty : $" {kind.Accusative}")}.",
+            $"Zapisz gamę {tonality}{GetAccusative(kind)}.",
             $"{DescribeSigns(signs)}Pierwsza nuta jest podana. Klikaj następne po kolei.",
             Describe(tonality, kind), tonality, request.Bass,
             notes.Select((note, index) => new BuildSlot(new[] { note })
             {
                 Given = index == 0 ? new[] { note } : Array.Empty<MusicNote>(),
-                EndLine = index == notes.Count - 1 ? SheetBarLine.Final : index == Octave - 1 ? SheetBarLine.Single : SheetBarLine.None
+                EndLine = index == notes.Count - 1 ? SheetBarLine.Final : index == ScaleKind.Octave - 1 ? SheetBarLine.Single : SheetBarLine.None
             }).ToList())
         {
             Signs = signs,
 
             // Gama w górę i w dół stoi w jednym rzędzie, więc jej nuty są bliżej siebie
-            SlotWidth = notes.Count > Octave ? 4 : 5.4,
+            SlotWidth = notes.Count > ScaleKind.Octave ? 4 : 5.4,
             Explain = check => Explain(check, tonality, kind),
-            CreateResults = check => new[] { CreateResult(kind.IsMajor ? tonality.Name : $"{tonality} {kind.Title}", check.IsRight) }
+            CreateResults = check => new[] { CreateResult(kind.IsMajor ? tonality.Name : $"{tonality} {kind.ShortTitle}", check.IsRight) }
         };
     }
+
+    /// <summary>Np. „ harmoniczną”. Melodyczna w dół jest inna, więc trzeba ją zapisać w obie strony.</summary>
+    private static string GetAccusative(ScaleKind kind) => kind.IsMajor ? string.Empty
+        : $" {kind.ShortTitle[..^1]}ą{(kind.Variant == ScaleVariant.Melodic ? " w górę i w dół" : string.Empty)}";
 
     private static string Describe(Tonality tonality, ScaleKind kind)
     {
@@ -79,8 +68,7 @@ public sealed class WriteScaleExercise : BuildExercise
             return ExplainSigns(tonality);
         }
 
-        var raised = tonality.CreateScale(kind.Variant, bass: false).Take(Octave)
-            .Where(note => !EarKeys.Contains(tonality, note)).Select(note => note.LetterName).ToList();
+        var raised = kind.GetRaised(tonality);
         return kind.Variant switch
         {
             ScaleVariant.Natural => $"Gama {tonality} naturalna nie ma podwyższonych stopni.",

@@ -30,7 +30,11 @@ public enum DictationKind
     BuildInterval,
     KeyChords,
     BuildChord,
-    ResolvedIntervals
+    ResolvedIntervals,
+    ReadChords,
+    ReadKeys,
+    ReadFunctions,
+    ReadScales
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -55,7 +59,10 @@ public enum DictationMode
     Chain,
 
     /// <summary>Seria zadań, w których uczeń pisze na pięciolinii to, co każe polecenie.</summary>
-    Construction
+    Construction,
+
+    /// <summary>Seria pytań o to, co jest w nutach. Posłuchać można dopiero po odpowiedzi.</summary>
+    Reading
 }
 
 /// <summary>Dział z ćwiczeniami: osobna pozycja w menu i ekran wyboru.</summary>
@@ -77,6 +84,7 @@ public sealed record ExerciseGroup(string Title, ExerciseSection Section)
     public static ExerciseGroup Writing { get; } = new("Zapisz, co słyszysz", ExerciseSection.Dictations);
     public static ExerciseGroup Listening { get; } = new("Rozpoznaj ze słuchu", ExerciseSection.Dictations);
     public static ExerciseGroup Building { get; } = new("Zbuduj i zapisz", ExerciseSection.Theory);
+    public static ExerciseGroup Reading { get; } = new("Rozpoznaj w zapisie", ExerciseSection.Theory);
 }
 
 /// <summary>
@@ -117,13 +125,22 @@ public sealed record DictationKindInfo(
         new(DictationKind.BuildInterval, "Zbuduj interwał", "Dopisz nutę, żeby powstał podany interwał", 2, StudyArea.Intervals, DictationMode.Construction),
         new(DictationKind.KeyChords, "Akordy w tonacji", "Triada, D7 z rozwiązaniem i trójdźwięki na stopniach", 2, StudyArea.Chords, DictationMode.Construction),
         new(DictationKind.BuildChord, "Zbuduj trójdźwięk", "Dopisz do podanej nuty resztę akordu", 3, StudyArea.Chords, DictationMode.Construction),
-        new(DictationKind.ResolvedIntervals, "Rozwiąż interwał", "Trytony i interwały charakterystyczne", 5, StudyArea.Intervals, DictationMode.Construction)
+        new(DictationKind.ResolvedIntervals, "Rozwiąż interwał", "Trytony i interwały charakterystyczne", 5, StudyArea.Intervals, DictationMode.Construction),
+        new(DictationKind.ReadChords, "Trójdźwięki w zapisie", "Nazwij akord, który widzisz", 1, StudyArea.Chords, DictationMode.Reading),
+        new(DictationKind.ReadKeys, "Jaka to tonacja?", "Po znakach przy kluczu albo po melodii", 2, StudyArea.Scales, DictationMode.Reading),
+        new(DictationKind.ReadFunctions, "Funkcje w zapisie", "Triada, D7 i trójdźwięki na stopniach", 2, StudyArea.Chords, DictationMode.Reading),
+        new(DictationKind.ReadScales, "Gamy w zapisie", "Dur czy moll i jaka odmiana?", 3, StudyArea.Scales, DictationMode.Reading)
     };
 
     /// <summary>Melodia albo rytm do zapisania, ułożenia lub wskazania.</summary>
     public bool IsDictation => Mode is DictationMode.Writing or DictationMode.Puzzle or DictationMode.Choice;
 
-    public ExerciseGroup Group => Mode == DictationMode.Construction ? ExerciseGroup.Building : IsDictation ? ExerciseGroup.Writing : ExerciseGroup.Listening;
+    public ExerciseGroup Group => Mode switch
+    {
+        DictationMode.Construction => ExerciseGroup.Building,
+        DictationMode.Reading => ExerciseGroup.Reading,
+        _ => IsDictation ? ExerciseGroup.Writing : ExerciseGroup.Listening
+    };
 
     /// <summary>Te dyktanda program przewiduje jako „melodyczne lub rytmiczne”.</summary>
     public bool IsMelodyOrRhythm => Kind is DictationKind.Choice or DictationKind.Puzzle or DictationKind.Gaps or DictationKind.Errors or DictationKind.Memory;

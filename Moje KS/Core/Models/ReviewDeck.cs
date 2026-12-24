@@ -10,15 +10,35 @@ public enum ReviewKind
     Notes,
     Keys,
     Intervals,
-    Symbols
+    Symbols,
+    Chords,
+    Scales,
+    Tonalities,
+    Functions
 }
 
 /// <summary>Podpis kafelka z odpowiedzią.</summary>
 /// <param name="LowLines">Podkreślenia oktawy kontra (1) i subkontra (2).</param>
-public sealed record ReviewAnswer(string Title, string Subtitle = "", int LowLines = 0);
+public sealed record ReviewAnswer(string Title, string Subtitle = "", int LowLines = 0)
+{
+    /// <summary>Nazwa w wynikach; null, gdy wynika z podpisu kafelka.</summary>
+    public string? Name { get; init; }
+}
 
-/// <summary>To, co uczeń widzi w pytaniu: nuty na pięciolinii, klawisz albo symbol.</summary>
-public sealed record ReviewQuestion(IReadOnlyList<MusicNote> Notes, MusicSymbol? Symbol = null);
+/// <summary>To, co uczeń widzi w pytaniu: nuty na pięciolinii, klawisz, symbol albo zapis z ćwiczenia.</summary>
+public sealed record ReviewQuestion(IReadOnlyList<MusicNote> Notes, MusicSymbol? Symbol = null)
+{
+    /// <summary>Treść pytania; null, gdy jest wspólna dla całego działu.</summary>
+    public string? Text { get; private init; }
+
+    public IReadOnlyList<SheetRow>? Sheet { get; private init; }
+
+    /// <summary>Zapis pokazywany po odpowiedzi w miejscu <see cref="Sheet"/>.</summary>
+    public IReadOnlyList<SheetRow>? Solution { get; private init; }
+
+    public static ReviewQuestion Create(EarQuestion question) =>
+        new(Array.Empty<MusicNote>()) { Text = question.Text, Sheet = question.Sheet, Solution = question.Solution };
+}
 
 /// <param name="Key">Stały klucz, pod którym zapisują się postępy.</param>
 /// <param name="Level">Trudność; nowe karty o niższej wchodzą wcześniej.</param>
@@ -57,7 +77,11 @@ public static class ReviewDeck
         ReviewKind.Notes => "nuta|",
         ReviewKind.Keys => "klawisz|",
         ReviewKind.Intervals => "interwal|",
-        _ => "symbol|"
+        ReviewKind.Symbols => "symbol|",
+        ReviewKind.Chords => "akord|",
+        ReviewKind.Scales => "gama|",
+        ReviewKind.Tonalities => "tonacja|",
+        _ => "funkcja|"
     };
 
     public static IReadOnlyList<ReviewCard> ForNotes(NoteRangeSettings settings)

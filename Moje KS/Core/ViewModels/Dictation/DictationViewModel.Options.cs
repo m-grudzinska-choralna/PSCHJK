@@ -122,7 +122,7 @@ public partial class DictationViewModel
     public bool IsMetreVisible => IsScored && Kind.Kind != DictationKind.Song;
     public bool IsBarCountVisible => IsMetreVisible;
     public bool IsClefVisible => _exercise?.HasClef ?? !IsCurrentRhythmOnly;
-    public bool IsSlowerVisible => !IsScored && !IsConstruction && _exercise?.NeedsRecordings != true;
+    public bool IsSlowerVisible => !IsScored && !IsTheory && _exercise?.NeedsRecordings != true;
     public bool IsRhythmAsMelodyVisible => IsCurrentRhythmOnly;
     public bool IsVoiceVisible => Kind.Kind == DictationKind.TwoVoices;
     public bool IsSongVisible => Kind.Kind == DictationKind.Song;

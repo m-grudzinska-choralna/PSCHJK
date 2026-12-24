@@ -29,6 +29,9 @@ public sealed record StudyExercise(string Code, string Title, StudyArea Area, in
     /// <summary>Dział „Nauki z sową”; null oznacza kafelek z „Dyktand” albo „Teorii”.</summary>
     public ReviewKind? Review { get; init; }
 
+    /// <summary>Kafelek z „Teorii”, w którym jest ta „Nauka z sową”; null oznacza ćwiczenia z menu „Rozpoznawanie”.</summary>
+    public DictationKindInfo? ReviewSource { get; init; }
+
     public static IReadOnlyList<StudyExercise> All { get; } = CreateAll().ToList();
 
     public static StudyExercise Get(DictationKind kind, bool isRhythmOnly) =>
@@ -47,6 +50,11 @@ public sealed record StudyExercise(string Code, string Title, StudyArea Area, in
             yield return new StudyExercise(info.Kind.ToString(), info.Title, info.Area, info.FromClass) { Kind = info };
         }
 
+        // Po ćwiczeniach, bo sowa poleca pierwsze nowe, a nowy materiał poznaje się w serii pytań z wyjaśnieniami
+        yield return CreateReview(ReviewKind.Chords, "trójdźwięki", DictationKind.ReadChords);
+        yield return CreateReview(ReviewKind.Functions, "funkcje", DictationKind.ReadFunctions);
+        yield return CreateReview(ReviewKind.Tonalities, "tonacje", DictationKind.ReadKeys);
+        yield return CreateReview(ReviewKind.Scales, "gamy", DictationKind.ReadScales);
         foreach (var info in DictationKindInfo.All.Where(info => info.IsMelodyOrRhythm))
         {
             yield return new StudyExercise($"{info.Kind}|rytm", $"{info.Title} (sam rytm)", StudyArea.Rhythm, info.FromClass) { Kind = info, IsRhythmOnly = true };
@@ -55,4 +63,10 @@ public sealed record StudyExercise(string Code, string Title, StudyArea Area, in
 
     private static StudyExercise CreateReview(ReviewKind kind, string title, StudyArea area) =>
         new($"Nauka|{kind}", $"Nauka z sową: {title}", area, FromClass: 1) { Review = kind };
+
+    private static StudyExercise CreateReview(ReviewKind kind, string title, DictationKind source)
+    {
+        var info = DictationKindInfo.All.First(item => item.Kind == source);
+        return CreateReview(kind, title, info.Area) with { FromClass = info.FromClass, ReviewSource = info };
+    }
 }

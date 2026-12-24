@@ -21,7 +21,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 5 | [Interwały w melodii](#5-interwały-w-melodii) | 2–6 | zrobione | | |
 | 6 | [Jaki to instrument?](#6-jaki-to-instrument) | 1–6 | zrobione | | |
 | 7 | [Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | 1–6 | zrobione | | |
-| 8 | [Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | 1–6 | zostało | średni | 1 |
+| 8 | [Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | 1–6 | zrobione | | |
 | 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zostało | średni | 5 |
 | 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zostało | średni | 3 |
 | 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zostało | średni | 5 |
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 1. Podstawy i teoria** | | |
-| [8. Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | średni | Dopełnia 7: uczeń umie już zapisać gamę i akord, a tu ma je rozpoznać. |
 | [25. Porównaj z zapisem](#25-porównaj-z-zapisem) | średni | W przykładowych testach to najczęstsze zadania z kształcenia słuchu, których program nie ma. |
 | **Etap 2. Rytm i melodia** | | |
 | [14a. Triola](#14-triola-przedtakt-i-łuk) | duży | Zmienia liczenie długości nut w całym programie. Im później, tym więcej ćwiczeń do poprawienia. |
@@ -82,7 +81,7 @@ to zawsze „Próbny test CEA”.
 | [21. Zestawy dla uczniów](#21-zestawy-dla-uczniów) | średni | Łączy zakres z 16, wyniki z 20 i układanie zestawu z 19. |
 | **Etap 5. Reszta materiału do testu** | | |
 | [24. Zapisywanie kadencji](#24-zapisywanie-kadencji) | średni | Rozwija wpisywanie akordów z 7, tym razem na dwóch pięcioliniach. |
-| [9. Koło kwintowe](#9-koło-kwintowe) | średni | Nie zależy od innych punktów. Rozpoznawanie tonacji jest już w 8. |
+| [9. Koło kwintowe](#9-koło-kwintowe) | średni | Nie zależy od innych punktów. Rozpoznawanie tonacji po znakach jest już w „Teorii”. |
 | [11. Porządek w takcie](#11-porządek-w-takcie) | średni | Po 14a od razu obejmie triole. |
 | [13. Dokończ melodię](#13-dokończ-melodię) | średni | Melodie z poprzednika i następnika powstaną przy 23b. |
 | [12. Transpozycja i progresja](#12-transpozycja-i-progresja) | średni | Transpozycja jest w podstawie, ale w przykładowych testach jej nie było. |
@@ -94,8 +93,8 @@ to zawsze „Próbny test CEA”.
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
 Próbny test (19) powinien być gotowy najpóźniej w połowie kwietnia 2027 r., żeby
-został czas na ćwiczenie. Konieczny jest przed nim tylko punkt 8, a każdy
-późniejszy dołoży do testu swoje zadania.
+został czas na ćwiczenie. Zadania z punktów 1–8 wystarczą, żeby go zacząć,
+a każdy następny punkt dołoży do testu swoje.
 
 ### Kiedy punkt jest gotowy
 
@@ -328,6 +327,37 @@ Jak to działa:
   słuchu.
 - Każde ćwiczenie działa w kluczu wiolinowym i basowym.
 
+### 8. Trójdźwięki, gamy i tonacje z zapisu
+
+Klasy 1–6. W dziale „Teoria” powstała część „Rozpoznaj w zapisie”.
+
+Uczeń patrzy na nuty i wybiera kartę z odpowiedzią. Potem widzi wyjaśnienie,
+a w nutach zaznaczone to, po czym można było poznać odpowiedź. Posłuchać da się
+dopiero wtedy, żeby nie zgadywać ze słuchu.
+
+Ćwiczenia:
+
+- **Trójdźwięki w zapisie** (od klasy 1): dur i moll, od klasy 3 zmniejszony
+  i zwiększony, od klasy 4 przewroty, od klasy 5 D7; przewroty D7 są dla
+  chętnych;
+- **Jaka to tonacja?** (od klasy 2): po znakach przy kluczu albo po czterech
+  taktach melodii; w klasie 6 dla chętnych są wszystkie tonacje, aż do siedmiu
+  znaków;
+- **Funkcje w zapisie** (od klasy 2): tonika, subdominanta i dominanta, od klasy
+  5 D7, a w klasie 6 trójdźwięki na stopniach gamy; od klasy 4 także przewroty;
+- **Gamy w zapisie** (od klasy 3): dur i odmiany moll, pokazane jako gama albo
+  jako melodia.
+
+Jak to działa:
+
+- Wyjaśnienie podaje zasadę, np. „Ostatni krzyżyk (gis) to VII stopień, więc
+  tonika jest tuż nad nim”.
+- Przy melodii wśród odpowiedzi zawsze jest tonacja równoległa. Trzeba więc
+  popatrzeć na ostatni dźwięk i na podwyższony VII stopień.
+- Ten sam materiał jest w „Nauce z sową”. Włącza się ją przyciskiem w opcjach
+  ćwiczenia. Pytania wracają po 1, 3, 7, 14, 30, 60 i 120 dniach.
+- Każde ćwiczenie działa w kluczu wiolinowym i basowym.
+
 ### 16. Własny zakres materiału
 
 Klasy 1–6. Klasę albo własny zakres wybiera się na górze „Opcji”, w jednym
@@ -401,7 +431,7 @@ zakresów z punktu 16 plik nie przenosi.
 
 ### Testy
 
-- Projekt `Core.Tests` ma 1600 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 1660 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
   w przeglądarce”. Trwają około kwadransa. Szybciej jest otworzyć stronę testów
@@ -409,12 +439,12 @@ zakresów z punktu 16 plik nie przenosi.
   `#2/6`.
 - Polecenie `dotnet test` ich nie uruchamia. Testy działają w przeglądarce, bo
   Smart App Control w Windows blokuje świeżo zbudowane biblioteki.
-- Testy znalazły cztery usterki w małym oknie: ucięte rozwiązanie w „Gamach”,
-  niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii” uciętą gamę
-  melodyczną i pięciolinię, która przesuwała się przy długim poleceniu.
-  Wszystkie są poprawione.
-- Testy ćwiczeń 1–6 też sprawdzono: wykryły wszystkie 25 błędów wprowadzonych
-  do kodu celowo.
+- Testy znalazły kilka usterek, najwięcej w małym oknie: ucięte rozwiązanie
+  w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
+  uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
+  długim tekście. Wszystkie są poprawione.
+- Testy ćwiczeń 1–8 też sprawdzono: wykryły wszystkie 50 błędów wprowadzonych
+  do kodu celowo. Do jednego z nich trzeba było dopisać test.
 
 ### Co warto jeszcze sprawdzić
 
@@ -428,38 +458,6 @@ zakresów z punktu 16 plik nie przenosi.
 Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
 co trzeba dodać. Punkty 19, 21 i 22 nie wynikają wprost z podstawy: pomagają
 w nauce i w pracy nauczyciela.
-
-### 8. Trójdźwięki, gamy i tonacje z zapisu
-
-Klasy 1–6, nakład średni. Po punkcie 7. Potrzebne do punktu 19.
-
-Nowe ćwiczenia w dziale „Teoria” i w „Nauce z sową”. Uczeń patrzy na nuty
-i nazywa:
-
-- trójdźwięk: tryb, postać i przewrót, a potem także D7;
-- gamę: tryb i odmianę;
-- tonację, najpierw po samych znakach przykluczowych, potem po fragmencie
-  melodii;
-- funkcję zapisanego trójdźwięku w podanej tonacji.
-
-Materiał według klas:
-
-- **1**: gama C-dur, trójdźwięki dur i moll;
-- **2**: znaki przykluczowe G-dur i F-dur, triada;
-- **3**: trójdźwięki zmniejszony i zwiększony, D-dur, B-dur i a-moll z odmianami;
-- **4**: przewroty trójdźwięków, tonacje do 2 znaków;
-- **5**: tonacje do 3 znaków, D7;
-- **6**: trójdźwięki na stopniach gamy, tonacje do 7 znaków.
-
-**Program ma już:** te same ekrany dla nut, symboli, klawiszy i interwałów.
-„Materiały” pokazują 30 tonacji z gamami, tetrachordami i półtonami, ale o nic
-nie pytają.
-
-**Trzeba dodać:** losowanie nowych pytań i karty do „Nauki z sową”. Powtórki po
-1, 3, 7, 14, 30, 60 i 120 dniach zadziałają od razu.
-
-**Wymagania:** podstawa, s. 213, części „rozpoznaje ze słuchu i w zapisie”
-i „rozpoznaje w zapisie”. W zbiorze z Konina: „Określ tonację przykładu”.
 
 ### 9. Koło kwintowe
 
@@ -670,11 +668,11 @@ przykład gra określoną liczbę razy i nie można go cofnąć. Potem jest czę
 teoretyczna. Zadania są za każdym razem inne. Na końcu uczeń widzi wynik każdego
 działu i może od razu przejść do ćwiczenia, które poszło najsłabiej.
 
-**Program ma już:** zadania słuchowe z punktów 1–6 i dyktanda.
+**Program ma już:** dyktanda, zadania słuchowe z punktów 1–6 i zadania z teorii
+z punktów 7 i 8.
 
 **Trzeba dodać:** zegar, ograniczoną liczbę odtworzeń, arkusz odpowiedzi
-i podsumowanie. Bez punktów 7 i 8 test miałby tylko część słuchową. Każdy
-następny punkt (9–15 i 23–25) dodaje kolejny rodzaj zadań.
+i podsumowanie. Każdy następny punkt (9–15 i 23–25) dodaje kolejny rodzaj zadań.
 
 **Przyda się:** arkusz CEA z poprzednich lat, jeśli szkoła go ma.
 
@@ -867,7 +865,6 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 
 **Teoria i zapis**
 
-- trójdźwięki, gamy i tonacje z zapisu (8);
 - pokrewieństwo tonacji (9);
 - kasownik, łuk, przenośniki oktawowe, znaki zakończenia, skróty pisowni (10);
 - kreski taktowe i grupowanie (11);
@@ -898,10 +895,10 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | **Wiedza, s. 212–213** | | |
 | klucze, nuty, pauzy, znaki | „Rozpoznawanie” nut, symboli i klawiszy | pozostałe znaki (10) |
 | interwały | „Rozpoznawanie interwałów”, „Zbuduj interwał” | – |
-| trójdźwięki i D7 | „Zbuduj trójdźwięk”, „Akordy w tonacji” | rozpoznawanie w zapisie (8) |
-| skale do 3 znaków | podgląd w „Materiałach”, „Zapisz gamę” | rozpoznawanie w zapisie (8) |
+| trójdźwięki i D7 | „Zbuduj trójdźwięk”, „Akordy w tonacji”, „Trójdźwięki w zapisie” | – |
+| skale do 3 znaków | podgląd w „Materiałach”, „Zapisz gamę”, „Gamy w zapisie”, „Jaka to tonacja?” | – |
 | pokrewieństwo tonacji | – | 9 |
-| triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii”; triada w „Akordach w tonacji” | w zapisie (8, 12) |
+| triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii”; triada w „Akordach w tonacji” i „Funkcjach w zapisie” | progresja i transpozycja w zapisie (12) |
 | wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach | triola (14), grupowanie (11) |
 | **Rozpoznawanie ze słuchu, s. 213** | | |
 | interwały | „Interwały”, „Łańcuszek interwałów”, „Początek i koniec” | porównanie z zapisem (25) |
@@ -911,7 +908,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | skala durowa i odmiany molowej | „Gamy” | – |
 | **Rozpoznawanie w zapisie, s. 213** | | |
 | interwały | „Rozpoznawanie interwałów”, „Znajdź interwał” | – |
-| trójdźwięki, D7, skale, triada | – | 8 |
+| trójdźwięki, D7, skale, triada | „Trójdźwięki w zapisie”, „Gamy w zapisie”, „Funkcje w zapisie” | – |
 | wartości, grupy rytmiczne, pauzy | „Rozpoznawanie symboli” | grupy (11) |
 | przedtakt i takt niepełny | – | 14 |
 | **Zapisywanie, s. 213** | | |
@@ -956,7 +953,7 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Porównaj brzmienie z zapisem: prawda czy fałsz, kolejność, takie same czy różne | Odolanów 7, Konin | brak, punkt 25 |
 | Zapisz powtarzany schemat rytmiczny i metrum | Skawina 7 | brak, punkt 15 |
 | Zbuduj interwał, trójdźwięk albo D7, zapisz gamę i triadę | Skawina 2, 4 i 6, Konin | „Zbuduj i zapisz” w „Teorii” |
-| Określ tonację przykładu | Konin | brak, punkt 8 |
+| Określ tonację przykładu | Konin | „Jaka to tonacja?” |
 | Koło kwintowe, gama równoległa i jednoimienna | Konin | brak, punkt 9 |
 | Postaw kreski taktowe i pogrupuj wartości | Konin | brak, punkt 11 |
 | Dopisz następnik | Konin | brak, punkt 13 |

@@ -50,6 +50,8 @@ public partial class MainViewModel : ViewModelBase
         Results = new ResultsViewModel(results, Study, Review);
         Results.Practising += Practise;
         Dictation = new DictationViewModel(Review, Study, results);
+        Dictation.Started += OnLessonStarted;
+        Dictation.PropertyChanged += OnLessonPropertyChanged;
         _session = new ExerciseSession(exerciseModes);
         _noteRange = new NoteRangeSettings();
         Notes = new ObservableCollection<string>(NoteRangeSettings.Notes);
@@ -96,9 +98,15 @@ public partial class MainViewModel : ViewModelBase
 
     private void Practise(StudyExercise exercise)
     {
-        if (exercise.Kind is { } kind)
+        if ((exercise.Kind ?? exercise.ReviewSource) is { } kind)
         {
             SelectExercise(kind.Group.Section.Title);
+            if (kind.Mode == DictationMode.Reading)
+            {
+                // Włączona „Nauka z sową” zasłoniłaby serię pytań
+                IsReview = exercise.Review is not null;
+            }
+
             Dictation.Practise(kind, exercise.IsRhythmOnly);
             return;
         }
@@ -670,22 +678,55 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Opcje wspólne ćwiczeń; tonacje i działy z ekranem wyboru mają własne.</summary>
     public bool AreExerciseOptionsVisible => !IsTonalityMaterials && !IsLesson;
 
-    /// <summary>Włączona „Nauka z sową”; działa we wszystkich ćwiczeniach rozpoznawania.</summary>
+    /// <summary>Włączona „Nauka z sową”; działa we wszystkich ćwiczeniach, które ją mają.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsReviewVisible), nameof(IsQuestionVisible), nameof(IsSequentialOptionVisible), nameof(IsShowAnswersOptionVisible), nameof(IsNoNamesOptionVisible))]
+    [NotifyPropertyChangedFor(nameof(IsSequentialOptionVisible), nameof(IsShowAnswersOptionVisible), nameof(IsNoNamesOptionVisible))]
     private bool _isReview;
 
     private bool _showAnswersBeforeReview;
 
     public bool IsRecognition => IsNoteNameExercise || IsSymbolExercise || IsIntervalExercise;
 
-    public bool IsReviewVisible => IsReview && IsRecognition;
+    /// <summary>„Naukę z sową” mają ćwiczenia z menu „Rozpoznawanie” i „Rozpoznaj w zapisie” w dziale „Teoria”.</summary>
+    public bool IsReviewAvailable => IsRecognition || (IsLesson && Dictation is { IsExercise: true, IsReading: true });
+
+    public bool IsReviewVisible => IsReview && IsReviewAvailable;
 
     /// <summary>Zwykłe pytanie ćwiczenia, zasłonięte podczas nauki z sową.</summary>
     public bool IsQuestionVisible => !IsReviewVisible;
 
+    public bool IsLessonVisible => IsLesson && !IsReviewVisible;
+
+    // Karty zależą od opcji ćwiczenia, tak samo jak jego pytania
+    private void OnLessonStarted()
+    {
+        if (IsLesson && IsReviewVisible && Dictation.ReviewKind is { } kind)
+        {
+            Dictation.StopPlayback();
+            Review.Reset(kind, Dictation.CreateReviewCards());
+        }
+    }
+
+    private void OnLessonPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs change)
+    {
+        if (change.PropertyName is nameof(DictationViewModel.IsGallery) or nameof(DictationViewModel.Kind))
+        {
+            NotifyReviewVisibility();
+        }
+    }
+
+    private void NotifyReviewVisibility()
+    {
+        OnPropertyChanged(nameof(IsReviewAvailable));
+        OnPropertyChanged(nameof(IsReviewVisible));
+        OnPropertyChanged(nameof(IsQuestionVisible));
+        OnPropertyChanged(nameof(IsLessonVisible));
+    }
+
     partial void OnIsReviewChanged(bool value)
     {
+        NotifyReviewVisibility();
+
         // Podczas nauki nazwy są na kafelkach, więc wybór „Nie pokazuj” nie ma sensu
         if (value)
         {
@@ -704,6 +745,10 @@ public partial class MainViewModel : ViewModelBase
         else if (IsRecognition)
         {
             CreateNewQuestionForExercise();
+        }
+        else
+        {
+            OnLessonStarted();
         }
     }
 
@@ -1151,8 +1196,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(AreChromaticSignsVisible));
         OnPropertyChanged(nameof(AreRhythmicValuesVisible));
         OnPropertyChanged(nameof(IsRecognition));
-        OnPropertyChanged(nameof(IsReviewVisible));
-        OnPropertyChanged(nameof(IsQuestionVisible));
+        NotifyReviewVisibility();
         OnPropertyChanged(nameof(IsShowAnswersOptionVisible));
         OnPropertyChanged(nameof(IsNoNamesOptionVisible));
         OnPropertyChanged(nameof(IsSequentialOptionVisible));
