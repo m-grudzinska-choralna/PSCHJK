@@ -22,7 +22,7 @@ public sealed class StudyExerciseTests
             "ReadChords", "ReadKeys", "ReadFunctions", "ReadScales", "Nauka|Chords", "Nauka|Functions", "Nauka|Tonalities", "Nauka|Scales",
             "TrueOrFalse", "WhichNotation", "SoundOrder", "SameOrDifferent", "HowMany",
             "RhythmPattern", "Performance", "Signs", "Terms", "Nauka|Signs", "Nauka|Terms",
-            "Works", "WorkElements", "Nauka|WorkElements", "Dances", "Voices"
+            "Works", "WorkElements", "Nauka|WorkElements", "Dances", "Voices", "Epochs", "EpochSounds", "Nauka|Epochs"
         };
         Assert.Empty(codes.Except(StudyExercise.All.Select(exercise => exercise.Code)));
         Assert.Equal(StudyExercise.All.Count, StudyExercise.All.DistinctBy(exercise => exercise.Code).Count());

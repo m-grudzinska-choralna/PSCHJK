@@ -1,4 +1,4 @@
-Źródła i licencje nagrań w ćwiczeniu „Głosy i zespoły”
+Źródła i licencje nagrań w ćwiczeniach „Głosy i zespoły”, „Jaka to epoka?” oraz „Epoki i kompozytorzy”
 
 Nagrania pochodzą z Wikimedia Commons, z kolekcji Musopen i ze zbiorów Biblioteki Kongresu USA (National Jukebox).
 Program odtwarza z nich krótkie fragmenty: jeden kanał, z wyrównaną głośnością i wyciszeniem na początku i na końcu.
@@ -234,3 +234,129 @@ Wykonanie: Chór Trinity Church w Bostonie
 Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
 Źródło: https://commons.wikimedia.org/wiki/File:Rheinberger_-_Bleib_bei_uns.ogg
 Fragment: od 0,8 s do 15,7 s
+
+sredniowiecze-1.wav
+Utwór: „Bogurodzica”, najstarsza polska pieśń
+Wykonanie: Collegium Vocale
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Bogurodzica_-_Collegium_Vocale.ogg
+Fragment: od 3,4 s do 20,3 s
+
+sredniowiecze-2.wav
+Utwór: Chorał gregoriański, „Ave Maria”
+Wykonanie: Schola Gregoriana, dyr. Dariusz Smolarek
+Licencja: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Schola_Gregoriana-Ave_Maria.ogg
+Fragment: od 0,0 s do 15,1 s
+
+sredniowiecze-3.wav
+Utwór: Chorał gregoriański, „Puer natus est”
+Wykonanie: Membeth
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Puer.natus.est.ogg
+Fragment: od 26,0 s do 40,3 s
+
+sredniowiecze-4.wav
+Utwór: Chorał gregoriański, „Veni Sancte Spiritus”
+Wykonanie: Membeth
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Veni.sancte.spiritus.ogg
+Fragment: od 3,6 s do 16,9 s
+
+renesans-1.wav
+Utwór: Mikołaj Gomółka, „Nieście chwałę, mocarze”
+Wykonanie: Collegium Vocale
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Miko%C5%82aj_Gom%C3%B3%C5%82ka_--_Nie%C5%9Bcie_chwa%C5%82%C4%99,_mocarze.opus
+Fragment: od 3,1 s do 15,9 s
+
+renesans-2.wav
+Utwór: Wacław z Szamotuł, „Alleluja. Chwalcie Pana Boga”
+Wykonanie: Collegium Vocale
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Wac%C5%82aw_z_Szamotu%C5%82_--_Alleluja._Chwalcie_Pana_Boga.opus
+Fragment: od 2,7 s do 15,4 s
+
+renesans-3.wav
+Utwór: Giovanni Pierluigi da Palestrina, Kyrie z mszy „Sicut lilium inter spinas”
+Wykonanie: The Tudor Consort
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:The_Tudor_Consort_-_02_-_Palestrina_-_Kyrie_-_Missa_Sicut_lilium_inter_spinas.ogg
+Fragment: od 8,0 s do 23,8 s
+
+barok-1.wav
+Utwór: Antonio Vivaldi, „Wiosna” z cyklu „Cztery pory roku”, cz. 1
+Wykonanie: John Harrison (skrzypce), Wichita State University Chamber Players, dyr. Robert Turizziani
+Licencja: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga
+Fragment: od 0,4 s do 15,9 s
+
+barok-2.wav
+Utwór: Johann Sebastian Bach, Koncert klawesynowy A-dur, cz. 1
+Wykonanie: Matthew Ganong (klawesyn), Advent Chamber Orchestra
+Licencja: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Bach_-_Harpsichord_Concerto_BWV_1055_-_1._Allegro.ogg
+Fragment: od 0,4 s do 16,0 s
+
+barok-3.wav
+Utwór: Arcangelo Corelli, Concerto grosso g-moll op. 6 nr 8, cz. 1
+Wykonanie: Advent Chamber Orchestra
+Licencja: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Corelli_-_Concerto_Grosso_in_G_minor_-_Christmas_Concerto_-_part_1.ogg
+Fragment: od 62,7 s do 77,3 s
+
+klasycyzm-1.wav
+Utwór: Ludwig van Beethoven, Kwartet smyczkowy B-dur op. 18 nr 6, cz. 1
+Wykonanie: Kwartet z kolekcji Musopen (2012)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/MusopenCollectionAsFlac
+Fragment: od 0,0 s do 14,8 s
+
+klasycyzm-2.wav
+Utwór: Wolfgang Amadeus Mozart, uwertura do opery „Wesele Figara”
+Wykonanie: Orkiestra z kolekcji Musopen (2012)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/MusopenCollectionAsFlac
+Fragment: od 5,2 s do 18,8 s
+
+romantyzm-1.wav
+Utwór: Fryderyk Chopin, Nokturn Fis-dur op. 15 nr 2
+Wykonanie: Luke Faulkner (fortepian)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._5_in_F-sharp_major,_Op._15_No._2_(Luke_Faulkner).flac
+Fragment: od 1,8 s do 17,0 s
+
+romantyzm-2.wav
+Utwór: Fryderyk Chopin, Polonez As-dur op. 53
+Wykonanie: Luke Faulkner (fortepian)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Chopin_-_Polonaise_No._6_in_A-flat_major,_Op._53_%27H%C3%A9ro%C3%AFque%27_(Luke_Faulkner).flac
+Fragment: od 35,2 s do 51,9 s
+
+wspolczesnosc-1.wav
+Utwór: Karol Szymanowski, „Zarzyjze, kuniu” z cyklu „Pieśni kurpiowskie” op. 58
+Wykonanie: Aleksandra Raszyńska (sopran), Urszula Barnaś (fortepian)
+Licencja: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Szymanowski_%E2%80%93_Zarzyjze,_kuniu_Op._58_No._9.ogg
+Fragment: od 7,9 s do 23,0 s
+
+wspolczesnosc-2.wav
+Utwór: Karol Szymanowski, „Ściani dumbek” z cyklu „Pieśni kurpiowskie” op. 58
+Wykonanie: Natalia Kawalek (mezzosopran), Marcin Koziel (fortepian)
+Licencja: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Szymanowski_%E2%80%93_%C5%9Aciani_dumbek_Op._58_No._7.ogg
+Fragment: od 9,4 s do 23,2 s
+
+wspolczesnosc-3.wav
+Utwór: Béla Bartók, II Kwartet smyczkowy op. 17, cz. 2
+Wykonanie: Carmel Quartet
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Bartok_Op._17,_Second_Movement.OGG
+Fragment: od 0,7 s do 15,8 s
+
+wspolczesnosc-4.wav
+Utwór: George Gershwin, Preludium nr 1
+Wykonanie: La Pianista (fortepian)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:3_Preludes_(Gershwin),_No._1.ogg
+Fragment: od 10,5 s do 25,6 s

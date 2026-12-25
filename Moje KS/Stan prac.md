@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 23a.
+Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 23d.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -16,8 +16,8 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 ## 2. Gdzie jesteśmy
 
 - Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–8, 10, 14, 15, 16, 20,
-  23a, 23b, 23c i 25.
-- Następny w kolejce: **23d. Epoki i kompozytorzy**. Żaden punkt nie jest zaczęty ani
+  23a, 23b, 23c, 23d i 25.
+- Następny w kolejce: **19. Próbny test CEA**. Żaden punkt nie jest zaczęty ani
   przerwany w połowie.
 - Następna sesja ma robić wszystkie punkty z kolejki po kolei, aż do STOP. Polecenie
   na początek: „Kontynuuj pracę z planu”.
@@ -34,6 +34,12 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Autorów i licencję widać dopiero po odpowiedzi | licencje wymagają podpisu, a przed odpowiedzią podpis zdradzałby rozwiązanie |
 | Nagrania to osobne pliki WAV (IMA ADPCM), wczytywane przy graniu | program nie uruchamia się wolniej, a pliki mieszczą się w limicie Cloudflare |
 | Głosy i zespoły z prawdziwych nagrań, a nie z banku brzmień | bank nie ma głosów solowych |
+| Epoki: w klasie 5 nazwy, kolejność, cechy trzech pierwszych i pięciu kompozytorów, reszta w klasie 6 | tak dzielą materiał wymagania szkoły |
+| Lata epok według zpe.gov.pl (500, 1450, 1600, 1750, 1820, 1900) | granice są umowne, a to serwis ministerstwa dla szkół |
+| Przy kompozytorach z pogranicza epok sąsiedniej epoki nie ma na kartach | też bywa uznawana, więc byłyby dwie dobre odpowiedzi |
+| Lista 27 kompozytorów z podstawy i programu nauczania | szkoła nie podała jeszcze swojej |
+| Zawody muzyczne od klasy 5, w „Epokach i kompozytorach” | proste pytania, na osobne ćwiczenie jest ich za mało |
+| Pytania „Kto tworzył w baroku?” nie ma w „Nauce z sową” | raz dobry byłby Bach, a raz Vivaldi, więc nie da się tego zapamiętać |
 | Trio fortepianowe zamiast kwintetu fortepianowego w ćwiczeniu ze słuchu | brak nagrania kwintetu z pewną licencją; kwintet został jako pojęcie |
 | W tańcach, dynamice i nagraniach nie ma „Wolniej” | wolniejsze granie zmieniałoby odpowiedź albo jest niemożliwe |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
@@ -56,6 +62,10 @@ Gdzie źródła różnią się między sobą i co wybrano, jest na końcu pliku
 - Włoski zbiór ICBSA: nie było wiadomo, kto śpiewa.
 - Zbiór VocalSet: nie ma altu.
 - „Gregorian Chant” Kevina MacLeoda: utwór współczesny, a nie średniowieczny.
+- „Prząśniczka.ogg” Moniuszki: bez wykonawców, chyba odtworzona przez komputer.
+
+**Pytania o utwory, które miałyby dwie dobre odpowiedzi:** „Mała suita” (Lutosławski
+i Debussy), „Stabat Mater”, „Koncert na orkiestrę”.
 
 **Układ ekranu:**
 
@@ -91,7 +101,7 @@ Stałe zasady są w `CLAUDE.md`. Dodatkowo:
 | nagrania i brzmienia | `narzedzia/szukaj_nagran.py`, `nagranie.py`, `bank.py` |
 | kontrola przed commitem, wersja na 8080, STOP | `narzedzia/sprawdz_zmiany.py`, `sprawdz_plan.py`, `opublikuj.py`, `stop.py` |
 | nagrania oraz ich źródła, licencje i miejsca cięcia | `KSweb/wwwroot/nagrania`, opis w `zrodla.txt` |
-| spis nagrań w programie | `Core/Models/Knowledge/VoiceRecordings.cs`; ma się zgadzać z `zrodla.txt` |
+| spis nagrań w programie | `VoiceRecordings.cs` i `EpochRecordings.cs` w `Core/Models/Knowledge`; mają się zgadzać z `zrodla.txt` |
 | wersja do obejrzenia | <http://localhost:8080> z `KSweb/publish-debug` |
 | wersja dla Cloudflare | `KSweb/publish`, tworzy ją `.vscode/publish-cloudflare.ps1` |
 
@@ -110,8 +120,8 @@ publiczna, od klasycyzmu do późnego romantyzmu),
 - **Program sprawdzono tylko w przeglądarkach Chrome i Edge na Windowsie.**
   Firefoksa ani Safari na iPadzie i iPhonie nie sprawdzano, a tam dźwięk może
   działać inaczej.
-- Wersji z punktem 23a nie wdrożono jeszcze na Cloudflare.
-- Nie ma nagrania kwintetu fortepianowego.
+- Wersji z punktami 23a i 23d nie wdrożono jeszcze na Cloudflare.
+- Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.
 - Od użytkownika przydadzą się: lista kompozytorów i utworów oraz patron szkoły (23d),

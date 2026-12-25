@@ -8,93 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 23d. Epoki i kompozytorzy
-
-**Co obowiązuje obecną klasę 6** (podstawa z 2019 r., audycje muzyczne): uczeń
-„wymienia i ogólnie charakteryzuje” epoki oraz twórczość „w szczególności”
-J.S. Bacha, W.A. Mozarta, F. Chopina, K. Szymanowskiego i W. Lutosławskiego, zna
-zawody i najważniejsze wydarzenia muzyczne. Podstawa z 2026 r. (s. 219): „wymienia,
-porządkuje w czasie i rozróżnia epoki”, wymienia kompozytorów „z uwzględnieniem
-kompozytorów polskich”, „przyporządkowuje utwór do epoki”.
-
-| Klasa | Według wymagań szkoły |
-|---|---|
-| 5 | nazwy sześciu epok; cechy średniowiecza, renesansu i baroku; fuga i suita; J.S. Bach |
-| 6 | klasycyzm, forma i cykl sonatowy, symfonia, sonata, koncert, opera, partytura, Mozart; romantyzm, Chopin i stylizacja muzyki ludowej; XX i XXI wiek, Szymanowski, Lutosławski; wydarzenia muzyczne |
-
-Plan daje 23d klasie 6. Propozycja: nazwy epok i trzy pierwsze od klasy 5, reszta od
-klasy 6, tak jak w wymaganiach.
-
-**Program nauczania tej szkoły dla klasy 6:**
-
-- średniowiecze: chorał gregoriański, ars antiqua i ars nova, Guido z Arezzo (zapis
-  nutowy), „Bogurodzica”, „Gaude Mater Polonia”, Mikołaj z Radomia, Wincenty
-  z Kielczy;
-- renesans: muzyka kościelna i świecka, Wacław z Szamotuł, Mikołaj Gomółka;
-- barok: Corelli, Vivaldi, Händel, Bach, polscy kompozytorzy;
-- klasycyzm: Haydn, Mozart, Beethoven;
-- romantyzm: Chopin, Moniuszko („ojciec polskiej opery narodowej”), Wieniawski;
-- XX i XXI wiek: Szymanowski, Lutosławski.
-
-Dla klasy 5 program ma też: Oskar Kolberg, tańce innych narodów (bolero, czardasz,
-gawot, habanera, hopak, marsz, menuet, polka, tango, walc), balet, opera, operetka,
-musical, nokturn, kołysanka, etiuda, fantazja, poemat symfoniczny, muzyka programowa
-i absolutna.
-
-**Zadania z Konina:** sześć fragmentów, do każdego wybór epoki z sześciu nazw
-(„Wełtawa” Smetany, chorał gregoriański, Mozart KV 550, Schubert „Pstrąg”, utwór
-z tabulatury Jana z Lublina, Bernstein); określ epokę, fakturę, rodzaj melodyki,
-harmoniki i rytmiki, obsadę i budowę (Beethoven, II koncert fortepianowy).
-
-**W kodzie:** pojęcia i przykłady jak w `WorkElementsExercise` (dziedziczy po
-`FactsExercise`), nagrania jak w `VoicesExercise`. Propozycja: dwa ćwiczenia, „Epoki
-i kompozytorzy” w „Teorii” i „Jaka to epoka?” ze słuchu. Do układania epok
-w kolejności można użyć sposobu odpowiadania `Order`.
-
-**Uwaga:** cechy epok nie mogą pasować do dwóch naraz, a kompozytorów z pogranicza
-(Beethoven, Schubert) opisywać tak, jak robi to szkoła. Kompozytorzy o wspólnych
-cechach muszą mieć w `MusicFact` tę samą rodzinę (`Family`), żeby nie było dwóch
-dobrych odpowiedzi.
-
-**Nagrania, które już są w programie i pasują:**
-
-| Epoka | Pliki |
-|---|---|
-| renesans | chor-2 (Victoria) |
-| barok | sopran-1 (Händel) |
-| klasycyzm | orkiestra-2 (Mozart KV 550), kwartet-2 (Haydn), kwartet-3 (Mozart), bas-2 i bas-3 (Mozart), alt-1 (Gluck) |
-| romantyzm | orkiestra-1 (Smetana), orkiestra-3 (Grieg), trio-1, 2, 3 (Mendelssohn), sopran-2 (Schubert), mezzosopran-1, 2, 3 (Schumann), alt-2 (Brahms) |
-| XX wiek | chor-1 (Debussy), ale brzmi dawnie, więc do rozpoznawania epoki się nie nadaje |
-
-**Tropy na Wikimedia Commons** (licencje odczytane 25 grudnia 2026 r.; przed użyciem
-przeczytać jeszcze raz przez `szukaj_nagran.py opis`):
-
-| Epoka | Nagranie | Licencja |
-|---|---|---|
-| średniowiecze | „Bogurodzica - Collegium Vocale.ogg” | CC BY 3.0 |
-| średniowiecze | „Schola Gregoriana-Kyrie eleison.ogg”, „Schola Gregoriana-Ave Maria.ogg” i inne (polska schola) | CC BY-SA 3.0 |
-| średniowiecze | „Puer.natus.est.ogg”, „Veni.sancte.spiritus.ogg” | domena publiczna |
-| renesans | „Mikołaj Gomółka -- Kleszczmy rękoma.opus”, „Mikołaj Gomółka -- Nieście chwałę, mocarze.opus” i cztery dalsze | CC BY 3.0 |
-| renesans | „Wacław z Szamotuł -- Alleluja. Chwalcie Pana Boga.opus” i dwa dalsze | CC BY 3.0 |
-| renesans | Palestrina: siedem nagrań The Tudor Consort | CC BY 3.0 |
-| barok | „Vivaldi - Four Seasons 1 Spring mvt 1 Allegro - John Harrison violin.oga” i pozostałe pory roku | CC BY-SA 4.0 |
-| barok | „Bach - Harpsichord Concerto BWV 1055 - 1. Allegro.ogg”, „Corelli - Concerto Grosso in G minor - Christmas Concerto - part 1.ogg” | CC BY-SA 2.0 |
-| barok | „Bach.Aria.Goldberg-Variationen.WerckmeisterIII.Harpsichord.Raumklang.ogg” | CC0 |
-| klasycyzm | „The Evergreen Symphony Orchestra - Haydn's Symphony No.104 in D major, Hob.I-104 - I. Adagio-Allegro.ogg” i dalsze części | CC BY 3.0 |
-| klasycyzm | Beethoven „Eroica”, „Egmont”, „Coriolan”; Mozart, uwertury (archive.org, `MusopenCollectionAsFlac`) | domena publiczna |
-| romantyzm | Chopin gra Paderewski: „Mazurka in A minor, op. 17. No. 4-Victor 6448-performed by Ignace Jan Paderewski.mp3” (1923) | domena publiczna |
-| romantyzm | Chopin: „Rondo a la mazur.ogg” (Christoph Zbinden) | CC BY-SA 4.0 |
-| romantyzm | Moniuszko: „Prząśniczka.ogg”, 57 s; bez nazwisk wykonawców, chyba odtworzona z nut przez komputer | domena publiczna |
-| XX wiek | „Szymanowski – Ściani dumbek Op. 58 No. 7.ogg”, „Szymanowski – Zarzyjze, kuniu Op. 58 No. 9.ogg” | CC BY 4.0 |
-| XX wiek | „Claude Debussy - Première Arabesque - Patrizia Prati.ogg”, „Bartok - Romanian Folk Dances.ogg” | CC BY-SA 4.0 i 2.0 |
-
-Lutosławskiego i Bernsteina nie wolno użyć jako dźwięku: utwory są chronione. Nie
-znaleziono nagrań „Gaude Mater Polonia” ani utworów Wieniawskiego. Więcej Bacha jest
-w kategoriach „Audio files of Brandenburg Concertos” i „Audio files of music by Johann
-Sebastian Bach”.
-
-**Od szkoły** (bez tego można zacząć): lista kompozytorów i utworów, patron.
-
 ## 19. Próbny test CEA
 
 Test trwa 60 minut razem z czynnościami organizacyjnymi. W roku 2024/25 miał
@@ -123,7 +36,7 @@ Test trwa 60 minut razem z czynnościami organizacyjnymi. W roku 2024/25 miał
 - przyporządkuj określenia: melodyka ornamentalna, kantylenowa i deklamacyjna;
   rytmika swobodna i synkopowana; harmonika atonalna, modalna i funkcyjna;
 - rozpoznaj instrument i jego grupę, zespół, głos, tempo, taniec, artykulację
-  (arpeggio, pizzicato, tremolo, glissando), epokę;
+  (arpeggio, pizzicato, tremolo, glissando), epokę („Jaka to epoka?”);
 - budowa okresowa czy ewolucyjna, np. „Wlazł kotek na płotek”.
 
 Sposoby pytania w zbiorze: uzupełnianie, przyporządkowywanie, dopasowywanie,
@@ -280,6 +193,8 @@ i w pytaniach o budowę.
 | D9, skale modalne, pentatonika, interwały złożone, podwójnie zwiększone | są w programie szkoły, ale nie w podstawie, więc pominięte |
 | moll melodyczna | nie ma jej w podstawie, ale jest w programach szkół; można ją odznaczyć |
 | instrumenty ludowe | tylko w podstawie z 2026 r. |
+| lata epok | umowne, według zpe.gov.pl: 500, 1450, 1600, 1750, 1820 i 1900; inne podręczniki podają np. 1430 albo 1827 |
+| Mikołaj z Radomia, Beethoven, Schubert, Grieg | z pogranicza epok; na kartach nie ma wtedy sąsiedniej epoki, bo też bywa uznawana |
 
 ## Źródła
 

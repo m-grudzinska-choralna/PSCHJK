@@ -57,6 +57,8 @@ public partial class DictationViewModel
         DictationKind.Terms => new TermsExercise(),
         DictationKind.Dances => new DancesExercise(),
         DictationKind.Voices => new VoicesExercise(),
+        DictationKind.EpochSounds => new EpochSoundsExercise(),
+        DictationKind.Epochs => new EpochsExercise(),
         DictationKind.Works => new WorkExercise(),
         DictationKind.WorkElements => new WorkElementsExercise(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))

@@ -131,7 +131,9 @@ public sealed class VoicesTests
         "Domena publiczna", "CC0", "CC BY 2.5", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0"
     };
 
-    public static TheoryData<string> Names => new(VoiceRecordings.All.Select(recording => recording.Name));
+    private static IReadOnlyList<Recording> AllRecordings { get; } = VoiceRecordings.All.Concat(EpochRecordings.Added).ToList();
+
+    public static TheoryData<string> Names => new(AllRecordings.Select(recording => recording.Name));
 
     [Fact]
     public void Every_performer_has_several_recordings()
@@ -147,7 +149,7 @@ public sealed class VoicesTests
     [MemberData(nameof(Names))]
     public async Task Recording_has_a_free_licence_and_a_source(string name)
     {
-        var recording = VoiceRecordings.All.Single(item => item.Name == name);
+        var recording = AllRecordings.Single(item => item.Name == name);
         Assert.Contains(recording.License, Licenses);
         Assert.Equal("https", recording.Address.Scheme);
         Assert.StartsWith(recording.Address.Host == "archive.org" ? "/details/" : "/wiki/File:", recording.Address.AbsolutePath);
@@ -171,7 +173,7 @@ public sealed class VoicesTests
         var file = await Recordings.Download($"nagrania/{name}.wav");
         Assert.InRange(file.Length, 80_000, 400_000);
         var samples = SoundClips.Decode(file);
-        var seconds = VoiceRecordings.All.Single(item => item.Name == name).Seconds;
+        var seconds = AllRecordings.Single(item => item.Name == name).Seconds;
         Assert.InRange(seconds, 8, 17);
         Assert.InRange(samples.Length / (double)rate, seconds - 0.06, seconds + 0.06);
 

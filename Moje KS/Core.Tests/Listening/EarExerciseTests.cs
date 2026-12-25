@@ -33,7 +33,8 @@ public sealed class EarExerciseTests
         [Playing] = random => new PerformanceExercise(random),
         [Works] = random => new WorkExercise(random),
         ["Głosy i zespoły"] = random => new VoicesExercise(random),
-        ["Tańce narodowe"] = random => new DancesExercise(random)
+        ["Tańce narodowe"] = random => new DancesExercise(random),
+        ["Jaka to epoka?"] = random => new EpochSoundsExercise(random)
     };
 
     /// <summary>Każde ćwiczenie we wszystkich klasach, dla których jest przeznaczone.</summary>

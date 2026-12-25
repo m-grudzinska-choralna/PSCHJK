@@ -163,7 +163,7 @@ public sealed class DictationViewTests : ScreenTests
         {
             ["Interwały"] = "od klasy 1", ["Trójdźwięki"] = "od klasy 1", ["Stopnie gamy"] = "od klasy 1", ["Cechy melodii"] = "od klasy 1",
             ["Jaki to instrument?"] = "od klasy 1", ["Jak to zagrano?"] = "od klasy 1", ["Łańcuszek interwałów"] = "od klasy 2", ["Znajdź interwał"] = "od klasy 2", ["Gamy"] = "od klasy 3",
-            ["Funkcje harmoniczne"] = "od klasy 4", ["Początek i koniec"] = "od klasy 4", ["Kadencje"] = "od klasy 5", ["Faktura i forma"] = "od klasy 4", ["Tańce narodowe"] = "od klasy 5", ["Głosy i zespoły"] = "od klasy 4"
+            ["Funkcje harmoniczne"] = "od klasy 4", ["Początek i koniec"] = "od klasy 4", ["Kadencje"] = "od klasy 5", ["Faktura i forma"] = "od klasy 4", ["Tańce narodowe"] = "od klasy 5", ["Jaka to epoka?"] = "od klasy 5", ["Głosy i zespoły"] = "od klasy 4"
         };
         Assert.Equal(expected, tiles.ToDictionary(item => item.Tile.Info.Title, item => item.Tile.Info.ClassText));
 

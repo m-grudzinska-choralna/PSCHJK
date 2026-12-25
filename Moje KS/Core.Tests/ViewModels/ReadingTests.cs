@@ -136,6 +136,7 @@ public sealed class ReadingTests
         DictationKind.Signs => "znak|",
         DictationKind.Terms => "slowo|",
         DictationKind.WorkElements => "dzielo|",
+        DictationKind.Epochs => "epoka|",
         _ => "gama|"
     };
 

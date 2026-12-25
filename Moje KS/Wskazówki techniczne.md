@@ -13,7 +13,7 @@ a nieaktualny usunąć.
 | `Models/Listening` | ćwiczenia ze słuchu i układanie akordów |
 | `Models/Comparing` | „Porównaj i policz” |
 | `Models/Theory` | „Zbuduj i zapisz” i „Rozpoznaj w zapisie” |
-| `Models/Knowledge` | znaki, określenia, elementy i formy, tańce, głosy i spis nagrań |
+| `Models/Knowledge` | znaki, określenia, elementy i formy, tańce, głosy, epoki i spisy nagrań |
 | `ViewModels/Dictation` | ekran każdego ćwiczenia, podzielony na pliki według sposobu odpowiadania |
 | `ViewModels` | okno główne, „Co już umiem”, „Nauka z sową”, własny zakres, edytor |
 | `Controls` | pięciolinie, klawiatura, rysunki na kartach, sowa |
@@ -41,6 +41,7 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | Potrzeba | Część |
 |---|---|
 | pytania o pojęcia, nazwy i przykłady | `FactsExercise`, `MusicFact`, `FactGroup` |
+| pytania z gotowej listy, każde ze swoimi złymi odpowiedziami | `EpochsExercise` |
 | losowanie bez powtórek pod rząd | `EarDeck`, a „tak albo nie” `EarCoin` |
 | melodia według klasy | `DictationGenerator` z `DictationRequest` |
 | melodia z poprzednikiem i następnikiem, akompaniament | `WorkComposer`, `Accompaniment` |
@@ -71,7 +72,7 @@ klucz wiolinowy ma nuty 18–39, a basowy 7–28. Kolory: wyróżnienie `#D9480F
 ## 2. Jak dodać ćwiczenie
 
 Najlepiej wzorować się na commitach „23a. Głosy i zespoły”, „23b. Faktura, formy
-i elementy dzieła” i „23c. Tańce narodowe”: `git show --stat <commit>`.
+i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy”: `git show --stat <commit>`.
 
 1. Klasa ćwiczenia w `Core/Models/Knowledge`, `Listening`, `Theory` albo
    `Comparing`. Dziedziczy po `EarExercise`, a pojęcia po `FactsExercise`.
@@ -86,17 +87,17 @@ i elementy dzieła” i „23c. Tańce narodowe”: `git show --stat <commit>`.
 6. Nowe brzmienie z banku: `NoteTimbre` i `NoteSound.Timbres`, numer programu
    w `SampledInstruments.ProgramOf`, potem `InstrumentExercise`
    i `InstrumentPictures`. Spis brzmień: `py narzedzia/bank.py fragment`.
-7. Nagrania: plik w `KSweb/wwwroot/nagrania`, wpis w `VoiceRecordings.cs`
-   i w `zrodla.txt`, zobacz część 7.
+7. Nagrania: plik w `KSweb/wwwroot/nagrania`, wpis w `VoiceRecordings.cs` albo
+   `EpochRecordings.cs` i w `zrodla.txt`, zobacz część 7.
 8. Własne testy ćwiczenia oraz testy ze spisem albo liczbą ćwiczeń:
 
 | Test | Co zmienić |
 |---|---|
 | `StudyExerciseTests` | spis kodów |
-| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 36, 43, 51, 55, 55) |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 36, 43, 51, 58, 58) |
 | `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
 | `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
-| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 31) |
+| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 32) |
 | `ReadingTests` | początek nazw kart sowy w `GetPrefix` |
 | `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
@@ -134,6 +135,9 @@ i elementy dzieła” i „23c. Tańce narodowe”: `git show --stat <commit>`.
 - W klasach 1–3 najwyżej jeden znak przy nucie i bez ces, fes, eis i his.
 - Pisownia trytonu zależy od tonacji: kwarta zwiększona albo kwinta zmniejszona.
   W testach porównywać nazwy nut, a nie tylko numer dźwięku.
+- Pytanie o kompozytora albo utwór tylko wtedy, gdy na pewno ma jedną dobrą odpowiedź:
+  tytuł bywa wspólny („Stabat Mater”), a twórca może należeć do dwóch epok
+  (`Border` w `Epoch.cs`).
 - „Dorycka” znaczy w polskich szkołach molową z podwyższonym VI i VII stopniem
   w obu kierunkach.
 - Dźwięki toniki, pulsu i odliczania są częścią zadania: przed dyktandem rytmicznym
@@ -167,7 +171,7 @@ i bez żargonu.
 
 ## 5. Testy
 
-- Cały zestaw to 2487 testów, około 7–8 minut. Co trwa najdłużej:
+- Cały zestaw to 2573 testy, około 7–8 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`.
 - Filtr w `testy.py` to fragment nazwy klasy albo testu, a nie folder.
 - Własny program uruchamiający nie zna `params` w testach. xUnit w przeglądarce
@@ -220,7 +224,8 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | „Zapisz, co słyszysz”, rzędy | y = 361, 468, 574 |
 | po `e.kolko(800, 700, 900)`: „Rozpoznaj ze słuchu” | y = 331, 437, 543 |
 | po tym samym przewinięciu: „Porównaj i policz” | y = 692, 798 |
-| „Teoria”, rzędy | y = 380, 487; 635; 785 |
+| „Teoria”, rzędy | y = 380, 487; 635; 785 (czwarty w ostatnim: „Epoki i kompozytorzy”) |
+| „Nauka z sową” w opcjach ćwiczenia | 140,378 |
 | ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |
 | „Zbuduj i zapisz”: „Pokaż rozwiązanie”, „Dalej” | 755,831; 888,831 |
 
@@ -260,10 +265,13 @@ soundfile pillow`.
 2. `ciche` podaje granice fraz;
 3. `wytnij` zapisuje WAV w dobrym formacie i ustawia głośność.
 
-**Czego pilnują testy `VoicesTests`:** 3–5 nagrań na wykonawcę, 8–17 sekund, długość
+**Czego pilnują testy `VoicesTests` i `EpochsTests`:** 3–5 nagrań na wykonawcę, 4 na epokę, 8–17 sekund, długość
 w spisie co do 0,06 s, plik 80–400 kB, szczyt 0,25–0,99, średnia głośność 0,06–0,2,
 ciche brzegi, licencja z listy, adres strony nagrania na Commons albo archive.org,
-zgodność `VoiceRecordings.cs` z `zrodla.txt`. Najlepsze są całe frazy 12–16 sekund.
+zgodność spisów w kodzie z `zrodla.txt`. Najlepsze są całe frazy 12–16 sekund.
+
+**Podpis utworu** zaczyna się od pełnego nazwiska z `Epoch.cs` i przecinka, bo po nim
+program znajduje nagrania kompozytora.
 
 **Odtwarzanie:** `KSweb/wwwroot/ks-sound.js` gra jeden plik WAV naraz, a program sam
 układa w nim wszystkie głosy. Nie podaje dokładnej chwili, gdy dźwięk zabrzmi.

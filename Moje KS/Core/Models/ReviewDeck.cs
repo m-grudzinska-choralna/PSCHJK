@@ -17,7 +17,8 @@ public enum ReviewKind
     Functions,
     Signs,
     Terms,
-    WorkElements
+    WorkElements,
+    Epochs
 }
 
 /// <summary>Podpis kafelka z odpowiedzią.</summary>
@@ -99,6 +100,7 @@ public static class ReviewDeck
         ReviewKind.Functions => "funkcja|",
         ReviewKind.Signs => "znak|",
         ReviewKind.Terms => "slowo|",
+        ReviewKind.Epochs => "epoka|",
         _ => "dzielo|"
     };
 

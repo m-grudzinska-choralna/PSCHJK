@@ -36,7 +36,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
 | 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zostało | średni | 4 |
 | 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
-| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | 23a, 23b i 23c zrobione | duży | 3 i 6 |
+| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | 23a–23d zrobione | duży | 3 i 6 |
 | 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zostało | średni | 5 |
 | 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | zrobione | | |
 
@@ -64,8 +64,6 @@ to zawsze „Próbny test CEA”.
 
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
-| **Etap 3. Wiedza o muzyce** | | |
-| [23d. Epoki i kompozytorzy](#23-wiedza-o-muzyce) | średni | Na początek wystarczą pytania bez nagrań. Fragmenty utworów można dołożyć później. |
 | **Etap 4. Próbny test i zestawy** | | |
 | [19. Próbny test CEA](#19-próbny-test-cea) | średni | Ma już zadania do obu części testu, a do czerwca zostaje czas na ćwiczenie. |
 | [21. Zestawy dla uczniów](#21-zestawy-dla-uczniów) | średni | Łączy zakres z 16, wyniki z 20 i układanie zestawu z 19. |
@@ -116,11 +114,11 @@ polecenie „Kontynuuj pracę z planu”.
 
 ### Co przygotować wcześniej
 
-Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etapu 3.
+Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etapu 4.
 
 | Do punktu | Co będzie potrzebne |
 |---|---|
-| 23d | kompozytorzy i utwory, których uczy szkoła; patron szkoły |
+| 23d (zrobione) | kompozytorzy i utwory, których uczy szkoła, i patron szkoły: do porównania z listą w programie |
 | 19 | arkusz testu CEA z poprzednich lat, jeśli szkoła go ma |
 | 22 | dwa albo trzy dyktanda wyeksportowane z MuseScore jako MusicXML |
 | 23e | nagrania burczybasa, diabelskich skrzypiec, ligawki i liry korbowej |
@@ -597,7 +595,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2487 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 2573 testy, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -608,15 +606,15 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy ćwiczeń 1–8, 10, 14, 15, 23a, 23b, 23c i 25 też sprawdzono: wykryły
-  wszystkie błędy wprowadzone do kodu celowo (360). Do kilku z nich trzeba było
+- Testy ćwiczeń 1–8, 10, 14, 15, 23a–23d i 25 też sprawdzono: wykryły
+  wszystkie błędy wprowadzone do kodu celowo (395). Do kilku z nich trzeba było
   dopisać test.
 
 ### Co warto jeszcze sprawdzić
 
 - Brzmienie sprawdzono pomiarami, a nie słuchem. Najlepiej samemu posłuchać
-  kadencji, instrumentów oraz głosów i zespołów. Fragmenty nagrań też wybrano
-  bez słuchania, z wykresów dźwięku.
+  kadencji, instrumentów, głosów i zespołów oraz nagrań z różnych epok. Fragmenty
+  nagrań też wybrano bez słuchania, z wykresów dźwięku.
 - Pozycji „Testy w przeglądarce” nie sprawdzono kliknięciem w VS Code. Te same
   polecenia działały w terminalu.
 
@@ -819,16 +817,13 @@ program nie umie zapisać.
 ### 23. Wiedza o muzyce
 
 Klasy 4–6, nakład duży. W teście CEA to osobna część: w 2025 r. miała 6 zadań
-z 14. Punkt ma pięć części. Zostały dwie: 23d i 23e.
+z 14. Punkt ma pięć części. Została jedna:
 
-- **23d. Epoki i kompozytorzy** (klasa 6, nakład średni): od średniowiecza do XXI
-  wieku, przyporządkowanie utworu i kompozytora do epoki, także kompozytorzy
-  polscy. Najpierw pytania bez dźwięku, potem fragmenty utworów.
 - **23e. Instrumenty ludowe** (klasa 5, nakład średni): burczybas, cymbały,
   diabelskie skrzypce, dudy, ligawka, lira korbowa.
 
-Zawody muzyczne, festiwale i patron szkoły to pytania bez dźwięku. Można je dodać
-jako karty w „Nauce z sową”.
+Patron szkoły czeka na informację od szkoły. Można go dodać do „Epok
+i kompozytorów”.
 
 **23a. Głosy i zespoły (zrobione).** To nowe ćwiczenie w „Dyktandach”, w grupie
 „Rozpoznaj ze słuchu”, od klasy 4. Uczeń słucha nagrania prawdziwych wykonawców
@@ -885,6 +880,30 @@ krakowiak, kujawiak, mazur, oberek albo polonez.
 - Tańce są też w „Elementach i formach” i w „Nauce z sową”: cechy każdego z nich
   oraz znane melodie, np. „Mazurek Dąbrowskiego” i „Bóg się rodzi”.
 
+**23d. Epoki i kompozytorzy (zrobione).** Są dwa nowe ćwiczenia, oba od klasy 5.
+
+**Epoki i kompozytorzy** to pytania w „Teorii”, w grupie „Wiedza o muzyce”,
+i w „Nauce z sową”:
+
+- **od klasy 5:** lata i kolejność sześciu epok, cechy średniowiecza, renesansu
+  i baroku, pięciu kompozytorów (Gomółka, Wacław z Szamotuł, Bach, Vivaldi,
+  Händel) i zawody muzyczne;
+- **od klasy 6:** cechy pozostałych epok, wszyscy z 27 kompozytorów, w tym
+  13 polskich, 34 utwory oraz polskie konkursy i festiwale.
+
+Po odpowiedzi brzmi nagranie z tej epoki albo tego kompozytora, jeśli program je
+ma. Lata epok są umowne.
+
+**Jaka to epoka?** jest w „Dyktandach”, w grupie „Rozpoznaj ze słuchu”. Uczeń
+słucha nagrania i wskazuje epokę: w klasie 5 jedną z trzech pierwszych, w klasie
+6 jedną z sześciu. Każda epoka ma cztery nagrania, a przy każdej odpowiedzi jest
+krótka wskazówka, po czym ją poznać.
+
+- Lutosławski i Penderecki są tylko w pytaniach bez dźwięku, bo ich utwory są
+  chronione.
+- Moniuszko i Wieniawski też nie mają nagrań. Nie udało się znaleźć takich
+  z pewną licencją.
+
 **Program ma już:** 24 instrumenty w sześciu grupach, a w „Cechach melodii”
 rozpoznawanie metrum, trybu i progresji.
 
@@ -896,7 +915,7 @@ zostaną dołożone. Ustalenie z 25 grudnia: tylko z darmowymi licencjami.
 | altówka, flet piccolo, rożek angielski, cymbały, dudy | są w banku; trzeba je podłączyć i posłuchać, czy brzmią wystarczająco dobrze |
 | głosy solowe, zespoły i chór | dołożone jako nagrania |
 | burczybas, diabelskie skrzypce, ligawka, lira korbowa | trzeba dołożyć |
-| fragmenty utworów z różnych epok | trzeba dołożyć nagrania albo nuty, które program sam zagra |
+| fragmenty utworów z różnych epok | dołożone jako nagrania |
 
 **Skąd wziąć nagrania.** Tylko z darmową licencją, która pozwala użyć ich na
 stronie: domena publiczna, CC0, CC BY albo CC BY-SA. Zakaz użycia komercyjnego
@@ -978,7 +997,7 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 **Część słuchowa**
 
 - zapisywanie kadencji (punkt 24);
-- instrumenty ludowe i epoki (23).
+- instrumenty ludowe (23e).
 
 **Teoria i zapis**
 
@@ -1043,8 +1062,8 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | improwizacja głosem | – | na piśmie (13) |
 
 Z wiedzy o muzyce (s. 217–219) program ma instrumenty, dynamikę, artykulację,
-agogikę, elementy dzieła, faktury, formy, tańce narodowe, głosy i zespoły. Reszta
-to punkt 23.
+agogikę, elementy dzieła, faktury, formy, tańce narodowe, głosy, zespoły, epoki,
+kompozytorów, zawody i wydarzenia. Brakuje instrumentów ludowych (23e).
 
 ### Przykładowe zadania
 
@@ -1075,7 +1094,7 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Koło kwintowe, gama równoległa i jednoimienna | Konin | brak, punkt 9 |
 | Postaw kreski taktowe i pogrupuj wartości | Konin | brak, punkt 11 |
 | Dopisz następnik | Konin | brak, punkt 13 |
-| Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | „Faktura i forma”, „Głosy i zespoły”, „Tańce narodowe”, „Jak to zagrano?”, „Elementy i formy”; brak epok, punkt 23 |
+| Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | „Faktura i forma”, „Głosy i zespoły”, „Tańce narodowe”, „Jak to zagrano?”, „Elementy i formy”, „Jaka to epoka?” |
 
 ## O czym pamiętać
 
