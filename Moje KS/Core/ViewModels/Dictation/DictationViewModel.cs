@@ -149,13 +149,13 @@ public partial class DictationViewModel : ViewModelBase
     private IReadOnlyList<SheetRow>? _rows;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSolution), nameof(IsSolutionBelow), nameof(HasOwnPlayback))]
+    [NotifyPropertyChangedFor(nameof(HasSolution), nameof(IsSolutionBelow), nameof(Signatures), nameof(HasOwnPlayback))]
     private IReadOnlyList<SheetRow>? _solutionRows;
 
     public bool HasSolution => SolutionRows is not null;
 
     /// <summary>Rozwiązanie zadania z teorii stoi obok zapisu ucznia, a wszystkich innych ćwiczeń pod spodem.</summary>
-    public bool IsSolutionBelow => HasSolution && !IsConstruction;
+    public bool IsSolutionBelow => HasSolution && !IsConstruction && !IsCircleShown;
 
     [ObservableProperty]
     private IReadOnlyList<DictationFragment> _fragments = Array.Empty<DictationFragment>();
@@ -297,6 +297,7 @@ public partial class DictationViewModel : ViewModelBase
         _search = null;
         _task = null;
         _work = null;
+        Circle = null;
         Rows = null;
         SolutionRows = null;
         Fragments = Array.Empty<DictationFragment>();

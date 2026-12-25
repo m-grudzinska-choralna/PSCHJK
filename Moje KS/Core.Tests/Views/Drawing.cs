@@ -38,6 +38,9 @@ internal sealed class Drawing
         }
     }
 
+    /// <summary>Taki sam tylko dla takich samych obrazków.</summary>
+    public string Hash => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(_bytes));
+
     /// <summary>Ile punktów jest zamalowanych.</summary>
     public int Count => Enumerable.Range(0, _height).Sum(row => GetPixels(row).Count());
 

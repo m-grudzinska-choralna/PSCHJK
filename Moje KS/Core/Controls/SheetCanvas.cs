@@ -649,6 +649,7 @@ public sealed class SheetCanvas : Control
         .OfType<SheetBarsRow>()
         .SelectMany(row => BreakIntoLines(row, (width - SideMargin) / spacing - 1))
         .Select(line => line.End)
+        .Concat(rows.OfType<SheetStaffRow>().Select(row => LayOut(row).End))
         .Concat(rows.OfType<SheetChordsRow>().Select(row => new GrandStaff(row).Width))
         .Concat(rows.OfType<SheetSlotsRow>().Select(row => new SlotStaff(row).Width))
         .Concat(rows.OfType<SheetSignRow>().Select(_ => SignStaff.Width))

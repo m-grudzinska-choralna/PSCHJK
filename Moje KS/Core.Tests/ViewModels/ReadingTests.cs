@@ -137,6 +137,7 @@ public sealed class ReadingTests
         DictationKind.Terms => "slowo|",
         DictationKind.WorkElements => "dzielo|",
         DictationKind.Epochs => "epoka|",
+        DictationKind.CircleOfFifths => "kolo|",
         _ => "gama|"
     };
 

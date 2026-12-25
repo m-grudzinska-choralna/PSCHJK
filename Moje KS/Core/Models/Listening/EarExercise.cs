@@ -58,6 +58,11 @@ public sealed record EarQuestion(
 
     /// <summary>Nagranie, które słychać w pytaniu. Podpis pojawia się po odpowiedzi, bo by ją zdradzał.</summary>
     public Recording? Source { get; init; }
+
+    /// <summary>Koło kwintowe, na które uczeń patrzy przed odpowiedzią. Potem w tym samym miejscu staje <see cref="SolvedCircle"/>.</summary>
+    public CircleDiagram? Circle { get; init; }
+
+    public CircleDiagram? SolvedCircle { get; init; }
 }
 
 /// <summary>Ćwiczenie, w którym uczeń słucha albo patrzy na nuty i wybiera jedną z odpowiedzi.</summary>

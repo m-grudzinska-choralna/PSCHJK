@@ -300,7 +300,7 @@ public sealed class ConstructionViewTests : ScreenTests
             {
                 "Zapisz nuty", "Zapisz gamę", "Zbuduj interwał", "Akordy w tonacji", "Zbuduj trójdźwięk", "Rozwiąż interwał",
                 "Trójdźwięki w zapisie", "Jaka to tonacja?", "Funkcje w zapisie", "Gamy w zapisie",
-                "Znaki w nutach", "Włoskie określenia", "Elementy i formy", "Epoki i kompozytorzy"
+                "Znaki w nutach", "Włoskie określenia", "Koło kwintowe", "Elementy i formy", "Epoki i kompozytorzy"
             }, GetTiles());
         Assert.Equal(new[] { "Teoria" }, GetActiveMenu());
         AssertTextsFit(Exercise);

@@ -218,7 +218,8 @@ public sealed class KnowledgeViewTests : ScreenTests
             Screen.NextCommand.Execute(null);
         }
 
-        Assert.Equal(2, heard.Count);
+        // Gamę słychać po każdym pytaniu o tonację
+        Assert.Equal(kind == DictationKind.CircleOfFifths ? 1 : 2, heard.Count);
     }
 
     // ---- Nauka z sową ----

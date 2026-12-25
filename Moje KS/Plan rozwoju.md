@@ -22,7 +22,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 6 | [Jaki to instrument?](#6-jaki-to-instrument) | 1–6 | zrobione | | |
 | 7 | [Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | 1–6 | zrobione | | |
 | 8 | [Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | 1–6 | zrobione | | |
-| 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zostało | średni | 5 |
+| 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zrobione | | |
 | 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zrobione | | |
 | 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zostało | średni | 5 |
 | 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | 5 |
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 5. Reszta materiału do testu** | | |
-| [9. Koło kwintowe](#9-koło-kwintowe) | średni | Nie zależy od innych punktów. Rozpoznawanie tonacji po znakach jest już w „Teorii”. |
 | [11. Porządek w takcie](#11-porządek-w-takcie) | średni | Od razu obejmie triole. |
 | [13. Dokończ melodię](#13-dokończ-melodię) | średni | Program układa już melodie z poprzednika i następnika. |
 | [12. Transpozycja i progresja](#12-transpozycja-i-progresja) | średni | Transpozycja jest w podstawie, ale w przykładowych testach jej nie było. |
@@ -76,8 +75,8 @@ to zawsze „Próbny test CEA”.
 | [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
-Próbny test (19) jest gotowy. Punkty 9, 11, 13 i 12 mają dołożyć do niego swoje
-zadania, tak jak zrobił to punkt 24. Najlepiej zrobić je do połowy kwietnia
+Próbny test (19) jest gotowy. Punkty 11, 13 i 12 mają dołożyć do niego swoje
+zadania, tak jak zrobiły to punkty 24 i 9. Najlepiej zrobić je do połowy kwietnia
 2027 r., żeby został czas na ćwiczenie.
 
 ### Kiedy punkt jest gotowy
@@ -356,6 +355,33 @@ Jak to działa:
   ćwiczenia. Pytania wracają po 1, 3, 7, 14, 30, 60 i 120 dniach.
 - Każde ćwiczenie działa w kluczu wiolinowym i basowym.
 
+### 9. Koło kwintowe
+
+Klasy 4–6. W „Teorii”, w części „Wiedza o muzyce”. Koło stoi obok kart, a uczeń
+odpowiada na pytania z listy „Pytaj o”:
+
+| Pytaj o | Od klasy | Pytanie |
+|---|---|---|
+| znaki | 4 | Ile znaków przy kluczu ma Es-dur? |
+| kolejność | 4 | Jaka tonacja stoi na kole tam, gdzie jest znak zapytania? |
+| równoległe | 4 | Jaka tonacja jest równoległa do C-dur? |
+| jednoimienne | 5 | Jaka tonacja jest jednoimienna z C-dur? |
+| kwintowe | 5 | Jaka tonacja jest spokrewniona kwintowo z C-dur? |
+| co je łączy | 5 | Jakie to tonacje: f-moll i F-dur? |
+
+- Klasa 4 ma tonacje do 2 znaków, klasa 5 do 3, a klasa 6 całe koło do 7 znaków.
+  Opcja „Tonacje” pozwala wziąć całe koło także w klasach 4 i 5.
+- Przed odpowiedzią koło pokazuje tylko to, co nie zdradza rozwiązania. Po niej
+  widać wszystkie tonacje z liczbą znaków i słychać gamy z pytania.
+- Po odpowiedzi można klikać tonacje na kole: widać ich znaki w obu kluczach
+  i wszystkie pokrewieństwa oraz słychać gamę. Na dole koła są po dwie tonacje
+  w jednym miejscu, np. H-dur i Ces-dur, więc drugie kliknięcie pokazuje drugą.
+- Jest „Nauka z sową” oraz zadanie w próbnym teście i w zestawach dla uczniów.
+
+**Wymagania:** podstawa, s. 213: „wyjaśnia pokrewieństwo tonacji (równoległość,
+równoimienność, pokrewieństwo kwintowe)”. Słowa „równoimienność” używa podstawa,
+a w szkołach mówi się „tonacje jednoimienne” i tak jest w programie.
+
 ### 10. Znaki i określenia
 
 Klasy 1–6.
@@ -586,7 +612,7 @@ Klasy 1–6. „Zestawy dla uczniów” w opcjach pod wyborem klasy to ekran nau
 
 - Nauczyciel wybiera do ośmiu ćwiczeń z klasy albo własnego zakresu i liczbę
   przykładów w każdym. Ćwiczenie pyta o to, co jest zaznaczone w jego opcjach.
-- Jest 40 ćwiczeń: wszystkie, po których program sam liczy punkty. Nie ma m.in.
+- Jest 41 ćwiczeń: wszystkie, po których program sam liczy punkty. Nie ma m.in.
   dyktand pamięciowych, znanych piosenek, układanki i łańcuszka.
 - Każdy uczeń ma inne przykłady. Można wysłać osobny link każdemu numerowi albo
   jeden link całej klasie. W tym drugim uczeń sam wybiera swój numer.
@@ -687,7 +713,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2807 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 2881 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -698,8 +724,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy punktów 1–8, 10, 14, 15, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
-  wszystkie błędy wprowadzone do kodu celowo (576). Do kilku z nich trzeba było
+- Testy punktów 1–10, 14, 15, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
+  wszystkie błędy wprowadzone do kodu celowo (628). Do kilku z nich trzeba było
   dopisać test.
 
 ### Co warto jeszcze sprawdzić
@@ -716,29 +742,6 @@ Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, 
 co trzeba dodać. Punkt 22 nie wynika wprost z podstawy: pomaga
 w nauce i w pracy nauczyciela. Dokładniejsze wymagania, przykładowe zadania
 i tropy nagrań są w pliku `Materiał do punktów.md`.
-
-### 9. Koło kwintowe
-
-Klasy 4–6, nakład średni.
-
-Koło z tonacjami, które można oglądać i uzupełniać. Uczeń ustawia tonacje
-w kolejności, podaje liczbę znaków i wskazuje gamę równoległą, jednoimienną oraz
-spokrewnione kwintowo. Po kliknięciu tonacji widać jej znaki przykluczowe w obu
-kluczach i słychać gamę.
-
-Materiał według klas:
-
-- **4**: tonacje do 2 znaków;
-- **5**: tonacje do 3 znaków i wszystkie trzy rodzaje pokrewieństwa;
-- **6**: całe koło, do 7 znaków.
-
-**Program ma już:** wszystkie 30 tonacji ze znakami przykluczowymi i gamami.
-
-**Trzeba dodać:** rysunek koła, pokrewieństwa i pytania.
-
-**Wymagania:** podstawa, s. 213: „wyjaśnia pokrewieństwo tonacji (równoległość,
-równoimienność, pokrewieństwo kwintowe)”. W zbiorze z Konina jest zadanie
-z podpisywaniem gam równoległych i znaków przykluczowych.
 
 ### 11. Porządek w takcie
 
@@ -1029,7 +1032,6 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 
 **Teoria i zapis**
 
-- pokrewieństwo tonacji (9);
 - kreski taktowe i grupowanie (11);
 - transpozycja i progresja w zapisie (12);
 - dopisywanie następnika (13).
@@ -1119,7 +1121,7 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Zapisz powtarzany schemat rytmiczny i metrum | Skawina 7 | „Powtarzany rytm” |
 | Zbuduj interwał, trójdźwięk albo D7, zapisz gamę i triadę | Skawina 2, 4 i 6, Konin | „Zbuduj i zapisz” w „Teorii” |
 | Określ tonację przykładu | Konin | „Jaka to tonacja?” |
-| Koło kwintowe, gama równoległa i jednoimienna | Konin | brak, punkt 9 |
+| Koło kwintowe, gama równoległa i jednoimienna | Konin | „Koło kwintowe” |
 | Postaw kreski taktowe i pogrupuj wartości | Konin | brak, punkt 11 |
 | Dopisz następnik | Konin | brak, punkt 13 |
 | Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | „Faktura i forma”, „Głosy i zespoły”, „Tańce narodowe”, „Jak to zagrano?”, „Elementy i formy”, „Jaka to epoka?” |

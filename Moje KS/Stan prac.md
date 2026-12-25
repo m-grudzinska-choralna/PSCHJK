@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 24.
+Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 9.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -15,9 +15,9 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 2. Gdzie jesteśmy
 
-- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–8, 10, 14, 15, 16, 19,
+- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–10, 14, 15, 16, 19,
   20, 21, 23a, 23b, 23c, 23d, 24 i 25.
-- Następny w kolejce: **9. Koło kwintowe**. Żaden punkt nie jest zaczęty ani
+- Następny w kolejce: **11. Porządek w takcie**. Żaden punkt nie jest zaczęty ani
   przerwany w połowie.
 - Następna sesja ma robić wszystkie punkty z kolejki po kolei, aż do STOP. Polecenie
   na początek: „Kontynuuj pracę z planu”.
@@ -59,6 +59,9 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Kadencja do zapisania ma zawsze cztery akordy | liczba akordów nie zdradza rodzaju kadencji, a całość mieści się w pamięci |
 | Oktawa basu jest dowolna, a górnego głosu nie | niski dźwięk łatwo usłyszeć oktawę wyżej; górny głos to melodia |
 | Brakujący akord ma zawsze pełny skład | przy podwojonym dźwięku bez kwinty nie da się usłyszeć, co wpisać |
+| Koło kwintowe: tonacja na dole koła najpierw pod nazwą z mniejszą liczbą znaków | tak się ją częściej spotyka: H-dur, a nie Ces-dur |
+| W pytaniu o pokrewieństwo kwintowe nie ma na kartach tonacji równoległych do sąsiednich | niektóre źródła też nazywają je spokrewnionymi, więc byłyby dwie dobre odpowiedzi |
+| Koło można klikać dopiero po odpowiedzi | wcześniej dałoby się odczytać rozwiązanie |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -139,16 +142,18 @@ publiczna, od klasycyzmu do późnego romantyzmu),
   tamtej stronie. Na `localhost` ekran nauczyciela o tym ostrzega.
 - W „Zapisz kadencję” pięciolinie w najmniejszych oknach (szerokość do 1280) są małe.
   Każde pole da się kliknąć, ale nie sprawdzono tego palcem na tablecie.
+- Pokrewieństwa tonacji uczeń nie rozpoznaje jeszcze ze słuchu, a wymagania klasy 5
+  mówią o słuchu i zapisie. W „Kole kwintowym” obie gamy słychać dopiero po odpowiedzi.
 - Nie sprawdzono z uczniem, czy 45 minut wystarcza na próbny test. Czas jest
   w `ExamPlan.DefaultMinutes`.
-- Do próbnego testu trzeba dołożyć zadania z punktów 9, 11, 13 i 12, gdy będą
+- Do próbnego testu trzeba dołożyć zadania z punktów 11, 13 i 12, gdy będą
   gotowe (`ExamPlan.Create`).
 - **Brzmienia nikt jeszcze nie ocenił słuchem.** Fragmenty nagrań wybrano
   z wykresów dźwięku. Stare płyty z lat 1904–1924 szumią.
 - **Program sprawdzono tylko w przeglądarkach Chrome i Edge na Windowsie.**
   Firefoksa ani Safari na iPadzie i iPhonie nie sprawdzano, a tam dźwięk może
   działać inaczej.
-- Wersji z punktami 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
+- Wersji z punktami 9, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.

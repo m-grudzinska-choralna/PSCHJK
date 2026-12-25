@@ -44,6 +44,7 @@ public partial class DictationViewModel
         _search = null;
         _task = null;
         _work = null;
+        Circle = null;
         Comment = string.Empty;
         IsFinished = false;
         SolutionRows = null;
@@ -203,6 +204,7 @@ public partial class DictationViewModel
     {
         _question = question;
         _checks = 0;
+        Circle = question.Circle;
         Rows = question.Sheet;
         Choices = question.Answers.Select((answer, index) => new DictationCard(SelectAnswer)
         {
@@ -255,6 +257,7 @@ public partial class DictationViewModel
         }
 
         ShowCaptions();
+        Circle = question.SolvedCircle ?? question.Circle;
         if (question.Sheet is null)
         {
             SolutionRows = question.Solution;

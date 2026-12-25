@@ -80,6 +80,7 @@ public sealed record ExamPlan(int Minutes, IReadOnlyList<ExamTask> Tasks, bool I
                 new ExamTask(DictationKind.ResolvedIntervals, 3, 2)),
             Pick(
                 new ExamTask(DictationKind.ReadKeys, 3, 1),
+                new ExamTask(DictationKind.CircleOfFifths, 3, 1),
                 new ExamTask(DictationKind.ReadChords, 3, 1),
                 new ExamTask(DictationKind.ReadFunctions, 3, 1),
                 new ExamTask(DictationKind.ReadScales, 3, 1)),

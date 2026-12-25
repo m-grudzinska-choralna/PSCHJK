@@ -64,6 +64,7 @@ public abstract class TopicExercise
         DictationKind.Epochs => new EpochsExercise(random),
         DictationKind.Works => new WorkExercise(random),
         DictationKind.WorkElements => new WorkElementsExercise(random),
+        DictationKind.CircleOfFifths => new CircleExercise(random),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 

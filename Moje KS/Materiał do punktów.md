@@ -8,22 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 9. Koło kwintowe
-
-| Klasa | Według wymagań i programu |
-|---|---|
-| 2 | kolejność krzyżyków i bemoli przy gamach G-dur i F-dur |
-| 5 | pokrewieństwo kwintowe, tonacje równoległe i jednoimienne, ze słuchu i z zapisu |
-| 6 | następstwo kwintowe od C-dur i a-moll w górę i w dół do 7 znaków, znaki z pamięci, określanie tonacji do 7 znaków |
-
-Konin: „W każdym takcie podpisz gamę równoległą oraz znaki przykluczowe dla danej pary
-gam. Uważaj na klucze!”; podaj tonację przykładu, jej triadę, gamę równoległą
-i jednoimienną.
-
-**W kodzie:** `Tonality.All` ma 30 tonacji, `Relative` podaje równoległą,
-`KeySignLetters` znaki, `CreateScale` gamę. Znaki przy kluczu uczeń już pisze
-(`BuildAnswer.ChangeKey`). Pytania o tonację wzorować na `ReadKeysExercise`.
-
 ## 11. Porządek w takcie
 
 | Klasa | Według wymagań i programu |

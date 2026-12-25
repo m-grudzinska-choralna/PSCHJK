@@ -69,6 +69,7 @@ public sealed class WorksheetTests
         ReadScales 2454E26D
         Signs 545FC03C
         Terms 5D92E338
+        CircleOfFifths F25BB075
         WorkElements 7D4A39D2
         Epochs 961AD6DE
         """;
@@ -94,7 +95,7 @@ public sealed class WorksheetTests
     public void Only_exercises_with_points_are_offered()
     {
         var kinds = WorksheetTask.Kinds.Select(info => info.Kind).ToList();
-        Assert.Equal(40, kinds.Count);
+        Assert.Equal(41, kinds.Count);
         foreach (var kind in new[]
         {
             DictationKind.Memory, DictationKind.Song, DictationKind.Puzzle, DictationKind.Choice, DictationKind.RhythmPattern, DictationKind.IntervalChain, DictationKind.IntervalSearch

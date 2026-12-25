@@ -51,6 +51,7 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | tonika i odliczanie przed zadaniem | `DictationPlayback` |
 | podział na takty i belki | `RhythmicGrouping`, `Metre`, `RhythmCell` |
 | tonacje, znaki, gama równoległa | `Tonality` |
+| pokrewieństwa tonacji i rysunek koła | `CircleOfFifths`, `CircleDiagram`, `CircleCanvas`; pytanie z kołem to `EarQuestion.Circle` |
 | pisanie na pięciolinii i sprawdzanie | `BuildAnswer`, `BuildSlot`; dyktanda `DictationAnswer` |
 | pisanie tego, co słychać, na jednej albo dwóch pięcioliniach, z podpisami | `BuildTask` z `Heard`, `Symbols` i `BuildSlot.Bass`, wzór w `WriteCadenceExercise` |
 | nuty na ekranie | `SheetCanvas`, dwie pięciolinie `GrandStaff`, pola do wpisywania `SlotStaff` (dwie pięciolinie: `SheetSlotsRow.Staff`) |
@@ -115,7 +116,7 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | Test | Co zmienić |
 |---|---|
 | `StudyExerciseTests` | spis kodów |
-| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 36, 43, 51, 59, 59) |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 36, 43, 53, 61, 61) |
 | `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
 | `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
 | `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 33) |
@@ -123,7 +124,7 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
 | `EarPictureTests` | ćwiczenia z rysunkami |
-| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 40) i wzorzec przykładów |
+| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 41) i wzorzec przykładów |
 
 ## 3. Błędy w ćwiczeniach, które już się zdarzyły
 
@@ -202,10 +203,15 @@ i bez żargonu.
   do stylu, a z kontrolki usunąć.
 - Szerokość pięciolinii zależy od liczby znaków przy kluczu. Układ oglądać i testować
   także w tonacji z trzema znakami, np. fis-moll.
+- Nowy rodzaj wiersza w `SheetCanvas` ze stałą skalą trzeba dopisać w `GetLineEnds`, bo
+  inaczej pięciolinia ma rozmiar 0 i jej nie widać.
+- Rzecz, która musi być duża, np. rysunek, w oknie 1280×593 nie zmieści się obok kart
+  w `Work` (zostaje ok. 190 pikseli). Koło stoi w drugiej kolumnie siatki `Exercise`
+  i ma całą wysokość pod dymkiem.
 
 ## 5. Testy
 
-- Cały zestaw to 2807 testów, około 8–12 minut. Co trwa najdłużej:
+- Cały zestaw to 2881 testów, około 8–12 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
   bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
 - `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,

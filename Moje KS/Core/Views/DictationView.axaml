@@ -482,6 +482,30 @@
                 <Setter Property="FixedSpacing" Value="11" />
             </Style>
         </Style>
+        <!-- Koło kwintowe w małym oknie jest mniejsze -->
+        <Style Selector="controls|CircleCanvas.circle">
+            <Setter Property="Width" Value="460" />
+            <Setter Property="Height" Value="460" />
+            <Setter Property="Margin" Value="20,0,0,0" />
+        </Style>
+        <Style Selector="Grid.narrow controls|CircleCanvas.circle">
+            <Setter Property="Width" Value="294" />
+            <Setter Property="Height" Value="294" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+        <Style Selector="Grid.low controls|CircleCanvas.circle">
+            <Setter Property="Width" Value="278" />
+            <Setter Property="Height" Value="278" />
+        </Style>
+        <Style Selector="controls|SheetCanvas.signature">
+            <Setter Property="FixedSpacing" Value="11" />
+        </Style>
+        <Style Selector="Grid.low controls|SheetCanvas.signature">
+            <Setter Property="FixedSpacing" Value="7.5" />
+        </Style>
+        <Style Selector="Grid.narrow controls|SheetCanvas.signature">
+            <Setter Property="FixedSpacing" Value="6.2" />
+        </Style>
         <Style Selector="Grid.knowledge Button.answer.notes, Grid.knowledge.narrow Button.answer.notes">
             <Setter Property="Padding" Value="2,0" />
         </Style>
@@ -549,8 +573,11 @@
         <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" Classes.knowledge="{Binding IsKnowledge}" Classes.comparing="{Binding IsComparing}"
               Classes.chords="{Binding IsChordWriting}"
               IsVisible="{Binding IsExercise}"
-              RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
-            <Grid ColumnDefinitions="Auto,*,Auto">
+              RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+            <!-- Koło kwintowe ma całą wysokość pod dymkiem, bo w małym oknie obok samych kart byłoby nieczytelne -->
+            <controls:CircleCanvas x:Name="Circle" Classes="circle" Grid.Row="1" Grid.RowSpan="5" Grid.Column="1" Diagram="{Binding Circle}"
+                                   IsVisible="{Binding IsCircleShown}" SelectCommand="{Binding SelectKeyCommand}" VerticalAlignment="Center" />
+            <Grid Grid.ColumnSpan="2" ColumnDefinitions="Auto,*,Auto">
                 <controls:MascotCanvas Mood="{Binding Mood}" />
                 <Border Grid.Column="1" Classes="message" Margin="8,0,12,0" Background="#F1F6FF" BorderBrush="#C7DDFB" BorderThickness="2"
                         CornerRadius="18" HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -676,7 +703,7 @@
                     <DockPanel Classes.wide="{Binding IsSheetWide}" IsVisible="{Binding IsSeries}">
                         <controls:SheetCanvas x:Name="QuestionSheet" Classes="question" Rows="{Binding Rows}" IsVisible="{Binding IsSheetShown}"
                                               HorizontalAlignment="Left" VerticalAlignment="Top" />
-                        <ItemsControl x:Name="Answers" ItemsSource="{Binding Choices}" VerticalAlignment="Top">
+                        <ItemsControl x:Name="Answers" DockPanel.Dock="Top" ItemsSource="{Binding Choices}" VerticalAlignment="Top">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <controls:EqualWrapPanel />
@@ -714,6 +741,26 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <!-- Pod kartami znaki tonacji w obu kluczach -->
+                        <StackPanel x:Name="Signatures" IsVisible="{Binding IsCircleShown}" Margin="4,6,0,0">
+                            <ItemsControl ItemsSource="{Binding Signatures}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:KeySignature">
+                                        <Panel Margin="0,0,8,0">
+                                            <controls:SheetCanvas Classes="signature" Rows="{Binding Rows}" HorizontalAlignment="Left" />
+                                            <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="Bold" Foreground="#102A50" VerticalAlignment="Top" />
+                                        </Panel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="Kliknij tonację na kole: zobaczysz jej znaki i usłyszysz gamę." FontSize="15" Foreground="#263B59"
+                                       TextWrapping="Wrap" IsVisible="{Binding IsCircleHintShown}" Margin="0,4,0,0" />
+                        </StackPanel>
                     </DockPanel>
 
                     <!-- Kto śpiewa albo gra w nagraniu, i odnośnik do licencji -->

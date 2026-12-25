@@ -50,7 +50,8 @@ public enum DictationKind
     Voices,
     Epochs,
     EpochSounds,
-    WriteCadence
+    WriteCadence,
+    CircleOfFifths
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -168,6 +169,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.ReadScales, "Gamy w zapisie", "Dur czy moll i jaka odmiana?", 3, StudyArea.Scales, DictationMode.Reading),
         new(DictationKind.Signs, "Znaki w nutach", "Jak się nazywają i co oznaczają?", 1, StudyArea.Notes, DictationMode.Reading),
         new(DictationKind.Terms, "Włoskie określenia", "Allegro, dolce, a tempo: co to znaczy?", 3, StudyArea.Music, DictationMode.Reading),
+        new(DictationKind.CircleOfFifths, "Koło kwintowe", "Ile znaków ma tonacja i z którą jest spokrewniona?", 4, StudyArea.Scales, DictationMode.Reading),
         new(DictationKind.WorkElements, "Elementy i formy", "Co to jest harmonika, polifonia, rondo?", 4, StudyArea.Music, DictationMode.Reading),
         new(DictationKind.Epochs, "Epoki i kompozytorzy", "Kto, kiedy i co skomponował?", 5, StudyArea.Music, DictationMode.Reading)
     };
@@ -179,7 +181,8 @@ public sealed record DictationKindInfo(
     {
         DictationMode.Construction => ExerciseGroup.Building,
         DictationMode.ChordWriting => ExerciseGroup.Writing,
-        DictationMode.Reading when Kind is DictationKind.Signs or DictationKind.Terms or DictationKind.WorkElements or DictationKind.Epochs => ExerciseGroup.Knowledge,
+        DictationMode.Reading when Kind is DictationKind.Signs or DictationKind.Terms or DictationKind.WorkElements or DictationKind.Epochs
+            or DictationKind.CircleOfFifths => ExerciseGroup.Knowledge,
         DictationMode.Reading => ExerciseGroup.Reading,
         _ when Area == StudyArea.Comparing => ExerciseGroup.Comparing,
         _ => IsDictation ? ExerciseGroup.Writing : ExerciseGroup.Listening
