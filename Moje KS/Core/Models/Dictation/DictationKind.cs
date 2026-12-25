@@ -45,7 +45,8 @@ public enum DictationKind
     Signs,
     Terms,
     Works,
-    WorkElements
+    WorkElements,
+    Dances
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -139,6 +140,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.MelodyEnds, "Początek i koniec", "Jaki interwał zaczyna albo kończy melodię?", 4, StudyArea.Intervals, DictationMode.Series),
         new(DictationKind.Cadences, "Kadencje", "Mała, wielka, zawieszona, plagalna czy zwodnicza?", 5, StudyArea.Chords, DictationMode.Series),
         new(DictationKind.Works, "Faktura i forma", "Co się zmienia? Ile jest głosów? ABA czy rondo?", 4, StudyArea.Music, DictationMode.Series),
+        new(DictationKind.Dances, "Tańce narodowe", "Krakowiak, kujawiak, mazur, oberek czy polonez?", 5, StudyArea.Music, DictationMode.Series),
         new(DictationKind.TrueOrFalse, "Prawda czy fałsz?", "Czy zabrzmiało to, co widzisz w nutach?", 2, StudyArea.Comparing, DictationMode.Series),
         new(DictationKind.WhichNotation, "Który zapis?", "Posłuchaj i wskaż właściwe nuty", 2, StudyArea.Comparing, DictationMode.Series),
         new(DictationKind.SoundOrder, "Jaka kolejność?", "Ponumeruj nuty tak, jak po sobie brzmią", 2, StudyArea.Comparing, DictationMode.Order),

@@ -6,9 +6,13 @@ namespace KsztalcenieSluchu.Models;
 /// <summary>Elementy dzieła muzycznego, faktura, formy i gatunki jako pojęcia. Podstawa programowa, wiedza o muzyce, s. 217–219.</summary>
 public sealed class WorkElementsExercise : FactsExercise
 {
+    // Przykład z ćwiczenia „Tańce narodowe”
+    private const string Dance = "dance";
+
     private static readonly FactGroup Elements = new("elements", "elementy dzieła", "Melodyka, rytmika, harmonika i inne");
     private static readonly FactGroup Texture = new("texture", "faktura", "Ile jest głosów i co je łączy");
     private static readonly FactGroup Forms = new("forms", "formy", "Z jakich części składa się utwór");
+    private static readonly FactGroup Dances = new("dances", "tańce polskie", "Krakowiak, kujawiak, mazur, oberek i polonez");
     private static readonly FactGroup Genres = new("genres", "gatunki", "Fuga, suita, symfonia, koncert, opera");
 
     internal static IReadOnlyList<MusicFact> Facts { get; } = new MusicFact[]
@@ -37,6 +41,12 @@ public sealed class WorkElementsExercise : FactsExercise
         new("okres", 5, Forms, "budowa z poprzednika i następnika", "okres") { Sound = ("structure", "period") },
         new("budowa ewolucyjna", 5, Forms, "melodia snuta bez podziału na odcinki", "ewolucja") { Sound = ("structure", "evolution") },
 
+        new("krakowiak", 5, Dances, "szybki taniec na dwa, z synkopami", "krakowiak") { Examples = new[] { "„Albośmy to jacy tacy”", "„Krakowiaczek jeden”" }, Sound = (Dance, "krakowiak") },
+        new("kujawiak", 5, Dances, "wolny i śpiewny taniec na trzy", "kujawiak") { Sound = (Dance, "kujawiak") },
+        new("mazur", 5, Dances, "szybki taniec z akcentem na słabej mierze", "mazur") { Examples = new[] { "„Mazurek Dąbrowskiego”" }, Sound = (Dance, "mazur") },
+        new("oberek", 5, Dances, "najszybszy taniec, wirowy, na trzy", "oberek") { Sound = (Dance, "oberek") },
+        new("polonez", 5, Dances, "uroczysty taniec w umiarkowanym tempie", "polonez") { Examples = new[] { "„Bóg się rodzi”" }, Sound = (Dance, "polonez") },
+
         new("inwencja", 6, Genres, "krótki utwór polifoniczny na klawesyn", "polifonia"),
         new("fuga", 6, Genres, "utwór, w którym temat wchodzi w każdym głosie", "polifonia"),
         new("suita", 6, Genres, "kilka tańców ułożonych w jeden utwór", "suita"),
@@ -49,15 +59,26 @@ public sealed class WorkElementsExercise : FactsExercise
     };
 
     private readonly WorkExercise _sounds;
+    private readonly DancesExercise _dances;
 
-    public WorkElementsExercise(Random? random = null) : base(Facts, random) => _sounds = new WorkExercise(Random);
+    public WorkElementsExercise(Random? random = null) : base(Facts, random)
+    {
+        _sounds = new WorkExercise(Random);
+        _dances = new DancesExercise(Random);
+    }
 
     protected override IReadOnlyList<NoteSound.ScoreTone> GetScore(MusicFact fact) =>
-        fact.Sound is { } sound ? _sounds.CreateScore(sound.Topic, sound.Answer) : base.GetScore(fact);
+        fact.Sound switch
+        {
+            null => base.GetScore(fact),
+            (Dance, var name) => _dances.CreateScore(name),
+            var (topic, answer) => _sounds.CreateScore(topic, answer)
+        };
 
     public override ReviewKind Review => ReviewKind.WorkElements;
 
     protected override string GetMeaningQuestion(MusicFact fact) => $"Co to {(fact.Name == "wariacje" ? "są" : "jest")} {fact.Name}?";
 
-    protected override string GetExampleQuestion(string example) => $"Do którego elementu należy: {example}?";
+    protected override string GetExampleQuestion(MusicFact fact, string example) =>
+        fact.Group == Dances ? $"Jaki to taniec: {example}?" : $"Do którego elementu należy: {example}?";
 }

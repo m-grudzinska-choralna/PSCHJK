@@ -402,13 +402,15 @@ public sealed class WorksTests
         ["budowa ewolucyjna"] = "melodia snuta bez podziału na odcinki", ["inwencja"] = "krótki utwór polifoniczny na klawesyn",
         ["fuga"] = "utwór, w którym temat wchodzi w każdym głosie", ["suita"] = "kilka tańców ułożonych w jeden utwór", ["sonata"] = "kilka części na jeden lub dwa instrumenty",
         ["symfonia"] = "wieloczęściowy utwór na orkiestrę", ["koncert"] = "utwór na solistę z orkiestrą", ["opera"] = "przedstawienie, w którym aktorzy śpiewają",
-        ["balet"] = "przedstawienie, w którym artyści tańczą", ["pieśń"] = "utwór na głos z fortepianem"
+        ["balet"] = "przedstawienie, w którym artyści tańczą", ["pieśń"] = "utwór na głos z fortepianem",
+        ["krakowiak"] = "szybki taniec na dwa, z synkopami", ["kujawiak"] = "wolny i śpiewny taniec na trzy", ["mazur"] = "szybki taniec z akcentem na słabej mierze",
+        ["oberek"] = "najszybszy taniec, wirowy, na trzy", ["polonez"] = "uroczysty taniec w umiarkowanym tempie"
     };
 
     [Theory]
     [InlineData(4, 12, "elementy dzieła, faktura")]
-    [InlineData(5, 21, "elementy dzieła, faktura, formy")]
-    [InlineData(6, 30, "elementy dzieła, faktura, formy, gatunki")]
+    [InlineData(5, 26, "elementy dzieła, faktura, formy, tańce polskie")]
+    [InlineData(6, 35, "elementy dzieła, faktura, formy, tańce polskie, gatunki")]
     public void Questions_about_the_words(int classNumber, int count, string topics)
     {
         Assert.Equal(topics, string.Join(", ", Ask.GetTopics(new WorkElementsExercise(), classNumber).Select(topic => topic.Title)));
@@ -427,7 +429,7 @@ public sealed class WorksTests
             Assert.Equal(correct, question.Asked);
             kinds.Add(question.Text.Split(' ')[0]);
             Assert.Equal(
-                question.Text.StartsWith("Do ") ? $"{ToSentence(question.Word!.Value.Asked)}: {correct}, czyli {Meanings[correct]}." : $"{ToSentence(correct)} to {Meanings[correct]}.",
+                question.Text.StartsWith("Do ") || question.Text.StartsWith("Jaki ") ? $"{ToSentence(question.Word!.Value.Asked)}: {correct}, czyli {Meanings[correct]}." : $"{ToSentence(correct)} to {Meanings[correct]}.",
                 question.Explanation);
             switch (question.Text.Split(' ')[0])
             {
@@ -441,6 +443,9 @@ public sealed class WorksTests
                     Assert.All(question.Answers, answer => Assert.Equal(answer.Code, answer.Title));
                     Assert.Equal((Meanings[correct], $"{correct} – {Meanings[correct]}"), question.Word);
                     break;
+                case "Jaki":
+                    // Pytania o melodie sprawdzają testy tańców
+                    break;
                 default:
                     var example = question.Text["Do którego elementu należy: ".Length..^1];
                     Assert.Equal(Examples[example], correct);
@@ -451,7 +456,7 @@ public sealed class WorksTests
         }
 
         Assert.Equal(count, asked.Count);
-        Assert.Equal(new[] { "Co", "Do", "Jak" }, kinds.Order());
+        Assert.Equal(classNumber == 4 ? new[] { "Co", "Do", "Jak" } : new[] { "Co", "Do", "Jak", "Jaki" }, kinds.Order());
 
         static string ToSentence(string text) => char.ToUpperInvariant(text[0]) + text[1..];
     }
@@ -462,11 +467,11 @@ public sealed class WorksTests
     [InlineData("przykłady", "Do którego elementu należy: ")]
     public void Kind_of_the_question_can_be_chosen(string setting, string start)
     {
-        var questions = Ask.Questions(new WorkElementsExercise(new Random(3)), 6, 80, setting);
+        var questions = Ask.Questions(new WorkElementsExercise(new Random(3)), 4, 80, setting);
         Assert.All(questions, question => Assert.StartsWith(start, question.Text));
         if (setting == "przykłady")
         {
-            Assert.Equal(new[] { "elementy dzieła" }, Ask.GetTopics(new WorkElementsExercise(), 6, setting).Select(topic => topic.Title));
+            Assert.Equal(new[] { "elementy dzieła" }, Ask.GetTopics(new WorkElementsExercise(), 4, setting).Select(topic => topic.Title));
             Assert.Equal(Examples.Keys.Order(), questions.Select(question => question.Word!.Value.Asked).Distinct().Order());
         }
     }
@@ -480,8 +485,19 @@ public sealed class WorksTests
 
         // Bez przykładów wśród gatunków zostają dwa rodzaje pytań
         Assert.Equal(new[] { "Co", "Jak" }, questions.Select(question => question.Text.Split(' ')[0]).Distinct().Order());
+    }
 
-        static string GetGroup(string name) => WorkElementsExercise.Facts.Single(fact => fact.Name == name).Group.Title;
+    private static string GetGroup(string name) => WorkElementsExercise.Facts.Single(fact => fact.Name == name).Group.Title;
+
+    // Pytania o przykłady mają osobną kolejność, bo przykładów nie mają wszystkie pojęcia
+    [Fact]
+    public void Every_word_comes_equally_often()
+    {
+        var count = WorkElementsExercise.Facts.Count;
+        var questions = Ask.Questions(new WorkElementsExercise(new Random(5)), 6, 9 * count);
+        var meanings = questions.Where(question => question.Text.StartsWith("Co ") || question.Text.StartsWith("Jak ")).GroupBy(question => question.Correct.Code).ToList();
+        Assert.Equal(count, meanings.Count);
+        Assert.All(meanings, group => Assert.Equal(6, group.Count()));
     }
 
     // Po odpowiedzi słychać to, o co było pytanie
@@ -489,7 +505,7 @@ public sealed class WorksTests
     public void Textures_and_forms_are_heard_after_the_answer()
     {
         var questions = Ask.Questions(new WorkElementsExercise(new Random(5)), 6, 200);
-        var heard = questions.Where(question => question.Score.Count > 0).Select(question => question.Correct.Code).Distinct().Order();
+        var heard = questions.Where(question => question.Score.Count > 0 && GetGroup(question.Correct.Code) != "tańce polskie").Select(question => question.Correct.Code).Distinct().Order();
         Assert.Equal(
             new[]
             {

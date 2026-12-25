@@ -31,7 +31,8 @@ public sealed class EarExerciseTests
         ["Takie same czy różne?"] = random => new SameOrDifferentExercise(random),
         ["Ile razy?"] = random => new HowManyExercise(random),
         [Playing] = random => new PerformanceExercise(random),
-        [Works] = random => new WorkExercise(random)
+        [Works] = random => new WorkExercise(random),
+        ["Tańce narodowe"] = random => new DancesExercise(random)
     };
 
     /// <summary>Każde ćwiczenie we wszystkich klasach, dla których jest przeznaczone.</summary>

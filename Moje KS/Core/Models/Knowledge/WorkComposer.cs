@@ -10,7 +10,8 @@ namespace KsztalcenieSluchu.Models;
 internal sealed record PhraseBar(int Chord, IReadOnlyList<(int Number, double Beats)> Notes);
 
 /// <summary>Odcinek utworu: melodia razem z harmonią.</summary>
-internal sealed record Phrase(Tonality Key, int Beats, IReadOnlyList<PhraseBar> Bars)
+/// <param name="Beats">Długość taktu w ćwierćnutach.</param>
+internal sealed record Phrase(Tonality Key, double Beats, IReadOnlyList<PhraseBar> Bars)
 {
     public IReadOnlyList<int> Numbers => Bars.SelectMany(bar => bar.Notes).Select(note => note.Number).ToList();
 
@@ -29,6 +30,20 @@ internal enum AccompanimentStyle
 
     /// <summary>Akordy rozłożone na ósemki.</summary>
     Broken
+}
+
+/// <summary>Dźwięk towarzyszenia w każdym takcie.</summary>
+/// <param name="Position">Miejsce w takcie, w ćwierćnutach.</param>
+/// <param name="Step">Składnik akordu: 0 to pryma, 2 tercja, 4 kwinta.</param>
+internal readonly record struct AccompanimentTone(double Position, double Beats, int Step, bool IsBass, double Gain)
+{
+    public const double BassGain = 0.6;
+    public const double ChordGain = 0.28;
+
+    public static AccompanimentTone CreateBass(double position, double beats, int step = 0) => new(position, beats, step, IsBass: true, BassGain);
+
+    public static IEnumerable<AccompanimentTone> CreateChord(double position, double beats) =>
+        new[] { 0, 2, 4 }.Select(step => new AccompanimentTone(position, beats, step, IsBass: false, ChordGain));
 }
 
 /// <summary>Układa krótkie przykłady, na których słychać fakturę, formę i pojedyncze elementy utworu.</summary>
@@ -78,7 +93,14 @@ internal sealed class WorkComposer
         }
     }
 
-    private Phrase CreatePhrase(Tonality key, int beats, IReadOnlyList<int> harmony, IReadOnlyList<double> rhythm)
+    private Phrase CreatePhrase(Tonality key, double beats, IReadOnlyList<int> harmony, IReadOnlyList<double> rhythm) =>
+        CreatePhrase(key, beats, harmony, harmony.Select((_, index) => index == harmony.Count - 1 ? new[] { beats } : rhythm).ToList());
+
+    /// <summary>Odcinek, który kończy się na prymie ostatniego akordu.</summary>
+    /// <param name="harmony">Akord w każdym takcie.</param>
+    /// <param name="rhythms">Długości nut w każdym takcie.</param>
+    /// <param name="unit">Długość miary taktu, w ćwierćnutach.</param>
+    public Phrase CreatePhrase(Tonality key, double beats, IReadOnlyList<int> harmony, IReadOnlyList<IReadOnlyList<double>> rhythms, double unit = 1)
     {
         while (true)
         {
@@ -86,7 +108,7 @@ internal sealed class WorkComposer
             var last = _random.Next(Lowest + 2, Highest - 2);
             for (var index = 0; index < harmony.Count; index++)
             {
-                bars.Add(CreateBar(key, harmony[index], index == harmony.Count - 1 ? new double[] { beats } : rhythm, ref last));
+                bars.Add(CreateBar(key, harmony[index], rhythms[index], unit, ref last));
             }
 
             // Melodia stojąca w miejscu niczego by nie pokazała
@@ -99,14 +121,14 @@ internal sealed class WorkComposer
     }
 
     // Na miarach są dźwięki akordu, a między nimi sąsiednie dźwięki gamy
-    private PhraseBar CreateBar(Tonality key, int chord, IReadOnlyList<double> rhythm, ref int last)
+    private PhraseBar CreateBar(Tonality key, int chord, IReadOnlyList<double> rhythm, double unit, ref int last)
     {
         var notes = new List<(int, double)>();
         var position = 0d;
         foreach (var beats in rhythm)
         {
             var previous = last;
-            var isOnBeat = position % 1 == 0;
+            var isOnBeat = position % unit == 0;
             var choices = Enumerable.Range(Lowest, Highest - Lowest + 1)
                 .Where(number => number != previous && Math.Abs(number - previous) <= (isOnBeat ? 4 : 1))
                 .Where(number => !isOnBeat || IsInChord(key, number, chord))
@@ -257,7 +279,12 @@ internal sealed class WorkComposer
     // ---- Granie ----
 
     /// <param name="shift">Przesunięcie melodii o tyle miejsc na pięciolinii; 7 to oktawa.</param>
-    public static IReadOnlyList<NoteSound.ScoreTone> Play(Phrase phrase, Performance performance, AccompanimentStyle style, int shift = 0)
+    public static IReadOnlyList<NoteSound.ScoreTone> Play(Phrase phrase, Performance performance, AccompanimentStyle style, int shift = 0) =>
+        Play(phrase, performance, CreateAccompaniment(style, phrase.Beats).ToList(), shift);
+
+    /// <param name="accompaniment">Dźwięki, które powtarzają się w każdym takcie, w akordzie tego taktu.</param>
+    public static IReadOnlyList<NoteSound.ScoreTone> Play(
+        Phrase phrase, Performance performance, IReadOnlyList<AccompanimentTone> accompaniment, int shift = 0)
     {
         var beat = 60 / performance.Tempo;
         var tones = new List<NoteSound.ScoreTone>();
@@ -273,32 +300,26 @@ internal sealed class WorkComposer
                 position += beats;
             }
 
-            tones.AddRange(Accompany(phrase.Key, bar.Chord, phrase.Beats, style)
-                .Select(note => new NoteSound.ScoreTone(
-                    start + note.Position * beat, note.Key, note.Beats * beat * Math.Min(1, performance.Share), performance.Gain * note.Gain, performance.Timbre)));
+            tones.AddRange(accompaniment.Select(note => new NoteSound.ScoreTone(
+                start + note.Position * beat, GetKey(phrase.Key, bar.Chord, note), note.Beats * beat * Math.Min(1, performance.Share),
+                performance.Gain * note.Gain, performance.Timbre)));
         }
 
         return tones;
     }
 
-    private static IEnumerable<(double Position, int Key, double Beats, double Gain)> Accompany(Tonality key, int chord, int beats, AccompanimentStyle style)
+    private static IEnumerable<AccompanimentTone> CreateAccompaniment(AccompanimentStyle style, double beats)
     {
-        const int bassFrom = 12;
-        const int chordFrom = 17;
-        const double bassGain = 0.6;
-        const double chordGain = 0.28;
         const double brokenGain = 0.4;
-
-        int Find(int from, int step) => GetKey(key, Enumerable.Range(from, Octave).First(number => DictationGenerator.GetDegree(key, number) == (chord + step) % Octave));
         switch (style)
         {
             case AccompanimentStyle.Chords:
-                yield return (0, Find(bassFrom, 0), 1, bassGain);
+                yield return AccompanimentTone.CreateBass(0, 1);
                 for (var beat = 1; beat < beats; beat++)
                 {
-                    foreach (var step in new[] { 0, 2, 4 })
+                    foreach (var tone in AccompanimentTone.CreateChord(beat, 0.8))
                     {
-                        yield return (beat, Find(chordFrom, step), 0.8, chordGain);
+                        yield return tone;
                     }
                 }
 
@@ -308,12 +329,16 @@ internal sealed class WorkComposer
                 var steps = new[] { 0, 4, 2, 4 };
                 for (var part = 0; part < 2 * beats; part++)
                 {
-                    yield return (part / 2d, Find(part % 4 == 0 ? bassFrom : chordFrom, steps[part % 4]), 0.5, brokenGain);
+                    yield return new AccompanimentTone(part / 2d, 0.5, steps[part % 4], IsBass: part % 4 == 0, brokenGain);
                 }
 
                 break;
         }
     }
+
+    // Bas zaczyna się od F wielkiego, a akordy od d małego
+    private static int GetKey(Tonality key, int chord, AccompanimentTone tone) => GetKey(
+        key, Enumerable.Range(tone.IsBass ? 12 : 17, Octave).First(number => DictationGenerator.GetDegree(key, number) == (chord + tone.Step) % Octave));
 
     private static int GetKey(Tonality key, int number) => DictationGenerator.CreateScaleNote(key, number, RhythmicValue.Quarter).Note.MidiKey;
 }

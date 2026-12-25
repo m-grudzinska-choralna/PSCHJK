@@ -16,6 +16,9 @@ public abstract class FactsExercise : ReadingExercise
 
     private readonly IReadOnlyList<MusicFact> _facts;
     private readonly EarDeck _names;
+
+    // Przykłady ma tylko część pojęć, więc w jednej talii zaburzałyby kolejność pozostałych
+    private readonly EarDeck _namesWithExamples;
     private readonly EarDeck _questions;
     private readonly Dictionary<string, EarDeck> _examples = new();
 
@@ -23,6 +26,7 @@ public abstract class FactsExercise : ReadingExercise
     {
         _facts = facts;
         _names = new EarDeck(Random);
+        _namesWithExamples = new EarDeck(Random);
         _questions = new EarDeck(Random);
     }
 
@@ -32,7 +36,7 @@ public abstract class FactsExercise : ReadingExercise
     /// <summary>Pytanie o nazwę, np. „Jak to się nazywa: cykl tańców?”.</summary>
     protected virtual string GetNameQuestion(MusicFact fact) => $"Jak to się nazywa: {fact.Meaning}?";
 
-    protected abstract string GetExampleQuestion(string example);
+    protected abstract string GetExampleQuestion(MusicFact fact, string example);
 
     /// <summary>Zdanie z odpowiedzią.</summary>
     protected virtual string Explain(MusicFact fact) => $"{ToSentence(fact.Name)} to {fact.Meaning}.";
@@ -66,6 +70,7 @@ public abstract class FactsExercise : ReadingExercise
     {
         base.Reset();
         _names.Reset();
+        _namesWithExamples.Reset();
         _questions.Reset();
         _examples.Clear();
     }
@@ -83,21 +88,21 @@ public abstract class FactsExercise : ReadingExercise
             (facts, question) = withExamples.Count > 0 ? (withExamples, question) : (facts, AskName);
         }
 
-        var name = _names.Draw(facts.Select(fact => fact.Name));
+        var name = (question == AskExample ? _namesWithExamples : _names).Draw(facts.Select(fact => fact.Name));
         return Create(request, facts.First(fact => fact.Name == name), question);
     }
 
     private EarQuestion Create(EarRequest request, MusicFact fact, string question)
     {
         var example = question == AskExample ? DrawExample(fact) : null;
-        var shown = ChooseOthers(request, fact, question).Take(AnswerCount - 1).Append(fact).OrderBy(_ => Random.Next()).ToList();
+        var shown = ChooseOthers(request, fact).Take(AnswerCount - 1).Append(fact).OrderBy(_ => Random.Next()).ToList();
         var answers = shown.Select(item => ToAnswer(item, question)).ToList();
         var explanation = example is null ? Explain(fact) : $"{ToSentence(example)}: {fact.Name}, czyli {fact.Meaning}.";
         return new EarQuestion(
             question switch
             {
                 AskMeaning => GetMeaningQuestion(fact),
-                AskExample => GetExampleQuestion(example!),
+                AskExample => GetExampleQuestion(fact, example!),
                 _ => GetNameQuestion(fact)
             },
             answers, answers.First(answer => answer.Code == fact.Name), GetScore(fact), explanation)
@@ -120,8 +125,8 @@ public abstract class FactsExercise : ReadingExercise
         new(fact.Name, question == AskMeaning ? fact.Meaning : fact.Name, string.Empty) { Name = fact.Name };
 
     /// <summary>Pojęcia do pomylenia, z różnych rodzin, od najbardziej podobnych.</summary>
-    private IEnumerable<MusicFact> ChooseOthers(EarRequest request, MusicFact fact, string question) => _facts
-        .Where(item => item.Family != fact.Family && (question != AskExample || item.Examples.Count > 0))
+    private IEnumerable<MusicFact> ChooseOthers(EarRequest request, MusicFact fact) => _facts
+        .Where(item => item.Family != fact.Family)
         .OrderBy(item => item.FromClass <= request.Level.Number ? 0 : 1)
         .ThenBy(item => item.Group == fact.Group ? 0 : 1)
         .ThenBy(_ => Random.Next())
@@ -135,7 +140,7 @@ public abstract class FactsExercise : ReadingExercise
         .SelectMany(fact => new[] { AskMeaning, AskName }.Select((question, order) => (fact, question, order)))
         .Select(item => CreateCard(
             request with { Bass = false }, $"{item.fact.Name}|{item.question}", 10 * (item.fact.FromClass - 1) + item.order, ToAnswer(item.fact, item.question),
-            ChooseOthers(request, item.fact, item.question).Select(other => ToAnswer(other, item.question)), Array.Empty<EarAnswer>(),
+            ChooseOthers(request, item.fact).Select(other => ToAnswer(other, item.question)), Array.Empty<EarAnswer>(),
             () => Create(request, item.fact, item.question)))
         .ToList();
 }
