@@ -86,6 +86,8 @@ public static class WorksheetPage
         CardExample card => card.Question.Explanation,
         BuildExample build => $"{build.Assignment.Text} {build.Assignment.Explanation}{GetHeardNotes(build.Assignment)}",
         BarExample bars => $"{bars.Assignment.Text} {bars.Assignment.Describe()}.",
+        WritingExample { Dictation: { ConsequentStart: > 0 } period } =>
+            $"Poprzednik to takty 1–{period.ConsequentStart}, a dalej jest przykładowy następnik. {GetNotes(period)}",
         WritingExample writing => GetNotes(writing.Dictation),
         _ => throw new ArgumentOutOfRangeException(nameof(example))
     };

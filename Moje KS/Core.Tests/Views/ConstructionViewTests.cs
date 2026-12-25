@@ -298,7 +298,7 @@ public sealed class ConstructionViewTests : ScreenTests
         Assert.Equal(
             new[]
             {
-                "Zapisz nuty", "Zapisz gamę", "Zbuduj interwał", "Akordy w tonacji", "Zbuduj trójdźwięk", "Rozwiąż interwał", "Porządek w takcie",
+                "Zapisz nuty", "Zapisz gamę", "Zbuduj interwał", "Akordy w tonacji", "Zbuduj trójdźwięk", "Rozwiąż interwał", "Porządek w takcie", "Dokończ melodię",
                 "Trójdźwięki w zapisie", "Jaka to tonacja?", "Funkcje w zapisie", "Gamy w zapisie",
                 "Znaki w nutach", "Włoskie określenia", "Koło kwintowe", "Elementy i formy", "Epoki i kompozytorzy"
             }, GetTiles());

@@ -45,7 +45,7 @@ public sealed class ExamPlanTests
 
         // Rodzaje zadań się zmieniają, ale podstawowe są zawsze
         Assert.Equal(1, plans.Select(plan => plan.Tasks[0].Kind).Distinct().Count());
-        Assert.True(plans.SelectMany(plan => plan.Tasks).Select(task => task.Kind).Distinct().Count() >= 31);
+        Assert.True(plans.SelectMany(plan => plan.Tasks).Select(task => task.Kind).Distinct().Count() >= 32);
         Assert.All(new[] { DictationKind.Intervals, DictationKind.Chords, DictationKind.Scales, DictationKind.Errors, DictationKind.WorkElements, DictationKind.Epochs },
             kind => Assert.All(plans, plan => Assert.Contains(plan.Tasks, task => task.Kind == kind)));
     }

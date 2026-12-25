@@ -26,7 +26,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zrobione | | |
 | 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zrobione | | |
 | 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | 5 |
-| 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zostało | średni | 5 |
+| 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zrobione | | |
 | 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zrobione | | |
 | 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zrobione | | |
 | 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zrobione | | |
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 5. Reszta materiału do testu** | | |
-| [13. Dokończ melodię](#13-dokończ-melodię) | średni | Program układa już melodie z poprzednika i następnika. |
 | [12. Transpozycja i progresja](#12-transpozycja-i-progresja) | średni | Transpozycja jest w podstawie, ale w przykładowych testach jej nie było. |
 | **Etap 6. Poza pisemnym testem** | | |
 | [18a. Czytanie nut głosem, bez mikrofonu](#18-czytanie-nut-głosem) | mały | Nie zależy od innych punktów. Można go wstawić wcześniej, gdy przyda się coś krótkiego. |
@@ -74,9 +73,9 @@ to zawsze „Próbny test CEA”.
 | [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
-Próbny test (19) jest gotowy. Punkty 13 i 12 mają dołożyć do niego swoje
-zadania, tak jak zrobiły to punkty 24, 9 i 11. Najlepiej zrobić je do połowy
-kwietnia 2027 r., żeby został czas na ćwiczenie.
+Próbny test (19) jest gotowy. Punkt 12 ma dołożyć do niego swoje zadanie, tak jak
+zrobiły to punkty 24, 9, 11 i 13. Najlepiej zrobić go do połowy kwietnia 2027 r.,
+żeby został czas na ćwiczenie.
 
 ### Kiedy punkt jest gotowy
 
@@ -452,6 +451,27 @@ i [Musicnotes](https://www.musicnotes.com/blog/note-beaming-and-grouping-in-musi
 i 6/8). W zbiorze z Konina: „postaw kreski taktowe, ugrupuj prawidłowo wartości
 rytmiczne, dopisz brakujące kropki”.
 
+### 13. Dokończ melodię
+
+Klasy 4–6. W „Teorii”, w części „Zbuduj i zapisz”. Uczeń widzi i może usłyszeć
+poprzednik, a następnik dopisuje sam.
+
+- W klasie 4 melodia ma cztery takty, a w klasach 5 i 6 osiem. Połowa jest podana.
+  Można to zmienić w opcjach. „Podaj pierwszy takt następnika” ułatwia początek.
+- Poprzednik kończy się zawieszeniem, na II albo V stopniu gamy.
+- Program sprawdza zasady, a nie jedną melodię: pełne takty, dźwięki z gamy,
+  koniec na tonice, co najmniej trzy różne dźwięki i żadnego taktu z samych pauz.
+  W moll dobre są obie postaci VI i VII stopnia.
+- Po pomyłce sowa mówi, co poprawić, a po dobrej odpowiedzi czasem coś radzi,
+  np. żeby zacząć podobnie jak poprzednik albo skończyć dłuższą nutą. Urody nie
+  ocenia.
+- Na koniec widać przykładowe zakończenie. Można posłuchać swojego i przykładu.
+- Jest zadanie w próbnym teście, bez dźwięku, i w zestawach dla uczniów.
+
+**Wymagania:** podstawa, s. 214 (improwizacja głosem, tutaj na piśmie). Programy
+szkół mają w klasach 4–6 improwizowanie następnika. W zbiorze z Konina: „Dopisz
+brakujący następnik”.
+
 ### 14. Triola, przedtakt i łuk
 
 Klasy 3–6: przedtakt i łuk od klasy 3, triola od klasy 4.
@@ -641,7 +661,7 @@ Klasy 1–6. „Zestawy dla uczniów” w opcjach pod wyborem klasy to ekran nau
 
 - Nauczyciel wybiera do ośmiu ćwiczeń z klasy albo własnego zakresu i liczbę
   przykładów w każdym. Ćwiczenie pyta o to, co jest zaznaczone w jego opcjach.
-- Jest 42 ćwiczenia: wszystkie, po których program sam liczy punkty. Nie ma m.in.
+- Jest 43 ćwiczenia: wszystkie, po których program sam liczy punkty. Nie ma m.in.
   dyktand pamięciowych, znanych piosenek, układanki i łańcuszka.
 - Każdy uczeń ma inne przykłady. Można wysłać osobny link każdemu numerowi albo
   jeden link całej klasie. W tym drugim uczeń sam wybiera swój numer.
@@ -742,7 +762,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 3018 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 3095 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -753,8 +773,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy punktów 1–11, 14, 15, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
-  wszystkie błędy wprowadzone do kodu celowo (689). Do kilku z nich trzeba było
+- Testy punktów 1–11, 13–15, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
+  wszystkie błędy wprowadzone do kodu celowo (736). Do kilku z nich trzeba było
   dopisać test.
 
 ### Co warto jeszcze sprawdzić
@@ -795,25 +815,6 @@ w dyktandach.
 
 **Wymagania:** podstawa, s. 214: „dostrzega w zapisie i w słuchanej melodii
 progresje” oraz „dokonuje pisemnie transpozycji”.
-
-### 13. Dokończ melodię
-
-Klasy 4–6, nakład średni.
-
-Program pokazuje i gra poprzednik, a uczeń dopisuje następnik. Program sprawdza,
-czy takty są pełne, czy dźwięki należą do tonacji i czy melodia kończy się na
-tonice. Urody nie ocenia. Na koniec można porównać swoją wersję z przykładową
-i posłuchać obu.
-
-**Program ma już:** układanie melodii, które kończą się na tonice, i wpisywanie
-nut.
-
-**Trzeba dodać:** melodie zbudowane z poprzednika i następnika oraz sprawdzanie
-dowolnej odpowiedzi, a nie jednej właściwej.
-
-**Wymagania:** podstawa, s. 214 (improwizacja głosem, tutaj na piśmie). Programy
-szkół mają w klasach 4–6 improwizowanie następnika. W zbiorze z Konina: „Dopisz
-brakujący następnik”.
 
 ### 17. Wystukiwanie rytmu
 
@@ -1035,8 +1036,7 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 
 **Teoria i zapis**
 
-- transpozycja i progresja w zapisie (12);
-- dopisywanie następnika (13).
+- transpozycja i progresja w zapisie (12).
 
 Podstawa wymaga też śpiewania z nut i wykonywania rytmów (18 i 17), ale test
 pisemny tego nie sprawdza.
@@ -1091,7 +1091,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | zapis z pamięci | „Pamięciowe”, „Znana piosenka” | – |
 | progresje w słuchaniu i w zapisie | „Cechy melodii” | w zapisie (12) |
 | transpozycja pisemna | – | 12 |
-| improwizacja głosem | – | na piśmie (13) |
+| improwizacja głosem | na piśmie: „Dokończ melodię” | – |
 
 Z wiedzy o muzyce (s. 217–219) program ma instrumenty, dynamikę, artykulację,
 agogikę, elementy dzieła, faktury, formy, tańce narodowe, głosy, zespoły, epoki,
@@ -1125,7 +1125,7 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Określ tonację przykładu | Konin | „Jaka to tonacja?” |
 | Koło kwintowe, gama równoległa i jednoimienna | Konin | „Koło kwintowe” |
 | Postaw kreski taktowe i pogrupuj wartości | Konin | „Porządek w takcie” |
-| Dopisz następnik | Konin | brak, punkt 13 |
+| Dopisz następnik | Konin | „Dokończ melodię” |
 | Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | „Faktura i forma”, „Głosy i zespoły”, „Tańce narodowe”, „Jak to zagrano?”, „Elementy i formy”, „Jaka to epoka?” |
 
 ## O czym pamiętać

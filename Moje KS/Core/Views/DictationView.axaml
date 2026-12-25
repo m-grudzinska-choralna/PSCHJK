@@ -489,6 +489,10 @@
         <Style Selector="Grid.low controls|SheetCanvas.bars, Grid.narrow controls|SheetCanvas.bars">
             <Setter Property="FixedSpacing" Value="10.5" />
         </Style>
+        <!-- Cztery takty przykładowego następnika mieszczą się w małym oknie także wtedy, gdy zajmują kilka rzędów -->
+        <Style Selector="Grid.consequent.low controls|SheetCanvas.solution, Grid.consequent.narrow controls|SheetCanvas.solution">
+            <Setter Property="FixedSpacing" Value="8.5" />
+        </Style>
         <!-- Koło kwintowe w małym oknie jest mniejsze -->
         <Style Selector="controls|CircleCanvas.circle">
             <Setter Property="Width" Value="460" />
@@ -578,7 +582,7 @@
         </ScrollViewer>
 
         <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" Classes.knowledge="{Binding IsKnowledge}" Classes.comparing="{Binding IsComparing}"
-              Classes.chords="{Binding IsChordWriting}"
+              Classes.chords="{Binding IsChordWriting}" Classes.consequent="{Binding IsConsequent}"
               IsVisible="{Binding IsExercise}"
               RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
             <!-- Koło kwintowe ma całą wysokość pod dymkiem, bo w małym oknie obok samych kart byłoby nieczytelne -->
@@ -791,7 +795,7 @@
                     </WrapPanel>
 
                     <StackPanel x:Name="Solution" IsVisible="{Binding IsSolutionBelow}" Spacing="2">
-                        <TextBlock Text="Rozwiązanie" FontSize="15" FontWeight="Bold" Foreground="#1F7A3D" Margin="6,0,0,0" />
+                        <TextBlock Text="{Binding SolutionTitle}" FontSize="15" FontWeight="Bold" Foreground="#1F7A3D" Margin="6,0,0,0" />
                         <controls:SheetCanvas x:Name="SolutionSheet" Classes="solution" Rows="{Binding SolutionRows}" ShowNames="True" HorizontalAlignment="Left" />
                     </StackPanel>
                 </StackPanel>
@@ -959,7 +963,7 @@
                 <Button Classes="action go" Content="Sprawdź" Command="{Binding CheckCommand}" IsVisible="{Binding HasCheckButton}" ToolTip.Tip="Enter" />
                 <Button Classes="action" Content="{Binding RemoveButtonText}" Command="{Binding RemoveCommand}" IsVisible="{Binding HasRemoveButton}" ToolTip.Tip="Backspace" />
                 <Button Classes="action" Content="Wyczyść" Command="{Binding ClearCommand}" IsVisible="{Binding HasClearButton}" />
-                <Button Classes="action" Content="Pokaż rozwiązanie" Command="{Binding ShowSolutionCommand}" IsVisible="{Binding HasCheckButton}" />
+                <Button Classes="action" Content="{Binding SolutionButtonText}" Command="{Binding ShowSolutionCommand}" IsVisible="{Binding HasCheckButton}" />
                 <Button Classes="action" Classes.go="{Binding IsNextReady}" Content="{Binding NextButtonText}" Command="{Binding NextCommand}" />
             </WrapPanel>
         </Grid>

@@ -64,6 +64,7 @@ public sealed class WorksheetTests
         BuildChord DDA37974
         ResolvedIntervals 6A1E7FA1
         BarOrder 9F6635FF
+        FinishMelody E3F430FA
         ReadChords C2623264
         ReadKeys AF40096A
         ReadFunctions 23A429FD
@@ -96,7 +97,7 @@ public sealed class WorksheetTests
     public void Only_exercises_with_points_are_offered()
     {
         var kinds = WorksheetTask.Kinds.Select(info => info.Kind).ToList();
-        Assert.Equal(42, kinds.Count);
+        Assert.Equal(43, kinds.Count);
         foreach (var kind in new[]
         {
             DictationKind.Memory, DictationKind.Song, DictationKind.Puzzle, DictationKind.Choice, DictationKind.RhythmPattern, DictationKind.IntervalChain, DictationKind.IntervalSearch
@@ -113,6 +114,7 @@ public sealed class WorksheetTests
     [InlineData(DictationKind.WriteCadence, 3, 6)]
     [InlineData(DictationKind.SoundOrder, 3, 5)]
     [InlineData(DictationKind.Rhythm, 4, 6)]
+    [InlineData(DictationKind.FinishMelody, 3, 6)]
     public void Points_and_plays_depend_on_the_kind(DictationKind kind, int points, int plays)
     {
         var sheet = Sheets.Create(Math.Max(4, DictationKindInfo.All.First(info => info.Kind == kind).FromClass), (kind, 3));

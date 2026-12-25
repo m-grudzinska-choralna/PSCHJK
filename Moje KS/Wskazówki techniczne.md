@@ -46,7 +46,8 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | pytania z gotowej listy, każde ze swoimi złymi odpowiedziami | `EpochsExercise` |
 | losowanie bez powtórek pod rząd | `EarDeck`, a „tak albo nie” `EarCoin` |
 | melodia według klasy | `DictationGenerator` z `DictationRequest` |
-| melodia z poprzednikiem i następnikiem, akompaniament | `WorkComposer`, `Accompaniment` |
+| melodia z poprzednikiem i następnikiem, akompaniament | `WorkComposer`, `Accompaniment`; z rytmem i tonacją według klasy `DictationGenerator.Period.cs` |
+| ocena własnej melodii ucznia według zasad | `ConsequentCheck`; ekran `DictationViewModel.Consequent.cs` |
 | akordy z poprawnym łączeniem głosów | `ChordProgression` |
 | tonika i odliczanie przed zadaniem | `DictationPlayback` |
 | podział na takty i belki | `RhythmicGrouping`, `Metre`, `RhythmCell` |
@@ -118,7 +119,7 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | Test | Co zmienić |
 |---|---|
 | `StudyExerciseTests` | spis kodów |
-| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 37, 44, 54, 62, 62) |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 37, 44, 55, 63, 63) |
 | `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
 | `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
 | `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 33) |
@@ -127,7 +128,7 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
 | `EarPictureTests` | ćwiczenia z rysunkami |
 | `OwnLevelExercisesTests` | nowy rodzaj zadania na ekranie (warunek z `Assignment: null`) i skąd bierze materiał w `CheckMaterial` |
-| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 42) i wzorzec przykładów |
+| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 43) i wzorzec przykładów |
 
 ## 3. Błędy w ćwiczeniach, które już się zdarzyły
 
@@ -213,13 +214,17 @@ i bez żargonu.
 - Mieszczenie się w oknie zależy od wylosowanych nut: triole mają cyfrę nad belką,
   a zła odpowiedź dodaje znaki. Test ma wstawiać najwyższy i najszerszy przypadek, a pięciolinii
   dać `ViewportHeight` w `FitSheets`.
+- Nuty w dyktandach przewijają się same po każdej wpisanej nucie i po nowym pytaniu.
+  Test widoku ma więc odczekać (`Settle`) po każdej nucie, a nie dopiero na końcu.
+- Klasa `low` to niskie okno, a `narrow` wąskie. Okno 1024×700 jest tylko `narrow`,
+  więc zmniejszenie dodane dla `low` tam nie działa.
 - Rzecz, która musi być duża, np. rysunek, w oknie 1280×593 nie zmieści się obok kart
   w `Work` (zostaje ok. 190 pikseli). Koło stoi w drugiej kolumnie siatki `Exercise`
   i ma całą wysokość pod dymkiem.
 
 ## 5. Testy
 
-- Cały zestaw to 3018 testów, około 8–12 minut. Co trwa najdłużej:
+- Cały zestaw to 3095 testów, około 8–12 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
   bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
 - `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,
@@ -286,6 +291,7 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | „Teoria”, rzędy | y = 380, 487; 635; 785 (czwarty w ostatnim: „Epoki i kompozytorzy”) |
 | „Porządek w takcie”: kafelek; „Pokaż rozwiązanie”, „Dalej” | 970,487; 632,829; 760,829 |
 | „Porządek w takcie”: kreski taktowe, belki, brak nuty, brak pauzy | 83,427; 194,427; 83,461; 194,461 |
+| „Dokończ melodię”: kafelek; „Poprzednik”, „Pokaż przykład” | 1230,493; 385,304; 742,831 |
 | „Nauka z sową” w opcjach ćwiczenia | 140,409 |
 | próbny test: przycisk nad ćwiczeniami, „Zaczynam”, zadanie k w arkuszu | 1280,224; 382,490; 130,205 + 22·k |
 | ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |

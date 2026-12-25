@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 11.
+Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 13.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -15,11 +15,11 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 2. Gdzie jesteśmy
 
-- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–11, 14, 15, 16, 19,
-  20, 21, 23a, 23b, 23c, 23d, 24 i 25.
-- Następny w kolejce: **13. Dokończ melodię**. Żaden punkt nie jest zaczęty ani
+- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–11, 13–16, 19, 20,
+  21, 23a, 23b, 23c, 23d, 24 i 25.
+- Następny w kolejce: **12. Transpozycja i progresja**. Żaden punkt nie jest zaczęty ani
   przerwany w połowie.
-- Użytkownik napisał STOP w czasie punktu 11, więc praca zatrzymała się po nim.
+- Użytkownik napisał STOP w czasie punktu 13, więc praca zatrzymała się po nim.
   Polecenie na początek następnej sesji: „Kontynuuj pracę z planu”.
 - Ostatnich commitów nie wysłano na GitHub. Robi to użytkownik.
 
@@ -66,6 +66,11 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | W zadaniu z belkami nie liczy się to, co od początku było dobrze | inaczej punkty byłyby za nic |
 | W zadaniu z kreskami są zawsze co najmniej dwa miejsca, w których kreska jest zła | w 3/8 belka łączy cały takt i nie byłoby czego liczyć |
 | Brakująca nuta i pauza: po jednej w każdym takcie | przy dwóch pustych miejscach byłoby kilka dobrych odpowiedzi |
+| „Dokończ melodię” jest w „Teorii”, a nie w „Dyktandach” | uczeń układa sam, a nie zapisuje tego, co słyszy |
+| Następnik ocenia się według zasad, w tym co najmniej trzy różne dźwięki | dobrych zakończeń jest wiele; bez tej zasady wystarczyłaby jedna powtarzana nuta |
+| Trudny skok, krótka nuta na końcu i inny początek dają tylko radę, a nie błąd | to sprawa gustu, a nie poprawności |
+| Przykładowe zakończenie pokazuje sam następnik | osiem taktów nie mieściło się na ekranie |
+| W próbnym teście zadanie z następnikiem jest bez dźwięku, za 6 punktów | to część teoretyczna; na kartce też nie da się posłuchać |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -139,6 +144,11 @@ publiczna, od klasycyzmu do późnego romantyzmu),
 
 ## 7. Otwarte problemy i rzeczy niesprawdzone
 
+- **Błąd do poprawienia w punkcie 12:** progresja w „Cechach melodii” (klasy 5 i 6) gra trzy
+  razy za szybko, a w rozwiązaniu motyw jest zapisany jako triole. `Motifs`
+  w `MelodyFeatureExercise.cs` ma długości sprzed punktu 14a (ósemka 8, ćwierćnuta 16),
+  a teraz ćwierćnuta to 48. Trzeba pomnożyć je przez 3 i dodać test, że takty są pełne.
+  Poprawka może zmienić wzorzec w `WorksheetTests`. W innych plikach takich liczb nie ma.
 - Linków do zestawów nie wysyłano prawdziwym komunikatorem ani dziennikiem
   elektronicznym. Niektóre mogą skrócić adres albo obciąć część po #; program pisze
   wtedy, że link jest niepełny. Kopiowania nie sprawdzono na telefonie ani tablecie.
@@ -151,18 +161,22 @@ publiczna, od klasycyzmu do późnego romantyzmu),
 - „Porządek w takcie” nie ma jeszcze duoli, trzydziestodwójek ani dwóch kropek, które
   szkoła ma w klasach 5 i 6. Nie ma ich też w dyktandach, skąd biorą się rytmy.
   Osobnego zadania „dopisz brakujące kropki” też nie ma: kropki są w „brak nuty”.
-- Miejsca między nutami mają w małych oknach co najmniej 16 pikseli szerokości.
+- Miejsca między nutami mają w małych oknach co najmniej 15 pikseli szerokości.
   Klikania palcem na tablecie nie sprawdzono.
 - Nie sprawdzono z uczniem, czy 45 minut wystarcza na próbny test. Czas jest
   w `ExamPlan.DefaultMinutes`.
-- Do próbnego testu trzeba dołożyć zadania z punktów 13 i 12, gdy będą
-  gotowe (`ExamPlan.Create`).
+- W „Dokończ melodię” w oknie 1280×593 i przy trzech znakach obszar nut ma tylko
+  90 pikseli wysokości, więc przewija się do miejsca pisania. Tak samo jest w dyktandach.
+- W „Dokończ melodię” nie ma podpisywania, jaki instrument gra poprzednik, a jaki
+  następnik, ani układania zakończenia tańca. Takie zadania są w zbiorze z Konina.
+- Do próbnego testu trzeba dołożyć zadanie z punktu 12, gdy będzie gotowe
+  (`ExamPlan.Create`).
 - **Brzmienia nikt jeszcze nie ocenił słuchem.** Fragmenty nagrań wybrano
   z wykresów dźwięku. Stare płyty z lat 1904–1924 szumią.
 - **Program sprawdzono tylko w przeglądarkach Chrome i Edge na Windowsie.**
   Firefoksa ani Safari na iPadzie i iPhonie nie sprawdzano, a tam dźwięk może
   działać inaczej.
-- Wersji z punktami 9, 11, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
+- Wersji z punktami 9, 11, 13, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.

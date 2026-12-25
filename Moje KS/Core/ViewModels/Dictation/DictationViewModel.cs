@@ -89,7 +89,7 @@ public partial class DictationViewModel : ViewModelBase
         nameof(IsMelodyShown), nameof(IsScored), nameof(HasCheckButton), nameof(HasClearButton), nameof(HasRemoveButton), nameof(RemoveButtonText),
         nameof(IsMaterialVisible), nameof(IsTonalityVisible), nameof(IsTonicVisible), nameof(IsMetreVisible), nameof(IsBarCountVisible),
         nameof(IsFirstNoteVisible), nameof(IsRhythmAsMelodyVisible), nameof(IsVoiceVisible), nameof(IsSongVisible), nameof(IsSlowerVisible),
-        nameof(IsWrittenSoundVisible), nameof(IsPulseVisible), nameof(IsVariantVisible), nameof(IsPattern), nameof(BassText), nameof(PlayButtonText))]
+        nameof(IsWrittenSoundVisible), nameof(IsPulseVisible), nameof(IsVariantVisible), nameof(IsPattern), nameof(IsConsequent), nameof(SolutionTitle), nameof(SolutionButtonText), nameof(BassText), nameof(PlayButtonText))]
     private DictationKindInfo _kind = DictationKindInfo.All[0];
 
     public bool IsPuzzle => Kind.Mode == DictationMode.Puzzle;
@@ -169,6 +169,7 @@ public partial class DictationViewModel : ViewModelBase
         : IsPlaying ? "■  Zatrzymaj"
         : IsConstruction && !IsChordWriting && !IsFinished ? "▶  Mój zapis"
         : HasTopics ? "▶  Posłuchaj"
+        : IsConsequent ? IsFinished ? "▶  Przykład" : "▶  Poprzednik"
         : "▶  Całość";
 
     [ObservableProperty]
@@ -195,7 +196,7 @@ public partial class DictationViewModel : ViewModelBase
     public bool AreIntervalKeysVisible => IsChain && !IsFinished;
 
     /// <summary>Po sprawdzeniu można porównać swój zapis z dyktandem albo z rozwiązaniem.</summary>
-    public bool HasOwnPlayback => !IsExamRunning && !(IsExam && Exam.IsKey) && (IsChordWriting ? _work?.IsStarted == true : IsConstruction ? HasSolution : (IsWriting || IsChain) && (_checks > 0 || IsFinished));
+    public bool HasOwnPlayback => !IsExamRunning && !(IsExam && Exam.IsKey) && (IsChordWriting ? _work?.IsStarted == true : IsConstruction ? HasSolution : IsConsequent ? _answer?.IsStarted == true : (IsWriting || IsChain) && (_checks > 0 || IsFinished));
 
     public string NextButtonText => IsExam ? !Exam.IsLastExample ? "Dalej" : Exam.IsRunning ? Exam.FinishText : Exam.IsKey ? "Zamknij" : "Wyniki"
         : !HasTopics ? "Następne" : IsFinished && _questionNumber >= SeriesLength ? "Nowa seria" : "Dalej";
@@ -369,7 +370,9 @@ public partial class DictationViewModel : ViewModelBase
         }
         else
         {
-            StartWriting(dictation, DictationAnswer.Create(dictation, GiveFirstNote && !dictation.IsRhythmOnly, _random));
+            StartWriting(dictation, IsConsequent
+                ? DictationAnswer.CreateConsequent(dictation, GiveStart)
+                : DictationAnswer.Create(dictation, GiveFirstNote && !dictation.IsRhythmOnly, _random));
         }
 
         NotifyState();
@@ -403,7 +406,7 @@ public partial class DictationViewModel : ViewModelBase
     {
         var count = dictation.NumberedBars;
         var upbeatBars = dictation.Bars.Count - count;
-        if (Kind.Kind == DictationKind.Memory)
+        if (Kind.Kind is DictationKind.Memory or DictationKind.FinishMelody)
         {
             Fragments = Array.Empty<DictationFragment>();
             return;
@@ -476,7 +479,7 @@ public partial class DictationViewModel : ViewModelBase
         }
         else if (_dictation is { } dictation)
         {
-            await PlayBars(0, dictation.Bars.Count);
+            await PlayBars(0, GetPlayedBars(dictation));
         }
     }
 
@@ -644,6 +647,7 @@ public partial class DictationViewModel : ViewModelBase
             DictationKind.Errors => (_mistakenBars == 1 ? "W jednym takcie jest błąd." : $"Błędy są w {_mistakenBars} taktach.")
                 + " Kliknij złą nutę i popraw ją.",
             DictationKind.TwoVoices => dictation.GivenVoice!.IsUpper ? "Górny głos jest podany. Dopisz dolny." : "Dolny głos jest podany. Dopisz górny.",
+            DictationKind.FinishMelody => DescribeConsequent(dictation),
             DictationKind.Song => $"Zapisz z pamięci: {dictation.Title}. Spróbuj najpierw bez słuchania.",
             _ => string.Empty
         };
@@ -672,7 +676,8 @@ public partial class DictationViewModel : ViewModelBase
         }
 
         var (from, to) = GetPitchRange(dictation);
-        var raised = DictationGenerator.GetRaisedNotes(dictation.Tonality, from, to, Allows(DictationFeature.MinorVariants)).ToHashSet();
+        var raised = DictationGenerator.GetRaisedNotes(
+            dictation.Tonality, from, to, Allows(DictationFeature.MinorVariants) || (IsConsequent && Level.Features.Contains(DictationFeature.MinorVariants))).ToHashSet();
         Pitches = Enumerable.Range(from, to - from + 1)
             .SelectMany(number => raised.Contains(number)
                 ? new[] { DictationGenerator.GetKeySign(dictation.Tonality, number), DictationGenerator.GetRaisedSign(dictation.Tonality, number) }
@@ -1269,6 +1274,10 @@ public partial class DictationViewModel : ViewModelBase
         {
             CheckPattern();
         }
+        else if (IsConsequent)
+        {
+            CheckConsequent();
+        }
         else
         {
             CheckWriting();
@@ -1409,16 +1418,19 @@ public partial class DictationViewModel : ViewModelBase
         Details = Describe(dictation, hasVariant: true);
         ShowAnswer();
         Mood = MascotMood.Comforting;
-        Message = "Posłuchaj i śledź zapis w nutach.";
+        Message = IsConsequent ? "Tak można skończyć tę melodię, ale dobrych zakończeń jest wiele." : "Posłuchaj i śledź zapis w nutach.";
         NotifyState();
     }
 
     private bool CanShowSolution() =>
         !IsFinished && HasCheckButton && (_dictation is not null || _pattern is not null || _chain is not null || _task is not null || _barTask is not null || _question is not null);
 
+    // Poprzednik i tak stoi wyżej, więc z melodii do dokończenia wystarczy sam następnik
     private static IReadOnlyList<SheetRow> CreateSolution(Dictation dictation) => new SheetRow[]
     {
-        DictationSheet.CreateRow(dictation.Tonality, dictation.Metre, dictation.Bass, dictation.IsRhythmOnly, dictation.Bars, offset: 0, dictation.Upbeat)
+        DictationSheet.CreateRow(
+            dictation.Tonality, dictation.Metre, dictation.Bass, dictation.IsRhythmOnly, dictation.Bars.Skip(dictation.ConsequentStart).ToList(),
+            offset: dictation.ConsequentStart, dictation.Upbeat)
     };
 
     [RelayCommand(CanExecute = nameof(CanGoNext))]

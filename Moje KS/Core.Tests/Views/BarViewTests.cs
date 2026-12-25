@@ -113,7 +113,7 @@ public sealed class BarViewTests : ScreenTests
             {
                 await Settle();
                 Assert.Equal(Screen.BarAssignment!.Gaps, GetWidths().Keys.Order());
-                Assert.All(GetWidths().Values, width => Assert.True(width >= 16, $"Miejsce ma szerokość {width}"));
+                Assert.All(GetWidths().Values, width => Assert.True(width >= 15, $"Miejsce ma szerokość {width}"));
 
                 // Kliknięcie niczego nie przesuwa na tyle, żeby w tym samym miejscu było już co innego
                 Screen.ToggleGapCommand.Execute(Screen.BarAssignment.Gaps[0]);

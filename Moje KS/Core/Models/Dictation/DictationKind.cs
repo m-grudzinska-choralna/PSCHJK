@@ -52,7 +52,8 @@ public enum DictationKind
     EpochSounds,
     WriteCadence,
     CircleOfFifths,
-    BarOrder
+    BarOrder,
+    FinishMelody
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -168,6 +169,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.BuildChord, "Zbuduj trójdźwięk", "Dopisz do podanej nuty resztę akordu", 3, StudyArea.Chords, DictationMode.Construction),
         new(DictationKind.ResolvedIntervals, "Rozwiąż interwał", "Trytony i interwały charakterystyczne", 5, StudyArea.Intervals, DictationMode.Construction),
         new(DictationKind.BarOrder, "Porządek w takcie", "Kreski taktowe, belki i brakujące nuty", 2, StudyArea.Rhythm, DictationMode.Bars),
+        new(DictationKind.FinishMelody, "Dokończ melodię", "Do poprzednika dopisz własny następnik", 4, StudyArea.Melody),
         new(DictationKind.ReadChords, "Trójdźwięki w zapisie", "Nazwij akord, który widzisz", 1, StudyArea.Chords, DictationMode.Reading),
         new(DictationKind.ReadKeys, "Jaka to tonacja?", "Po znakach przy kluczu albo po melodii", 2, StudyArea.Scales, DictationMode.Reading),
         new(DictationKind.ReadFunctions, "Funkcje w zapisie", "Triada, D7 i trójdźwięki na stopniach", 2, StudyArea.Chords, DictationMode.Reading),
@@ -186,6 +188,8 @@ public sealed record DictationKindInfo(
     {
         DictationMode.Construction or DictationMode.Bars => ExerciseGroup.Building,
         DictationMode.ChordWriting => ExerciseGroup.Writing,
+        // Zapisuje się tak jak dyktando, ale to, co się samemu ułoży
+        _ when Kind == DictationKind.FinishMelody => ExerciseGroup.Building,
         DictationMode.Reading when Kind is DictationKind.Signs or DictationKind.Terms or DictationKind.WorkElements or DictationKind.Epochs
             or DictationKind.CircleOfFifths => ExerciseGroup.Knowledge,
         DictationMode.Reading => ExerciseGroup.Reading,

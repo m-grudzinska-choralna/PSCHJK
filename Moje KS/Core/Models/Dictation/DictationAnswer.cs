@@ -45,6 +45,7 @@ public sealed class DictationAnswer
     {
         DictationKind.Errors => CreateMistaken(dictation),
         DictationKind.Gaps => CreateWithGaps(dictation, ChooseGaps(dictation.Bars.Count, random)),
+        DictationKind.FinishMelody => CreateConsequent(dictation, giveStart: false),
         _ => CreateEmpty(dictation, giveFirstNote)
     };
 
@@ -75,6 +76,18 @@ public sealed class DictationAnswer
 
         return answer;
     }
+
+    /// <summary>Podany jest poprzednik, a następnik uczeń układa sam.</summary>
+    /// <param name="giveStart">Podany jest też pierwszy takt następnika.</param>
+    public static DictationAnswer CreateConsequent(Dictation dictation, bool giveStart)
+    {
+        var first = dictation.ConsequentStart + (giveStart ? 1 : 0);
+        return CreateWithGaps(dictation, Enumerable.Range(first, dictation.Bars.Count - first).ToHashSet());
+    }
+
+    /// <summary>Ocena następnika; null w dyktandach, w których jest jedna dobra odpowiedź.</summary>
+    public ConsequentCheck? CheckConsequent() =>
+        _dictation.Kind == DictationKind.FinishMelody ? ConsequentCheck.Create(_dictation, Notes, _bars.FindIndex(bar => !bar.IsLocked)) : null;
 
     /// <summary>Zapis z błędami, w którym można zmienić każdą nutę.</summary>
     public static DictationAnswer CreateMistaken(Dictation dictation)
@@ -270,6 +283,12 @@ public sealed class DictationAnswer
     /// <returns>Liczba dobrych dźwięków i wszystkich dźwięków dyktanda, bez podanych uczniowi.</returns>
     public (int Correct, int Total) Check()
     {
+        if (CheckConsequent() is { } check)
+        {
+            MarkConsequent(check);
+            return (check.Right, check.Total);
+        }
+
         var expected = DictationSound.Find(_dictation, _dictation.Bars).ToDictionary(sound => (sound.Bar, sound.Position));
         var correct = 0;
         var total = expected.Count;
@@ -294,6 +313,21 @@ public sealed class DictationAnswer
         return (correct, total);
     }
 
+    // Zła jest nuta spoza gamy i ostatnia, która nie jest toniką
+    private void MarkConsequent(ConsequentCheck check)
+    {
+        for (var bar = check.FirstWritten; bar < _bars.Count; bar++)
+        {
+            var entries = _bars[bar].Entries;
+            var last = bar == _bars.Count - 1 ? entries.FindLastIndex(entry => !entry.Note.IsRest) : -1;
+            for (var index = 0; index < entries.Count; index++)
+            {
+                var isWrong = check.ForeignNotes.Contains((bar, index)) || (index == last && !ConsequentCheck.IsTonic(_dictation.Tonality, entries[index].Note.Note));
+                entries[index] = entries[index] with { Mark = isWrong ? DictationMark.Wrong : DictationMark.Correct };
+            }
+        }
+    }
+
     /// <summary>Ile taktów zapisu do poprawienia ma błąd; 0 w innych dyktandach.</summary>
     public static int CountMistakenBars(Dictation dictation) => dictation.Mistaken is null ? 0 : CreateMistaken(dictation).GetWrongBars().Count;
 
@@ -301,6 +335,11 @@ public sealed class DictationAnswer
     public StudyAnswer CreateResult()
     {
         var (correct, total) = Check();
+        if (_dictation.Kind == DictationKind.FinishMelody)
+        {
+            return new StudyAnswer { Right = correct, Total = total };
+        }
+
         var (rhythm, pitch, missed) = GetMistakes();
         var isMixed = !_dictation.IsRhythmOnly && _dictation.Kind != DictationKind.Melody;
 
@@ -365,11 +404,16 @@ public sealed class DictationAnswer
                 : null;
     }
 
-    public bool IsCorrect => IsComplete && _dictation.IsSame(Notes);
+    public bool IsCorrect => CheckConsequent()?.IsRight ?? (IsComplete && _dictation.IsSame(Notes));
 
-    /// <summary>Numery taktów różniących się od dyktanda.</summary>
+    /// <summary>Numery taktów różniących się od dyktanda, a w następniku tych, które nie spełniają zasad.</summary>
     public IReadOnlyList<int> GetWrongBars()
     {
+        if (CheckConsequent() is { } check)
+        {
+            return check.WrongBars;
+        }
+
         var expected = DictationSound.Find(_dictation, _dictation.Bars);
         var written = DictationSound.Find(_dictation, Notes);
         return Enumerable.Range(0, _bars.Count)

@@ -124,7 +124,7 @@ public partial class DictationViewModel
     public bool IsTonalityVisible => IsScored ? !IsCurrentRhythmOnly : Tonalities.Count > 0;
 
     /// <summary>W rozpoznawaniu tonację podaje samo pytanie.</summary>
-    public bool IsTonicVisible => IsScored && !IsCurrentRhythmOnly;
+    public bool IsTonicVisible => IsScored && !IsCurrentRhythmOnly && IsPlayVisible;
 
     public bool IsVariantVisible => Allows(DictationFeature.MinorVariants) && SelectedTonality?.Value?.IsMajor != true
         && SelectedLevel.Tonalities.Any(tonality => !tonality.IsMajor);
@@ -143,7 +143,7 @@ public partial class DictationViewModel
     public bool IsSongVisible => Kind.Kind == DictationKind.Song;
     public bool IsWrittenSoundVisible => IsWriting && !IsCurrentRhythmOnly;
     public bool IsFirstNoteVisible =>
-        !IsCurrentRhythmOnly && IsWriting && Kind.Kind is not (DictationKind.Errors or DictationKind.Gaps);
+        !IsCurrentRhythmOnly && IsWriting && Kind.Kind is not (DictationKind.Errors or DictationKind.Gaps or DictationKind.FinishMelody);
 
     /// <summary>W dwugłosie klucz basowy dotyczy tylko głosu dolnego.</summary>
     public string BassText => IsVoiceVisible ? "Dolny głos w kluczu basowym" : "Klucz basowy";
@@ -203,10 +203,13 @@ public partial class DictationViewModel
         SelectedSong = Songs[0];
 
         // Układanka z dwóch taktów nie miałaby czego układać
-        var lowest = Kind.Kind is DictationKind.Puzzle ? 4 : 2;
+        var lowest = Kind.Kind is DictationKind.Puzzle ? 4 : IsConsequent ? DictationGenerator.ShortestPeriod : 2;
         SelectedBarCount = null;
         BarCounts = new[] { 2, 4, 8 }.Where(count => count >= lowest).ToList();
-        SelectedBarCount = IsPattern ? PatternBars : Math.Max(lowest, level.DefaultBars);
+        SelectedBarCount = IsPattern ? PatternBars
+            // W klasach 5 i 6 uczeń pisze sam cztery takty, tak jak w dyktandach
+            : IsConsequent && level.Number >= 5 ? 2 * DictationGenerator.ShortestPeriod
+            : Math.Max(lowest, level.DefaultBars);
 
         SelectedChainLength = null;
         ChainLengths = IntervalChainGenerator.Lengths;

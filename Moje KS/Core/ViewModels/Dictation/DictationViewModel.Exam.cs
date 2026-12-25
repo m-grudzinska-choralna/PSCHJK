@@ -237,12 +237,14 @@ public partial class DictationViewModel
             example.Answer.Select(null);
             example.Answer.Check();
             _isMarked = !Exam.IsKey;
-            if (!example.IsRight)
+            if (!example.IsRight || IsConsequent)
             {
                 SolutionRows = CreateSolution(example.Dictation);
             }
 
-            Message = Judge(example) + "Posłuchaj i śledź zapis w nutach.";
+            Message = Judge(example) + (!IsConsequent ? "Posłuchaj i śledź zapis w nutach."
+                : example.IsRight || !example.IsAnswered ? "Na dole jest przykładowe zakończenie, ale dobrych jest wiele."
+                : example.Answer.CheckConsequent()!.Explain(example.Dictation));
             ShowAnswer();
         }
     }
@@ -327,7 +329,7 @@ public partial class DictationViewModel
         NotifyState();
         if (_dictation is { } dictation)
         {
-            await Play(CreateScore(dictation, 0, dictation.Bars.Count));
+            await Play(CreateScore(dictation, 0, GetPlayedBars(dictation)));
         }
         else if (_question is { } question)
         {

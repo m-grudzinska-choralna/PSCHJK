@@ -74,6 +74,9 @@ public sealed record Dictation(
 
     public static int? GetNumber(int upbeat, int bar) => upbeat == 0 ? bar + 1 : bar == 0 ? null : bar;
 
+    /// <summary>W „Dokończ melodię” takt, od którego zaczyna się następnik. Wcześniejsze są podane, a dalsze to tylko przykład.</summary>
+    public int ConsequentStart => Kind == DictationKind.FinishMelody ? Bars.Count / 2 : 0;
+
     public DictationVoice? GivenVoice { get; init; }
 
     /// <summary>Tytuł znanej piosenki.</summary>

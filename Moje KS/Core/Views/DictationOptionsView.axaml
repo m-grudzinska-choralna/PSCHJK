@@ -107,6 +107,9 @@
                 <TextBlock Text="{Binding BassText}" TextWrapping="Wrap" />
             </CheckBox>
             <CheckBox Content="Podaj pierwszą nutę" IsVisible="{Binding IsFirstNoteVisible}" IsChecked="{Binding GiveFirstNote, Mode=TwoWay}" />
+            <CheckBox IsVisible="{Binding IsConsequent}" IsChecked="{Binding GiveStart, Mode=TwoWay}">
+                <TextBlock Text="Podaj pierwszy takt następnika" TextWrapping="Wrap" />
+            </CheckBox>
             <CheckBox Content="Graj wolniej" IsVisible="{Binding IsSlowerVisible}" IsChecked="{Binding IsSlower, Mode=TwoWay}" />
             <CheckBox IsVisible="{Binding IsConstruction}" IsChecked="{Binding PlaysWritten, Mode=TwoWay}">
                 <TextBlock Text="Graj nuty, które wpisuję" TextWrapping="Wrap" />

@@ -525,8 +525,10 @@ public sealed class ExamTests
                     Assert.All(Screen.Choices, choice => Assert.Equal(choice.Answer, order[choice.Place!.Value - 1]));
                     break;
                 default:
-                    // Kadencję widać w całości także po dobrej odpowiedzi
-                    Assert.Equal(!example.IsRight || example is BuildExample { Assignment.ShowsWhole: true }, Screen.HasSolution);
+                    // Kadencję i przykładowe zakończenie melodii widać także po dobrej odpowiedzi
+                    Assert.Equal(
+                        !example.IsRight || example is BuildExample { Assignment.ShowsWhole: true } || example.Task.Info.Kind == DictationKind.FinishMelody,
+                        Screen.HasSolution);
                     break;
             }
 

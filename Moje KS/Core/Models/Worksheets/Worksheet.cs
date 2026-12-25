@@ -13,7 +13,7 @@ public sealed class WorksheetTask
         DictationMode.Series or DictationMode.Order or DictationMode.Reading or DictationMode.Construction
             or DictationMode.ChordWriting or DictationMode.Bars => true,
         DictationMode.Writing => info.Kind is DictationKind.Rhythm or DictationKind.Melody or DictationKind.MelodyRhythm
-            or DictationKind.Gaps or DictationKind.Errors or DictationKind.TwoVoices,
+            or DictationKind.Gaps or DictationKind.Errors or DictationKind.TwoVoices or DictationKind.FinishMelody,
         _ => false
     }).ToList();
 
@@ -43,6 +43,8 @@ public sealed class WorksheetTask
         var info = Info!;
         var (points, plays) = info.Mode switch
         {
+            // Punkt za każdy z dwóch taktów i za koniec na tonice
+            _ when info.Kind == DictationKind.FinishMelody => (3, 6),
             DictationMode.Writing => (4, 6),
             DictationMode.Construction or DictationMode.Bars => (2, 0),
             DictationMode.ChordWriting => (3, 6),

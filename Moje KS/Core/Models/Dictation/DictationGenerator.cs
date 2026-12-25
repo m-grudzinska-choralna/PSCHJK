@@ -23,7 +23,7 @@ public sealed record DictationRequest(
     MinorVariant? Variant = null);
 
 /// <summary>Układa dyktanda: rytm z komórek poznanych w danej klasie, a melodię głównie krokami i dźwiękami triady, z końcem na tonice.</summary>
-public sealed class DictationGenerator
+public sealed partial class DictationGenerator
 {
     // W klasach wystarcza zwykle pierwsza próba, a najtrudniej jest o błędy w samym rytmie na 3/8, bo udaje się co piąta. Więcej prób niż
     // potrzeba kazałoby tylko dłużej czekać na wiadomość, że własny zakres ma za mało materiału
@@ -68,6 +68,11 @@ public sealed class DictationGenerator
         if (request.Kind == DictationKind.TwoVoices)
         {
             return CreateTwoVoices(request, tonality, metre);
+        }
+
+        if (request.Kind == DictationKind.FinishMelody)
+        {
+            return CreatePeriod(request, tonality, metre);
         }
 
         var upbeat = DrawsFeature(request, DictationFeature.Upbeat) ? level.GetUpbeat(metre) : 0;

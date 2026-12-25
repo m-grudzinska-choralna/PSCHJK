@@ -49,7 +49,9 @@ public partial class DictationView : UserControl
                 if (Work.Extent.Height > Work.Viewport.Height && (DataContext as DictationViewModel)?.ActiveBar is { } bar
                     && Written.FindBarArea(bar) is { } area)
                 {
-                    Written.BringIntoView(area);
+                    // Gdy takt się nie mieści, ucina się numer nad nim, a nie nuty
+                    var height = Math.Min(area.Height, Work.Viewport.Height);
+                    Written.BringIntoView(new Rect(area.X, area.Bottom - height, area.Width, height));
                 }
             }, DispatcherPriority.Background);
         }

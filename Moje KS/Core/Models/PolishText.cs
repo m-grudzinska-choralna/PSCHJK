@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace KsztalcenieSluchu.Models;
 
@@ -16,6 +18,10 @@ internal static class PolishText
         var isFew = number % 10 is >= 2 and <= 4 && number % 100 is < 12 or > 14;
         return $"{number} {(number == 1 ? one : isFew ? few : many)}";
     }
+
+    /// <summary>Np. „3 i 4” albo „5, 6 i 7”.</summary>
+    public static string List(IReadOnlyList<string> items) =>
+        items.Count < 2 ? string.Concat(items) : $"{string.Join(", ", items.SkipLast(1))} i {items[^1]}";
 
     /// <summary>Np. „24 grudnia”, a w innym roku niż dzisiejszy także rok.</summary>
     public static string Date(DateOnly day, DateOnly today) =>
