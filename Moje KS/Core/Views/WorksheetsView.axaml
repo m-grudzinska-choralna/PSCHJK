@@ -1,0 +1,199 @@
+<views:DialogView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KsztalcenieSluchu.ViewModels"
+             xmlns:controls="using:KsztalcenieSluchu.Controls"
+             xmlns:views="using:KsztalcenieSluchu.Views"
+             x:Class="KsztalcenieSluchu.Views.WorksheetsView"
+             x:DataType="vm:WorksheetsViewModel">
+    <views:DialogView.Styles>
+        <StyleInclude Source="/Views/DialogStyles.axaml" />
+        <!-- Bez granicy szerokości TextBlock przy pierwszym pokazaniu rysuje tekst sprzed zmiany -->
+        <Style Selector="TextBlock">
+            <Setter Property="MaxWidth" Value="2000" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#1257A8" />
+        </Style>
+        <Style Selector="TextBlock.info">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#5B6B85" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Border.row">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#DFE9F7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style Selector="Button.round">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="#E5EFFD" />
+            <Setter Property="Foreground" Value="#1257A8" />
+        </Style>
+        <Style Selector="TextBlock.number">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="MinWidth" Value="34" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </views:DialogView.Styles>
+
+    <Grid x:Name="Overlay" Background="#80102A50" IsVisible="{Binding IsOpen}" KeyboardNavigation.TabNavigation="Cycle">
+        <Border x:Name="Card" Focusable="True" MaxWidth="960" Margin="16,12" VerticalAlignment="Center" CornerRadius="22"
+                Background="#FBFCFF" TextElement.Foreground="#263B59" BoxShadow="0 8 30 0 #60102A50" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <StackPanel Margin="24,14,24,10" Spacing="4">
+                    <TextBlock Text="Zestawy dla uczniów" FontSize="22" FontWeight="Bold" Foreground="#102A50" />
+                    <TextBlock Classes="info" IsVisible="{Binding !IsSheetOpen}"
+                               Text="Ekran dla nauczyciela. Każdy uczeń dostaje link z innymi przykładami, a na końcu krótki kod z wynikiem. Kody wpisujesz tutaj." />
+                    <TextBlock Text="Uwaga: ta przeglądarka nie zapisuje zestawów. Zachowaj link do zestawu." IsVisible="{Binding IsSaveFailing}"
+                               FontSize="14" Foreground="#A33A00" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Border Grid.Row="1" BorderBrush="#DFE9F7" BorderThickness="0,1">
+                    <ScrollViewer x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+                        <Panel Margin="24,12">
+                            <!-- Układanie i lista -->
+                            <StackPanel x:Name="Draft" Spacing="10" IsVisible="{Binding !IsSheetOpen}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="heading" Text="Nowy zestaw" />
+                                    <TextBlock Text="{Binding LevelText}" FontSize="15" TextWrapping="Wrap" />
+                                    <TextBlock Text="W klasach 1–3 taki zestaw jest do szkoły albo dla chętnych, a do domu dopiero od klasy 4." IsVisible="{Binding IsForYoung}"
+                                               FontSize="14" Foreground="#8A4B00" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ItemsControl x:Name="TaskList" ItemsSource="{Binding Tasks}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:WorksheetTaskRow">
+                                            <Border Classes="row">
+                                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <TextBlock Classes="info" Text="{Binding Details}" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0" ToolTip.Tip="Liczba przykładów">
+                                                        <Button Classes="round" Content="−" Command="{Binding LessCommand}" AutomationProperties.Name="Mniej przykładów" />
+                                                        <TextBlock Classes="number" Text="{Binding Count}" />
+                                                        <Button Classes="round" Content="+" Command="{Binding MoreCommand}" AutomationProperties.Name="Więcej przykładów" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2" Classes="action small" Content="Usuń" Command="{Binding RemoveCommand}" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ComboBox x:Name="KindList" MinWidth="320" FontSize="15" PlaceholderText="Dodaj ćwiczenie" ItemsSource="{Binding Kinds}"
+                                          SelectedItem="{Binding SelectedKind, Mode=TwoWay}" />
+                                <TextBlock Classes="info" Text="Ćwiczenie pyta o to, co jest zaznaczone w jego opcjach. Żeby to zmienić, otwórz najpierw to ćwiczenie." />
+                                <WrapPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,28,0">
+                                        <TextBlock Text="Liczba uczniów:" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <Button Classes="round" Content="−" Command="{Binding LessPupilsCommand}" AutomationProperties.Name="Mniej uczniów" />
+                                        <TextBlock x:Name="PupilCount" Classes="number" Text="{Binding Pupils}" />
+                                        <Button Classes="round" Content="+" Command="{Binding MorePupilsCommand}" AutomationProperties.Name="Więcej uczniów" />
+                                    </StackPanel>
+                                    <CheckBox Content="Słuchać można tylko kilka razy, jak na teście" FontSize="15" IsChecked="{Binding IsLimited}" />
+                                </WrapPanel>
+                                <Button Classes="action main" Content="Utwórz zestaw" Command="{Binding CreateSheetCommand}" />
+
+                                <TextBlock Classes="heading" Text="Zapisane zestawy" Margin="0,8,0,0" IsVisible="{Binding HasSheets}" />
+                                <ItemsControl x:Name="SheetList" ItemsSource="{Binding Sheets}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:WorksheetRow">
+                                            <Border Classes="row">
+                                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <TextBlock Classes="info" Text="{Binding Details}" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Classes="action small" Margin="12,0,6,0" Content="Otwórz" Command="{Binding OpenCommand}" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="2" Classes="action small" Classes.danger="{Binding IsDeleting}" Content="{Binding DeleteText}" Command="{Binding DeleteCommand}"
+                                                            VerticalAlignment="Center" ToolTip.Tip="Usuwa zestaw razem z wynikami" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Classes="info" Text="Zestaw z innego komputera: wklej dowolny link do niego." Margin="0,6,0,0" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBox x:Name="LinkBox" Text="{Binding LinkText}" FontSize="14" Watermark="Link do zestawu" />
+                                    <Button Grid.Column="1" Classes="action small" Margin="10,0,0,0" Content="Otwórz link" Command="{Binding AddLinkCommand}" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Otwarty zestaw -->
+                            <StackPanel x:Name="Opened" Spacing="10" IsVisible="{Binding IsSheetOpen}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="heading" Text="{Binding SheetTitle}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding SheetDetails}" FontSize="15" TextWrapping="Wrap" />
+                                    <TextBlock Text="Ten program działa teraz tylko na tym komputerze, więc linki nie otworzą się u uczniów. Twórz zestawy na stronie w internecie."
+                                               IsVisible="{Binding IsLocal}" FontSize="14" Foreground="#A33A00" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <WrapPanel>
+                                    <Button Classes="action main" Margin="0,0,10,6" Content="{Binding ClassLinkText}" Command="{Binding CopyClassLinkCommand}"
+                                            ToolTip.Tip="Jeden link dla wszystkich. Uczeń sam wybiera w nim swój numer" />
+                                    <Button Classes="action" Margin="0,0,10,6" Content="Zapisz linki w pliku" Command="{Binding SaveLinksCommand}" />
+                                    <Button Classes="action" Margin="0,0,0,6" Content="Zapisz klucz w pliku" Command="{Binding SaveKeyCommand}" />
+                                </WrapPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="heading" Text="Kody od uczniów" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBox x:Name="CodesBox" Text="{Binding CodesText}" AcceptsReturn="True" MinHeight="58" MaxHeight="120" FontSize="15" TextWrapping="Wrap"
+                                                 Watermark="Wpisz albo wklej kody, także kilka naraz" />
+                                        <Button Grid.Column="1" Classes="action" Margin="10,0,0,0" Content="Dodaj wyniki" Command="{Binding AddCodesCommand}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Summary}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ItemsControl x:Name="PupilList" ItemsSource="{Binding PupilRows}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <controls:ColumnsPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:WorksheetPupil">
+                                            <Border Classes="row" Margin="0">
+                                                <StackPanel Spacing="4">
+                                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                                                        <Button Grid.Column="1" Classes="action small" Content="{Binding CopyText}" Command="{Binding CopyLinkCommand}" />
+                                                        <Button Grid.Column="2" Classes="action small" Margin="6,0,0,0" Content="Rozwiązania" Command="{Binding ShowKeyCommand}" />
+                                                    </Grid>
+                                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasResult}">
+                                                        <controls:ResultBar Height="8" Share="{Binding Share}" Mark="{Binding Mark}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Score}" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0" />
+                                                    </Grid>
+                                                    <TextBlock Classes="info" Text="{Binding Details}" IsVisible="{Binding HasResult}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Panel>
+                    </ScrollViewer>
+                </Border>
+
+                <StackPanel Grid.Row="2" Margin="24,10,24,14" Spacing="8">
+                    <TextBlock Text="{Binding Message}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
+                               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Button Classes="action" Content="Wszystkie zestawy" Command="{Binding CloseSheetCommand}" IsVisible="{Binding IsSheetOpen}" />
+                        <Button Grid.Column="2" Classes="action main" Content="Zamknij" Command="{Binding CloseCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</views:DialogView>

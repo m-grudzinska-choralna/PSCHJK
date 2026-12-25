@@ -49,7 +49,10 @@ public partial class MainViewModel : ViewModelBase
         Review = new ReviewViewModel(results);
         Results = new ResultsViewModel(results, Study, Review);
         Results.Practising += Practise;
-        Dictation = new DictationViewModel(Review, Study, results);
+        var book = WorksheetBook.Load();
+        Dictation = new DictationViewModel(Review, Study, results, book);
+        Worksheets = new WorksheetsViewModel(Study, book, () => results.Today()) { KeyRequested = ShowKey };
+        Dictation.Exam.KeyClosed += Worksheets.Reopen;
         Dictation.Started += OnLessonStarted;
         Dictation.PropertyChanged += OnLessonPropertyChanged;
         SignGroups = SignGroup.All.Select(group => new SignGroupToggle(group, CreateNewSymbolQuestion)).ToList();
@@ -86,7 +89,51 @@ public partial class MainViewModel : ViewModelBase
         Study.LevelChanged += OnLevelChanged;
         _isInitialized = true;
         StatusMessage = "Gotowe do rozpoczęcia ćwiczenia.";
+        OpenLink();
     }
+
+    // Uczeń mógł otworzyć program linkiem od nauczyciela
+    private void OpenLink()
+    {
+        var (state, sheet, pupil) = WorksheetLink.Read(WorksheetLink.PageAddress);
+        if (sheet is not null)
+        {
+            SelectExercise(ExerciseSection.Dictations.Title);
+            Dictation.OpenSheet(sheet, pupil, isKey: false);
+        }
+
+        LinkMessage = state switch
+        {
+            WorksheetLinkState.Outdated => "Ten zestaw powstał w innej wersji programu i już się nie otworzy. Poproś nauczyciela o nowy link.",
+            WorksheetLinkState.Damaged => "Link do zestawu jest niepełny. Skopiuj go jeszcze raz, od początku do końca, albo poproś nauczyciela o nowy.",
+            _ => string.Empty
+        };
+    }
+
+    private bool ShowKey(Worksheet sheet, int pupil)
+    {
+        if (Dictation.Exam.IsRunning)
+        {
+            return false;
+        }
+
+        SelectExercise(ExerciseSection.Dictations.Title);
+        Dictation.OpenSheet(sheet, pupil, isKey: true);
+        return true;
+    }
+
+    /// <summary>Dlaczego zestaw z linku się nie otworzył.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLinkMessage))]
+    private string _linkMessage = string.Empty;
+
+    public bool HasLinkMessage => LinkMessage.Length > 0;
+
+    [RelayCommand]
+    private void HideLinkMessage() => LinkMessage = string.Empty;
+
+    /// <summary>Ekran nauczyciela „Zestawy dla uczniów”.</summary>
+    public WorksheetsViewModel Worksheets { get; }
 
     /// <summary>Klasa albo własny zakres, wspólny dla wszystkich ćwiczeń.</summary>
     public StudyViewModel Study { get; } = new();
@@ -95,7 +142,7 @@ public partial class MainViewModel : ViewModelBase
     public ResultsViewModel Results { get; }
 
     /// <summary>Otwarty jest ekran na wierzchu programu, więc klawisze nie mogą sterować ćwiczeniem pod spodem.</summary>
-    public bool HasDialog => Study.IsEditing || Results.IsOpen;
+    public bool HasDialog => Study.IsEditing || Results.IsOpen || Worksheets.IsOpen || HasLinkMessage;
 
     private void Practise(StudyExercise exercise)
     {

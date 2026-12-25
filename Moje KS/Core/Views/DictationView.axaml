@@ -314,6 +314,11 @@
         <Style Selector="Grid.narrow controls|SheetCanvas.written">
             <Setter Property="FixedSpacing" Value="9" />
         </Style>
+        <!-- Pod dwoma rzędami kart z rysunkami mieści się jeszcze podpis nagrania, także po długim wyjaśnieniu -->
+        <Style Selector="Grid.narrow Button.answer controls|EarPicture">
+            <Setter Property="Width" Value="84" />
+            <Setter Property="Height" Value="84" />
+        </Style>
         <Style Selector="Grid.low">
             <Style Selector="^ controls|MascotCanvas">
                 <Setter Property="Width" Value="54" />
@@ -491,7 +496,7 @@
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding Section.Title}" FontSize="28" FontWeight="Bold" Foreground="#102A50" />
                     <Button x:Name="ExamButton" Grid.Column="1" Classes="action play" Margin="8,0" Command="{Binding OpenExamCommand}" IsVisible="{Binding IsExamOffered}"
-                            Content="{Binding Exam.BannerText}" ToolTip.Tip="14 zadań na czas, tak jak na prawdziwym teście w klasie 6" />
+                            Content="{Binding Exam.BannerText}" ToolTip.Tip="{Binding Exam.BannerTip}" />
                 </Grid>
                 <TextBlock Text="{Binding Section.Description}" FontSize="16" Foreground="#263B59" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Groups}">
@@ -529,7 +534,7 @@
                             Padding="14,6" IsVisible="{Binding !IsExam}" />
                     <Button x:Name="StopExam" Classes="action" Content="{Binding Exam.StopText}" Command="{Binding Exam.StopCommand}" Margin="0" HorizontalAlignment="Right"
                             Padding="14,6" IsVisible="{Binding IsExamRunning}" />
-                    <Button Classes="action" Content="Wyniki testu" Command="{Binding Exam.ShowResultCommand}" Margin="0" HorizontalAlignment="Right"
+                    <Button Classes="action" Content="{Binding Exam.BackText}" Command="{Binding Exam.ShowResultCommand}" Margin="0" HorizontalAlignment="Right"
                             Padding="14,6" IsVisible="{Binding IsExamReview}" />
                     <TextBlock Classes="kind" Text="{Binding Kind.Title}" FontSize="14" FontWeight="Bold" Foreground="#102A50" HorizontalAlignment="Right" Margin="0,3,4,0" />
                     <TextBlock Text="{Binding Details}" FontSize="13" Foreground="#5B6B85" HorizontalAlignment="Right" Margin="0,0,4,0" />

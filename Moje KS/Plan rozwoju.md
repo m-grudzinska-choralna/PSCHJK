@@ -34,7 +34,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | zostało | mały albo duży | 6 |
 | 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zrobione | | |
 | 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
-| 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zostało | średni | 4 |
+| 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zrobione | | |
 | 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
 | 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | 23a–23d zrobione | duży | 3 i 6 |
 | 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zostało | średni | 5 |
@@ -64,8 +64,6 @@ to zawsze „Próbny test CEA”.
 
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
-| **Etap 4. Zestawy** | | |
-| [21. Zestawy dla uczniów](#21-zestawy-dla-uczniów) | średni | Łączy zakres z 16, wyniki z 20 i układanie zestawu z 19. |
 | **Etap 5. Reszta materiału do testu** | | |
 | [24. Zapisywanie kadencji](#24-zapisywanie-kadencji) | średni | Rozwija wpisywanie akordów z 7, tym razem na dwóch pięcioliniach. |
 | [9. Koło kwintowe](#9-koło-kwintowe) | średni | Nie zależy od innych punktów. Rozpoznawanie tonacji po znakach jest już w „Teorii”. |
@@ -512,8 +510,8 @@ do czytania w obu kluczach.
 - Gdy z zakresu nie da się ułożyć ćwiczenia, np. bo nie ma w nim żadnego
   interwału, sowa mówi, co zrobić.
 
-Zakresy są tylko w przeglądarce, w której powstały. Przekazywanie ich uczniom to
-punkt 21.
+Zakresy są tylko w przeglądarce, w której powstały. Uczniom
+przekazuje się je w zestawie z punktu 21.
 
 ### 19. Próbny test CEA
 
@@ -583,6 +581,36 @@ o muzyce.
 Bez pliku wyniki są tylko w przeglądarce, w której uczeń ćwiczył. Własnych
 zakresów z punktu 16 plik nie przenosi.
 
+### 21. Zestawy dla uczniów
+
+Klasy 1–6. „Zestawy dla uczniów” w opcjach pod wyborem klasy to ekran nauczyciela.
+
+- Nauczyciel wybiera do ośmiu ćwiczeń z klasy albo własnego zakresu i liczbę
+  przykładów w każdym. Ćwiczenie pyta o to, co jest zaznaczone w jego opcjach.
+- Jest 39 ćwiczeń: wszystkie, po których program sam liczy punkty. Nie ma m.in.
+  dyktand pamięciowych, znanych piosenek, układanki i łańcuszka.
+- Każdy uczeń ma inne przykłady. Można wysłać osobny link każdemu numerowi albo
+  jeden link całej klasie. W tym drugim uczeń sam wybiera swój numer.
+- „Rozwiązania” pokazuje przykłady ucznia od razu z odpowiedziami. Linki i klucz
+  można też zapisać w pliku do wydruku. Dyktanda są w nim zapisane słowami.
+- Uczeń rozwiązuje zestaw na ekranie próbnego testu, ale bez zegara i z powrotem
+  do każdego zadania. Słuchać może bez ograniczeń albo tyle razy co na teście.
+- Na końcu dostaje krótki kod, np. „04CM-6D4K”, w którym są jego numer i punkty za
+  każde zadanie. Nauczyciel wkleja kody, także kilka naraz, i widzi wyniki klasy.
+- Liczy się pierwsze rozwiązanie. Po ponownym otwarciu linku uczeń widzi swój kod
+  i może ćwiczyć dalej, ale kod się nie zmieni.
+- W linku nie ma nazwisk ani nazwy własnego zakresu. Zestaw jest w części
+  adresu po znaku #, której przeglądarka nie wysyła na serwer.
+- Zestawy i wyniki są w przeglądarce nauczyciela. Na innym komputerze zestaw
+  otwiera się z linku, a kody trzeba wkleić jeszcze raz.
+
+Kod liczy przeglądarka ucznia, więc ktoś obeznany z programowaniem mógłby go
+podrobić. Chroni przed pomyłką i zgadywaniem, a nie przed celowym oszustwem. Uczeń
+może też rozwiązać zestaw drugi raz w innej przeglądarce i podać lepszy kod.
+
+Zestawy zastępują przygotowywanie nagrań i dokumentów w „Przebiegach rytmicznych”.
+Do domu są od klasy 4, zobacz [prace domowe](#o-czym-pamiętać).
+
 ### 25. Porównaj z zapisem
 
 Klasy 2–6. W „Dyktandach” powstała część „Porównaj i policz”.
@@ -634,7 +662,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2631 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 2730 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -645,8 +673,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy ćwiczeń 1–8, 10, 14, 15, 19, 23a–23d i 25 też sprawdzono: wykryły
-  wszystkie błędy wprowadzone do kodu celowo (449). Do kilku z nich trzeba było
+- Testy punktów 1–8, 10, 14, 15, 19, 21, 23a–23d i 25 też sprawdzono: wykryły
+  wszystkie błędy wprowadzone do kodu celowo (509). Do kilku z nich trzeba było
   dopisać test.
 
 ### Co warto jeszcze sprawdzić
@@ -660,7 +688,7 @@ Jak to działa:
 ## Zostało
 
 Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
-co trzeba dodać. Punkty 21 i 22 nie wynikają wprost z podstawy: pomagają
+co trzeba dodać. Punkt 22 nie wynika wprost z podstawy: pomaga
 w nauce i w pracy nauczyciela. Dokładniejsze wymagania, przykładowe zadania
 i tropy nagrań są w pliku `Materiał do punktów.md`.
 
@@ -795,28 +823,6 @@ wysokości śpiewanego dźwięku.
 
 **Wymagania:** podstawa, s. 213–214 (śpiew a vista i transponowanie głosem).
 Pisemny test CEA tego nie sprawdza.
-
-### 21. Zestawy dla uczniów
-
-Klasy 1–6, nakład średni. Po punktach 16, 19 i 20.
-
-Nauczyciel wybiera ćwiczenie, zakres i liczbę przykładów. Program tworzy link dla
-każdego ucznia, w każdym inne przykłady, i klucz odpowiedzi dla nauczyciela. Uczeń
-otwiera link, rozwiązuje zestaw i na końcu dostaje krótki kod z wynikiem, który
-przekazuje nauczycielowi.
-
-- Zestawy zastąpiłyby przygotowywanie nagrań i dokumentów w „Przebiegach
-  rytmicznych”.
-- Uczniowie mają numery. W linkach i kodach nie ma nazwisk.
-- Wynik jest kodem, bo automatyczne zbieranie wymagałoby serwera z danymi dzieci.
-- Do domu tylko od klasy 4, zobacz [prace domowe](#o-czym-pamiętać).
-
-**Program ma już:** z punktu 19 zestaw zadań, który z tego samego numeru daje te
-same przykłady, liczy punkty i pokazuje rozwiązania.
-
-**Trzeba dodać:** ekran nauczyciela, linki, klucz i odczytywanie kodów. W linku
-musi być też wersja losowania. Po jego zmianie ten sam numer dałby inne przykłady
-i klucz przestałby pasować.
 
 ### 22. Własne dyktanda z MuseScore
 

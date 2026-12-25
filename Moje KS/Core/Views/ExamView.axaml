@@ -13,17 +13,24 @@
         <Style Selector="Button">
             <Setter Property="Focusable" Value="False" />
         </Style>
+        <Style Selector="SelectableTextBlock.code">
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="1.5" />
+            <Setter Property="Foreground" Value="#102A50" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
     </UserControl.Styles>
 
     <Panel>
         <!-- Zasady -->
         <ScrollViewer x:Name="Intro" IsVisible="{Binding IsIntro}" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Spacing="14" MaxWidth="820" HorizontalAlignment="Left">
+            <StackPanel Spacing="10" MaxWidth="820" HorizontalAlignment="Left">
                 <Grid ColumnDefinitions="Auto,*">
                     <controls:MascotCanvas Width="72" Height="72" Mood="Happy" />
                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="Próbny test CEA" FontSize="28" FontWeight="Bold" Foreground="#102A50" />
-                        <TextBlock Text="Kształcenie słuchu i wiedza o muzyce, klasa 6" FontSize="16" Foreground="#263B59" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="Bold" Foreground="#102A50" />
+                        <TextBlock Text="{Binding Subtitle}" FontSize="16" Foreground="#263B59" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Rules}">
@@ -36,17 +43,26 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <StackPanel x:Name="NumberPanel" Orientation="Horizontal" Spacing="12" IsVisible="{Binding AsksNumber}">
+                    <TextBlock Text="Mój numer z dziennika:" FontSize="17" FontWeight="SemiBold" Foreground="#102A50" VerticalAlignment="Center" />
+                    <ComboBox FontSize="17" MinWidth="90" ItemsSource="{Binding Numbers}" SelectedItem="{Binding SelectedNumber, Mode=TwoWay}" />
+                </StackPanel>
                 <TextBlock Text="{Binding PreviousText}" IsVisible="{Binding HasPrevious}" FontSize="17" FontWeight="SemiBold" Foreground="#5A3D00" TextWrapping="Wrap" />
+                <StackPanel x:Name="KnownCode" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasCode}">
+                    <SelectableTextBlock Classes="code" Text="{Binding Code}" />
+                    <Button Classes="action" Content="{Binding CopyText}" Command="{Binding CopyCodeCommand}" VerticalAlignment="Center" />
+                </StackPanel>
                 <TextBlock Text="Wczytuję brzmienia instrumentów. Zaraz zaczniemy!" IsVisible="{Binding IsLoading}" FontSize="16" Foreground="#8A4B00" TextWrapping="Wrap" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <Button Classes="action play" Content="Zaczynam" FontSize="18" Command="{Binding StartCommand}" />
-                    <Button Classes="action" Content="Wróć do ćwiczeń" FontSize="18" Command="{Binding CloseCommand}" />
+                    <Button Classes="action play" Content="{Binding StartText}" FontSize="18" Command="{Binding StartCommand}" />
+                    <Button Classes="action" Content="Wróć do ćwiczeń" FontSize="18" Command="{Binding CloseCommand}" IsVisible="{Binding !IsSheet}" />
+                    <Button Classes="action" Content="Zamknij zestaw" FontSize="18" Command="{Binding CloseSheetCommand}" IsVisible="{Binding IsSheet}" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
 
         <!-- Wynik -->
-        <Grid x:Name="Result" IsVisible="{Binding IsFinished}" RowDefinitions="Auto,*,Auto">
+        <Grid x:Name="Result" IsVisible="{Binding IsFinished}" RowDefinitions="Auto,Auto,*,Auto">
             <Grid ColumnDefinitions="Auto,*">
                 <controls:MascotCanvas Width="60" Height="60" Mood="{Binding Mood}" />
                 <Border Grid.Column="1" Margin="10,0,0,0" Background="#F1F6FF" BorderBrush="#C7DDFB" BorderThickness="2" CornerRadius="16"
@@ -57,7 +73,16 @@
                     </StackPanel>
                 </Border>
             </Grid>
-            <ScrollViewer Grid.Row="1" Margin="0,8" HorizontalScrollBarVisibility="Disabled">
+            <!-- Kod jest najważniejszy: bez niego nauczyciel nie zobaczy wyniku -->
+            <Border x:Name="CodePanel" Grid.Row="1" Margin="0,8,0,0" Background="#FFF4D1" BorderBrush="#F0B429" BorderThickness="2" CornerRadius="16" Padding="16,6"
+                    HorizontalAlignment="Left" IsVisible="{Binding HasCode}">
+                <WrapPanel>
+                    <TextBlock Text="Kod dla nauczyciela:" FontSize="17" FontWeight="SemiBold" Foreground="#5A3D00" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <SelectableTextBlock Classes="code" Text="{Binding Code}" Margin="0,0,14,0" />
+                    <Button Classes="action play" Margin="0" Content="{Binding CopyText}" Command="{Binding CopyCodeCommand}" VerticalAlignment="Center" />
+                </WrapPanel>
+            </Border>
+            <ScrollViewer Grid.Row="2" Margin="0,8" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl x:Name="Tasks" ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -84,10 +109,11 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
-            <WrapPanel Grid.Row="2">
+            <WrapPanel Grid.Row="3">
                 <Button Classes="action play" Margin="0,0,10,0" Content="Poćwicz najsłabsze" Command="{Binding PractiseWeakestCommand}" IsVisible="{Binding HasWeakest}" />
-                <Button Classes="action" Margin="0,0,10,0" Content="Nowy test" Command="{Binding RestartCommand}" />
-                <Button Classes="action" Margin="0" Content="Wróć do ćwiczeń" Command="{Binding CloseCommand}" />
+                <Button Classes="action" Margin="0,0,10,0" Content="Nowy test" Command="{Binding RestartCommand}" IsVisible="{Binding !IsSheet}" />
+                <Button Classes="action" Margin="0,0,10,0" Content="Zamknij zestaw" Command="{Binding CloseSheetCommand}" IsVisible="{Binding IsSheet}" />
+                <Button Classes="action" Margin="0" Content="Wróć do ćwiczeń" Command="{Binding CloseCommand}" IsVisible="{Binding !IsSheet}" />
             </WrapPanel>
         </Grid>
     </Panel>

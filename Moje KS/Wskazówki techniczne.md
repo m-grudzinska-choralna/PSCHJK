@@ -15,6 +15,7 @@ a nieaktualny usunąć.
 | `Models/Theory` | „Zbuduj i zapisz” i „Rozpoznaj w zapisie” |
 | `Models/Knowledge` | znaki, określenia, elementy i formy, tańce, głosy, epoki i spisy nagrań |
 | `Models/Exam` | próbny test CEA: układ zadań, przykłady z numeru zestawu, punkty |
+| `Models/Worksheets` | zestawy dla uczniów: link, kod z wynikiem, zapis, klucz do wydruku |
 | `ViewModels/Dictation` | ekran każdego ćwiczenia, podzielony na pliki według sposobu odpowiadania |
 | `ViewModels` | okno główne, „Co już umiem”, „Nauka z sową”, własny zakres, edytor |
 | `Controls` | pięciolinie, klawiatura, rysunki na kartach, sowa |
@@ -66,6 +67,17 @@ w ćwiczeniu sprawdzić, co widać, gdy `IsExamRunning`. Materiał brać z `Leve
 z `SelectedLevel`, bo test jest zawsze z klasy 6. Nowe ćwiczenie przydatne na teście
 dopisać w `ExamPlan.Create`; `ExamPlanTests` pilnują liczby zadań i punktów.
 
+**Zestawy dla uczniów** korzystają z tego samego ekranu (`ExamViewModel.Sheet.cs`),
+a ekran nauczyciela to `WorksheetsViewModel` i `WorksheetsView`. Adres strony daje
+`WorksheetLink.PageAddress`, ustawiany w `KSweb/Program.cs`. Nowe ćwiczenie z trybem
+`Series`, `Order`, `Reading` albo `Construction` trafia do zestawów samo.
+
+**Wersja losowania.** Każda zmiana, po której ten sam numer daje inne przykłady,
+psuje rozesłane linki i klucze. Pilnuje tego `WorksheetTests.Changed_examples_need_a_new_version`: ma
+wzorzec dla każdego ćwiczenia. Gdy się nie zgadza, a zmiana jest potrzebna, zwiększyć
+`Worksheet.CurrentVersion` i wpisać wzorzec z komunikatu. Nowe ćwiczenie dopisać do
+wzorca bez zmiany wersji. Wersję podnieść najwyżej raz między wdrożeniami.
+
 **Rysunki na kartach** mają pole 100 × 100 i składają się z `VectorPart` (`Filled`,
 `Line`, `Ellipse`). Gotowe instrumenty zmniejsza `Shrink` w `VoicePictures.cs`.
 
@@ -110,6 +122,7 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
 | `EarPictureTests` | ćwiczenia z rysunkami |
+| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 39) i wzorzec przykładów |
 
 ## 3. Błędy w ćwiczeniach, które już się zdarzyły
 
@@ -134,7 +147,8 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 - „Graj wolniej” ukryć (`HasFixedTempo`), gdy tempo jest częścią odpowiedzi albo
   brzmi nagranie.
 - Najdłuższe wyjaśnienie nie może przesunąć kart w oknie 1024×768. Najdłuższe jest
-  po ostatnim pytaniu serii, bo dochodzi „Koniec serii… Gwiazdki…”.
+  po ostatnim pytaniu serii, bo dochodzi „Koniec serii… Gwiazdki…”. Pod kartami jest jeszcze
+  podpis nagrania. Test ma wstawiać najdłuższe teksty, a nie czekać, aż się wylosują.
 - Granice tekstów: nazwa w „Pytaj o” do ok. 14 znaków, nazwa w liście opcji do ok.
   18, opis kafelka najwyżej dwa wiersze.
 
@@ -182,7 +196,7 @@ i bez żargonu.
 
 ## 5. Testy
 
-- Cały zestaw to 2631 testów, około 8–12 minut. Co trwa najdłużej:
+- Cały zestaw to 2730 testów, około 8–12 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`.
 - Testy samego modelu ekranu nie wykryją błędu w XAML. Po zmianie widoku uruchomić też
   test, który go pokazuje (`ScreenTests`).
@@ -198,6 +212,10 @@ i bez żargonu.
   wykrywa, bo niczego nie zmienia, ten kod jest zbędny i trzeba go usunąć.
 - Nie uruchamiać dwóch zestawów naraz: mają te same porty i foldery.
 - Gdy w folderze są już zmiany następnego punktu, sprawdzić sam stan dodany do commita.
+- `sprawdz_zmiany.py | tail && git commit` robi commit także mimo problemów, bo liczy
+  się wynik ostatniego polecenia. Pisać `if py … > plik; then git commit …; fi`.
+- W całym programie jest jeden przycisk „OK” (okno powitalne). Testy ekranu szukają
+  go po napisie, więc w nowych okienkach dawać inny napis.
   Kopię robi się z folderu nadrzędnego, a pierwsze budowanie trwa około 3 minut:
 
   ```bash
@@ -232,19 +250,21 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | menu po uruchomieniu | Dyktanda 349,143; Teoria 500,143 |
 | menu, gdy otwarte są Dyktanda albo Teoria | Dyktanda 319,143; Teoria 469,143 |
 | „Co już umiem” | 1290,85 |
-| opcje: klasa, własny zakres, lista ustawienia | 141,292; 105,327; 141,534 |
+| opcje: klasa, własny zakres, zestawy dla uczniów, lista ustawienia | 141,292; 105,327; 110,358; 141,565 |
 | kolumny kafelków | x = 450, 710, 970, 1230 |
 | „Zapisz, co słyszysz”, rzędy | y = 361, 468, 574 |
 | po `e.kolko(800, 700, 900)`: „Rozpoznaj ze słuchu” | y = 331, 437, 543 |
 | po tym samym przewinięciu: „Porównaj i policz” | y = 692, 798 |
 | „Teoria”, rzędy | y = 380, 487; 635; 785 (czwarty w ostatnim: „Epoki i kompozytorzy”) |
-| „Nauka z sową” w opcjach ćwiczenia | 140,378 |
+| „Nauka z sową” w opcjach ćwiczenia | 140,409 |
 | próbny test: przycisk nad ćwiczeniami, „Zaczynam”, zadanie k w arkuszu | 1280,224; 382,490; 130,205 + 22·k |
 | ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |
 | „Zbuduj i zapisz”: „Pokaż rozwiązanie”, „Dalej” | 755,831; 888,831 |
 
+Tekst w polu wpisywać po znaku (zdarzenie dispatchKeyEvent), bo insertText nie działa.
 Karty z odpowiedziami najłatwiej wybierać klawiszem: `e.klawisz('1')`.
-`e.zapisz('moje-ks-wyniki', …)` podstawia wyniki ucznia.
+`e.zapisz('moje-ks-wyniki', …)` podstawia wyniki ucznia, a `e.zestaw({…})` otwiera
+link do zestawu.
 
 Nieszkodliwe wpisy w konsoli: favicon 404, `AbortError: The play() request was
 interrupted`, `blob: ERR_FILE_NOT_FOUND`. `WYJĄTEK JS: ManagedError` to zawsze

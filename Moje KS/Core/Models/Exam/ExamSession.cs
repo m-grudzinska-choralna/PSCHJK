@@ -55,8 +55,8 @@ public sealed class ExamSession
 
     public int GetPoints(int task) => _examples[task].Sum(example => example?.Points ?? 0);
 
-    /// <summary>Do zadań bez dźwięku można wracać, a do słuchania nie.</summary>
-    public bool CanGoTo(int task) => task == TaskIndex || (!Task.IsListening && !Plan.Tasks[task].IsListening);
+    /// <summary>W teście do zadań bez dźwięku można wracać, a do słuchania nie.</summary>
+    public bool CanGoTo(int task) => Plan.IsFree || task == TaskIndex || (!Task.IsListening && !Plan.Tasks[task].IsListening);
 
     public void GoTo(int task, int example = 0) => (TaskIndex, ExampleIndex) = (task, example);
 
@@ -92,21 +92,37 @@ public sealed class ExamSession
         }
 
         var exercise = TopicExercise.Create(task.Kind, random);
-        var setting = exercise.GetSetting(_level)?.Default.Code;
-        var topics = exercise.GetTopics(_level, setting).Where(topic => topic.IsSelected).Select(topic => topic.Code).ToList();
+        var setting = task.Setting ?? exercise.GetSetting(_level)?.Default.Code;
+        var topics = task.Topics ?? exercise.GetTopics(_level, setting).Where(topic => topic.IsSelected).Select(topic => topic.Code).ToList();
         var request = new EarRequest(_level, topics, setting, Tonality: null, Bass: false);
-        return () => exercise switch
+        return () => Retry(topics.Count, () => exercise switch
         {
             BuildExercise build => new BuildExample(task, build.Create(request)),
             _ => new CardExample(task, ((EarExercise)exercise).Create(request))
-        };
+        });
+    }
+
+    /// <summary>Własny zakres może nie dawać któregoś z tematów, a talia za każdym razem przechodzi do następnego.</summary>
+    private static ExamExample Retry(int count, Func<ExamExample> create)
+    {
+        while (true)
+        {
+            try
+            {
+                return create();
+            }
+            catch (NoMaterialException) when (count-- > 0)
+            {
+                // Następny temat może się udać
+            }
+        }
     }
 
     private WritingExample CreateWriting(ExamTask task, DictationGenerator generator, Random random)
     {
-        const int bars = 4;
+        var isRhythmOnly = task.Kind == DictationKind.Rhythm;
         var dictation = generator.Create(new DictationRequest(
-            task.Kind, _level, Tonality: null, Metre: null, bars, Bass: false, IsRhythmOnly: false, HasFeatures: true));
-        return new WritingExample(task, dictation, DictationAnswer.Create(dictation, giveFirstNote: true, random));
+            task.Kind, _level, Tonality: null, Metre: null, _level.DefaultBars, Bass: false, isRhythmOnly, HasFeatures: true));
+        return new WritingExample(task, dictation, DictationAnswer.Create(dictation, giveFirstNote: !isRhythmOnly, random));
     }
 }

@@ -46,7 +46,7 @@ public partial class ExamRow : ObservableObject
 
     public int Index { get; }
     public ExamTask Task { get; }
-    public string Title => $"{Index + 1}. {Task.Info.Title}";
+    public string Title => $"{Index + 1}. {WorksheetTask.GetTitle(Task.Info)}";
 
     [ObservableProperty]
     private IReadOnlyList<ExamDot> _dots = Array.Empty<ExamDot>();
@@ -75,7 +75,9 @@ public partial class ExamRow : ObservableObject
     private void Practise() => _practise(Task.Info);
 }
 
-/// <summary>Przebieg próbnego testu CEA: zasady, zegar, arkusz odpowiedzi i wynik. Same przykłady pokazuje ekran ćwiczeń.</summary>
+/// <summary>
+/// Przebieg próbnego testu CEA albo zestawu od nauczyciela: zasady, zegar, arkusz odpowiedzi i wynik. Same przykłady pokazuje ekran ćwiczeń.
+/// </summary>
 public partial class ExamViewModel : ViewModelBase
 {
     /// <summary>Test jest dla klasy 6 i bierze materiał z całej klasy, nawet gdy nauczyciel ustawił własny zakres.</summary>
@@ -88,15 +90,16 @@ public partial class ExamViewModel : ViewModelBase
     private readonly DispatcherTimer _timer;
     private DateTime _end;
 
-    public ExamViewModel(StudyResults results, ReviewViewModel review)
+    public ExamViewModel(StudyResults results, ReviewViewModel review, WorksheetBook? book = null)
     {
         _results = results;
         _review = review;
+        _book = book ?? new WorksheetBook();
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, _) => Tick();
     }
 
-    public static StudyLevel Level => StudyLevel.Classes[ClassNumber - 1];
+    internal static StudyLevel TestLevel => StudyLevel.Classes[ClassNumber - 1];
 
     /// <summary>Zegar; test podstawia własny.</summary>
     internal Func<DateTime> Now { get; set; } = () => DateTime.UtcNow;
@@ -114,12 +117,13 @@ public partial class ExamViewModel : ViewModelBase
     public event Action? Closed;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIntro), nameof(IsRunning), nameof(IsFinished), nameof(BannerText))]
+    [NotifyPropertyChangedFor(nameof(IsIntro), nameof(IsRunning), nameof(IsFinished), nameof(IsClockVisible), nameof(BannerText))]
     private ExamStage _stage;
 
     public bool IsIntro => Stage == ExamStage.Intro;
     public bool IsRunning => Stage == ExamStage.Running;
     public bool IsFinished => Stage == ExamStage.Finished;
+    public bool IsClockVisible => IsRunning && IsTimed;
 
     /// <summary>Po teście uczeń ogląda przykład z rozwiązaniem, a nie listę wyników.</summary>
     [ObservableProperty]
@@ -133,10 +137,14 @@ public partial class ExamViewModel : ViewModelBase
     // ---- Początek ----
 
     /// <summary>Napis na przycisku nad ćwiczeniami.</summary>
-    public string BannerText => IsRunning ? "Wróć do testu" : IsFinished ? "Wyniki testu CEA" : "Próbny test CEA";
+    public string BannerText => IsSheet
+        ? IsRunning ? "Wróć do zestawu" : IsFinished ? "Wynik zestawu" : "Zestaw od nauczyciela"
+        : IsRunning ? "Wróć do testu" : IsFinished ? "Wyniki testu CEA" : "Próbny test CEA";
 
-    /// <summary>Zasady testu, każda w osobnym punkcie.</summary>
-    public IReadOnlyList<string> Rules { get; } = new[]
+    /// <summary>Zasady, każda w osobnym punkcie.</summary>
+    public IReadOnlyList<string> Rules => Sheet is { } sheet ? CreateSheetRules(sheet) : TestRules;
+
+    private static readonly string[] TestRules =
     {
         $"Test ma 14 zadań i trwa {ExamPlan.DefaultMinutes} minut. Możesz zdobyć 50 punktów.",
         "Najpierw jest 9 zadań ze słuchu. Każdy przykład zabrzmi tylko kilka razy, a do poprzednich nie można wrócić.",
@@ -181,28 +189,39 @@ public partial class ExamViewModel : ViewModelBase
     {
         Stage = ExamStage.Intro;
         IsLoading = !SampledInstruments.IsLoaded && !SampledInstruments.HasFailed;
-        PreviousText = _results.Exams.LastOrDefault() is { } last
+        PreviousText = IsSheet
+            ? HasCode ? "Ten zestaw masz już rozwiązany. Liczy się pierwszy raz, więc kod się nie zmieni." : string.Empty
+            : _results.Exams.LastOrDefault() is { } last
             ? $"Ostatni wynik: {last.Points} z {last.MaxPoints} punktów ({PolishText.Ago(last.Day, _results.Today())})."
             : string.Empty;
     }
 
     public void OnRecordingsLoaded() => IsLoading = false;
 
-    private bool CanStart => !IsLoading;
+    private bool CanStart => !IsLoading && (!IsSheet || Pupil > 0);
 
     [RelayCommand(CanExecute = nameof(CanStart))]
     private void Start()
     {
         var number = NextNumber ?? Random.Shared.Next();
-        var plan = ExamPlan.Create(new Random(number), hasInstruments: SampledInstruments.IsLoaded);
-        Session = new ExamSession(plan, number, Level);
-        Rows = plan.Tasks.Select((task, index) => new ExamRow(index, task, GoTo, info => Practising?.Invoke(info))).ToList();
-        _end = Now() + TimeSpan.FromMinutes(plan.Minutes);
+        CreateSession(Sheet?.CreateSession(Pupil)
+            ?? new ExamSession(ExamPlan.Create(new Random(number), hasInstruments: SampledInstruments.IsLoaded), number, Level));
         IsReviewing = false;
         Stage = ExamStage.Running;
-        _timer.Start();
-        Tick();
+        if (IsTimed)
+        {
+            _end = Now() + TimeSpan.FromMinutes(Session!.Plan.Minutes);
+            _timer.Start();
+            Tick();
+        }
+
         Changed?.Invoke();
+    }
+
+    private void CreateSession(ExamSession session)
+    {
+        Session = session;
+        Rows = session.Plan.Tasks.Select((task, index) => new ExamRow(index, task, GoTo, info => Practising?.Invoke(info))).ToList();
     }
 
     [RelayCommand]
@@ -219,7 +238,7 @@ public partial class ExamViewModel : ViewModelBase
 
     internal void Tick()
     {
-        if (!IsRunning)
+        if (!IsRunning || !IsTimed)
         {
             _timer.Stop();
             return;
@@ -246,7 +265,7 @@ public partial class ExamViewModel : ViewModelBase
             + (session.Task.Count > 1 ? $" · przykład {session.ExampleIndex + 1} z {session.Task.Count}" : string.Empty);
 
     /// <summary>Trwa część, w której można wracać do zadań.</summary>
-    public bool CanRevisit => IsRunning && Session?.Task.IsListening == false;
+    public bool CanRevisit => IsRunning && Session is { } session && (session.Plan.IsFree || !session.Task.IsListening);
 
     public bool IsLastExample => Session?.IsLast == true;
 
@@ -286,9 +305,10 @@ public partial class ExamViewModel : ViewModelBase
         return null;
     }
 
-    private static string? FindWarning(ExamSession session)
+    private string? FindWarning(ExamSession session)
     {
-        if (session.Task.IsListening)
+        var isFree = session.Plan.IsFree;
+        if (session.Task.IsListening && !isFree)
         {
             // Do słuchania nie można wrócić, więc niedokończona odpowiedź by przepadła
             return session.Current.IsComplete ? null
@@ -302,12 +322,12 @@ public partial class ExamViewModel : ViewModelBase
         }
 
         var empty = Enumerable.Range(0, session.Plan.Tasks.Count)
-            .Where(task => !session.Plan.Tasks[task].IsListening)
+            .Where(task => isFree || !session.Plan.Tasks[task].IsListening)
             .Where(task => Enumerable.Range(0, session.Plan.Tasks[task].Count).Any(example => session.Find(task, example) is not { IsAnswered: true }))
             .Select(task => task + 1)
             .ToList();
-        return empty.Count == 0 ? "To był ostatni przykład. Żeby skończyć test, kliknij „Zakończ test” jeszcze raz."
-            : $"Bez odpowiedzi {(empty.Count == 1 ? "jest zadanie" : "są zadania")}: {string.Join(", ", empty)}. Wróć do nich albo kliknij „Zakończ test” jeszcze raz.";
+        return empty.Count == 0 ? $"To był ostatni przykład. Żeby skończyć, kliknij „{FinishText}” jeszcze raz."
+            : $"Bez odpowiedzi {(empty.Count == 1 ? "jest zadanie" : "są zadania")}: {string.Join(", ", empty)}. Wróć do nich albo kliknij „{FinishText}” jeszcze raz.";
     }
 
     /// <summary>Uczeń zmienił odpowiedź, więc ostrzeżenie przestaje obowiązywać.</summary>
@@ -328,7 +348,7 @@ public partial class ExamViewModel : ViewModelBase
         _isWarned = false;
         // Kliknięcie zadania, które już widać, pokazuje jego następny przykład
         var isSame = session.TaskIndex == task && (IsRunning || IsReviewing);
-        if (!session.Task.IsListening || IsFinished)
+        if (session.Plan.IsFree || !session.Task.IsListening || IsFinished)
         {
             session.GoTo(task, isSame ? (session.ExampleIndex + 1) % session.Task.Count : 0);
         }
@@ -341,6 +361,12 @@ public partial class ExamViewModel : ViewModelBase
     [RelayCommand]
     public void ShowResult()
     {
+        if (IsKey)
+        {
+            CloseKey();
+            return;
+        }
+
         IsReviewing = false;
         Changed?.Invoke();
     }
@@ -356,8 +382,8 @@ public partial class ExamViewModel : ViewModelBase
         foreach (var row in Rows)
         {
             row.IsCurrent = row.Index == session.TaskIndex && (IsRunning || IsReviewing);
-            row.CanOpen = IsFinished || (!session.Task.IsListening && session.CanGoTo(row.Index));
-            row.Points = IsFinished ? session.GetPoints(row.Index) : null;
+            row.CanOpen = IsFinished || ((session.Plan.IsFree || !session.Task.IsListening) && session.CanGoTo(row.Index));
+            row.Points = IsFinished && !IsKey ? session.GetPoints(row.Index) : null;
             row.Dots = Enumerable.Range(0, row.Task.Count).Select(index => CreateDot(session, row, index)).ToList();
         }
 
@@ -371,7 +397,7 @@ public partial class ExamViewModel : ViewModelBase
         var example = session.Find(row.Index, index);
         return new ExamDot(
             example?.IsAnswered == true, row.IsCurrent && index == session.ExampleIndex,
-            !IsFinished ? null : example?.IsRight == true ? ResultMark.Good : example?.Points > 0 ? ResultMark.Fair : ResultMark.Weak);
+            !IsFinished || IsKey ? null : example?.IsRight == true ? ResultMark.Good : example?.Points > 0 ? ResultMark.Fair : ResultMark.Weak);
     }
 
     // ---- Koniec ----
@@ -381,7 +407,7 @@ public partial class ExamViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(StopText))]
     private bool _isStopping;
 
-    public string StopText => IsStopping ? "Na pewno przerwać?" : "Przerwij test";
+    public string StopText => IsStopping ? "Na pewno przerwać?" : IsSheet ? "Przerwij zestaw" : "Przerwij test";
 
     [RelayCommand]
     private void Stop()
@@ -433,10 +459,19 @@ public partial class ExamViewModel : ViewModelBase
             _results.Add(StudyExercise.Get(task.Kind, isRhythmOnly: false), answers.ToArray());
         }
 
-        _results.AddExam(points, max);
+        if (Sheet is { } sheet)
+        {
+            SaveCode(sheet, session);
+            previous = null;
+        }
+        else
+        {
+            _results.AddExam(points, max);
+        }
 
         // Tyle samo co w innych ćwiczeniach: jedna gwiazdka za każde 30% serii, a w teście jest pięć serii zadań
-        var stars = points * 15 / max;
+        var series = IsSheet ? Math.Clamp(session.Plan.Tasks.Sum(task => task.Count) / 10, 1, 5) : 5;
+        var stars = points * 3 * series / max;
         var hasSticker = stars > 0 && _review.AddOutsideStars(stars);
         ResultText = (isTimeOver ? "Czas minął. " : string.Empty) + $"Twój wynik: {points} z {max} punktów, czyli {100 * points / max}%."
             + (previous is null ? string.Empty : points > previous.Points ? $" To więcej niż poprzednio ({previous.Points})!" : $" Poprzednio: {previous.Points}.")

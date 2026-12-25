@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 19.
+Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 21.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -16,8 +16,8 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 ## 2. Gdzie jesteśmy
 
 - Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–8, 10, 14, 15, 16, 19,
-  20, 23a, 23b, 23c, 23d i 25.
-- Następny w kolejce: **21. Zestawy dla uczniów**. Żaden punkt nie jest zaczęty ani
+  20, 21, 23a, 23b, 23c, 23d i 25.
+- Następny w kolejce: **24. Zapisywanie kadencji**. Żaden punkt nie jest zaczęty ani
   przerwany w połowie.
 - Następna sesja ma robić wszystkie punkty z kolejki po kolei, aż do STOP. Polecenie
   na początek: „Kontynuuj pracę z planu”.
@@ -49,6 +49,12 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Pominięte przykłady testu nie idą do „Co już umiem” | uczeń mógł nie zdążyć, a nie pomylić się |
 | Zaczętego testu nie zapisuje się w przeglądarce | po odświeżeniu czas i odsłuchy dałoby się obejść; zasady o tym uprzedzają |
 | Po „Nowy test” najpierw są zasady | inaczej 45 minut ruszyłoby bez uprzedzenia |
+| Zestaw jest cały w linku, po znaku # | bez serwera i bez danych dzieci poza ich przeglądarką |
+| Oprócz linków dla numerów jest jeden link dla klasy | wysyłanie 25 osobnych linków byłoby uciążliwe; pomysł Claude, nie użytkownika |
+| W kodzie liczy się pierwsze rozwiązanie | potem uczeń zna już odpowiedzi |
+| Link ma wersję losowania, a nie stary sposób losowania | utrzymywanie starych wersji ćwiczeń byłoby zbyt kosztowne; stary link daje jasny komunikat |
+| Klucz wydruku ma dyktanda słowami, np. „g¹ 1/4” | rysowanie nut w pliku byłoby osobną pracą; nuty widać pod „Rozwiązania” |
+| W zestawach nie ma Dyktanda pamięciowego, Znanej piosenki, Układanki, Która melodia?, Powtarzanego rytmu, łańcuszka i Znajdź interwał | nie mają jeszcze punktów w zestawie zadań (`ExamExample`) |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -122,6 +128,11 @@ publiczna, od klasycyzmu do późnego romantyzmu),
 
 ## 7. Otwarte problemy i rzeczy niesprawdzone
 
+- Linków do zestawów nie wysyłano prawdziwym komunikatorem ani dziennikiem
+  elektronicznym. Niektóre mogą skrócić adres albo obciąć część po #; program pisze
+  wtedy, że link jest niepełny. Kopiowania nie sprawdzono na telefonie ani tablecie.
+- Zestawy działają u uczniów dopiero po wdrożeniu na Cloudflare i tworzy się je na
+  tamtej stronie. Na `localhost` ekran nauczyciela o tym ostrzega.
 - Nie sprawdzono z uczniem, czy 45 minut wystarcza na próbny test. Czas jest
   w `ExamPlan.DefaultMinutes`.
 - Do próbnego testu trzeba dołożyć zadania z punktów 24, 9, 11, 13 i 12, gdy będą
@@ -131,7 +142,7 @@ publiczna, od klasycyzmu do późnego romantyzmu),
 - **Program sprawdzono tylko w przeglądarkach Chrome i Edge na Windowsie.**
   Firefoksa ani Safari na iPadzie i iPhonie nie sprawdzano, a tam dźwięk może
   działać inaczej.
-- Wersji z punktami 19, 23a i 23d nie wdrożono jeszcze na Cloudflare.
+- Wersji z punktami 19, 21, 23a i 23d nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.

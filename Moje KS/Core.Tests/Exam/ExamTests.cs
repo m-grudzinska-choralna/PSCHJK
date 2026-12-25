@@ -136,7 +136,7 @@ public sealed class ExamTests
     [Fact]
     public void Test_uses_class_6_even_for_a_younger_student()
     {
-        Assert.Equal(6, ExamViewModel.Level.Number);
+        Assert.Equal(6, ExamViewModel.TestLevel.Number);
         Start(3);
         var expected = Screen.Question!.Explanation;
         Exam.StopCommand.Execute(null);

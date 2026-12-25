@@ -44,12 +44,13 @@ public partial class DictationViewModel : ViewModelBase
     /// <param name="review">Zbiera gwiazdki i naklejki, wspólne z „Nauką z sową”.</param>
     /// <param name="study">Zakres materiału wspólny z „Rozpoznawaniem”.</param>
     /// <param name="results">Wyniki do ekranu „Co już umiem”.</param>
-    public DictationViewModel(ReviewViewModel review, StudyViewModel? study = null, StudyResults? results = null)
+    /// <param name="book">Zestawy od nauczyciela, które uczeń już rozwiązał.</param>
+    public DictationViewModel(ReviewViewModel review, StudyViewModel? study = null, StudyResults? results = null, WorksheetBook? book = null)
     {
         _review = review;
         _study = study ?? new StudyViewModel();
         _results = results ?? new StudyResults();
-        Exam = new ExamViewModel(_results, review);
+        Exam = new ExamViewModel(_results, review, book);
         Kinds = DictationKindInfo.All.Select(info => new DictationKindTile(info, Open)).ToList();
         ApplyLevel();
         _isLoading = false;
@@ -159,7 +160,7 @@ public partial class DictationViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(TogglePlaybackCommand))]
     private bool _isPlaying;
 
-    public string PlayButtonText => IsExamRunning ? IsPlaying ? "Słuchaj…" : "▶  Posłuchaj"
+    public string PlayButtonText => IsPlayLimited ? IsPlaying ? "Słuchaj…" : "▶  Posłuchaj"
         : IsPlaying ? "■  Zatrzymaj"
         : IsConstruction && !IsFinished ? "▶  Mój zapis"
         : HasTopics ? "▶  Posłuchaj"
@@ -189,9 +190,9 @@ public partial class DictationViewModel : ViewModelBase
     public bool AreIntervalKeysVisible => IsChain && !IsFinished;
 
     /// <summary>Po sprawdzeniu można porównać swój zapis z dyktandem albo z rozwiązaniem.</summary>
-    public bool HasOwnPlayback => !IsExamRunning && (IsConstruction ? HasSolution : (IsWriting || IsChain) && (_checks > 0 || IsFinished));
+    public bool HasOwnPlayback => !IsExamRunning && !(IsExam && Exam.IsKey) && (IsConstruction ? HasSolution : (IsWriting || IsChain) && (_checks > 0 || IsFinished));
 
-    public string NextButtonText => IsExam ? !Exam.IsLastExample ? "Dalej" : Exam.IsRunning ? "Zakończ test" : "Wyniki"
+    public string NextButtonText => IsExam ? !Exam.IsLastExample ? "Dalej" : Exam.IsRunning ? Exam.FinishText : Exam.IsKey ? "Zamknij" : "Wyniki"
         : !HasTopics ? "Następne" : IsFinished && _questionNumber >= SeriesLength ? "Nowa seria" : "Dalej";
 
     [ObservableProperty]
@@ -412,7 +413,7 @@ public partial class DictationViewModel : ViewModelBase
 
     private void NotifyState()
     {
-        PlaysText = IsExamRunning ? _example!.Task.IsListening ? $"Zostało odsłuchań: {_example.PlaysLeft}" : string.Empty
+        PlaysText = IsExamRunning ? IsPlayLimited ? $"Zostało odsłuchań: {_example!.PlaysLeft}" : string.Empty
             : Kind.Kind != DictationKind.Memory || IsFinished || _dictation is null ? string.Empty
             : _answer?.IsStarted == true ? "Teraz piszesz z pamięci"
             : $"Zostało odsłuchań: {MemoryPlays - _plays}";
@@ -443,15 +444,15 @@ public partial class DictationViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanTogglePlayback), AllowConcurrentExecutions = true)]
     private async Task TogglePlayback()
     {
-        if (IsExamRunning)
+        if (IsPlaying && !IsPlayLimited)
         {
-            await PlayExample(_example!);
+            StopPlayback();
             return;
         }
 
-        if (IsPlaying)
+        if (IsExamRunning)
         {
-            StopPlayback();
+            await PlayExample(_example!);
             return;
         }
 
@@ -469,7 +470,7 @@ public partial class DictationViewModel : ViewModelBase
         }
     }
 
-    private bool CanTogglePlayback() => IsExamRunning ? !IsPlaying && CanListen : IsPlaying || CanListen;
+    private bool CanTogglePlayback() => IsPlayLimited ? !IsPlaying && CanListen : IsPlaying || CanListen;
 
     /// <summary>To, co słychać w rozpoznawaniu i w zadaniach; null w dyktandach i wtedy, gdy nie ma jeszcze pytania.</summary>
     private IReadOnlyList<NoteSound.ScoreTone>? GetRecognitionScore() => Kind.Mode switch
@@ -514,7 +515,7 @@ public partial class DictationViewModel : ViewModelBase
         // W teście każdy słyszy to samo, bez własnych ustawień
         var upbeat = first == 0 ? dictation.Upbeat : 0;
         return IsExamRunning
-            ? DictationPlayback.Create(voices, dictation.Metre, Level.DefaultTempo, isFlat: false, countIn: true, hasPulse: false, upbeat)
+            ? DictationPlayback.Create(voices, dictation.Metre, Level.DefaultTempo, isFlat: dictation.IsRhythmOnly, countIn: true, hasPulse: false, upbeat)
             : DictationPlayback.Create(voices, dictation.Metre, Tempo, dictation.IsRhythmOnly && !RhythmAsMelody, HasCountIn, HasPulse, upbeat);
     }
 

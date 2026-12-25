@@ -12,7 +12,7 @@ Z innego skryptu (folder narzedzia musi być w sys.path):
 
 Obrazy trafiają do folderu obrazy w folderze roboczym, a konsola strony do konsola.txt.
 """
-import json, os, sys, threading, time, urllib.request
+import base64, json, os, sys, threading, time, urllib.request, zlib
 from chrome import Browser
 from wspolne import opublikuj, uruchom_serwer, w_roboczym
 
@@ -86,6 +86,15 @@ class Ekran:
         """Wybiera klasę, zapomina inne ustawienia i wczytuje program od nowa."""
         self.zapisz('moje-ks-zakres', {'Selected': str(numer), 'Own': [], 'Topics': {}, 'Options': {}})
         self.nowa(szerokosc=szerokosc, wysokosc=wysokosc)
+
+    def zestaw(self, dane, uczen=0):
+        """Otwiera link do zestawu dla uczniów, np. {'C': 4, 'T': [{'K': 'Chords', 'N': 2}]}. Pola opisuje LinkData w WorksheetLink.cs."""
+        dane = {'V': 1, 'N': 1, 'U': 25, 'L': False, 'P': uczen, **dane}
+        pakowanie = zlib.compressobj(9, zlib.DEFLATED, -15)
+        kod = base64.urlsafe_b64encode(pakowanie.compress(json.dumps(dane).encode()) + pakowanie.flush()).decode().rstrip('=')
+        self.b.send('Page.navigate', url=f"{self.js('location.href.split(`#`)[0]')}#zestaw={kod}K")
+        time.sleep(18)
+        self.klik(700, 509, 0.6)
 
     def zapisz(self, klucz, dane):
         """Pamięć programu w przeglądarce: moje-ks-zakres, moje-ks-wyniki, moje-ks-powtorki. Program czyta ją przy wczytaniu, więc potem `nowa()`."""

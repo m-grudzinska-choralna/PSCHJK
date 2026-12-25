@@ -333,6 +333,8 @@
                             </ComboBox>
                             <Button Classes="link" Content="{Binding Study.EditButtonText}" Command="{Binding Study.EditCommand}"
                                     ToolTip.Tip="Własny zestaw tonacji, metrów, rytmów, interwałów i akordów" />
+                            <Button Classes="link" Content="Zestawy dla uczniów" Command="{Binding Worksheets.OpenCommand}"
+                                    ToolTip.Tip="Dla nauczyciela: zadania z linkiem dla każdego ucznia, kluczem i wynikami" />
                             <TextBlock Text="Uwaga: ta przeglądarka nie zapisuje ustawień." IsVisible="{Binding Study.IsSaveFailing}"
                                        FontSize="13" Foreground="#A33A00" TextWrapping="Wrap" Margin="4,0" />
                         </StackPanel>
@@ -1065,5 +1067,16 @@
 
     <views:StudyLevelView DataContext="{Binding Study}" />
     <views:ResultsView DataContext="{Binding Results}" />
+    <views:WorksheetsView DataContext="{Binding Worksheets}" />
+
+    <Border x:Name="LinkMessagePanel" Background="#80102A50" IsVisible="{Binding HasLinkMessage}">
+        <Border MaxWidth="520" Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="22" Background="#FBFCFF" Padding="24,16">
+            <StackPanel Spacing="14">
+                <TextBlock Text="{Binding LinkMessage}" FontSize="18" FontWeight="SemiBold" Foreground="#102A50" TextWrapping="Wrap" />
+                <Button Content="Rozumiem" Command="{Binding HideLinkMessageCommand}" MinWidth="110" Padding="16,8" CornerRadius="18" HorizontalAlignment="Center"
+                        HorizontalContentAlignment="Center" Background="#1257A8" Foreground="White" FontWeight="SemiBold" />
+            </StackPanel>
+        </Border>
+    </Border>
     </Panel>
 </UserControl>

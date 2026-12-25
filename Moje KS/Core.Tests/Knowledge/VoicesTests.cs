@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using KsztalcenieSluchu.Models;
 using KsztalcenieSluchu.Tests.ViewModels;
 using KsztalcenieSluchu.Tests.Views;
@@ -539,6 +540,7 @@ public sealed class VoicesViewTests : ScreenTests
                 Assert.True(Find<Control>(exercise, "Source").IsVisible);
                 AssertVisible("Answers");
                 AssertVisible("Source");
+                await AssertLongestTextsFit(exercise);
                 var link = Assert.Single(Find<DockPanel>(exercise, "Source").Children.OfType<HyperlinkButton>());
                 Assert.Equal(Screen.Question!.Source!.Address, link.NavigateUri);
                 Assert.Equal(Screen.Question.Source.Caption, Assert.Single(Find<DockPanel>(exercise, "Source").Children.OfType<TextBlock>()).Text);
@@ -546,6 +548,27 @@ public sealed class VoicesViewTests : ScreenTests
                 await Settle();
             }
         });
+
+        // Losowanie rzadko trafia na najdłuższe wyjaśnienie razem z najdłuższym podpisem nagrania
+        async Task AssertLongestTextsFit(DictationView exercise)
+        {
+            var caption = Find<DockPanel>(exercise, "Source").Children.OfType<TextBlock>().Single();
+            var bubble = exercise.GetVisualDescendants().OfType<Border>().First(border => border.Classes.Contains("message"));
+            var message = bubble.GetVisualDescendants().OfType<TextBlock>().First();
+            var (before, spoken) = (caption.Text, message.Text);
+            var prefix = setting == "głos" ? "To mezzosopran, średni głos żeński." : "To kwartet smyczkowy: dwoje skrzypiec, altówka i wiolonczela.";
+            message.SetCurrentValue(TextBlock.TextProperty, $"{prefix} Posłuchaj jeszcze raz. Koniec serii: 10 z 10. Gwiazdki: +3.");
+            foreach (var recording in VoiceRecordings.All)
+            {
+                caption.SetCurrentValue(TextBlock.TextProperty, recording.Caption);
+                await Settle();
+                AssertVisible("Source");
+            }
+
+            caption.SetCurrentValue(TextBlock.TextProperty, before);
+            message.SetCurrentValue(TextBlock.TextProperty, spoken);
+            await Settle();
+        }
 
         void AssertVisible(string name)
         {

@@ -15,7 +15,7 @@ public sealed class ExamPlanTests
     private const int Sets = 60;
 
     private static ExamSession Create(int number, bool hasInstruments = true) =>
-        new(ExamPlan.Create(new Random(number), hasInstruments), number, ExamViewModel.Level);
+        new(ExamPlan.Create(new Random(number), hasInstruments), number, ExamViewModel.TestLevel);
 
     private static IEnumerable<ExamExample> GetAll(ExamSession session) => session.Plan.Tasks
         .SelectMany((task, index) => Enumerable.Range(0, task.Count).Select(example => session.Get(index, example)));
@@ -74,7 +74,7 @@ public sealed class ExamPlanTests
         // Ten sam układ zadań z innym numerem ma inne przykłady
         var plan = ExamPlan.Create(new Random(1));
         Assert.NotEqual(
-            GetAll(new ExamSession(plan, 1, ExamViewModel.Level)).Select(Describe), GetAll(new ExamSession(plan, 2, ExamViewModel.Level)).Select(Describe));
+            GetAll(new ExamSession(plan, 1, ExamViewModel.TestLevel)).Select(Describe), GetAll(new ExamSession(plan, 2, ExamViewModel.TestLevel)).Select(Describe));
     }
 
     [Fact]

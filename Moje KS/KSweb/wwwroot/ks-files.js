@@ -4,7 +4,8 @@
 
 	function save(name, text) {
 		try {
-			const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+			const type = name.endsWith(".html") ? "text/html" : "application/json";
+			const url = URL.createObjectURL(new Blob([text], { type: type }));
 			const link = document.createElement("a");
 			link.href = url;
 			link.download = name;

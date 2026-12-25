@@ -31,10 +31,10 @@ public partial class DictationViewModel
     public bool IsExamPage => _isExamOpen && !IsExam;
 
     /// <summary>Test jest dla klasy 6, a zaczęty zawsze można dokończyć.</summary>
-    public bool IsExamOffered => SelectedLevel.Number == ExamViewModel.ClassNumber || Exam.IsRunning;
+    public bool IsExamOffered => SelectedLevel.Number == ExamViewModel.ClassNumber || Exam.IsRunning || Exam.IsSheet;
 
-    /// <summary>Materiał, z którego jest to, co widać: w teście zawsze cała klasa 6.</summary>
-    private StudyLevel Level => IsExam ? ExamViewModel.Level : SelectedLevel;
+    /// <summary>Materiał, z którego jest to, co widać: w teście zawsze cała klasa 6, a w zestawie jego klasa.</summary>
+    private StudyLevel Level => IsExam ? Exam.Level : SelectedLevel;
 
     /// <summary>W teście niczego się nie sprawdza, tylko idzie dalej.</summary>
     private string CheckName => IsExam ? "Dalej" : "Sprawdź";
@@ -54,6 +54,20 @@ public partial class DictationViewModel
     {
         _isExamOpen = true;
         Exam.Open();
+    }
+
+    /// <summary>Zestaw z linku ucznia albo jego rozwiązania dla nauczyciela.</summary>
+    public void OpenSheet(Worksheet sheet, int pupil, bool isKey)
+    {
+        _isExamOpen = true;
+        if (isKey)
+        {
+            Exam.OpenKey(sheet, pupil);
+        }
+        else
+        {
+            Exam.OpenSheet(sheet, pupil);
+        }
     }
 
     private void ShowExam()
@@ -94,6 +108,7 @@ public partial class DictationViewModel
             CloseExample();
         }
 
+        Exam.ForgetKey();
         NotifyExam();
     }
 
@@ -141,14 +156,15 @@ public partial class DictationViewModel
     }
 
     // Początek zdania pod przykładem po teście
-    private static string Judge(ExamExample example) =>
-        example.IsRight ? "Dobrze! "
+    private string Judge(ExamExample example) =>
+        Exam.IsKey ? string.Empty
+        : example.IsRight ? "Dobrze! "
         : !example.IsAnswered ? "Bez odpowiedzi. "
         : example.Points > 0 ? $"Częściowo dobrze: {example.Points} z {example.Task.Points}. "
         : "Tu był błąd. ";
 
     private void ShowMood(ExamExample example, bool isReview) =>
-        Mood = !isReview ? MascotMood.Asking : example.IsRight ? MascotMood.Happy : MascotMood.Comforting;
+        Mood = !isReview ? MascotMood.Asking : example.IsRight || Exam.IsKey ? MascotMood.Happy : MascotMood.Comforting;
 
     private void ShowCards(CardExample example, bool isReview)
     {
@@ -172,7 +188,7 @@ public partial class DictationViewModel
             foreach (var card in Choices)
             {
                 var right = order.TakeWhile(answer => answer != card.Answer).Count() + 1;
-                card.IsRight = card.Place == right;
+                card.IsRight = Exam.IsKey || card.Place == right;
                 card.IsMistake = !card.IsRight;
                 card.Place = right;
             }
@@ -216,7 +232,7 @@ public partial class DictationViewModel
             IsFinished = true;
             example.Answer.Select(null);
             example.Answer.Check();
-            _isMarked = true;
+            _isMarked = !Exam.IsKey;
             if (!example.IsRight)
             {
                 SolutionRows = CreateSolution(example.Dictation);
@@ -294,10 +310,13 @@ public partial class DictationViewModel
 
     // ---- Słuchanie ----
 
+    /// <summary>Słuchać można tylko kilka razy.</summary>
+    private bool IsPlayLimited => IsExamRunning && _example!.Task.IsLimited;
+
     /// <summary>W zadaniach testu z teorii nie ma czego słuchać.</summary>
     public bool IsPlayVisible => !IsExamRunning || _example!.Task.IsListening;
 
-    /// <summary>Każde odtworzenie się liczy, więc nie można go przerwać przez pomyłkę.</summary>
+    /// <summary>Gdy odtworzenia się liczą, nie można ich przerwać przez pomyłkę.</summary>
     private async Task PlayExample(ExamExample example)
     {
         example.Plays++;

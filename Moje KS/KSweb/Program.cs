@@ -26,6 +26,7 @@ internal sealed partial class Program
         NoteSound.BrowserStopper = KSweb.BrowserSound.Stop;
         ReviewStorage.Read = KSweb.BrowserStorage.Read;
         ReviewStorage.Write = KSweb.BrowserStorage.Write;
+        WorksheetLink.PageAddress = args[0];
         FileExchange.Save = KSweb.BrowserFiles.Save;
         FileExchange.Open = KSweb.BrowserFiles.Open;
         SoundClips.Fetch = name => FetchClipAsync(new Uri(args[0]), name);

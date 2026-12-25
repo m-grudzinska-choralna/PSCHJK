@@ -10,7 +10,18 @@ namespace KsztalcenieSluchu.Models;
 /// <param name="Plays">Ile razy można posłuchać przykładu; 0 oznacza zadanie bez dźwięku.</param>
 public sealed record ExamTask(DictationKind Kind, int Count, int Points, int Plays = 0)
 {
+    /// <summary>Tyle odsłuchów, że nie trzeba ich liczyć.</summary>
+    public const int Unlimited = 1000;
+
     public bool IsListening => Plays > 0;
+
+    public bool IsLimited => Plays is > 0 and < Unlimited;
+
+    /// <summary>Zaznaczone pozycje listy „Pytaj o”; null oznacza te, które przewiduje klasa.</summary>
+    public IReadOnlyList<string>? Topics { get; init; }
+
+    /// <summary>Dodatkowa opcja ćwiczenia; null oznacza domyślną.</summary>
+    public string? Setting { get; init; }
 
     public int MaxPoints => Count * Points;
 
@@ -22,7 +33,9 @@ public sealed record ExamTask(DictationKind Kind, int Count, int Points, int Pla
 /// 8 z kształcenia słuchu i 6 z wiedzy o muzyce. Arkuszy z poprzednich lat nie ma, więc rodzaje zadań i liczby odtworzeń są wzięte
 /// z testów szkół w Odolanowie i Skawinie z 2020 r. oraz ze zbioru zadań dla nauczycieli z 2017 r.
 /// </summary>
-public sealed record ExamPlan(int Minutes, IReadOnlyList<ExamTask> Tasks)
+/// <param name="Minutes">Zero oznacza zestaw bez zegara.</param>
+/// <param name="IsFree">Można wracać do każdego zadania, także ze słuchu.</param>
+public sealed record ExamPlan(int Minutes, IReadOnlyList<ExamTask> Tasks, bool IsFree = false)
 {
     /// <summary>Test trwa 60 minut, ale razem z rozdaniem i zebraniem arkuszy.</summary>
     public const int DefaultMinutes = 45;

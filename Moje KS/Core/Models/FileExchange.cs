@@ -6,7 +6,7 @@ namespace KsztalcenieSluchu.Models;
 /// <summary>Pliki użytkownika. Ustawia je projekt przeglądarkowy, tak jak <see cref="ReviewStorage"/>.</summary>
 public static class FileExchange
 {
-    /// <summary>Nazwa i treść pliku, który trafia do folderu pobranych; wynik mówi, czy się udało.</summary>
+    /// <summary>Nazwa i treść pliku (.json albo .html), który trafia do folderu pobranych; wynik mówi, czy się udało.</summary>
     public static Func<string, string, bool>? Save { get; set; }
 
     /// <summary>Prosi o wybranie pliku tekstowego z podanymi rozszerzeniami, np. „.json”. Null, gdy żadnego nie wybrano.</summary>

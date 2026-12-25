@@ -72,7 +72,8 @@
     </UserControl.Styles>
 
     <StackPanel Spacing="6">
-        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsRunning}" ToolTip.Tip="Tyle czasu zostało do końca testu">
+        <TextBlock Text="{Binding Subtitle}" FontSize="18" FontWeight="Bold" Foreground="#102A50" IsVisible="{Binding IsSheet}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsClockVisible}" ToolTip.Tip="Tyle czasu zostało do końca testu">
             <Path Width="24" Height="24" Stretch="Uniform" Stroke="#164D90" StrokeThickness="2" StrokeLineCap="Round" VerticalAlignment="Center"
                   Data="M 12,2 A 10,10 0 1 0 12.01,2 M 12,6 L 12,12 L 16,14" />
             <TextBlock Classes="time" Classes.short="{Binding IsTimeShort}" Text="{Binding TimeText}" VerticalAlignment="Center" />

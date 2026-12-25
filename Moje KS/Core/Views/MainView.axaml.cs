@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using KsztalcenieSluchu.Models;
 using KsztalcenieSluchu.ViewModels;
 
 namespace KsztalcenieSluchu.Views;
@@ -46,6 +47,10 @@ public partial class MainView : UserControl
     private void OnLoaded(object? sender, RoutedEventArgs e)
     {
         Focus();
+        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+        {
+            TextCopier.Write = clipboard.SetTextAsync;
+        }
 
         if (_noticeShown)
         {

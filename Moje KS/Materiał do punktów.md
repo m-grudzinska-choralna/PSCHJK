@@ -8,28 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 21. Zestawy dla uczniów
-
-- Zestaw z numeru jest gotowy z punktu 19 (`Core/Models/Exam`): `ExamTask` to
-  ćwiczenie, liczba przykładów, punkty i odsłuchy, `ExamPlan` lista zadań,
-  a `ExamSession(plan, numer, zakres)` układa przykłady i liczy punkty. Ten sam numer
-  daje te same przykłady, a zadania nie wpływają na siebie nawzajem.
-- `ExamSession` bierze tematy zaznaczone domyślnie, domyślne ustawienie, klucz
-  wiolinowy i dyktanda po cztery takty. Do zestawów nauczyciela trzeba dodać wybór.
-- `ExamSession` nie obsługuje `NoMaterialException`. W klasie 6 nie jest potrzebna,
-  a przy własnym zakresie nauczyciela będzie.
-- Uczeń rozwiązuje test na ekranie zwykłych ćwiczeń (`DictationViewModel.Exam.cs`).
-  Zestaw może działać tak samo, bez zegara i z podpowiedziami albo bez nich.
-- Sposoby pytania ze zbioru z Konina, których program nie ma: przyporządkowywanie par
-  i wykluczanie.
-- Link musi mieć: kod ćwiczenia (`StudyExercise.Code`), klasę albo własny zakres
-  (`OwnLevel`, zapis JSON), liczbę przykładów, numer losowania i wersję losowania.
-- Propozycja: dane umieścić po `#`, bo tej części adresu przeglądarka nie wysyła na
-  serwer.
-- Zamiast nazwisk numery. Do domu tylko od klasy 4.
-- Wersję losowania zwiększać przy każdej zmianie, po której ten sam numer daje inne
-  przykłady. Powinien tego pilnować test.
-
 ## 24. Zapisywanie kadencji
 
 | Klasa | Kadencje według wymagań i programu |
