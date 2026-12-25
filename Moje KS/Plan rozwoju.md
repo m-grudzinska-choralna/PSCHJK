@@ -37,7 +37,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zrobione | | |
 | 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
 | 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | 23a–23d zrobione | duży | 3 i 6 |
-| 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zostało | średni | 5 |
+| 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zrobione | | |
 | 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | zrobione | | |
 
 Etapy są opisane w następnej części. Nakład pracy:
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 5. Reszta materiału do testu** | | |
-| [24. Zapisywanie kadencji](#24-zapisywanie-kadencji) | średni | Rozwija wpisywanie akordów z 7, tym razem na dwóch pięcioliniach. |
 | [9. Koło kwintowe](#9-koło-kwintowe) | średni | Nie zależy od innych punktów. Rozpoznawanie tonacji po znakach jest już w „Teorii”. |
 | [11. Porządek w takcie](#11-porządek-w-takcie) | średni | Od razu obejmie triole. |
 | [13. Dokończ melodię](#13-dokończ-melodię) | średni | Program układa już melodie z poprzednika i następnika. |
@@ -77,9 +76,9 @@ to zawsze „Próbny test CEA”.
 | [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
-Próbny test (19) jest gotowy. Punkty 24, 9, 11, 13 i 12 mają dołożyć do niego
-swoje zadania. Najlepiej zrobić je do połowy kwietnia 2027 r., żeby został czas
-na ćwiczenie.
+Próbny test (19) jest gotowy. Punkty 9, 11, 13 i 12 mają dołożyć do niego swoje
+zadania, tak jak zrobił to punkt 24. Najlepiej zrobić je do połowy kwietnia
+2027 r., żeby został czas na ćwiczenie.
 
 ### Kiedy punkt jest gotowy
 
@@ -587,7 +586,7 @@ Klasy 1–6. „Zestawy dla uczniów” w opcjach pod wyborem klasy to ekran nau
 
 - Nauczyciel wybiera do ośmiu ćwiczeń z klasy albo własnego zakresu i liczbę
   przykładów w każdym. Ćwiczenie pyta o to, co jest zaznaczone w jego opcjach.
-- Jest 39 ćwiczeń: wszystkie, po których program sam liczy punkty. Nie ma m.in.
+- Jest 40 ćwiczeń: wszystkie, po których program sam liczy punkty. Nie ma m.in.
   dyktand pamięciowych, znanych piosenek, układanki i łańcuszka.
 - Każdy uczeń ma inne przykłady. Można wysłać osobny link każdemu numerowi albo
   jeden link całej klasie. W tym drugim uczeń sam wybiera swój numer.
@@ -610,6 +609,32 @@ może też rozwiązać zestaw drugi raz w innej przeglądarce i podać lepszy ko
 
 Zestawy zastępują przygotowywanie nagrań i dokumentów w „Przebiegach rytmicznych”.
 Do domu są od klasy 4, zobacz [prace domowe](#o-czym-pamiętać).
+
+### 24. Zapisywanie kadencji
+
+Klasy 5–6. W „Dyktandach”, w części „Zapisz, co słyszysz”, jest ćwiczenie „Zapisz
+kadencję”. Uczeń słucha czterech akordów, a w opcji „Zapisuję” wybiera, co pisze:
+
+| Zapisuję | Co widać | Co robi uczeń |
+|---|---|---|
+| same funkcje | pierwszy akord z nutami i funkcją | podpisuje trzy akordy przyciskami T, S, D, D7 i TVI |
+| bas | pierwsza nuta i funkcja | dopisuje trzy nuty basu, oktawa dowolna |
+| najwyższy głos | pierwsza nuta i wszystkie funkcje | dopisuje trzy nuty |
+| brakujące akordy | funkcje i część akordów na dwóch pięcioliniach | dopisuje jeden akord (klasa 5) albo zwykle dwa (klasa 6) |
+
+- Klasa 5 ma kadencję małą, wielką i zawieszoną, a klasa 6 także plagalną
+  i zwodniczą. Jest dur i moll harmoniczny, z °T i °S.
+- Każda kadencja ma cztery akordy, więc ich liczba niczego nie zdradza.
+  Dominanta ma czasem septymę, ale tylko tuż przed toniką, która ją rozwiązuje.
+- Po pomyłce program mówi, w którym akordzie jest błąd i co ma w basie wybrana
+  funkcja. Dochodzą przyciski „Sam bas” albo „Sam górny głos”.
+- „Mój zapis” gra to, co wpisał uczeń, także akordy o podpisanych funkcjach. Na
+  końcu obok jest cała kadencja ze wszystkimi głosami.
+- Zadanie jest też w próbnym teście (sześć odsłuchów, punkt za każdy akord)
+  i w zestawach dla uczniów. Klucz do wydruku podaje funkcje i brakujące nuty.
+
+**Wymagania:** podstawa, s. 214: uczeń „zapisuje, uzupełnia i koryguje” także
+kadencje.
 
 ### 25. Porównaj z zapisem
 
@@ -662,7 +687,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2730 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 2807 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -673,8 +698,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy punktów 1–8, 10, 14, 15, 19, 21, 23a–23d i 25 też sprawdzono: wykryły
-  wszystkie błędy wprowadzone do kodu celowo (509). Do kilku z nich trzeba było
+- Testy punktów 1–8, 10, 14, 15, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
+  wszystkie błędy wprowadzone do kodu celowo (576). Do kilku z nich trzeba było
   dopisać test.
 
 ### Co warto jeszcze sprawdzić
@@ -972,27 +997,6 @@ w obu.
 
 **Wymagania:** podstawa, s. 217–219.
 
-## Nowy punkt: 24
-
-Nie było go na pierwszej liście. Wyszedł przy porównaniu programu z podstawą
-i z przykładowymi testami, tak jak zrobiony już punkt 25.
-
-### 24. Zapisywanie kadencji
-
-Klasy 5–6, nakład średni. Po punkcie 7.
-
-Uczeń słucha kadencji i ją zapisuje, na jednym z trzech poziomów: same funkcje
-(T, S, D, D7), bas albo najwyższy głos, brakujące akordy na dwóch pięcioliniach.
-Program zaznacza błędy i gra wersję ucznia oraz wersję poprawną.
-
-**Program ma już:** wszystkie kadencje z punktu 2, poprawne łączenie głosów
-i zapis na dwóch pięcioliniach.
-
-**Trzeba dodać:** wpisywanie nut na dwóch pięcioliniach i sprawdzanie akordów.
-
-**Wymagania:** podstawa, s. 214: uczeń „zapisuje, uzupełnia i koryguje” także
-kadencje.
-
 ## Egzamin CEA w klasie 6
 
 Wtorek, 8 czerwca 2027 r., godz. 16:30, 60 minut.
@@ -1021,7 +1025,6 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 
 **Część słuchowa**
 
-- zapisywanie kadencji (punkt 24);
 - instrumenty ludowe (23e).
 
 **Teoria i zapis**
@@ -1080,7 +1083,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | wykonywanie rytmów | – | 17 |
 | **Pamięć i wyobraźnia, s. 214** | | |
 | zapis, uzupełnianie i poprawianie melodii i rytmów | „Rytmiczne”, „Melodyczne”, „Melodyczno-rytmiczne”, „Uzupełnianka”, „Znajdź błędy”, „Powtarzany rytm” | – |
-| kadencje | rozpoznawanie w „Kadencjach” | zapis (24) |
+| kadencje | rozpoznawanie w „Kadencjach”, zapis w „Zapisz kadencję” | |
 | zapis z pamięci | „Pamięciowe”, „Znana piosenka” | – |
 | progresje w słuchaniu i w zapisie | „Cechy melodii” | w zapisie (12) |
 | transpozycja pisemna | – | 12 |

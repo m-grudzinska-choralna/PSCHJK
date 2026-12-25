@@ -274,6 +274,38 @@ public sealed class WorksheetsViewModelTests : IDisposable
         Assert.Equal("Nie udało się zapisać pliku.", Teacher.Message);
     }
 
+    // Same funkcje nie wystarczą do sprawdzenia nut
+    [Theory]
+    [InlineData("functions", "")]
+    [InlineData("bass", " Nuty: akord 2: {1}; akord 3: {2}; akord 4: {3}.")]
+    [InlineData("top", " Nuty: akord 2: {1}; akord 3: {2}; akord 4: {3}.")]
+    public void Key_describes_the_voice_of_a_cadence(string setting, string notes)
+    {
+        var example = CreateCadence(setting);
+        var names = example.Assignment.Slots.Select(slot => slot.Notes.Count == 0 ? string.Empty : GetName(slot.Notes[0])).ToArray();
+        Assert.Equal(
+            $"{example.Assignment.Text} {example.Assignment.Explanation}" + string.Format(notes, names), WorksheetPage.GetSolution(example));
+    }
+
+    [Fact]
+    public void Key_describes_missing_chords_from_the_bass()
+    {
+        var example = CreateCadence("chords");
+        var slots = example.Assignment.Slots;
+        var chords = Enumerable.Range(0, 4).Where(index => slots[2 * index].IsEditable)
+            .Select(index => $"akord {index + 1}: {string.Join(", ", slots[2 * index + 1].Notes.Concat(slots[2 * index].Notes).Select(GetName))}");
+        Assert.EndsWith($" Nuty: {string.Join("; ", chords)}.", WorksheetPage.GetSolution(example));
+    }
+
+    private static BuildExample CreateCadence(string setting)
+    {
+        var sheet = Sheets.Create(6, (DictationKind.WriteCadence, 1));
+        sheet.Tasks[0].Setting = setting;
+        return Assert.IsType<BuildExample>(sheet.CreateSession(1).Get(0, 0));
+    }
+
+    private static string GetName(MusicNote note) => NoteRangeSettings.ToDisplayName(NoteRangeSettings.Notes[note.Number], note.ChromaticSign);
+
     /// <summary>Nuty dyktanda w kluczu: litera z oktawą i wartość.</summary>
     [Fact]
     public void Key_describes_dictations_in_words()

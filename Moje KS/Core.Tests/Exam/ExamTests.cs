@@ -510,7 +510,8 @@ public sealed class ExamTests
                     Assert.All(Screen.Choices, choice => Assert.Equal(choice.Answer, order[choice.Place!.Value - 1]));
                     break;
                 default:
-                    Assert.Equal(!example.IsRight, Screen.HasSolution);
+                    // Kadencję widać w całości także po dobrej odpowiedzi
+                    Assert.Equal(!example.IsRight || example is BuildExample { Assignment.ShowsWhole: true }, Screen.HasSolution);
                     break;
             }
 

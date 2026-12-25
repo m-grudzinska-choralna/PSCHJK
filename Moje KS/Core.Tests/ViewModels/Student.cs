@@ -114,6 +114,12 @@ internal sealed class Student
 
         for (var slot = 0; slot < task.Slots.Count; slot++)
         {
+            if (task.Slots[slot].Symbol is { } symbol)
+            {
+                Screen.PlaceNoteCommand.Execute(new SheetPlace(slot, 0));
+                Screen.SymbolKeys.Single(key => key.Symbol.Text == symbol).EnterCommand.Execute(null);
+            }
+
             var needed = Writer.GetNeeded(task, slot);
             foreach (var note in needed.Count == 0 ? needed : change?.Invoke(slot, needed) ?? needed)
             {

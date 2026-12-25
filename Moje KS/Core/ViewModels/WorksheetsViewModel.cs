@@ -276,7 +276,7 @@ public partial class WorksheetsViewModel : ViewModelBase
     private static int GetDefaultCount(DictationMode mode) => mode switch
     {
         DictationMode.Writing => 1,
-        DictationMode.Order => 2,
+        DictationMode.Order or DictationMode.ChordWriting => 2,
         DictationMode.Construction => 3,
         _ => 5
     };

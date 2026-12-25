@@ -10,7 +10,7 @@ public sealed class WorksheetTask
     /// <summary>Ćwiczenia, z których da się ułożyć zestaw: takie, po których program sam liczy punkty.</summary>
     public static IReadOnlyList<DictationKindInfo> Kinds { get; } = DictationKindInfo.All.Where(info => info.Mode switch
     {
-        DictationMode.Series or DictationMode.Order or DictationMode.Reading or DictationMode.Construction => true,
+        DictationMode.Series or DictationMode.Order or DictationMode.Reading or DictationMode.Construction or DictationMode.ChordWriting => true,
         DictationMode.Writing => info.Kind is DictationKind.Rhythm or DictationKind.Melody or DictationKind.MelodyRhythm
             or DictationKind.Gaps or DictationKind.Errors or DictationKind.TwoVoices,
         _ => false
@@ -44,6 +44,7 @@ public sealed class WorksheetTask
         {
             DictationMode.Writing => (4, 6),
             DictationMode.Construction => (2, 0),
+            DictationMode.ChordWriting => (3, 6),
             DictationMode.Order => (3, 5),
             DictationMode.Reading => (1, 0),
             _ => (1, 2)

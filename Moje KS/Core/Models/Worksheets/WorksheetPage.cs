@@ -78,10 +78,24 @@ public static class WorksheetPage
     internal static string GetSolution(ExamExample example) => example switch
     {
         CardExample card => card.Question.Explanation,
-        BuildExample build => $"{build.Assignment.Text} {build.Assignment.Explanation}",
+        BuildExample build => $"{build.Assignment.Text} {build.Assignment.Explanation}{GetHeardNotes(build.Assignment)}",
         WritingExample writing => GetNotes(writing.Dictation),
         _ => throw new ArgumentOutOfRangeException(nameof(example))
     };
+
+    // Wyjaśnienie zadania ze słuchu mówi o całości, np. o funkcjach kadencji, a nie o nutach do zapisania
+    private static string GetHeardNotes(BuildTask task)
+    {
+        var chords = task.Heard is null ? new List<string>() : task.Slots
+            .Select((slot, index) => (Slot: slot, Chord: (task.IsGrandStaff ? index / 2 : index) + 1))
+            .Where(item => item.Slot.NeededCount > 0)
+            .GroupBy(item => item.Chord, item => item.Slot.Notes)
+            .Select(chord => $"akord {chord.Key}: {string.Join(", ", chord.SelectMany(notes => notes).OrderBy(note => note.Number).Select(GetName))}")
+            .ToList();
+        return chords.Count == 0 ? string.Empty : $" Nuty: {string.Join("; ", chords)}.";
+    }
+
+    private static string GetName(MusicNote note) => NoteRangeSettings.ToDisplayName(NoteRangeSettings.Notes[note.Number], note.ChromaticSign);
 
     private static string GetNotes(Dictation dictation) =>
         $"{(dictation.IsRhythmOnly ? string.Empty : $"{dictation.Tonality.Name}, ")}{dictation.Metre}: "
@@ -93,7 +107,7 @@ public static class WorksheetPage
         var length = (value.ReciprocalLength > 1 ? $"1/{value.ReciprocalLength}" : "1") + (isDotted ? "." : string.Empty) + (isTriplet ? "t" : string.Empty);
         var name = note.IsRest ? "p "
             : isRhythmOnly ? string.Empty
-            : NoteRangeSettings.ToDisplayName(NoteRangeSettings.Notes[note.Note.Number], note.Note.ChromaticSign) + " ";
+            : GetName(note.Note) + " ";
         return name + length + (note.IsTied ? " ~" : string.Empty);
     }
 

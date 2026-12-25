@@ -555,6 +555,7 @@ public sealed class SheetCanvas : Control
             .ToList();
         var extent = CreateExtent(rows, lines.SelectMany(line => line).ToList());
         var top = 0d;
+        var upperStaff = 0d;
         for (var index = 0; index < rows.Count; index++)
         {
             switch (rows[index])
@@ -596,7 +597,8 @@ public sealed class SheetCanvas : Control
                     {
                         slotStaff.Draw(
                             context, SideMargin, top * spacing, spacing, TextElement.GetFontFamily(this), note => note.Color is null ? null : GetBrush(note),
-                            ActiveBrush, ActivePen);
+                            ActiveBrush, ActivePen, slots.Staff == SheetGrandStaff.Lower ? upperStaff : null);
+                        upperStaff = (top + slotStaff.StaffTop) * spacing;
                         _barAreas.AddRange(slotStaff.GetPlaces(SideMargin, top * spacing, spacing)
                             .Select(place => (place.Index, place.Area, place.StaffTop, slots.Bass, false, (double?)place.Center)));
                     }

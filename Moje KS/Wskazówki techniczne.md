@@ -52,13 +52,14 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | podział na takty i belki | `RhythmicGrouping`, `Metre`, `RhythmCell` |
 | tonacje, znaki, gama równoległa | `Tonality` |
 | pisanie na pięciolinii i sprawdzanie | `BuildAnswer`, `BuildSlot`; dyktanda `DictationAnswer` |
-| nuty na ekranie | `SheetCanvas`, dwie pięciolinie `GrandStaff`, pola do wpisywania `SlotStaff` |
+| pisanie tego, co słychać, na jednej albo dwóch pięcioliniach, z podpisami | `BuildTask` z `Heard`, `Symbols` i `BuildSlot.Bass`, wzór w `WriteCadenceExercise` |
+| nuty na ekranie | `SheetCanvas`, dwie pięciolinie `GrandStaff`, pola do wpisywania `SlotStaff` (dwie pięciolinie: `SheetSlotsRow.Staff`) |
 | nagranie z pliku | `Recording`, `SoundClips`, `NoteSound.ScoreTone.CreateClip` |
 | odmiana słów | `PolishText` |
 
 **Ekran ćwiczenia** to siatka `Exercise` w `DictationView.axaml`. Jej klasy `ear`,
-`theory`, `knowledge`, `comparing`, `low` i `narrow` decydują o wielkości kart
-i czcionek. Układanie kart w kolejności jest w `DictationViewModel.Order.cs`.
+`theory`, `knowledge`, `comparing`, `chords`, `low` i `narrow` decydują o wielkości
+kart, nut i czcionek. Układanie kart w kolejności jest w `DictationViewModel.Order.cs`.
 
 **Próbny test** pokazuje przykłady na ekranie zwykłych ćwiczeń. `ExamViewModel` ma
 zegar, zasady i wyniki, a `DictationViewModel.Exam.cs` wstawia przykład na ekran.
@@ -70,7 +71,7 @@ dopisać w `ExamPlan.Create`; `ExamPlanTests` pilnują liczby zadań i punktów.
 **Zestawy dla uczniów** korzystają z tego samego ekranu (`ExamViewModel.Sheet.cs`),
 a ekran nauczyciela to `WorksheetsViewModel` i `WorksheetsView`. Adres strony daje
 `WorksheetLink.PageAddress`, ustawiany w `KSweb/Program.cs`. Nowe ćwiczenie z trybem
-`Series`, `Order`, `Reading` albo `Construction` trafia do zestawów samo.
+`Series`, `Order`, `Reading`, `Construction` albo `ChordWriting` trafia do zestawów samo.
 
 **Wersja losowania.** Każda zmiana, po której ten sam numer daje inne przykłady,
 psuje rozesłane linki i klucze. Pilnuje tego `WorksheetTests.Changed_examples_need_a_new_version`: ma
@@ -114,15 +115,15 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | Test | Co zmienić |
 |---|---|
 | `StudyExerciseTests` | spis kodów |
-| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 36, 43, 51, 58, 58) |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 36, 43, 51, 59, 59) |
 | `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
 | `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
-| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 32) |
+| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 33) |
 | `ReadingTests` | początek nazw kart sowy w `GetPrefix` |
 | `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
 | `EarPictureTests` | ćwiczenia z rysunkami |
-| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 39) i wzorzec przykładów |
+| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 40) i wzorzec przykładów |
 
 ## 3. Błędy w ćwiczeniach, które już się zdarzyły
 
@@ -194,10 +195,21 @@ i bez żargonu.
   wczytaniu bywają puste, więc `set`. `WhenWritingDefault` gubi `false`.
 - Ostrzeżenia IL20xx przy budowaniu są nieszkodliwe.
 
+- Klasa siatki `Exercise` podłączona do właściwości zależnej od `Kind` działa tylko
+  wtedy, gdy ta właściwość jest w `NotifyPropertyChangedFor` przy `_kind`. Inaczej styl
+  po cichu się nie włącza.
+- Wartość wpisana wprost w kontrolce wygrywa ze stylem. Gdy ma zależeć od okna, dać ją
+  do stylu, a z kontrolki usunąć.
+- Szerokość pięciolinii zależy od liczby znaków przy kluczu. Układ oglądać i testować
+  także w tonacji z trzema znakami, np. fis-moll.
+
 ## 5. Testy
 
-- Cały zestaw to 2730 testów, około 8–12 minut. Co trwa najdłużej:
-  `py narzedzia/postep.py najwolniejsze`.
+- Cały zestaw to 2807 testów, około 8–12 minut. Co trwa najdłużej:
+  `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
+  bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
+- `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,
+  gdzie zaczyna się nowe. Sprawdzanie każdego piksela trwało 5 minut na jeden przypadek.
 - Testy samego modelu ekranu nie wykryją błędu w XAML. Po zmianie widoku uruchomić też
   test, który go pokazuje (`ScreenTests`).
 - Filtr w `testy.py` to fragment nazwy klasy albo testu, a nie folder.
@@ -208,8 +220,9 @@ i bez żargonu.
 - Test nie może zależeć od szczęśliwego losowania ani od krótkiego czasu. W sześciu
   oknach naraz 6 sekund to za mało, 8 wystarcza.
 - Celowy błąd znaleziony tylko przez niezwiązany albo niestabilny test nie jest
-  dowodem. Zawieszenie się testów liczy się jako wykrycie. Gdy zmiany nic nie
-  wykrywa, bo niczego nie zmienia, ten kod jest zbędny i trzeba go usunąć.
+  dowodem. Zawieszenie się testów liczy się jako wykrycie, ale tylko przy wąskim
+  filtrze: `mutacje.py` ma 420 s i jedno okno na błąd, więc szeroki filtr nie zdąży.
+  Gdy zmiany nic nie   wykrywa, bo niczego nie zmienia, ten kod jest zbędny i trzeba go usunąć.
 - Nie uruchamiać dwóch zestawów naraz: mają te same porty i foldery.
 - Gdy w folderze są już zmiany następnego punktu, sprawdzić sam stan dodany do commita.
 - `sprawdz_zmiany.py | tail && git commit` robi commit także mimo problemów, bo liczy
@@ -260,6 +273,7 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | próbny test: przycisk nad ćwiczeniami, „Zaczynam”, zadanie k w arkuszu | 1280,224; 382,490; 130,205 + 22·k |
 | ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |
 | „Zbuduj i zapisz”: „Pokaż rozwiązanie”, „Dalej” | 755,831; 888,831 |
+| „Zapisz kadencję”: kafelek, „Pokaż rozwiązanie” przy funkcjach i przy nutach | 1230,574; 700,849; 755,849 |
 
 Tekst w polu wpisywać po znaku (zdarzenie dispatchKeyEvent), bo insertText nie działa.
 Karty z odpowiedziami najłatwiej wybierać klawiszem: `e.klawisz('1')`.

@@ -269,6 +269,9 @@
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Height" Value="44" />
         </Style>
+        <Style Selector="Button.key.symbol">
+            <Setter Property="MinWidth" Value="58" />
+        </Style>
         <Style Selector="Button.key.sign Image">
             <Setter Property="Height" Value="28" />
         </Style>
@@ -313,6 +316,32 @@
         </Style>
         <Style Selector="Grid.narrow controls|SheetCanvas.written">
             <Setter Property="FixedSpacing" Value="9" />
+        </Style>
+        <Style Selector="controls|SheetCanvas.task">
+            <Setter Property="FixedSpacing" Value="20" />
+            <Setter Property="Margin" Value="0,0,24,0" />
+        </Style>
+        <Style Selector="controls|SheetCanvas.result">
+            <Setter Property="FixedSpacing" Value="13" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <!-- Zapisywanie akordów: cała kadencja mieści się obok zapisu ucznia -->
+        <Style Selector="Grid.chords">
+            <Style Selector="^ controls|SheetCanvas.task">
+                <Setter Property="FixedSpacing" Value="16" />
+                <Setter Property="Margin" Value="0,0,12,0" />
+            </Style>
+            <Style Selector="^ controls|SheetCanvas.result">
+                <Setter Property="Margin" Value="0,18,0,0" />
+            </Style>
+        </Style>
+        <Style Selector="Grid.chords.narrow">
+            <Style Selector="^ controls|SheetCanvas.task">
+                <Setter Property="FixedSpacing" Value="10.5" />
+            </Style>
+            <Style Selector="^ controls|SheetCanvas.result">
+                <Setter Property="FixedSpacing" Value="8" />
+            </Style>
         </Style>
         <!-- Pod dwoma rzędami kart z rysunkami mieści się jeszcze podpis nagrania, także po długim wyjaśnieniu -->
         <Style Selector="Grid.narrow Button.answer controls|EarPicture">
@@ -518,6 +547,7 @@
         </ScrollViewer>
 
         <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" Classes.knowledge="{Binding IsKnowledge}" Classes.comparing="{Binding IsComparing}"
+              Classes.chords="{Binding IsChordWriting}"
               IsVisible="{Binding IsExercise}"
               RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
             <Grid ColumnDefinitions="Auto,*,Auto">
@@ -694,10 +724,10 @@
 
                     <!-- Rozwiązanie krótkiego zadania stoi obok zapisu ucznia, a długiego pod nim -->
                     <WrapPanel IsVisible="{Binding IsConstruction}">
-                        <controls:SheetCanvas x:Name="Staff" Rows="{Binding Rows}" FixedSpacing="20" Margin="0,0,24,0" HorizontalAlignment="Left"
+                        <controls:SheetCanvas x:Name="Staff" Classes="task" Rows="{Binding Rows}" HorizontalAlignment="Left"
                                               PlaceNoteCommand="{Binding PlaceNoteCommand}" />
                         <Panel x:Name="TaskSolution" IsVisible="{Binding HasSolution}">
-                            <controls:SheetCanvas x:Name="TaskSolutionSheet" Rows="{Binding SolutionRows}" FixedSpacing="13" Margin="0,8,0,0"
+                            <controls:SheetCanvas x:Name="TaskSolutionSheet" Classes="result" Rows="{Binding SolutionRows}"
                                                   HorizontalAlignment="Left" />
                             <TextBlock Text="Rozwiązanie" FontSize="15" FontWeight="Bold" Foreground="#1F7A3D" Margin="6,0,0,0" VerticalAlignment="Top" />
                         </Panel>
@@ -807,7 +837,22 @@
                         <Image Source="avares://KsztalcenieSluchu.Core/Assets/bemol.png" />
                     </Button>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding HasSymbols}">
+                    <TextBlock Classes="keys" Text="Funkcja" />
+                    <ItemsControl ItemsSource="{Binding SymbolKeys}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SymbolKey">
+                                <Button Classes="key sign symbol" Content="{Binding Symbol.Text}" Command="{Binding EnterCommand}" ToolTip.Tip="{Binding Tip}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding !HasSymbols}" Margin="0,0,20,0">
                     <TextBlock Classes="keys" Text="Przy nucie" />
                     <Button Classes="key sign" Classes.selected="{Binding SelectedSign, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=double-flat}"
                             IsVisible="{Binding AreDoubleSignsVisible}" Command="{Binding SetSignCommand}" CommandParameter="double-flat" ToolTip.Tip="Podwójny bemol">
@@ -831,7 +876,7 @@
                         <Image Source="avares://KsztalcenieSluchu.Core/Assets/podwojny_krzyzyk.png" />
                     </Button>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding !HasSymbols}">
                     <TextBlock Classes="keys" Text="Przesuń" />
                     <Button Classes="key sign" Content="↑" Command="{Binding MoveNoteUpCommand}" ToolTip.Tip="Zaznaczona nuta wyżej (strzałka w górę)" />
                     <Button Classes="key sign" Content="↓" Command="{Binding MoveNoteDownCommand}" ToolTip.Tip="Zaznaczona nuta niżej (strzałka w dół)" />

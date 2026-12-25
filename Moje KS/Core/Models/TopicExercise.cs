@@ -36,6 +36,7 @@ public abstract class TopicExercise
         DictationKind.Degrees => new DegreeExercise(random),
         DictationKind.Functions => new FunctionExercise(random),
         DictationKind.Cadences => new CadenceExercise(random),
+        DictationKind.WriteCadence => new WriteCadenceExercise(random),
         DictationKind.MelodyFeatures => new MelodyFeatureExercise(random),
         DictationKind.MelodyEnds => new MelodyEndsExercise(random),
         DictationKind.Instruments => new InstrumentExercise(random),

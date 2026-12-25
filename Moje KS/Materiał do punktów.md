@@ -8,21 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 24. Zapisywanie kadencji
-
-| Klasa | Kadencje według wymagań i programu |
-|---|---|
-| 5 | doskonała mała i wielka, zawieszona, w dur naturalnym i moll harmonicznym |
-| 6 | także zwodnicza i plagalna |
-
-Konin: podpisz funkcje pod akordami (T, S, D, °T, °S); zapisz cztery takty najwyższego
-głosu i funkcje, np. T T D7 D7 (przykład gra 6 razy).
-
-**W kodzie:** `ChordProgression` układa akordy, podpisy, dźwięk i zapis (bas 9–20,
-wyższe głosy 20–34), a `GrandStaff` rysuje dwie pięciolinie. `BuildAnswer` i `SlotStaff`
-piszą tylko na jednej, więc wpisywanie na dwóch trzeba dodać. Dlatego propozycja: zacząć
-od samych funkcji, potem bas albo najwyższy głos, a całe akordy na końcu.
-
 ## 9. Koło kwintowe
 
 | Klasa | Według wymagań i programu |

@@ -35,6 +35,13 @@ public partial class DictationViewModel
 
     public bool AreDoubleSignsVisible => _task?.HasDoubleSigns == true;
 
+    /// <summary>Uczeń podpisuje akordy funkcjami, a nie pisze nut.</summary>
+    public bool HasSymbols => _task is { Symbols.Count: > 0 };
+
+    /// <summary>Funkcje do wyboru.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<SymbolKey> _symbolKeys = Array.Empty<SymbolKey>();
+
     /// <summary>Uczeń sam dopisuje znaki przy kluczu.</summary>
     public bool AreKeySignsVisible => _task?.Signs == BuildSigns.AtClef;
 
@@ -53,6 +60,7 @@ public partial class DictationViewModel
         _work = work;
         _checks = 0;
         _isEdited = false;
+        SymbolKeys = task.Symbols.Select((symbol, index) => new SymbolKey(symbol, index + 1, EnterSymbol)).ToList();
         Message = _task.Text;
         Comment = _advice = _task.Hint;
         ShowWork();
@@ -97,6 +105,8 @@ public partial class DictationViewModel
         return null;
     });
 
+    private void EnterSymbol(BuildSymbol symbol) => Edit(work => work.SetSymbol(symbol.Text));
+
     /// <summary>Dodaje znak do zaznaczonej nuty albo go usuwa.</summary>
     [RelayCommand]
     private void SetSign(string sign) => Edit(work => work.SetSign(sign));
@@ -125,7 +135,9 @@ public partial class DictationViewModel
         var (task, work) = (_task!, _work!);
         if (work.MissingCount is > 0 and var missing)
         {
-            ShowHint($"Brakuje jeszcze {PolishText.Count(missing, "nuty", "nut", "nut")}.");
+            ShowHint(HasSymbols
+                ? $"Podpisz jeszcze {PolishText.Count(missing, "akord", "akordy", "akordów")}."
+                : $"Brakuje jeszcze {PolishText.Count(missing, "nuty", "nut", "nut")}.");
             return;
         }
 
@@ -137,10 +149,12 @@ public partial class DictationViewModel
             Record(task.CreateResults(check).ToArray());
         }
 
+        Fragments = CreateFragments(task.Aids);
         if (check.IsRight)
         {
             var isFirst = _checks == 1;
             var (end, stars) = CloseQuestion(isFirst);
+            SolutionRows = task.ShowsWhole ? task.CreateSolution() : null;
             ShowWork();
             Mood = MascotMood.Happy;
             Comment = $"{(isFirst ? "Brawo!" : "Teraz jest dobrze!")} {task.Explanation}{end}{AddStars(stars)}";
@@ -166,6 +180,7 @@ public partial class DictationViewModel
 
         var (end, stars) = CloseQuestion(isCorrect: false);
         SolutionRows = task.CreateSolution();
+        Fragments = CreateFragments(task.Aids);
         ShowWork();
         Mood = MascotMood.Comforting;
         Comment = $"{task.Explanation}{end}{AddStars(stars)}";
@@ -184,6 +199,7 @@ public partial class DictationViewModel
     /// <summary>Dopóki zadanie trwa, słychać zapis ucznia, a potem rozwiązanie.</summary>
     private IReadOnlyList<NoteSound.ScoreTone>? CreateTaskScore(bool isOwn) => _task is not { } task || _work is not { } work ? null
         : !isOwn ? task.CreateScore()
+        : task.CreateOwnScore is { } create ? work.IsStarted ? create(work) : null
         : work.Notes.Any(notes => notes.Count > 0) ? task.CreateScore(work.Notes)
         : null;
 }

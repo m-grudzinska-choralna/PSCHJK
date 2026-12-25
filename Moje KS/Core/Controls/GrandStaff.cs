@@ -25,7 +25,7 @@ internal sealed class GrandStaff
     private const double CaptionSize = 1.5;
     private const double CaptionHeight = 2.2;
 
-    private const double BraceWidth = 1.1;
+    internal const double BraceWidth = 1.1;
     private const double GapBeforeClef = 0.6;
     private const double GapAfterClef = 0.3;
     private const double GapAfterKeySigns = 1.8;
@@ -158,7 +158,7 @@ internal sealed class GrandStaff
     }
 
     // Klamra jest najgrubsza w połowie każdego z dwóch łuków
-    private static void DrawBrace(DrawingContext context, Rect area)
+    internal static void DrawBrace(DrawingContext context, Rect area)
     {
         Point At(double x, double y) => new(area.Left + x * area.Width, area.Top + y * area.Height);
         var geometry = new StreamGeometry();
@@ -181,7 +181,8 @@ internal sealed class GrandStaff
     /// </summary>
     /// <param name="maxWidth">Dłuższy podpis jest pisany mniejszą czcionką.</param>
     internal static void DrawCaption(
-        DrawingContext context, string caption, double center, double top, double size, FontFamily fontFamily, double maxWidth = double.PositiveInfinity)
+        DrawingContext context, string caption, double center, double top, double size, FontFamily fontFamily,
+        double maxWidth = double.PositiveInfinity, IBrush? brush = null)
     {
         const double indexScale = 0.68;
         const double pairScale = 0.6;
@@ -198,7 +199,7 @@ internal sealed class GrandStaff
         {
             // Mniejszy podpis zostaje na wysokości pozostałych
             var smaller = size * maxWidth / width;
-            DrawCaption(context, caption, center, top + (size - smaller) / 2, smaller, fontFamily);
+            DrawCaption(context, caption, center, top + (size - smaller) / 2, smaller, fontFamily, brush: brush);
             return;
         }
 
@@ -213,6 +214,6 @@ internal sealed class GrandStaff
         }
 
         FormattedText Create(string text, double fontSize) => new(
-            text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(fontFamily, FontStyle.Normal, FontWeight.Bold), fontSize, Brushes.Black);
+            text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(fontFamily, FontStyle.Normal, FontWeight.Bold), fontSize, brush ?? Brushes.Black);
     }
 }

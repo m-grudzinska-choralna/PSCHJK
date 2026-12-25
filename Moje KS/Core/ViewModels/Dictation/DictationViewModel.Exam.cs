@@ -212,11 +212,12 @@ public partial class DictationViewModel
         {
             IsFinished = true;
             var check = example.Work.Check();
-            if (!check.IsRight)
+            if (!check.IsRight || example.Assignment.ShowsWhole)
             {
                 SolutionRows = example.Assignment.CreateSolution();
             }
 
+            Fragments = CreateFragments(example.Assignment.Aids);
             Comment = Judge(example) + example.Assignment.Explanation;
             ShowWork();
         }
@@ -328,6 +329,10 @@ public partial class DictationViewModel
         else if (_question is { } question)
         {
             await Play(question.Score);
+        }
+        else if (_task?.Heard is { } heard)
+        {
+            await Play(heard);
         }
 
         if (_hiddenMessage is not null)

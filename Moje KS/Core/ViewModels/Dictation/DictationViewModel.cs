@@ -84,7 +84,7 @@ public partial class DictationViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
-        nameof(IsWriting), nameof(IsPuzzle), nameof(IsChoice), nameof(IsSeries), nameof(IsSearch), nameof(IsChain), nameof(IsConstruction),
+        nameof(IsWriting), nameof(IsPuzzle), nameof(IsChoice), nameof(IsSeries), nameof(IsSearch), nameof(IsChain), nameof(IsConstruction), nameof(IsChordWriting),
         nameof(IsReading), nameof(IsOrder), nameof(IsComparing), nameof(IsKnowledge), nameof(IsTheory), nameof(HasTopics), nameof(TopicsTitle),
         nameof(IsMelodyShown), nameof(IsScored), nameof(HasCheckButton), nameof(HasClearButton), nameof(HasRemoveButton), nameof(RemoveButtonText),
         nameof(IsMaterialVisible), nameof(IsTonalityVisible), nameof(IsTonicVisible), nameof(IsMetreVisible), nameof(IsBarCountVisible),
@@ -103,7 +103,12 @@ public partial class DictationViewModel : ViewModelBase
 
     public bool IsSearch => Kind.Mode == DictationMode.Search;
     public bool IsChain => Kind.Mode == DictationMode.Chain;
-    public bool IsConstruction => Kind.Mode == DictationMode.Construction;
+
+    /// <summary>Zadanie do napisania na pięciolinii, z teorii albo ze słuchu.</summary>
+    public bool IsConstruction => Kind.Mode is DictationMode.Construction or DictationMode.ChordWriting;
+
+    /// <summary>Uczeń zapisuje akordy, które słyszy.</summary>
+    public bool IsChordWriting => Kind.Mode == DictationMode.ChordWriting;
     public bool IsReading => Kind.Mode == DictationMode.Reading;
 
     /// <summary>Porównywanie i liczenie: na kartach albo obok nich mogą być nuty.</summary>
@@ -128,7 +133,7 @@ public partial class DictationViewModel : ViewModelBase
     public bool HasClearButton => !IsExamReview && (IsWriting || IsPuzzle || IsChain || IsConstruction || IsOrder);
     public bool HasCheckButton => HasClearButton && !IsExam;
     public bool HasRemoveButton => !IsExamReview && (IsWriting || IsChain || IsConstruction);
-    public string RemoveButtonText => IsChain ? "Usuń interwał" : "Usuń nutę";
+    public string RemoveButtonText => IsChain ? "Usuń interwał" : HasSymbols ? "Usuń funkcję" : "Usuń nutę";
 
     [ObservableProperty]
     private string _message = string.Empty;
@@ -162,7 +167,7 @@ public partial class DictationViewModel : ViewModelBase
 
     public string PlayButtonText => IsPlayLimited ? IsPlaying ? "Słuchaj…" : "▶  Posłuchaj"
         : IsPlaying ? "■  Zatrzymaj"
-        : IsConstruction && !IsFinished ? "▶  Mój zapis"
+        : IsConstruction && !IsChordWriting && !IsFinished ? "▶  Mój zapis"
         : HasTopics ? "▶  Posłuchaj"
         : "▶  Całość";
 
@@ -190,7 +195,7 @@ public partial class DictationViewModel : ViewModelBase
     public bool AreIntervalKeysVisible => IsChain && !IsFinished;
 
     /// <summary>Po sprawdzeniu można porównać swój zapis z dyktandem albo z rozwiązaniem.</summary>
-    public bool HasOwnPlayback => !IsExamRunning && !(IsExam && Exam.IsKey) && (IsConstruction ? HasSolution : (IsWriting || IsChain) && (_checks > 0 || IsFinished));
+    public bool HasOwnPlayback => !IsExamRunning && !(IsExam && Exam.IsKey) && (IsChordWriting ? _work?.IsStarted == true : IsConstruction ? HasSolution : (IsWriting || IsChain) && (_checks > 0 || IsFinished));
 
     public string NextButtonText => IsExam ? !Exam.IsLastExample ? "Dalej" : Exam.IsRunning ? Exam.FinishText : Exam.IsKey ? "Zamknij" : "Wyniki"
         : !HasTopics ? "Następne" : IsFinished && _questionNumber >= SeriesLength ? "Nowa seria" : "Dalej";
@@ -428,6 +433,8 @@ public partial class DictationViewModel : ViewModelBase
         OnPropertyChanged(nameof(ArePatternMetresVisible));
         OnPropertyChanged(nameof(AreIntervalKeysVisible));
         OnPropertyChanged(nameof(IsTaskPaletteVisible));
+        OnPropertyChanged(nameof(HasSymbols));
+        OnPropertyChanged(nameof(RemoveButtonText));
         OnPropertyChanged(nameof(AreDoubleSignsVisible));
         OnPropertyChanged(nameof(AreKeySignsVisible));
         OnPropertyChanged(nameof(SelectedSign));
@@ -481,6 +488,7 @@ public partial class DictationViewModel : ViewModelBase
             EarScore.CreateBars(search.Melody.Bars, search.Melody.Metre, ExerciseLevel.DefaultTempo + 12),
         DictationMode.Chain when _chain is { } chain => CreateChainScore(chain.Notes),
         DictationMode.Construction => CreateTaskScore(isOwn: !IsFinished),
+        DictationMode.ChordWriting => CreateTaskScore(isOwn: false),
         _ => null
     };
 
@@ -538,7 +546,7 @@ public partial class DictationViewModel : ViewModelBase
         }
         else if (CreateTaskScore(isOwn: true) is { } own)
         {
-            await Play(own);
+            await PlayForRecognition(own);
         }
         else if (_dictation is { } dictation && _answer is { } answer && answer.Notes.Any(bar => bar.Count > 0))
         {
@@ -900,7 +908,7 @@ public partial class DictationViewModel : ViewModelBase
         DictationMode.Writing => _answer?.IsStarted == true,
         DictationMode.Puzzle => Placed.Count > 0,
         DictationMode.Chain => Slots.Any(slot => slot.Step is not null),
-        DictationMode.Construction => _work?.HasNotes == true,
+        DictationMode.Construction or DictationMode.ChordWriting => _work?.HasEntries == true,
         DictationMode.Order => Choices.Any(card => card.Place is not null),
         _ => false
     };
@@ -1014,6 +1022,10 @@ public partial class DictationViewModel : ViewModelBase
         if (NeedsMetre)
         {
             PatternMetres.FirstOrDefault(option => option.Key == key)?.SelectCommand.Execute(null);
+        }
+        else if (HasSymbols && key <= SymbolKeys.Count)
+        {
+            EnterSymbol(SymbolKeys[key - 1].Symbol);
         }
         else if (IsSeries && key <= Choices.Count)
         {
@@ -1242,7 +1254,7 @@ public partial class DictationViewModel : ViewModelBase
         DictationMode.Writing => _answer?.IsStarted == true,
         DictationMode.Puzzle => Pool.Count == 0 && Placed.Count > 0,
         DictationMode.Chain => Slots.Count > 0 && Slots.All(slot => slot.Step is not null),
-        DictationMode.Construction => _work?.IsStarted == true,
+        DictationMode.Construction or DictationMode.ChordWriting => _work?.IsStarted == true,
         DictationMode.Order => Choices.Count > 0 && Choices.All(card => card.Place is not null),
         _ => false
     };

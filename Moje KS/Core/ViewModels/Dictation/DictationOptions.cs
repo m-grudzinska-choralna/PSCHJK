@@ -295,3 +295,24 @@ public sealed record IntervalKeyPair(IntervalKey Up, IntervalKey? Down)
 {
     public bool HasDown => Down is not null;
 }
+
+/// <summary>Przycisk funkcji, którą podpisuje się akord.</summary>
+public partial class SymbolKey : ObservableObject
+{
+    private readonly Action<BuildSymbol> _enter;
+
+    /// <param name="key">Cyfra, która wybiera tę funkcję na klawiaturze.</param>
+    public SymbolKey(BuildSymbol symbol, int key, Action<BuildSymbol> enter)
+    {
+        Symbol = symbol;
+        Tip = $"{symbol.Name} (klawisz {key})";
+        _enter = enter;
+    }
+
+    public BuildSymbol Symbol { get; }
+
+    public string Tip { get; }
+
+    [RelayCommand]
+    private void Enter() => _enter(Symbol);
+}

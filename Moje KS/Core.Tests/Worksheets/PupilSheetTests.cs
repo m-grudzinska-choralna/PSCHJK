@@ -252,6 +252,37 @@ public sealed class PupilSheetTests : IDisposable
         Assert.Empty(_book.Solved);
     }
 
+    // W zestawie kadencja brzmi najwyżej 6 razy, a w kluczu widać ją w całości i można posłuchać samego basu
+    [Fact]
+    public void Cadence_is_heard_in_the_sheet_and_shown_in_the_key()
+    {
+        (_sheet.Class, _sheet.IsLimited) = (6, true);
+        _sheet.Tasks.Clear();
+        _sheet.Tasks.Add(new WorksheetTask { Kind = "WriteCadence", Count = 1 });
+        Screen.OpenSheet(_sheet, 5, isKey: false);
+        Exam.StartCommand.Execute(null);
+        Assert.Equal(("▶  Posłuchaj", 0, false), (Screen.PlayButtonText, Screen.Fragments.Count, Screen.HasSolution));
+        var heard = ((BuildExample)Exam.Session!.Current).Assignment.Heard;
+        for (var play = 1; play <= 7; play++)
+        {
+            Assert.Equal(play <= 6, Screen.TogglePlaybackCommand.CanExecute(null));
+            if (play <= 6)
+            {
+                Screen.TogglePlaybackCommand.Execute(null);
+                Assert.Equal(heard, Screen.LastScore);
+                Screen.StopPlayback();
+            }
+        }
+
+        Screen.SelectByDigit(1);
+        Assert.False(Screen.HasOwnPlayback);
+
+        Screen.OpenSheet(_sheet, 5, isKey: true);
+        Assert.True(Screen.IsExamReview && Screen.HasSolution);
+        Assert.Equal("Sam bas", Assert.Single(Screen.Fragments).Label);
+        Assert.StartsWith("To kadencja", Screen.Comment);
+    }
+
     [Fact]
     public void Key_disappears_when_the_teacher_opens_something_else()
     {

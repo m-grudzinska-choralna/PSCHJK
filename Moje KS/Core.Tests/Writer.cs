@@ -24,6 +24,11 @@ internal static class Writer
         SetKey(answer, task.SolutionKey);
         for (var slot = 0; slot < task.Slots.Count; slot++)
         {
+            if (task.Slots[slot].Symbol is { } symbol)
+            {
+                Sign(answer, slot, symbol);
+            }
+
             var needed = GetNeeded(task, slot);
             if (needed.Count == 0)
             {
@@ -51,6 +56,14 @@ internal static class Writer
         }
 
         Assert.Equal((tonality.KeySign, count), (answer.Key.KeySign, answer.Key.KeySignLetters.Count));
+    }
+
+    /// <summary>Podpisuje akord funkcją.</summary>
+    public static void Sign(BuildAnswer answer, int slot, string symbol)
+    {
+        Assert.Null(answer.Place(slot, 0));
+        Assert.Null(answer.SetSymbol(symbol));
+        Assert.Equal(symbol, answer.GetSymbol(slot));
     }
 
     public static void Put(BuildAnswer answer, int slot, MusicNote note)

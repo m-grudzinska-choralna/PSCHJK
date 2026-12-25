@@ -29,6 +29,7 @@ internal sealed class SlotStaff
     private readonly SheetSlotsRow _row;
     private readonly List<(string Code, double Line, double X, bool IsKeySign)> _symbols = new();
     private readonly List<(SheetSlot Slot, double Start, NoteStack Stack)> _slots = new();
+    private readonly double _start;
     private readonly double _topLine;
     private readonly double _bottomLine;
 
@@ -36,13 +37,21 @@ internal sealed class SlotStaff
     {
         _row = row;
         var clef = row.Bass ? "klucz_f" : "klucz_g";
+        var clefWidth = StaffCanvas.GetSymbolWidth(clef);
+        if (row.Staff != SheetGrandStaff.None)
+        {
+            // Obie pięciolinie mają nuty jedna pod drugą
+            _start = GrandStaff.BraceWidth;
+            clefWidth = Math.Max(clefWidth, StaffCanvas.GetSymbolWidth(row.Bass ? "klucz_g" : "klucz_f"));
+        }
+
         var (above, below) = StaffCanvas.GetSymbolReach(clef);
         _topLine = Math.Max(above, StaffCanvas.LineNumber(row.Range.To, row.Bass) + HeadReach);
         _bottomLine = Math.Min(-below, StaffCanvas.LineNumber(row.Range.From, row.Bass) - HeadReach);
 
-        var position = GapBeforeClef;
+        var position = _start + GapBeforeClef;
         _symbols.Add((clef, 0, position, false));
-        position += StaffCanvas.GetSymbolWidth(clef) + GapAfterClef;
+        position += clefWidth + GapAfterClef;
         var keySigns = position;
         var sign = row.Tonality.KeySign;
         foreach (var letter in row.Tonality.KeySignLetters)
@@ -72,7 +81,10 @@ internal sealed class SlotStaff
     public double Width { get; }
 
     /// <summary>Zależy tylko od zakresu nut, więc wpisywanie i następne pytania nie zmieniają położenia pięciolinii.</summary>
-    public double Height => _topLine - _bottomLine + GapBeforeCaption + CaptionHeight;
+    public double Height => _topLine - _bottomLine + (_row.Staff == SheetGrandStaff.Upper ? 0 : GapBeforeCaption + CaptionHeight);
+
+    /// <summary>Odległość od górnego brzegu wiersza do górnej linii pięciolinii.</summary>
+    public double StaffTop => _topLine - StaffTopLine;
 
     /// <summary>Miejsca, w których można stawiać nuty.</summary>
     /// <param name="left">Lewy brzeg wiersza w pikselach.</param>
@@ -82,15 +94,16 @@ internal sealed class SlotStaff
         .Where(item => item.Slot.Index is not null)
         .Select(item => (
             item.Slot.Index!.Value, GetArea(item.Slot, item.Start, left, top, spacing), left + (item.Start + item.Slot.Width / 2) * spacing,
-            top + (_topLine - StaffTopLine) * spacing));
+            top + StaffTop * spacing));
 
     private Rect GetArea(SheetSlot slot, double start, double left, double top, double spacing) => new(
         left + (start + SlotMargin) * spacing, top, (slot.Width - 2 * SlotMargin) * spacing, (_topLine - _bottomLine) * spacing);
 
     /// <param name="getBrush">Kolor nuty; null to czarny.</param>
+    /// <param name="upperStaff">Wysokość górnej linii pierwszej pięciolinii systemu, gdy ta jest druga.</param>
     public void Draw(
         DrawingContext context, double left, double top, double spacing, FontFamily fontFamily, Func<SheetNote, IBrush?> getBrush,
-        IBrush activeBrush, IPen activePen)
+        IBrush activeBrush, IPen activePen, double? upperStaff = null)
     {
         var thickness = Math.Max(1, spacing * 0.09);
         var linePen = new Pen(Brushes.Black, thickness);
@@ -107,7 +120,15 @@ internal sealed class SlotStaff
 
         for (var line = 1; line <= StaffTopLine; line++)
         {
-            context.DrawLine(linePen, new Point(X(0), Y(line)), new Point(X(Width), Y(line)));
+            context.DrawLine(linePen, new Point(X(_start), Y(line)), new Point(X(Width), Y(line)));
+        }
+
+        // Kreski i klamra obejmują obie pięciolinie
+        var barTop = upperStaff ?? Y(StaffTopLine);
+        if (upperStaff is not null)
+        {
+            context.FillRectangle(Brushes.Black, new Rect(new Point(X(_start), barTop - thickness / 2), new Point(X(_start) + thickness, Y(1) + thickness / 2)));
+            GrandStaff.DrawBrace(context, new Rect(new Point(X(0), barTop), new Point(X(_start - 0.25), Y(1))));
         }
 
         var keySignBrush = _row.KeySignColor is { } color ? new SolidColorBrush(Color.Parse(color)) : null;
@@ -126,14 +147,14 @@ internal sealed class SlotStaff
                 var width = slot.CaptionWidth ?? slot.Width;
                 GrandStaff.DrawCaption(
                     context, slot.Caption, X(start + width / 2), Y(_bottomLine - GapBeforeCaption), CaptionSize * spacing, fontFamily,
-                    maxWidth: (width - 4 * SlotMargin) * spacing);
+                    maxWidth: (width - 4 * SlotMargin) * spacing, brush: slot.CaptionColor is { } captionColor ? new SolidColorBrush(Color.Parse(captionColor)) : null);
             }
         }
 
         void DrawBarLine(SheetBarLine kind, double x)
         {
             void Draw(double offset, double width) => context.FillRectangle(
-                Brushes.Black, new Rect(new Point(x - (offset + width) * thickness, Y(StaffTopLine) - thickness / 2), new Point(x - offset * thickness, Y(1) + thickness / 2)));
+                Brushes.Black, new Rect(new Point(x - (offset + width) * thickness, barTop - thickness / 2), new Point(x - offset * thickness, Y(1) + thickness / 2)));
 
             switch (kind)
             {

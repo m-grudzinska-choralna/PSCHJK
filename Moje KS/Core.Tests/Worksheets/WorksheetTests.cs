@@ -37,6 +37,7 @@ public sealed class WorksheetTests
         MelodyRhythm DB997603
         Errors EB31C0EE
         TwoVoices BF507F34
+        WriteCadence 74FC1B43
         Intervals 792889D3
         Chords 7A64B069
         Degrees FFDFA075
@@ -93,7 +94,7 @@ public sealed class WorksheetTests
     public void Only_exercises_with_points_are_offered()
     {
         var kinds = WorksheetTask.Kinds.Select(info => info.Kind).ToList();
-        Assert.Equal(39, kinds.Count);
+        Assert.Equal(40, kinds.Count);
         foreach (var kind in new[]
         {
             DictationKind.Memory, DictationKind.Song, DictationKind.Puzzle, DictationKind.Choice, DictationKind.RhythmPattern, DictationKind.IntervalChain, DictationKind.IntervalSearch
@@ -107,11 +108,12 @@ public sealed class WorksheetTests
     [InlineData(DictationKind.Intervals, 1, 2)]
     [InlineData(DictationKind.ReadKeys, 1, 0)]
     [InlineData(DictationKind.BuildChord, 2, 0)]
+    [InlineData(DictationKind.WriteCadence, 3, 6)]
     [InlineData(DictationKind.SoundOrder, 3, 5)]
     [InlineData(DictationKind.Rhythm, 4, 6)]
     public void Points_and_plays_depend_on_the_kind(DictationKind kind, int points, int plays)
     {
-        var sheet = Sheets.Create(4, (kind, 3));
+        var sheet = Sheets.Create(Math.Max(4, DictationKindInfo.All.First(info => info.Kind == kind).FromClass), (kind, 3));
         sheet.IsLimited = true;
         var task = Assert.Single(sheet.CreatePlan().Tasks);
         Assert.Equal((points, plays, 3 * points), (task.Points, task.Plays, task.MaxPoints));

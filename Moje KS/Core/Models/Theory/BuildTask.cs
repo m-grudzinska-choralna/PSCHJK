@@ -43,6 +43,10 @@ public enum BuildPlayback
     Harmony
 }
 
+/// <summary>Funkcja do wyboru pod akordem.</summary>
+/// <param name="Text">Oznaczenie, np. „°S” albo „D7”.</param>
+public sealed record BuildSymbol(string Text, string Name);
+
 /// <summary>Miejsce na pięciolinii: jedna nuta albo kilka nut stojących jedna nad drugą.</summary>
 /// <param name="Notes">Dobry zapis razem z nutami podanymi, od najniższej.</param>
 /// <param name="Caption">Podpis pod miejscem, np. „T” albo „e¹”.</param>
@@ -59,7 +63,16 @@ public sealed record BuildSlot(IReadOnlyList<MusicNote> Notes, string Caption = 
 
     public SheetBarLine EndLine { get; init; }
 
-    public bool IsEditable => NeededCount > 0;
+    /// <summary>Dolna pięciolinia w zadaniu na dwóch pięcioliniach; null, gdy zadanie ma jedną.</summary>
+    public bool? Bass { get; init; }
+
+    /// <summary>Funkcja, którą uczeń ma podpisać akord; null, gdy nie ma czego podpisywać.</summary>
+    public string? Symbol { get; init; }
+
+    /// <summary>Wybór oktawy inny niż w całym zadaniu.</summary>
+    public BuildOctaves? Octaves { get; init; }
+
+    public bool IsEditable => NeededCount > 0 || Symbol is not null;
 
     /// <summary>Tyle nut uczeń musi wpisać.</summary>
     public int NeededCount => Notes.Count - Given.Count;
@@ -77,6 +90,10 @@ public sealed record BuildTask(string Text, string Hint, string Explanation, Ton
     // Miejsce na pięciolinii i trzy linie dodane z każdej strony. Dalej się nie klika, a wysokość jest zawsze taka sama
     private static readonly (int From, int To) TrebleRange = (18, 39);
     private static readonly (int From, int To) BassRange = (7, 28);
+
+    // Na dwóch pięcioliniach jest miejsce na wszystkie głosy z ChordProgression, a na więcej brakowałoby wysokości
+    private static readonly (int From, int To) UpperStaffRange = (20, 34);
+    private static readonly (int From, int To) LowerStaffRange = (9, 20);
 
     public BuildSigns Signs { get; init; }
     public BuildOctaves Octaves { get; init; }
@@ -100,13 +117,47 @@ public sealed record BuildTask(string Text, string Hint, string Explanation, Ton
     /// <summary>Kierunek, w którym buduje się od podanej nuty: 1 w górę, -1 w dół. W tę stronę idą też nuty wpisywane literami.</summary>
     public int Direction { get; init; }
 
+    // ---- Zadania ze słuchu ----
+
+    /// <summary>To, co uczeń ma zapisać; null, gdy zadanie jest tylko z teorii.</summary>
+    public IReadOnlyList<NoteSound.ScoreTone>? Heard { get; init; }
+
+    /// <summary>Całe rozwiązanie, gdy jest w nim więcej niż w zapisie ucznia, np. wszystkie głosy, a nie sam bas.</summary>
+    public IReadOnlyList<SheetRow>? Whole { get; init; }
+
+    /// <summary>Całe rozwiązanie widać także po dobrej odpowiedzi.</summary>
+    public bool ShowsWhole { get; init; }
+
+    /// <summary>Funkcje do wyboru pod akordami. Bez nich uczeń pisze nuty.</summary>
+    public IReadOnlyList<BuildSymbol> Symbols { get; init; } = Array.Empty<BuildSymbol>();
+
+    /// <summary>Ułatwienia po pierwszej pomyłce, np. sam bas.</summary>
+    public IReadOnlyList<EarPart> Aids { get; init; } = Array.Empty<EarPart>();
+
+    /// <summary>Dźwięki zapisu ucznia; null, gdy wystarczą nuty miejsc po kolei.</summary>
+    public Func<BuildAnswer, IReadOnlyList<NoteSound.ScoreTone>>? CreateOwnScore { get; init; }
+
+    /// <summary>Po dwa miejsca na akord: górna pięciolinia, a za nią dolna.</summary>
+    public bool IsGrandStaff => Slots.Any(slot => slot.Bass is not null);
+
     /// <summary>Wyjaśnienie pomyłki, które nie podaje całego rozwiązania.</summary>
     public required Func<BuildCheck, string> Explain { get; init; }
 
     /// <summary>Odpowiedzi do podsumowania „Co już umiem”.</summary>
     public required Func<BuildCheck, IReadOnlyList<StudyAnswer>> CreateResults { get; init; }
 
-    public (int From, int To) Range => GetRange(Bass);
+    /// <summary>Wysokości, które mieszczą się na pięciolinii, gdy jest ich mniej niż zwykle.</summary>
+    public (int From, int To)? VoiceRange { get; init; }
+
+    public (int From, int To) Range => VoiceRange ?? GetRange(Bass);
+
+    /// <summary>Wysokości, na których można pisać w podanym miejscu.</summary>
+    public (int From, int To) GetSlotRange(int slot) => Slots[slot].Bass switch
+    {
+        null => Range,
+        true => LowerStaffRange,
+        false => UpperStaffRange
+    };
 
     /// <summary>Tonacja, której znaki stoją przy kluczu w rozwiązaniu.</summary>
     public Tonality SolutionKey => Signs == BuildSigns.AtNotes ? Tonality.CMajor : Tonality;
@@ -114,7 +165,7 @@ public sealed record BuildTask(string Text, string Hint, string Explanation, Ton
     public static (int From, int To) GetRange(bool bass) => bass ? BassRange : TrebleRange;
 
     /// <summary>Zapis rozwiązania.</summary>
-    public IReadOnlyList<SheetRow> CreateSolution() => CreateRows(
+    public IReadOnlyList<SheetRow> CreateSolution() => Whole ?? CreateRows(
         SolutionKey, Slots.Select(slot => new SheetSlot(
             slot.Notes.Concat(slot.Optional.Where(IsReadable)).OrderBy(note => note.Number).Select(note => new SheetNote(note)).ToList(),
             SlotWidth, slot.SolutionCaption ?? slot.Caption) { EndLine = slot.EndLine }).ToList());
@@ -136,12 +187,18 @@ public sealed record BuildTask(string Text, string Hint, string Explanation, Ton
             .ToList();
     }
 
-    public IReadOnlyList<NoteSound.ScoreTone> CreateScore() => CreateScore(Slots.Select(slot => slot.Notes));
+    public IReadOnlyList<NoteSound.ScoreTone> CreateScore() => Heard ?? CreateScore(Slots.Select(slot => slot.Notes));
 
-    internal IReadOnlyList<SheetRow> CreateRows(Tonality key, IReadOnlyList<SheetSlot> slots, string? keySignColor = null) => new SheetRow[]
-    {
-        new SheetSlotsRow(key, Bass, slots, Range) { KeySignColor = keySignColor, KeySignSpace = Signs == BuildSigns.AtClef ? Tonality.MaxKeySigns : 0 }
-    };
+    internal IReadOnlyList<SheetRow> CreateRows(Tonality key, IReadOnlyList<SheetSlot> slots, string? keySignColor = null) => IsGrandStaff
+        ? new SheetRow[]
+        {
+            new SheetSlotsRow(key, Bass: false, slots.Where((_, index) => index % 2 == 0).ToList(), UpperStaffRange) { Staff = SheetGrandStaff.Upper },
+            new SheetSlotsRow(key, Bass: true, slots.Where((_, index) => index % 2 == 1).ToList(), LowerStaffRange) { Staff = SheetGrandStaff.Lower }
+        }
+        : new SheetRow[]
+        {
+            new SheetSlotsRow(key, Bass, slots, Range) { KeySignColor = keySignColor, KeySignSpace = Signs == BuildSigns.AtClef ? Tonality.MaxKeySigns : 0 }
+        };
 
     // Bardzo niski dźwięk, którego nie trzeba pisać, tylko utrudniałby czytanie
     private bool IsReadable(MusicNote note) => note.Number >= (Bass ? 9 : 21);
@@ -167,5 +224,11 @@ public sealed record BuildCheck(bool IsKeyRight, IReadOnlyList<BuildSlotCheck> S
 /// <param name="Wrong">Nuty ucznia, których nie ma w dobrym zapisie.</param>
 public sealed record BuildSlotCheck(IReadOnlyList<MusicNote> Expected, IReadOnlyList<MusicNote> Written, IReadOnlyList<MusicNote> Wrong)
 {
-    public bool IsRight => Wrong.Count == 0 && Expected.All(note => Written.Any(note.IsSame));
+    /// <summary>Funkcja podpisana przez ucznia.</summary>
+    public string? Symbol { get; init; }
+
+    /// <summary>Zawsze prawda, gdy uczeń nie podpisuje akordów.</summary>
+    public bool IsSymbolRight { get; init; } = true;
+
+    public bool IsRight => IsSymbolRight && Wrong.Count == 0 && Expected.All(note => Written.Any(note.IsSame));
 }

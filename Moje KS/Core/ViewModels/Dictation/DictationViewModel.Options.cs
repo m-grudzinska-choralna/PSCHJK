@@ -137,7 +137,7 @@ public partial class DictationViewModel
     public bool IsBarCountVisible => IsMetreVisible;
     public bool IsClefVisible => _exercise?.HasClef ?? !IsCurrentRhythmOnly;
     // Przy pytaniu o tempo wolniejsze granie zmieniałoby odpowiedź
-    public bool IsSlowerVisible => !IsScored && !IsTheory && _exercise is not { HasFixedTempo: true };
+    public bool IsSlowerVisible => !IsScored && (!IsTheory || IsChordWriting) && _exercise is not { HasFixedTempo: true };
     public bool IsRhythmAsMelodyVisible => IsCurrentRhythmOnly && !IsPattern;
     public bool IsVoiceVisible => Kind.Kind == DictationKind.TwoVoices;
     public bool IsSongVisible => Kind.Kind == DictationKind.Song;

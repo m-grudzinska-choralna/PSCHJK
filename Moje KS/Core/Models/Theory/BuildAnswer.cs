@@ -23,6 +23,10 @@ public sealed class BuildAnswer
     // Nuty ucznia w kolejnych miejscach, od najniższej. W jednym miejscu nie ma dwóch nut na tej samej wysokości pięciolinii
     private readonly List<MusicNote>[] _notes;
 
+    // Funkcje podpisane pod akordami
+    private readonly string?[] _symbols;
+    private readonly bool?[] _symbolMarks;
+
     // Oceny z ostatniego sprawdzenia. Poprawiona nuta traci kolor, a pozostałe go zachowują
     private readonly Dictionary<(int Slot, int Number, string Sign), bool> _marks = new();
     private (Tonality Key, bool IsRight)? _keyMark;
@@ -33,9 +37,16 @@ public sealed class BuildAnswer
     {
         _task = task;
         _notes = task.Slots.Select(_ => new List<MusicNote>()).ToArray();
+        _symbols = new string?[_notes.Length];
+        _symbolMarks = new bool?[_notes.Length];
         Key = InitialKey;
         _active = FindIncomplete(null);
     }
+
+    /// <summary>Uczeń podpisuje akordy, a nie pisze nut.</summary>
+    private bool HasSymbols => _task.Symbols.Count > 0;
+
+    private const string SymbolHint = "Tu nie piszesz nut. Kliknij akord, a potem jego funkcję pod spodem.";
 
     /// <summary>Tonacja, której znaki stoją przy kluczu.</summary>
     public Tonality Key { get; private set; }
@@ -51,10 +62,34 @@ public sealed class BuildAnswer
     /// <summary>Uczeń wpisał już jakąś nutę.</summary>
     public bool HasNotes => _notes.Any(notes => notes.Count > 0);
 
-    public bool IsStarted => HasNotes || Key != InitialKey;
+    /// <summary>Jest co usunąć: nuta albo funkcja.</summary>
+    public bool HasEntries => HasNotes || _symbols.Any(symbol => symbol is not null);
 
-    /// <summary>Tyle nut trzeba jeszcze wpisać.</summary>
-    public int MissingCount => _notes.Select((notes, slot) => Math.Max(0, _task.Slots[slot].NeededCount - notes.Count)).Sum();
+    public bool IsStarted => HasEntries || Key != InitialKey;
+
+    /// <summary>Tyle nut albo funkcji trzeba jeszcze wpisać.</summary>
+    public int MissingCount => _notes
+        .Select((notes, slot) => Math.Max(0, _task.Slots[slot].NeededCount - notes.Count) + (IsSymbolMissing(slot) ? 1 : 0))
+        .Sum();
+
+    private bool IsSymbolMissing(int slot) => _task.Slots[slot].Symbol is not null && _symbols[slot] is null;
+
+    /// <summary>Funkcja wpisana pod akordem.</summary>
+    public string? GetSymbol(int slot) => _symbols[slot];
+
+    /// <summary>Podpisuje wybrany akord i przechodzi do następnego bez podpisu.</summary>
+    public string? SetSymbol(string symbol)
+    {
+        if (_active is not { } slot)
+        {
+            return "Wszystkie akordy są podpisane. Kliknij „Sprawdź” albo akord, który chcesz zmienić.";
+        }
+
+        _symbols[slot] = symbol;
+        _symbolMarks[slot] = null;
+        _active = FindIncomplete(slot);
+        return null;
+    }
 
     /// <summary>Nuty kolejnych miejsc razem z podanymi, od najniższej.</summary>
     public IReadOnlyList<IReadOnlyList<MusicNote>> Notes => Enumerable.Range(0, _notes.Length).Select(GetNotes).ToList();
@@ -62,12 +97,20 @@ public sealed class BuildAnswer
     /// <summary>Stawia nutę na podanej linii albo polu. W pełnym miejscu przestawia zaznaczoną.</summary>
     public string? Place(int slot, int number)
     {
+        if (HasSymbols && slot >= 0 && slot < _notes.Length)
+        {
+            var target = GetTarget(slot);
+            _active = _task.Slots[target].IsEditable ? target : _active;
+            return _active == target ? null : "Ten akord jest już podpisany.";
+        }
+
         if (slot < 0 || slot >= _notes.Length || !_task.Slots[slot].IsEditable)
         {
             return "Tu wszystko jest już podane.";
         }
 
-        number = Math.Clamp(number, _task.Range.From, _task.Range.To);
+        var (lowest, highest) = _task.GetSlotRange(slot);
+        number = Math.Clamp(number, lowest, highest);
         var notes = _notes[slot];
         if (_task.Slots[slot].Given.Any(note => note.Number == number))
         {
@@ -101,12 +144,17 @@ public sealed class BuildAnswer
     /// </summary>
     public string? Enter(char letter)
     {
+        if (HasSymbols)
+        {
+            return SymbolHint;
+        }
+
         if ((FindIncomplete(_active) ?? _selected?.Slot) is not { } slot)
         {
             return "Wszystkie nuty już są. Kliknij „Sprawdź” albo popraw wybraną nutę.";
         }
 
-        var (from, to) = _task.Range;
+        var (from, to) = _task.GetSlotRange(slot);
         var previous = (_selected is { } selected && selected.Slot == slot ? SelectedNote : null)
             ?? GetNotes(slot).FirstOrDefault()
             ?? Enumerable.Range(0, slot).Reverse().SelectMany(GetNotes).FirstOrDefault();
@@ -132,7 +180,7 @@ public sealed class BuildAnswer
     {
         if (FindTarget() is not { } target || Find(target) is not { } note)
         {
-            return HasNotes ? "Najpierw kliknij nutę, a potem znak." : "Najpierw postaw nutę, a potem dodaj przy niej znak.";
+            return HasSymbols ? SymbolHint : HasNotes ? "Najpierw kliknij nutę, a potem znak." : "Najpierw postaw nutę, a potem dodaj przy niej znak.";
         }
 
         var inForce = GetSignInForce(target.Slot, target.Number);
@@ -166,7 +214,8 @@ public sealed class BuildAnswer
             number += step;
         }
 
-        if (number < _task.Range.From || number > _task.Range.To)
+        var (lowest, highest) = _task.GetSlotRange(target.Slot);
+        if (number < lowest || number > highest)
         {
             return "Dalej nie ma już miejsca na nutę.";
         }
@@ -175,7 +224,7 @@ public sealed class BuildAnswer
         return null;
     }
 
-    private string ExplainNoTarget() => HasNotes ? "Najpierw kliknij nutę, którą chcesz zmienić." : "Najpierw postaw nutę na pięciolinii.";
+    private string ExplainNoTarget() => HasSymbols ? SymbolHint : HasNotes ? "Najpierw kliknij nutę, którą chcesz zmienić." : "Najpierw postaw nutę na pięciolinii.";
 
     /// <summary>Podwyższa albo obniża zaznaczoną nutę o półton, bez zmiany miejsca.</summary>
     public string? ChangeSign(int step)
@@ -227,6 +276,12 @@ public sealed class BuildAnswer
     /// <summary>Usuwa zaznaczoną nutę, a bez zaznaczenia ostatnią.</summary>
     public void Remove()
     {
+        if (HasSymbols)
+        {
+            RemoveSymbol();
+            return;
+        }
+
         var target = _selected;
         if (target is null && Array.FindLastIndex(_notes, notes => notes.Count > 0) is >= 0 and var last)
         {
@@ -241,8 +296,28 @@ public sealed class BuildAnswer
         }
     }
 
+    // Wybrany akord, a gdy nie jest podpisany, ostatni podpisany przed nim
+    private void RemoveSymbol()
+    {
+        var before = _active is { } active ? active + 1 : _symbols.Length;
+        var slot = Array.FindLastIndex(_symbols, before - 1, before, symbol => symbol is not null);
+        if (slot < 0)
+        {
+            slot = Array.FindLastIndex(_symbols, symbol => symbol is not null);
+        }
+
+        if (slot >= 0)
+        {
+            _symbols[slot] = null;
+            _symbolMarks[slot] = null;
+            _active = slot;
+        }
+    }
+
     public void Clear()
     {
+        Array.Clear(_symbols);
+        Array.Clear(_symbolMarks);
         foreach (var notes in _notes)
         {
             notes.Clear();
@@ -260,6 +335,14 @@ public sealed class BuildAnswer
     /// <summary>Zaznacza następną (1) albo poprzednią (-1) nutę ucznia.</summary>
     public void MoveSelection(int step)
     {
+        if (HasSymbols)
+        {
+            var places = Enumerable.Range(0, _symbols.Length).Where(slot => _task.Slots[slot].Symbol is not null).ToList();
+            var place = _active is { } active ? places.IndexOf(active) + step : step > 0 ? 0 : places.Count - 1;
+            _active = places[Math.Clamp(place, 0, places.Count - 1)];
+            return;
+        }
+
         var all = _notes.SelectMany((notes, slot) => notes.Select(note => (Slot: slot, note.Number))).ToList();
         if (all.Count == 0)
         {
@@ -273,14 +356,17 @@ public sealed class BuildAnswer
     /// <summary>Porównuje zapis z rozwiązaniem. Tam, gdzie wolno wybrać oktawę, liczy się ta, do której zapis pasuje najlepiej.</summary>
     public BuildCheck Check()
     {
-        var shifts = _task.Octaves == BuildOctaves.Exact ? new[] { 0 } : new[] { 0, -Octave, Octave, -2 * Octave, 2 * Octave };
         var common = _task.Octaves == BuildOctaves.AnyTogether ? FindShift(Enumerable.Range(0, _notes.Length)) : (int?)null;
         var slots = _task.Slots.Select((slot, index) =>
         {
             var shift = common ?? FindShift(new[] { index });
             var allowed = Shift(slot.Notes.Concat(slot.Optional), shift);
             return new BuildSlotCheck(
-                Shift(slot.Notes, shift), GetNotes(index), _notes[index].Where(note => !allowed.Any(note.IsSame)).ToList());
+                Shift(slot.Notes, shift), GetNotes(index), _notes[index].Where(note => !allowed.Any(note.IsSame)).ToList())
+            {
+                Symbol = _symbols[index],
+                IsSymbolRight = _symbols[index] == slot.Symbol
+            };
         }).ToList();
         var isKeyRight = _task.Signs != BuildSigns.AtClef || CountSigns(Key) == CountSigns(_task.Tonality);
 
@@ -291,6 +377,14 @@ public sealed class BuildAnswer
             {
                 _marks[(slot, note.Number, note.ChromaticSign)] = !slots[slot].Wrong.Contains(note);
             }
+
+            _symbolMarks[slot] = _symbols[slot] is null ? null : slots[slot].IsSymbolRight;
+        }
+
+        if (HasSymbols)
+        {
+            // Poprawia się od pierwszej pomyłki
+            _active = slots.FindIndex(slot => !slot.IsSymbolRight) is >= 0 and var mistake ? mistake : null;
         }
 
         _keyMark = _task.Signs == BuildSigns.AtClef ? (Key, isKeyRight) : null;
@@ -301,6 +395,8 @@ public sealed class BuildAnswer
         int FindShift(IEnumerable<int> indexes)
         {
             var written = indexes.Where(index => _notes[index].Count > 0).ToList();
+            var octaves = written.Select(index => _task.Slots[index].Octaves).FirstOrDefault() ?? _task.Octaves;
+            var shifts = octaves == BuildOctaves.Exact ? new[] { 0 } : new[] { 0, -Octave, Octave, -2 * Octave, 2 * Octave };
             return shifts
                 .OrderByDescending(shift => written.Sum(index =>
                 {
@@ -332,10 +428,16 @@ public sealed class BuildAnswer
                     IsActive: isEditable && _selected == (index, note.Number))))
                 .OrderBy(note => note.Note.Number)
                 .ToList();
-            return new SheetSlot(notes, _task.SlotWidth, slot.Caption)
+            // Funkcja jest pod dolną pięciolinią, ale wybiera się cały akord
+            var target = GetTarget(index);
+            var isActive = isEditable && _task.Slots[target].IsEditable;
+            return new SheetSlot(notes, _task.SlotWidth, slot.Symbol is null ? slot.Caption : _symbols[index] ?? (isEditable ? "?" : string.Empty))
             {
-                Index = isEditable && slot.IsEditable ? index : null,
-                Background = !isEditable || !slot.IsEditable ? null : index == _active ? ActiveBackground : EmptyBackground,
+                Index = isActive ? index : null,
+                Background = !isActive ? null : target == _active ? ActiveBackground : EmptyBackground,
+                CaptionColor = slot.Symbol is null || _symbols[index] is null ? null
+                    : _symbolMarks[index] is { } isSymbolRight ? isSymbolRight ? EarSheet.Right : EarSheet.Wrong
+                    : WrittenColor,
                 EndLine = slot.EndLine
             };
         }).ToList();
@@ -344,6 +446,9 @@ public sealed class BuildAnswer
             : null;
         return _task.CreateRows(Key, slots, keyColor);
     }
+
+    // Przy podpisywaniu oba miejsca akordu należą do dolnego
+    private int GetTarget(int slot) => HasSymbols && _task.Slots[slot].Bass == false ? slot + 1 : slot;
 
     private IReadOnlyList<MusicNote> GetNotes(int slot) =>
         _task.Slots[slot].Given.Concat(_notes[slot]).OrderBy(note => note.Number).ToList();
@@ -372,7 +477,7 @@ public sealed class BuildAnswer
     /// <summary>Pierwsze niepełne miejsce, od podanego począwszy.</summary>
     private int? FindIncomplete(int? first) => Enumerable.Range(0, _notes.Length)
         .OrderBy(slot => slot < (first ?? 0))
-        .Where(slot => _notes[slot].Count < _task.Slots[slot].NeededCount)
+        .Where(slot => _notes[slot].Count < _task.Slots[slot].NeededCount || IsSymbolMissing(slot))
         .Select(slot => (int?)slot)
         .FirstOrDefault();
 

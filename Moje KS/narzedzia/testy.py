@@ -3,7 +3,7 @@
     py narzedzia/testy.py                 cały zestaw
     py narzedzia/testy.py VoicesTests     testy z podanym fragmentem w nazwie „Klasa.Metoda(argumenty)”
 
---okna 6, --limit 900 (sekundy), --port 8123, --katalog (inna kopia programu), --bez-budowania.
+--okna 6, --limit 1200 (sekundy), --port 8123, --katalog (inna kopia programu), --bez-budowania.
 Postęp pokazuje w tym czasie `py narzedzia/postep.py`. Pełny zapis konsoli jest w pliku testy.txt w folderze roboczym.
 Kod wyjścia: 0, gdy wszystko jest dobrze.
 """
@@ -77,7 +77,7 @@ def main():
     opcje = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     opcje.add_argument('filtr', nargs='?', default='')
     opcje.add_argument('--okna', type=int, default=6)
-    opcje.add_argument('--limit', type=float, default=900)
+    opcje.add_argument('--limit', type=float, default=1200)
     opcje.add_argument('--port', type=int, default=8123)
     opcje.add_argument('--katalog', default=PROJEKT)
     opcje.add_argument('--bez-budowania', action='store_true')

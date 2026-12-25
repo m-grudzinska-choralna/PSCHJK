@@ -62,6 +62,16 @@ public sealed record SheetSlotsRow(Tonality Tonality, bool Bass, IReadOnlyList<S
     /// Za kluczem jest miejsce na tyle znaków, choćby stało ich mniej: uczeń dopiero je dopisze albo następne pytanie ma inną tonację.
     /// </summary>
     public int KeySignSpace { get; init; }
+
+    /// <summary>Miejsce w systemie z dwiema pięcioliniami. Zaraz za górną musi być dolna.</summary>
+    public SheetGrandStaff Staff { get; init; }
+}
+
+public enum SheetGrandStaff
+{
+    None,
+    Upper,
+    Lower
 }
 
 /// <param name="Notes">Od najniższej.</param>
@@ -74,6 +84,9 @@ public sealed record SheetSlot(IReadOnlyList<SheetNote> Notes, double Width, str
 
     /// <summary>Kolor tła, np. „#FFF4D1”.</summary>
     public string? Background { get; init; }
+
+    /// <summary>Kolor podpisu; null to czarny.</summary>
+    public string? CaptionColor { get; init; }
 
     /// <summary>Szerokość, pod której środkiem stoi podpis, gdy obejmuje on też następne miejsca. Null oznacza samo to miejsce.</summary>
     public double? CaptionWidth { get; init; }

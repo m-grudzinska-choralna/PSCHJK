@@ -251,6 +251,23 @@ public sealed class ExamPlanTests
         Assert.InRange(example.Points, 0, 1);
     }
 
+    // Każdy podpisany akord to jeden punkt, także wtedy, gdy zabrakło czasu na resztę
+    [Fact]
+    public void Every_signed_chord_gives_a_point()
+    {
+        var example = Find<BuildExample>(DictationKind.WriteCadence);
+        Assert.Equal((3, 6, false), (example.Task.MaxPoints, example.Task.Plays, example.IsAnswered));
+        var points = new List<int>();
+        foreach (var slot in new[] { 3, 5, 7 })
+        {
+            Writer.Sign(example.Work, slot, example.Assignment.Slots[slot].Symbol!);
+            points.Add(example.Points);
+            Assert.Equal((true, slot == 7, slot == 7), (example.IsAnswered, example.IsComplete, example.IsRight));
+        }
+
+        Assert.Equal(new[] { 1, 2, 3 }, points);
+    }
+
     [Fact]
     public void Listening_goes_only_forward_and_theory_is_free()
     {

@@ -57,6 +57,7 @@ public sealed record ExamPlan(int Minutes, IReadOnlyList<ExamTask> Tasks, bool I
             Pick(
                 new ExamTask(DictationKind.Cadences, 3, 1, Plays: 2),
                 new ExamTask(DictationKind.Functions, 3, 1, Plays: 2),
+                new ExamTask(DictationKind.WriteCadence, 1, 3, Plays: 6),
                 new ExamTask(DictationKind.MelodyEnds, 3, 1, Plays: 2),
                 new ExamTask(DictationKind.MelodyFeatures, 3, 1, Plays: 2)),
             Pick(

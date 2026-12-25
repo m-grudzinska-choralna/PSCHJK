@@ -49,7 +49,8 @@ public enum DictationKind
     Dances,
     Voices,
     Epochs,
-    EpochSounds
+    EpochSounds,
+    WriteCadence
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -75,6 +76,9 @@ public enum DictationMode
 
     /// <summary>Seria zadań, w których uczeń pisze na pięciolinii to, co każe polecenie.</summary>
     Construction,
+
+    /// <summary>Seria zadań, w których uczeń zapisuje usłyszane akordy.</summary>
+    ChordWriting,
 
     /// <summary>Seria pytań o to, co jest w nutach. Posłuchać można dopiero po odpowiedzi.</summary>
     Reading,
@@ -130,6 +134,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.Memory, "Pamięciowe", "Posłuchaj, zapamiętaj i dopiero zapisz", 4, StudyArea.Melody),
         new(DictationKind.TwoVoices, "Dwugłosowe", "Słychać dwa głosy, dopisz jeden z nich", 4, StudyArea.Melody),
         new(DictationKind.RhythmPattern, "Powtarzany rytm", "Rozpoznaj metrum i zapisz rytm, który ciągle wraca", 5, StudyArea.Rhythm),
+        new(DictationKind.WriteCadence, "Zapisz kadencję", "Podpisz funkcje, zapisz bas, górny głos albo akordy", 5, StudyArea.Chords, DictationMode.ChordWriting),
         new(DictationKind.Intervals, "Interwały", "Rozpoznaj 10 zagranych interwałów", 1, StudyArea.Intervals, DictationMode.Series),
         new(DictationKind.Chords, "Trójdźwięki", "Rozpoznaj 10 zagranych akordów", 1, StudyArea.Chords, DictationMode.Series),
         new(DictationKind.Degrees, "Stopnie gamy", "Wskaż, który stopień gamy słyszysz", 1, StudyArea.Scales, DictationMode.Series),
@@ -173,6 +178,7 @@ public sealed record DictationKindInfo(
     public ExerciseGroup Group => Mode switch
     {
         DictationMode.Construction => ExerciseGroup.Building,
+        DictationMode.ChordWriting => ExerciseGroup.Writing,
         DictationMode.Reading when Kind is DictationKind.Signs or DictationKind.Terms or DictationKind.WorkElements or DictationKind.Epochs => ExerciseGroup.Knowledge,
         DictationMode.Reading => ExerciseGroup.Reading,
         _ when Area == StudyArea.Comparing => ExerciseGroup.Comparing,

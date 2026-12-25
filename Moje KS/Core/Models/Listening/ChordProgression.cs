@@ -111,8 +111,15 @@ public static class ChordProgression
     public static SheetChordsRow CreateRow(Tonality tonality, IReadOnlyList<HarmonicChord> chords) =>
         new(tonality, chords.Select(chord => new SheetChord(chord.Bass, chord.Upper, GetSymbol(chord.Function, tonality))).ToList());
 
-    // Stopnie liczone od 0: podstawa, tercja, kwinta i septyma
-    private static int[] GetTones(HarmonicFunction function) => function switch
+    /// <summary>Wszystkie składniki brzmią, a w wyższych głosach żaden się nie powtarza.</summary>
+    internal static bool IsComplete(Tonality tonality, HarmonicChord chord)
+    {
+        int CountTones(IEnumerable<MusicNote> notes) => notes.Select(note => DictationGenerator.GetDegree(tonality, note.Number)).Distinct().Count();
+        return CountTones(chord.Upper) == chord.Upper.Count && CountTones(chord.Upper.Append(chord.Bass)) == GetTones(chord.Function).Length;
+    }
+
+    /// <summary>Stopnie gamy liczone od 0: podstawa, tercja, kwinta i septyma.</summary>
+    internal static int[] GetTones(HarmonicFunction function) => function switch
     {
         HarmonicFunction.Tonic => new[] { 0, 2, 4 },
         HarmonicFunction.Subdominant => new[] { 3, 5, 0 },
