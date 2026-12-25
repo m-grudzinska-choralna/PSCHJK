@@ -94,6 +94,7 @@ a każdy następny punkt dołoży do testu swoje.
 - Jest obejrzane w przeglądarce, także w oknie 1024×700 i po odpowiedzi ucznia.
 - Ten plik jest uaktualniony: stan w przeglądzie, kolejka, opis w części
   „Zrobione” i część o egzaminie CEA.
+- `Stan prac.md` jest uaktualniony, więc pracę można kontynuować w nowej sesji.
 
 Po każdym punkcie zmiany są od razu zapisywane w repozytorium. Wdrożenie na
 Cloudflare robi się osobno, po sprawdzeniu programu.

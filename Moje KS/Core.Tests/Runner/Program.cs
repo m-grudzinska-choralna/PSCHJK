@@ -41,6 +41,7 @@ internal static class Program
     {
         await LoadRecordingsAsync(address);
         var tests = TestRunner.Find(Uri.UnescapeDataString(address.Query.TrimStart('?')), address.Fragment.TrimStart('#'));
+        Console.WriteLine($"START. Testów: {tests.Count}");
         var time = Stopwatch.StartNew();
         var failed = 0;
         for (var index = 0; index < tests.Count; index++)

@@ -1,7 +1,7 @@
 # Moje KS
 
 Samodzielna aplikacja webowa do kształcenia słuchu: `KSweb` (aplikacja WASM), `Core` (logika i interfejs, Avalonia), `Core.Tests` (testy).
-Kolejność prac i opis funkcji: `Plan rozwoju.md`.
+Kolejność prac i opis funkcji: `Plan rozwoju.md`. Na początku sesji przeczytać też `Stan prac.md`: decyzje, odrzucone pomysły, rzeczy niesprawdzone i materiał do następnego punktu.
 
 ## Cel
 - Uczniowie klas 1–6 szkoły muzycznej I stopnia samodzielnie ćwiczą w przeglądarce, w szkole i w domu, kształcenie słuchu i wiedzę o muzyce: słuch, czytanie i zapisywanie nut, rytm, dyktanda. Materiał jest dobrany do klasy, a program zapisuje wyniki i pokazuje, co uczeń już umie.
@@ -28,18 +28,18 @@ Kolejność prac i opis funkcji: `Plan rozwoju.md`.
 - Blokada nie jest powodem, żeby czegoś nie dostarczyć.
 
 ## Testy
-- Po każdej zmianie sprawdzić, że program się buduje, a po zmianie w Core uruchomić testy:
-  `dotnet publish Core.Tests/Core.Tests.csproj -c Debug -o Core.Tests/publish-debug -p:CompressionEnabled=false`, potem własny serwer i headless Chrome (decyzja użytkownika: Chrome zamiast Edge).
-- W konsoli czekać na `KONIEC. Testów: …, źle: …`; błędy zaczynają się od `ŹLE`.
-- `?fragment` w adresie wybiera testy po nazwie, a `#2/6` na końcu co szósty test. Cały zestaw puszczać w 6 oknach Chrome naraz (`#1/6`…`#6/6`): ok. 7,5 min i 5 GB pamięci.
-- W czasie długich testów co 2 minuty pokazywać użytkownikowi postęp w rozmowie: pasek, procent, ile testów z ilu, ile błędów, ile testy już trwają i przewidywany czas do końca, np. `10:24 [████░░░░░░░░░░░░░░░░] 21%  525 z 2487, źle: 0, trwa 2 min, do końca ok. 6 min`. Liczyć w konsoli wiersze zaczynające się od `dobrze` i `ŹLE`; nie czekać w milczeniu na `KONIEC`.
+- Po każdej zmianie sprawdzić, że program się buduje, a po zmianie w Core uruchomić testy: `py narzedzia/testy.py [fragment nazwy]`. Skrypt buduje `Core.Tests` i uruchamia je w 6 oknach Chrome bez ekranu naraz (decyzja użytkownika: Chrome zamiast Edge). W trakcie pracy wystarczą testy zmienianej części, a przed commitem punktu cały zestaw: ok. 8 min i 5 GB pamięci. Pełny zapis: `%TEMP%\moje-ks-narzedzia\testy.txt`.
+- Długie testy uruchamiać w tle i co 2 minuty pokazywać użytkownikowi postęp w rozmowie, wierszem z `py narzedzia/postep.py 120`: pasek, procent, ile testów z ilu, ile błędów, ile już trwają i przewidywany czas do końca, np. `10:24 [████░░░░░░░░░░░░░░░░] 21%  525 z 2487, źle: 0, trwa 2 min 10 s, do końca ok. 6 min 05 s`.
+- Nowe testy sprawdzić celowymi błędami: `py narzedzia/mutacje.py LISTA.py` (opis w skrypcie).
+- Fragmenty nagrań wycina `narzedzia/nagranie.py` (wymaga pakietów numpy i soundfile).
+- Pythona uruchamiać poleceniem `py`; `python` to tylko skrót do sklepu Microsoft.
 - Długie testy tylko na zasilaczu. Po zerwaniu DevTools podłączyć się ponownie; `Runtime.enable` odtwarza konsolę.
 - Test widoku na końcu odpina `DataContext` (inaczej RadioButtony starych widoków zmieniają nowy). Przycisk z poleceniem klikać przez `button.Command.Execute(...)`, nie `ClickEvent`.
 
 ## Oglądanie w przeglądarce
 - W trakcie pracy publikować KSweb do scratchpada, nie do `KSweb/publish-debug`.
 - Własny serwer: port inny niż 8080 i 8081 (zadania użytkownika), `application/wasm`, `text/javascript` dla modułów, duża kolejka połączeń.
-- Chrome (`C:/Program Files/Google/Chrome/Application/chrome.exe`): `--headless=new --remote-debugging-port=… --user-data-dir=<scratchpad>`, sterowany z Pythona przez DevTools Protocol (biblioteka standardowa, `PYTHONIOENCODING=utf-8`). Nie ma Node ani Playwrighta.
+- `py narzedzia/podglad.py start` (w tle) buduje program poza repozytorium i otwiera go w Chrome bez ekranu na porcie 8140, `stop` go zamyka. Klikanie i zrzuty: klasa `Ekran` z tego skryptu. Nie ma Node ani Playwrighta.
 - Pojedyncze kontrolki: osobny projekt WASM z odwołaniem do Core i `RenderTargetBitmap`; stary wygląd z `git archive HEAD`.
 - Sprawdzać okna 1366×633, 1280×593 i 1024×700, zawsze także ekran po odpowiedzi.
 
@@ -48,6 +48,15 @@ Kolejność prac i opis funkcji: `Plan rozwoju.md`.
   `Set-Location 'C:\Git\PSCHJK\Moje KS'; dotnet publish KSweb/KSweb.csproj -c Debug -o KSweb/publish-debug`
 - Porównać `KsztalcenieSluchu.Core.wasm` z portu 8080 z nowym plikiem; dopiero wtedy mówić, że zmiany widać.
 - Nie zatrzymywać serwera użytkownika; w razie potrzeby poprosić o zamknięcie terminala „serve KSweb”.
+
+## Po każdym punkcie: przekazanie pracy
+Użytkownik po każdym punkcie otwiera nową sesję, więc nic ważnego nie może zostać tylko w rozmowie ani w folderze tymczasowym.
+- Przed commitem punktu uaktualnić `Stan prac.md`: gdzie jesteśmy, decyzje i ich powody, nieudane próby i odrzucone pomysły, nowe wymagania użytkownika, aktualne pliki i linki, otwarte problemy i rzeczy niesprawdzone. Zmieniać wpisy, a nie dopisywać dziennika; nieaktualne usuwać.
+- Część „Materiał do następnego punktu” zastąpić materiałem do kolejnego: wymagania według klas, źródła, przykładowe zadania, pytania do użytkownika.
+- Stałe zasady od użytkownika zapisać w `CLAUDE.md`, a stan punktu w `Plan rozwoju.md`; sprawdzić go przez `py narzedzia/sprawdz_plan.py`.
+- Skrypty, które przydadzą się dalej, zapisać w `narzedzia`, bez ścieżek użytkownika i danych osobowych.
+- Przejrzeć rozmowę pod kątem rzeczy, których użytkownik mógł nie wymienić, i je dopisać. Pliki z tej części włączyć do commita punktu.
+- Na koniec napisać, czy można bezpiecznie przejść do nowej sesji, i podać gotowe polecenie na jej początek. Następnego punktu nie zaczynać bez prośby.
 
 ## Cloudflare
 - Wdraża wyłącznie użytkownik.
