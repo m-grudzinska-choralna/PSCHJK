@@ -7,7 +7,8 @@ namespace KsztalcenieSluchu.Models;
 /// <param name="Tonality">Null oznacza losową z zakresu klasy.</param>
 /// <param name="Metre">Null oznacza losowe z zakresu klasy.</param>
 /// <param name="WritesUpper">W dwugłosie uczeń dopisuje głos górny, a dolny ma podany.</param>
-/// <param name="HasFeatures">Może mieć przedtakt i łuki, jeśli zna je klasa. Melodie do rozpoznawania ich nie mają.</param>
+/// <param name="HasFeatures">Może mieć to, co <see cref="StudyLevel.Features"/>. Melodie do rozpoznawania tego nie mają.</param>
+/// <param name="Variant">Odmiana melodii molowej. Null oznacza losową, o ile zna je klasa.</param>
 public sealed record DictationRequest(
     DictationKind Kind,
     StudyLevel Level,
@@ -18,7 +19,8 @@ public sealed record DictationRequest(
     bool IsRhythmOnly,
     bool WritesUpper = true,
     DictationSong? Song = null,
-    bool HasFeatures = false);
+    bool HasFeatures = false,
+    MinorVariant? Variant = null);
 
 /// <summary>Układa dyktanda: rytm z komórek poznanych w danej klasie, a melodię głównie krokami i dźwiękami triady, z końcem na tonice.</summary>
 public sealed class DictationGenerator
@@ -41,7 +43,8 @@ public sealed class DictationGenerator
     {
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
         {
-            if (TryCreate(request) is { } dictation)
+            // Czasem nie da się dobrać melodii do odmiany moll, np. w dwóch taktach. Lepsza jest wtedy taka, po której jej nie znać
+            if (TryCreate(request, needsVariant: attempt < MaxAttempts / 2) is { } dictation)
             {
                 return dictation;
             }
@@ -51,10 +54,10 @@ public sealed class DictationGenerator
     }
 
     // Null, gdy z wylosowanej melodii nie da się zrobić układanki, błędów albo wariantów
-    private Dictation? TryCreate(DictationRequest request)
+    private Dictation? TryCreate(DictationRequest request, bool needsVariant)
     {
         var level = request.Level;
-        var tonality = request.Tonality ?? Pick(level.Tonalities);
+        var tonality = request.Tonality ?? PickTonality(request);
         if (request.Kind == DictationKind.Song)
         {
             return CreateSong(request);
@@ -69,13 +72,39 @@ public sealed class DictationGenerator
 
         var upbeat = DrawsFeature(request, DictationFeature.Upbeat) ? level.GetUpbeat(metre) : 0;
         var isEven = request.Kind == DictationKind.Melody;
-        var rhythm = request.Kind == DictationKind.Puzzle && request.IsRhythmOnly
-            ? CreateDistinctRhythm(level, metre, request.BarCount)
-            : CreateRhythm(level, metre, request.BarCount, isEven, durations => true, upbeat);
+        var rhythm = request.Kind switch
+        {
+            DictationKind.Puzzle when request.IsRhythmOnly => CreateDistinctRhythm(level, metre, request.BarCount),
+            DictationKind.RhythmPattern => CreateRepeatedRhythm(level, metre, request.BarCount),
+            _ => CreateRhythm(level, metre, request.BarCount, isEven, durations => true, upbeat)
+        };
+        if (rhythm is null)
+        {
+            return null;
+        }
+
         var ties = DrawsFeature(request, DictationFeature.Tie) ? ChooseTies(rhythm, metre, level, upbeat) : NoTies;
         var range = level.GetRange(request.Bass);
-        var bars = AddPitches(rhythm, tonality, metre, range, level.Number, request.Bass, upbeat, ties);
-        var dictation = new Dictation(request.Kind, tonality, metre, request.Bass, request.IsRhythmOnly, bars) { Upbeat = upbeat };
+        var variant = !tonality.IsMajor && AllowsFeature(request, DictationFeature.MinorVariants) ? request.Variant ?? Pick(MinorVariant.All) : null;
+        var bars = AddPitches(rhythm, tonality, metre, range, level.Number, request.Bass, upbeat, ties, variant);
+        if (variant?.IsRecognizable(tonality, bars) == false)
+        {
+            if (needsVariant)
+            {
+                return null;
+            }
+
+            variant = null;
+        }
+
+        // W moll zmienione są już stopnie VI i VII, więc obcy dźwięk jest tylko w dur
+        if (tonality.IsMajor && DrawsFeature(request, DictationFeature.Alteration) && MelodyAlterations.Find(bars) is { Count: > 0 } alterations)
+        {
+            var (index, note) = Pick(alterations);
+            bars = MelodyAlterations.Replace(bars, index, note);
+        }
+
+        var dictation = new Dictation(request.Kind, tonality, metre, request.Bass, request.IsRhythmOnly, bars) { Upbeat = upbeat, Variant = variant };
         return request.Kind switch
         {
             DictationKind.Puzzle => bars.Select(bar => DictationNote.Describe(bar, request.IsRhythmOnly)).Distinct().Count() >= GetDistinctCount(request)
@@ -84,10 +113,16 @@ public sealed class DictationGenerator
             DictationKind.Errors => Math.Max(1, bars.Count / 2) is var changes && ChangeBars(dictation, level, changes, changes) is { } mistaken
                 ? dictation with { Mistaken = mistaken }
                 : null,
+            // Melodia na dwóch dźwiękach brzmi prawie jak sam rytm
+            DictationKind.RhythmPattern => bars.SelectMany(bar => bar).Select(note => note.Note.Number).Distinct().Count() > 2 ? dictation : null,
             DictationKind.Choice => CreateVariants(dictation, level) is { } variants ? dictation with { Variants = variants } : null,
             _ => dictation
         };
     }
+
+    /// <summary>Metra, które da się rozróżnić ze słuchu. Takt 3/8 brzmi jak szybki 3/4, więc go nie ma.</summary>
+    public static IReadOnlyList<Metre> PatternMetres { get; } =
+        new[] { "2/4", "3/4", "4/4", "6/8" }.Select(name => Metre.All.First(metre => metre.ToString() == name)).ToList();
 
     /// <summary>
     /// Metra dyktanda. Same wysokości i dwugłos zapisuje się w równych wartościach, więc tylko w taktach ćwierćnutowych, także wtedy,
@@ -95,12 +130,12 @@ public sealed class DictationGenerator
     /// </summary>
     public static IReadOnlyList<Metre> GetMetres(DictationKind kind, StudyLevel level)
     {
-        if (kind is not (DictationKind.Melody or DictationKind.TwoVoices))
+        if (kind is not (DictationKind.Melody or DictationKind.TwoVoices or DictationKind.RhythmPattern))
         {
             return level.Metres;
         }
 
-        var metres = level.Metres.Where(metre => metre.Unit == 4).ToList();
+        var metres = level.Metres.Where(metre => kind == DictationKind.RhythmPattern ? PatternMetres.Contains(metre) : metre.Unit == 4).ToList();
         return metres.Count > 0 ? metres : StudyLevel.Classes[0].Metres;
     }
 
@@ -120,19 +155,24 @@ public sealed class DictationGenerator
 
     private static readonly IReadOnlySet<(int Bar, int Index)> NoTies = new HashSet<(int, int)>();
 
-    // Przedtakt i łuk trafiają się w części dyktand, a częściej w klasie, która je poznaje, i w zakresie, do którego ktoś je wybrał
+    private Tonality PickTonality(DictationRequest request)
+    {
+        // Wybrana odmiana moll nie ma sensu w dur
+        var minor = request.Level.Tonalities.Where(tonality => !tonality.IsMajor).ToList();
+        return Pick(request.Variant is not null && minor.Count > 0 ? minor : request.Level.Tonalities);
+    }
+
+    /// <summary>Czy w takim dyktandzie może się to trafić.</summary>
+    private static bool AllowsFeature(DictationRequest request, DictationFeature feature) =>
+        request.HasFeatures && request.Level.Features.Contains(feature) && feature.IsIn(request.Kind, request.IsRhythmOnly);
+
+    // Przedtakt, łuk i dźwięk zmieniony trafiają się w części dyktand, a częściej w klasie, która je poznaje, i w zakresie, do którego
+    // ktoś je wybrał
     private bool DrawsFeature(DictationRequest request, DictationFeature feature)
     {
         var level = request.Level;
-        var isPossible = request.HasFeatures && level.Features.Contains(feature) && request.Kind switch
-        {
-            DictationKind.Rhythm or DictationKind.MelodyRhythm or DictationKind.Memory => true,
-            // Same wysokości zapisuje się w równych wartościach
-            DictationKind.Melody => feature == DictationFeature.Upbeat,
-            _ => false
-        };
         // Na łuk często nie ma miejsca, np. w dwóch taktach
-        return isPossible && _random.Next(level.IsOwn || level.Number == feature.FromClass || feature == DictationFeature.Tie ? 2 : 3) == 0;
+        return AllowsFeature(request, feature) && _random.Next(level.IsOwn || level.Number == feature.FromClass || feature == DictationFeature.Tie ? 2 : 3) == 0;
     }
 
     /// <summary>
@@ -236,6 +276,22 @@ public sealed class DictationGenerator
         return bars;
     }
 
+    /// <summary>W każdym takcie ten sam rytm. Null, gdy nie udało się wylosować takiego, po którym słychać, gdzie zaczyna się takt.</summary>
+    private List<List<int>>? CreateRepeatedRhythm(StudyLevel level, Metre metre, int barCount)
+    {
+        // Triola w takcie na dwa brzmiałaby jak 6/8
+        var bar = CreateBar(level, metre, isFirst: true, durations => !durations.Any(IsTriplet));
+        return bar.Select(Math.Abs).Distinct().Count() > 1 && !HasEqualHalves(bar, metre) ? Enumerable.Repeat(bar, barCount).ToList() : null;
+    }
+
+    // Takt z dwóch takich samych połówek brzmi jak dwa krótsze, więc jego metrum nie dałoby się rozpoznać
+    private static bool HasEqualHalves(IReadOnlyList<int> bar, Metre metre)
+    {
+        var position = 0;
+        var count = bar.TakeWhile(duration => (position += Math.Abs(duration)) <= metre.Length / 2).Count();
+        return bar.Take(count).SequenceEqual(bar.Skip(count));
+    }
+
     // Takie same takty układanki można zamienić miejscami, ale samych powtórzeń nie byłoby po co układać
     private static int GetDistinctCount(DictationRequest request) => request.IsRhythmOnly ? Math.Min(3, request.BarCount) : request.BarCount;
 
@@ -276,7 +332,7 @@ public sealed class DictationGenerator
 
     private IReadOnlyList<IReadOnlyList<DictationNote>> AddPitches(
         IReadOnlyList<List<int>> rhythm, Tonality tonality, Metre metre, (int From, int To) range, int level, bool bass, int upbeat,
-        IReadOnlySet<(int Bar, int Index)> ties)
+        IReadOnlySet<(int Bar, int Index)> ties, MinorVariant? variant = null)
     {
         var events = new List<Event>();
         for (var bar = 0; bar < rhythm.Count; bar++)
@@ -294,12 +350,12 @@ public sealed class DictationGenerator
             }
         }
 
-        var numbers = CreateMelody(events, rhythm.Count, tonality, range, level, upbeat > 0);
+        var numbers = CreateMelody(events, rhythm.Count, tonality, range, level, upbeat > 0, variant);
         var next = 0;
         return rhythm.Select((bar, barIndex) => (IReadOnlyList<DictationNote>)bar
             .Select((duration, index) => duration < 0
                 ? DictationNote.CreateRest(-duration, bass)
-                : CreateScaleNote(tonality, IsContinuation(barIndex, index) ? numbers[next - 1] : numbers[next++], duration) with
+                : CreateScaleNote(tonality, IsContinuation(barIndex, index) ? numbers[next - 1] : numbers[next++], duration, variant) with
                 {
                     IsTied = ties.Contains((barIndex, index))
                 })
@@ -326,7 +382,7 @@ public sealed class DictationGenerator
         };
 
     private List<int> CreateMelody(IReadOnlyList<Event> events, int barCount, Tonality tonality, (int From, int To) range, int level,
-        bool hasUpbeat)
+        bool hasUpbeat, MinorVariant? variant)
     {
         var firstBar = hasUpbeat ? 1 : 0;
         var pool = Enumerable.Range(range.From, range.To - range.From + 1).ToList();
@@ -356,8 +412,14 @@ public sealed class DictationGenerator
             var chord = GetChord(events[index].Bar - firstBar, barCount - firstBar);
             numbers.Add(PickWeighted(pool, number =>
             {
-                var weight = GetWeight(tonality, numbers, number, level);
+                var weight = GetWeight(tonality, numbers, number, level, variant);
                 if (events[index].IsStrong && chord.Contains(GetDegree(tonality, number)))
+                {
+                    weight *= 3;
+                }
+
+                // Stopnie, po których poznaje się odmianę moll
+                if (variant?.Degrees.Contains(GetDegree(tonality, number)) == true && numbers.All(item => GetDegree(tonality, item) != GetDegree(tonality, number)))
                 {
                     weight *= 3;
                 }
@@ -381,7 +443,7 @@ public sealed class DictationGenerator
         return numbers;
     }
 
-    private static double GetWeight(Tonality tonality, IReadOnlyList<int> previous, int number, int level)
+    private static double GetWeight(Tonality tonality, IReadOnlyList<int> previous, int number, int level, MinorVariant? variant)
     {
         var last = previous[^1];
         var from = GetDegree(tonality, last);
@@ -408,21 +470,14 @@ public sealed class DictationGenerator
             weight *= level >= 5 ? 0.3 : 0.05;
         }
 
-        // Tryton między IV a VII stopniem, a w tonacji molowej także między II a VI
-        if ((from, to) is (3, 6) or (6, 3) || (!tonality.IsMajor && (from, to) is (1, 5) or (5, 1)))
+        // W odmianach naturalnej i doryckiej są inne odległości, a wszystkie zwiększone i zmniejszone byłyby trudne do zapisania
+        if (variant is { Scale: not ScaleVariant.Harmonic })
         {
-            weight *= level >= 5 ? 0.1 : 0;
+            weight *= variant.IsPlain(tonality, last, number) ? 1 : 0;
         }
-
-        if (from == 6 && to != 0)
+        else
         {
-            weight *= 0.15;
-        }
-
-        // W odmianie harmonicznej między VI a podwyższonym VII stopniem jest sekunda zwiększona
-        if (!tonality.IsMajor && (from, to) is (5, 6) or (6, 5) or (2, 6) or (6, 2) or (6, 1) or (6, 3))
-        {
-            return 0;
+            weight *= GetHarmonicWeight(tonality, from, to, level);
         }
 
         if (previous.Count > 1)
@@ -438,24 +493,49 @@ public sealed class DictationGenerator
         return weight;
     }
 
+    // Podwyższony VII stopień prowadzi do toniki i ma niewygodne sąsiedztwo
+    private static double GetHarmonicWeight(Tonality tonality, int from, int to, int level)
+    {
+        var weight = 1.0;
+
+        // Tryton między IV a VII stopniem, a w tonacji molowej także między II a VI
+        if ((from, to) is (3, 6) or (6, 3) || (!tonality.IsMajor && (from, to) is (1, 5) or (5, 1)))
+        {
+            weight *= level >= 5 ? 0.1 : 0;
+        }
+
+        if (from == 6 && to != 0)
+        {
+            weight *= 0.15;
+        }
+
+        // W odmianie harmonicznej między VI a podwyższonym VII stopniem jest sekunda zwiększona
+        return !tonality.IsMajor && (from, to) is (5, 6) or (6, 5) or (2, 6) or (6, 2) or (6, 1) or (6, 3) ? 0 : weight;
+    }
+
     private static int TonicInOctave(Tonality tonality) => tonality.CreateScale(ScaleVariant.Natural, 4)[0].NumberInOctave;
 
     /// <summary>Stopień gamy liczony od 0.</summary>
     internal static int GetDegree(Tonality tonality, int number) => ((number + 5) % 7 - TonicInOctave(tonality) + 7) % 7;
 
-    /// <summary>Dźwięk gamy; w tonacji molowej VII stopień jest podwyższony (odmiana harmoniczna).</summary>
-    internal static DictationNote CreateScaleNote(Tonality tonality, int number, int duration)
+    /// <summary>Dźwięk gamy.</summary>
+    /// <param name="variant">Odmiana w tonacji molowej; null oznacza harmoniczną.</param>
+    internal static DictationNote CreateScaleNote(Tonality tonality, int number, int duration, MinorVariant? variant = null)
     {
-        var isLeading = !tonality.IsMajor && GetDegree(tonality, number) == 6;
-        return DictationNote.Create(number, isLeading ? GetRaisedSign(tonality, number) : GetKeySign(tonality, number), duration);
+        var isRaised = !tonality.IsMajor && (variant ?? MinorVariant.Harmonic).Raised.Contains(GetDegree(tonality, number));
+        return DictationNote.Create(number, isRaised ? GetRaisedSign(tonality, number) : GetKeySign(tonality, number), duration);
     }
 
     /// <summary>Dźwięk ze znakiem przykluczowym, bez podwyższenia VII stopnia.</summary>
     public static string GetKeySign(Tonality tonality, int number) => tonality.KeySignFor(new MusicNote(number));
 
-    /// <summary>Podwyższony VII stopień gamy molowej w podanym zakresie.</summary>
-    public static IEnumerable<int> GetLeadingNotes(Tonality tonality, int from, int to) =>
-        tonality.IsMajor ? Array.Empty<int>() : Enumerable.Range(from, to - from + 1).Where(number => GetDegree(tonality, number) == 6);
+    /// <summary>Stopnie gamy molowej w podanym zakresie, które mogą być podwyższone.</summary>
+    /// <param name="hasVariants">Także VI stopień, podwyższony w odmianie doryckiej.</param>
+    public static IEnumerable<int> GetRaisedNotes(Tonality tonality, int from, int to, bool hasVariants)
+    {
+        var degrees = (hasVariants ? MinorVariant.Dorian : MinorVariant.Harmonic).Raised;
+        return tonality.IsMajor ? Array.Empty<int>() : Enumerable.Range(from, to - from + 1).Where(number => degrees.Contains(GetDegree(tonality, number)));
+    }
 
     public static string GetRaisedSign(Tonality tonality, int number) => GetKeySign(tonality, number) switch
     {

@@ -39,7 +39,8 @@ public enum DictationKind
     WhichNotation,
     SoundOrder,
     SameOrDifferent,
-    HowMany
+    HowMany,
+    RhythmPattern
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -118,6 +119,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.Song, "Znana piosenka", "Zapisz z pamięci melodię, którą znasz", 3, StudyArea.Melody),
         new(DictationKind.Memory, "Pamięciowe", "Posłuchaj, zapamiętaj i dopiero zapisz", 4, StudyArea.Melody),
         new(DictationKind.TwoVoices, "Dwugłosowe", "Słychać dwa głosy, dopisz jeden z nich", 4, StudyArea.Melody),
+        new(DictationKind.RhythmPattern, "Powtarzany rytm", "Rozpoznaj metrum i zapisz rytm, który ciągle wraca", 5, StudyArea.Rhythm),
         new(DictationKind.Intervals, "Interwały", "Rozpoznaj 10 zagranych interwałów", 1, StudyArea.Intervals, DictationMode.Series),
         new(DictationKind.Chords, "Trójdźwięki", "Rozpoznaj 10 zagranych akordów", 1, StudyArea.Chords, DictationMode.Series),
         new(DictationKind.Degrees, "Stopnie gamy", "Wskaż, który stopień gamy słyszysz", 1, StudyArea.Scales, DictationMode.Series),

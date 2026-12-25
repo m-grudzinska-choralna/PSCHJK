@@ -28,6 +28,13 @@ public partial class DictationViewModel
     [ObservableProperty]
     private DictationOption<Metre>? _selectedMetre;
 
+    /// <summary>Odmiany moll do wyboru.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<DictationOption<MinorVariant>> _variants = Array.Empty<DictationOption<MinorVariant>>();
+
+    [ObservableProperty]
+    private DictationOption<MinorVariant>? _selectedVariant;
+
     [ObservableProperty]
     private IReadOnlyList<int> _barCounts = Array.Empty<int>();
 
@@ -119,11 +126,18 @@ public partial class DictationViewModel
     /// <summary>W rozpoznawaniu tonację podaje samo pytanie.</summary>
     public bool IsTonicVisible => IsScored && !IsCurrentRhythmOnly;
 
-    public bool IsMetreVisible => IsScored && Kind.Kind != DictationKind.Song;
+    public bool IsVariantVisible => Allows(DictationFeature.MinorVariants) && SelectedTonality?.Value?.IsMajor != true
+        && SelectedLevel.Tonalities.Any(tonality => !tonality.IsMajor);
+
+    /// <summary>W „Powtarzanym rytmie” metrum trzeba rozpoznać.</summary>
+    public bool IsMetreVisible => IsScored && Kind.Kind is not (DictationKind.Song or DictationKind.RhythmPattern);
+
+    /// <summary>Odliczanie i puls. W „Powtarzanym rytmie” zdradzałyby metrum.</summary>
+    public bool IsPulseVisible => IsScored && !IsPattern;
     public bool IsBarCountVisible => IsMetreVisible;
     public bool IsClefVisible => _exercise?.HasClef ?? !IsCurrentRhythmOnly;
     public bool IsSlowerVisible => !IsScored && !IsTheory && _exercise?.NeedsRecordings != true;
-    public bool IsRhythmAsMelodyVisible => IsCurrentRhythmOnly;
+    public bool IsRhythmAsMelodyVisible => IsCurrentRhythmOnly && !IsPattern;
     public bool IsVoiceVisible => Kind.Kind == DictationKind.TwoVoices;
     public bool IsSongVisible => Kind.Kind == DictationKind.Song;
     public bool IsWrittenSoundVisible => IsWriting && !IsCurrentRhythmOnly;
@@ -133,7 +147,7 @@ public partial class DictationViewModel
     /// <summary>W dwugłosie klucz basowy dotyczy tylko głosu dolnego.</summary>
     public string BassText => IsVoiceVisible ? "Dolny głos w kluczu basowym" : "Klucz basowy";
 
-    private bool IsCurrentRhythmOnly => Kind.Kind == DictationKind.Rhythm || (IsMaterialVisible && IsRhythmOnly);
+    private bool IsCurrentRhythmOnly => Kind.Kind is DictationKind.Rhythm or DictationKind.RhythmPattern || (IsMaterialVisible && IsRhythmOnly);
 
     /// <summary>Listy zależne od klasy. Wybór wraca do losowania i domyślnej liczby taktów.</summary>
     private void ApplyLevel()
@@ -173,6 +187,13 @@ public partial class DictationViewModel
             .ToList();
         SelectedMetre = Metres[0];
 
+        SelectedVariant = null;
+        Variants = MinorVariant.All
+            .Select(variant => new DictationOption<MinorVariant>(variant.Name, variant))
+            .Prepend(new DictationOption<MinorVariant>("losowa", null))
+            .ToList();
+        SelectedVariant = Variants[0];
+
         SelectedSong = null;
         Songs = DictationSong.GetFor(level, Math.Max(level.Number, Kind.FromClass))
             .Select(song => new DictationOption<DictationSong>(song.Title, song))
@@ -184,7 +205,7 @@ public partial class DictationViewModel
         var lowest = Kind.Kind is DictationKind.Puzzle ? 4 : 2;
         SelectedBarCount = null;
         BarCounts = new[] { 2, 4, 8 }.Where(count => count >= lowest).ToList();
-        SelectedBarCount = Math.Max(lowest, level.DefaultBars);
+        SelectedBarCount = IsPattern ? PatternBars : Math.Max(lowest, level.DefaultBars);
 
         SelectedChainLength = null;
         ChainLengths = IntervalChainGenerator.Lengths;
@@ -233,6 +254,7 @@ public partial class DictationViewModel
     private void NotifyVisibility()
     {
         OnPropertyChanged(nameof(IsTonalityVisible));
+        OnPropertyChanged(nameof(IsVariantVisible));
         OnPropertyChanged(nameof(IsTonicVisible));
         OnPropertyChanged(nameof(IsClefVisible));
         OnPropertyChanged(nameof(IsSlowerVisible));
@@ -251,7 +273,13 @@ public partial class DictationViewModel
     }
 
     // Pusty wybór pojawia się tylko podczas wymiany listy
-    partial void OnSelectedTonalityChanged(DictationOption<Tonality>? value) => RestartIfChosen(value);
+    partial void OnSelectedTonalityChanged(DictationOption<Tonality>? value)
+    {
+        OnPropertyChanged(nameof(IsVariantVisible));
+        RestartIfChosen(value);
+    }
+
+    partial void OnSelectedVariantChanged(DictationOption<MinorVariant>? value) => RestartIfChosen(value);
 
     partial void OnSelectedMetreChanged(DictationOption<Metre>? value) => RestartIfChosen(value);
 

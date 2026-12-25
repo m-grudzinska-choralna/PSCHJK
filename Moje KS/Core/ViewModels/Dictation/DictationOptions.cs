@@ -124,6 +124,31 @@ public partial class DictationPitchOption : ObservableObject
     private void Select() => _select(this);
 }
 
+/// <summary>Przycisk metrum.</summary>
+public partial class DictationMetreOption : ObservableObject
+{
+    private readonly Action<DictationMetreOption> _select;
+
+    /// <param name="key">Cyfra, która wybiera to metrum na klawiaturze, dopóki żadne nie jest wybrane.</param>
+    public DictationMetreOption(Metre metre, int key, Action<DictationMetreOption> select)
+    {
+        Metre = metre;
+        Key = key;
+        _select = select;
+    }
+
+    public Metre Metre { get; }
+    public int Key { get; }
+    public string Name => Metre.ToString();
+    public string Tip => $"Takt na {Name}";
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    [RelayCommand]
+    private void Select() => _select(this);
+}
+
 /// <summary>Przycisk, który podwyższa albo obniża nutę o półton.</summary>
 public sealed record DictationSignOption(bool IsSharp, IRelayCommand Command)
 {

@@ -4,6 +4,7 @@ using System.Linq;
 using KsztalcenieSluchu.Controls;
 using KsztalcenieSluchu.Models;
 using KsztalcenieSluchu.ViewModels;
+using Xunit;
 
 namespace KsztalcenieSluchu.Tests.ViewModels;
 
@@ -37,6 +38,11 @@ internal sealed class Student
     /// <param name="change">Z numeru taktu i jego nut robi to, co wpisze uczeń, np. z błędem.</param>
     public void Write(Func<int, IReadOnlyList<DictationNote>, IReadOnlyList<DictationNote>>? change = null)
     {
+        if (Screen.ArePatternMetresVisible)
+        {
+            ChooseMetre(Screen.Pattern!.Metre.ToString());
+        }
+
         var bars = Screen.Dictation!.Bars;
         for (var bar = 0; bar < bars.Count; bar++)
         {
@@ -46,6 +52,9 @@ internal sealed class Student
             }
         }
     }
+
+    /// <summary>Wybiera metrum w „Powtarzanym rytmie”.</summary>
+    public void ChooseMetre(string name) => Screen.PatternMetres.Single(option => option.Name == name).SelectCommand.Execute(null);
 
     /// <summary>Usuwa nuty taktu i wpisuje w ich miejsce właściwe.</summary>
     public void Rewrite(int bar)
@@ -75,7 +84,15 @@ internal sealed class Student
 
         if (Screen.ArePitchesVisible && !note.IsRest)
         {
-            Screen.Pitches.Single(pitch => pitch.Note.Number == note.Note.Number && pitch.Note.MidiKey == note.Note.MidiKey).SelectCommand.Execute(null);
+            // Dźwięk spoza gamy wpisuje się jako dźwięk gamy, a potem podwyższa albo obniża
+            var pitches = Screen.Pitches.Where(pitch => pitch.Note.Number == note.Note.Number).ToList();
+            var nearest = pitches.MinBy(pitch => Math.Abs(pitch.Note.MidiKey - note.Note.MidiKey))!;
+            nearest.SelectCommand.Execute(null);
+            for (var change = note.Note.MidiKey - nearest.Note.MidiKey; change != 0; change -= Math.Sign(change))
+            {
+                Assert.True(Screen.AreSignsVisible);
+                (change > 0 ? Screen.RaiseNoteCommand : Screen.LowerNoteCommand).Execute(null);
+            }
         }
 
         if (note.IsTied)

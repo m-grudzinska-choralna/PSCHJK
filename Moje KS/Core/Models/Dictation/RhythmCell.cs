@@ -83,12 +83,26 @@ public sealed record RhythmCell(int FromClass, int Weight, bool IsCompound, stri
 /// <param name="Name">Pełna nazwa w podpowiedzi i w wynikach.</param>
 public sealed record DictationFeature(string Code, int FromClass, string Title, string Name)
 {
+    /// <summary>Czy może się trafić w takim dyktandzie.</summary>
+    public bool IsIn(DictationKind kind, bool isRhythmOnly) => (!isRhythmOnly || this == Upbeat || this == Tie) && kind switch
+    {
+        DictationKind.Rhythm or DictationKind.MelodyRhythm or DictationKind.Memory => true,
+        // Same wysokości zapisuje się w równych wartościach
+        DictationKind.Melody => this != Tie,
+        _ => false
+    };
+
     /// <summary>Melodia zaczyna się niepełnym taktem, a ostatni takt jest o niego krótszy.</summary>
     public static DictationFeature Upbeat { get; } = new("upbeat", 3, "przedtakt", "przedtakt i niepełny ostatni takt");
 
     public static DictationFeature Tie { get; } = new("tie", 3, "łuk", "nuta przedłużona łukiem");
 
-    public static IReadOnlyList<DictationFeature> All { get; } = new[] { Upbeat, Tie };
+    /// <summary>Bez niej melodie molowe są zawsze harmoniczne.</summary>
+    public static DictationFeature MinorVariants { get; } = new("minor", 4, "odmiany moll", "moll także naturalna i dorycka, a nie tylko harmoniczna");
+
+    public static DictationFeature Alteration { get; } = new("altered", 5, "dźwięki zmienione", "jeden dźwięk melodii spoza gamy");
+
+    public static IReadOnlyList<DictationFeature> All { get; } = new[] { Upbeat, Tie, MinorVariants, Alteration };
 }
 
 /// <summary>Rytm ostatniego taktu; kończy się długą nutą.</summary>

@@ -108,7 +108,7 @@ public sealed class OwnLevelExercisesTests
                 screen.IsRhythmOnly = isRhythmOnly;
                 student.Open(kind);
                 Assert.True(watch.Elapsed < TimeSpan.FromSeconds(8), $"{kind}, {Describe(level)}: {watch.Elapsed.TotalSeconds:F1} s");
-                if (screen is { Dictation: null, Question: null, Search: null, Chain: null, Assignment: null })
+                if (screen is { Dictation: null, Question: null, Search: null, Chain: null, Assignment: null, Pattern: null })
                 {
                     Assert.True(screen.Message == DictationViewModel.NoMaterial, $"{kind}, {Describe(level)}: {screen.Message}");
                     Assert.Empty(screen.Choices);
@@ -163,6 +163,11 @@ public sealed class OwnLevelExercisesTests
         if (screen.Chain is { } chain)
         {
             Assert.All(chain.Steps, step => Assert.Contains(level.Intervals, interval => interval.Semitones == step.Interval.Semitones));
+        }
+
+        if (screen.Pattern is { } pattern)
+        {
+            Assert.All(pattern.Bars.SelectMany(bar => bar), note => Assert.Contains(level.GetValues(pattern.Metre), value => value == note.Duration));
         }
 
         if (screen.Search is { } search)

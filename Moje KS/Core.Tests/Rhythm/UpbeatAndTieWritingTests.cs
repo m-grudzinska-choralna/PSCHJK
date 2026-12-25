@@ -189,6 +189,41 @@ public sealed class UpbeatAndTieWritingTests
         Assert.False(student.Screen.IsTied);
     }
 
+    // Przedtakt należy do pierwszego fragmentu, a odliczanie jest o niego krótsze
+    [Fact]
+    public void Upbeat_is_played_with_the_first_bars()
+    {
+        var student = CreateStudent(DictationKind.Rhythm, dictation => dictation is { Upbeat: 48, NumberedBars: 4 } && !HasTie(dictation));
+        var screen = student.Screen;
+        var bars = screen.Dictation!.Bars;
+        screen.Tempo = 60;
+        screen.HasCountIn = true;
+        var countIn = 2 * screen.Dictation.Metre.Length / 48;
+        screen.TogglePlaybackCommand.Execute(null);
+        AssertPlayed(countIn - 1, bars);
+        screen.Fragments[0].PlayCommand.Execute(null);
+        AssertPlayed(countIn - 1, bars.Take(3));
+        screen.Fragments[1].PlayCommand.Execute(null);
+        AssertPlayed(countIn, bars.Skip(3));
+
+        void AssertPlayed(double start, IEnumerable<IReadOnlyList<DictationNote>> played)
+        {
+            var expected = new List<double>();
+            foreach (var note in played.SelectMany(bar => bar))
+            {
+                if (!note.IsRest)
+                {
+                    expected.Add(Math.Round(start, 6));
+                }
+
+                start += note.Duration / 48.0;
+            }
+
+            // Odliczanie to osobne, krótkie stuknięcia
+            Assert.Equal(expected, screen.LastScore!.Where(tone => tone.MidiKey == 71).Select(tone => Math.Round(tone.Start, 6)));
+        }
+    }
+
     [Fact]
     public void Upbeat_has_a_name_instead_of_a_number()
     {

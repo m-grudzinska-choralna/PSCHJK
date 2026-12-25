@@ -57,6 +57,9 @@ public sealed record Dictation(
     /// <summary>Długość przedtaktu, czyli niepełnego taktu na początku; 0, gdy melodia zaczyna się od pełnego.</summary>
     public int Upbeat { get; init; }
 
+    /// <summary>Odmiana moll, którą da się poznać po dźwiękach melodii; null w dur i wtedy, gdy melodia nie ma tych stopni.</summary>
+    public MinorVariant? Variant { get; init; }
+
     /// <summary>Liczba taktów bez przedtaktu, tak jak się je numeruje.</summary>
     public int NumberedBars => Upbeat > 0 ? Bars.Count - 1 : Bars.Count;
 

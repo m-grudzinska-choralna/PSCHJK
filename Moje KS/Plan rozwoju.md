@@ -28,7 +28,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | 5 |
 | 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zostało | średni | 5 |
 | 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zrobione | | |
-| 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zostało | średni | 2 |
+| 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zrobione | | |
 | 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zrobione | | |
 | 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zostało | duży | 6 |
 | 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | zostało | mały albo duży | 6 |
@@ -64,8 +64,6 @@ to zawsze „Próbny test CEA”.
 
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
-| **Etap 2. Rytm i melodia** | | |
-| [15. Bogatsze melodie](#15-bogatsze-melodie) | średni | Zmienia losowanie melodii, więc musi być przed 21. Inaczej stare linki dałyby inne przykłady. |
 | **Etap 3. Wiedza o muzyce** | | |
 | [10. Znaki i określenia](#10-znaki-i-określenia) | średni | Uczy nazw temp, dynamiki i artykulacji, o które pyta 23b. |
 | [23b. Elementy dzieła, faktura i formy](#23-wiedza-o-muzyce) | duży | W zbiorze z Konina ma najwięcej zadań z wiedzy o muzyce. Nie potrzebuje nagrań. |
@@ -405,6 +403,45 @@ a nie na ostatniej w dyktandzie.
 **Wymagania:** podstawa, s. 212–213 (triola ósemkowa, przedtakt i takt niepełny,
 znaki przedłużające wartości).
 
+### 15. Bogatsze melodie
+
+Klasy 4–6.
+
+**Odmiany moll.** Od klasy 4 dyktandowa melodia molowa może być naturalna,
+harmoniczna albo dorycka. Dotyczy to dyktand melodycznych,
+melodyczno-rytmicznych i pamięciowych.
+
+- W opcjach jest lista „Odmiana moll”, więc można ćwiczyć tylko jedną z nich.
+- Uczeń ma na przyciskach obie postacie VI i VII stopnia, np. f i fis oraz g
+  i gis w a-moll.
+- Nazwa odmiany pojawia się dopiero po odpowiedzi, np. „a-moll dorycka”. Melodia
+  zawsze ma stopnie, po których można tę odmianę poznać. Tylko w bardzo krótkim
+  dyktandzie czasem ich brakuje i wtedy program nazwy nie podaje.
+
+**Dźwięki zmienione.** Od klasy 5 w melodii durowej trafia się jeden dźwięk
+spoza gamy, np. fis w C-dur. Zawsze prowadzi półtonem do następnego.
+
+- Uczeń wpisuje dźwięk gamy, a potem podwyższa go albo obniża przyciskiem ♯ lub
+  ♭.
+- Znaki są przy każdej melodii w tych klasach, więc nie zdradzają, czy taki
+  dźwięk jest.
+
+**Powtarzany rytm** to nowe ćwiczenie od klasy 5. Słychać cztery takty melodii
+z akompaniamentem, a w każdym jest ten sam rytm.
+
+- Uczeń wybiera metrum (2/4, 3/4, 4/4 albo 6/8), a potem zapisuje jeden takt
+  rytmu. Metrum słychać po basie, który gra na początku każdego taktu.
+- Po zmianie metrum nuty, które się mieszczą, zostają.
+- Metrum liczy się w wyniku jak jedna nuta. Po odpowiedzi widać nuty całej
+  melodii.
+
+Odmiany moll i dźwięki zmienione można włączyć albo wyłączyć we własnym
+zakresie, w części „Dodatki w dyktandach”.
+
+**Wymagania:** podstawa, s. 213 (dźwięki chromatycznie zmienione, odmiany skali
+molowej). Powtarzany schemat rytmiczny jest w wymaganiach dla klas 5 i 6 oraz
+w teście ze Skawiny (zadanie 7).
+
 ### 16. Własny zakres materiału
 
 Klasy 1–6. Klasę albo własny zakres wybiera się na górze „Opcji”, w jednym
@@ -509,7 +546,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2024 testy, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 2096 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
   w przeglądarce”. Trwają około kwadransa. Szybciej jest otworzyć stronę testów
@@ -521,8 +558,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy ćwiczeń 1–8, 14 i 25 też sprawdzono: wykryły wszystkie 138 błędów
-  wprowadzonych do kodu celowo. Do pięciu z nich trzeba było dopisać test.
+- Testy ćwiczeń 1–8, 14, 15 i 25 też sprawdzono: wykryły wszystkie 184 błędów
+  wprowadzone do kodu celowo. Do kilku z nich trzeba było dopisać test.
 
 ### Co warto jeszcze sprawdzić
 
@@ -653,27 +690,6 @@ dowolnej odpowiedzi, a nie jednej właściwej.
 **Wymagania:** podstawa, s. 214 (improwizacja głosem, tutaj na piśmie). Programy
 szkół mają w klasach 4–6 improwizowanie następnika. W zbiorze z Konina: „Dopisz
 brakujący następnik”.
-
-### 15. Bogatsze melodie
-
-Klasy 4–6, nakład średni.
-
-- **Odmiany moll.** Dziś melodie w dyktandach molowych mają zawsze podwyższony
-  VII stopień. Doszłyby melodie w moll naturalnej i doryckiej.
-- **Dźwięki zmienione.** Dziś uczeń może tylko usłyszeć obcy dźwięk w „Cechach
-  melodii”. Tutaj by go zapisał.
-- **Powtarzany rytm.** Melodia z jednym schematem rytmicznym w każdym takcie.
-  Uczeń zapisuje ten schemat i metrum.
-
-**Program ma już:** wszystkie odmiany moll i układanie melodii z jednym dźwiękiem
-zmienionym.
-
-**Trzeba dodać:** nowe zasady układania melodii i przyciski z dźwiękami spoza
-gamy. Dziś przy wpisywaniu są tylko dźwięki tonacji i podwyższony VII stopień.
-
-**Wymagania:** podstawa, s. 213 (dźwięki chromatycznie zmienione, odmiany skali
-molowej). Powtarzany schemat rytmiczny jest w wymaganiach dla klas 5 i 6 oraz
-w teście ze Skawiny (zadanie 7).
 
 ### 17. Wystukiwanie rytmu
 
@@ -890,8 +906,6 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 **Część słuchowa**
 
 - zapisywanie kadencji (punkt 24);
-- melodie w moll naturalnej i doryckiej, zapisywanie dźwięków zmienionych,
-  powtarzany schemat rytmiczny (15);
 - głosy, zespoły, elementy dzieła, faktura, formy, tańce, instrumenty ludowe
   i epoki (23).
 
@@ -934,7 +948,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach, z triolą | grupowanie (11) |
 | **Rozpoznawanie ze słuchu, s. 213** | | |
 | interwały | „Interwały”, „Łańcuszek interwałów”, „Początek i koniec”, „Porównaj i policz” | – |
-| dźwięki zmienione w melodii | „Cechy melodii” | zapisywanie ich (15) |
+| dźwięki zmienione w melodii | „Cechy melodii”, „Melodyczne”, „Melodyczno-rytmiczne”, „Pamięciowe” | – |
 | trójdźwięki z przewrotami | „Trójdźwięki”, „Porównaj i policz” | – |
 | D7 z rozwiązaniem | „Funkcje harmoniczne”, „Trójdźwięki” | – |
 | skala durowa i odmiany molowej | „Gamy” | – |
@@ -951,7 +965,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | śpiew a vista, transponowanie głosem | – | 18 |
 | wykonywanie rytmów | – | 17 |
 | **Pamięć i wyobraźnia, s. 214** | | |
-| zapis, uzupełnianie i poprawianie melodii i rytmów | „Rytmiczne”, „Melodyczne”, „Melodyczno-rytmiczne”, „Uzupełnianka”, „Znajdź błędy” | bogatszy materiał (15) |
+| zapis, uzupełnianie i poprawianie melodii i rytmów | „Rytmiczne”, „Melodyczne”, „Melodyczno-rytmiczne”, „Uzupełnianka”, „Znajdź błędy”, „Powtarzany rytm” | – |
 | kadencje | rozpoznawanie w „Kadencjach” | zapis (24) |
 | zapis z pamięci | „Pamięciowe”, „Znana piosenka” | – |
 | progresje w słuchaniu i w zapisie | „Cechy melodii” | w zapisie (12) |

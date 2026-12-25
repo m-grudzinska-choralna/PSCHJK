@@ -85,7 +85,7 @@ public partial class StudyLevelEditor : ObservableObject
             .Select(metre => Create(metre.ToString(), metre.ToString(), $"takt {metre}")).ToList());
         _rhythms = new StudySection("Rytmy w taktach 2/4, 3/4 i 4/4", "Półnuta z kropką i cała nuta kończą dyktanda.", CreateRhythms(isCompound: false));
         _compoundRhythms = new StudySection("Rytmy w taktach 3/8 i 6/8", string.Empty, CreateRhythms(isCompound: true));
-        _features = new StudySection("Przedtakt i łuk", "W dyktandach rytmicznych, melodycznych i pamięciowych.", DictationFeature.All
+        _features = new StudySection("Dodatki w dyktandach", "Trafiają się co kilka dyktand rytmicznych, melodycznych i pamięciowych.", DictationFeature.All
             .Select(feature => Create(feature.Code, feature.Title, feature.Name, width: 96)).ToList());
         _intervals = new StudySection("Interwały", string.Empty, StudyLevel.AllIntervals
             .Select(interval => interval.Symbol == IntervalStep.Tritone

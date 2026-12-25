@@ -60,8 +60,8 @@ public sealed class ResultsViewModelTests : IDisposable
     [InlineData(2, 33)]
     [InlineData(3, 38)]
     [InlineData(4, 42)]
-    [InlineData(5, 44)]
-    [InlineData(6, 44)]
+    [InlineData(5, 45)]
+    [InlineData(6, 45)]
     public void New_pupil_sees_exercises_of_the_class(int classNumber, int count)
     {
         Open(classNumber);

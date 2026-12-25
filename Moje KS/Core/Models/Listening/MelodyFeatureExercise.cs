@@ -265,9 +265,9 @@ public sealed class MelodyFeatureExercise : EarExercise
 
         // W tonacji molowej podwyższony VII stopień też jest zmieniony, a nie jest obcy, więc zostają durowe
         var tonality = PickMajor(level);
-        var melody = CreateMelody(GetLevel(4), tonality, metre: null, bars: 4, item => FindAlterations(item).Count > 0, DictationKind.MelodyRhythm);
-        var alteration = Pick(FindAlterations(melody));
-        var bars = answer == Pure ? melody.Bars : Replace(melody.Bars, alteration.Index, alteration.Note);
+        var melody = CreateMelody(GetLevel(4), tonality, metre: null, bars: 4, item => MelodyAlterations.Find(item.Bars).Count > 0, DictationKind.MelodyRhythm);
+        var alteration = Pick(MelodyAlterations.Find(melody.Bars));
+        var bars = answer == Pure ? melody.Bars : MelodyAlterations.Replace(melody.Bars, alteration.Index, alteration.Note);
         var score = EarScore.CreateBars(bars, melody.Metre, level.DefaultTempo + 16);
         var original = melody.Bars.SelectMany(bar => bar).ElementAt(alteration.Index).Note;
         return new EarQuestion(
@@ -284,49 +284,6 @@ public sealed class MelodyFeatureExercise : EarExercise
                     : note)
             }
         };
-    }
-
-    private static IReadOnlyList<IReadOnlyList<DictationNote>> Replace(IReadOnlyList<IReadOnlyList<DictationNote>> bars, int index, DictationNote note)
-    {
-        var next = 0;
-        return bars.Select(bar => (IReadOnlyList<DictationNote>)bar.Select(item => next++ == index ? note : item).ToList()).ToList();
-    }
-
-    /// <summary>
-    /// Możliwe zmiany chromatyczne: dźwięk przejściowy między dwoma stopniami odległymi o cały ton. Taki półton nie należy do gamy
-    /// i prowadzi do następnej nuty, więc brzmi naturalnie, ale jest słyszalny.
-    /// </summary>
-    private static IReadOnlyList<(int Index, DictationNote Note)> FindAlterations(Dictation melody)
-    {
-        var notes = melody.Bars.SelectMany(bar => bar).ToList();
-        var result = new List<(int, DictationNote)>();
-        for (var index = 1; index + 1 < notes.Count; index++)
-        {
-            var (previous, note, next) = (notes[index - 1], notes[index], notes[index + 1]);
-            var step = next.Note.Number - note.Note.Number;
-            if (previous.IsRest || note.IsRest || next.IsRest || note.Duration < Quarter / 2
-                || Math.Abs(step) != 1 || Math.Abs(next.Note.MidiKey - note.Note.MidiKey) != 2
-                || Math.Abs(previous.Note.Number - note.Note.Number) > 2)
-            {
-                continue;
-            }
-
-            // Podwójne znaki byłyby w tej szkole za trudne
-            var sign = (note.Note.ChromaticSign, step) switch
-            {
-                ("none", 1) => "sharp",
-                ("none", -1) => "flat",
-                ("flat", 1) or ("sharp", -1) => "none",
-                _ => null
-            };
-            var altered = sign is null ? null : DictationNote.Create(note.Note.Number, sign, note.Duration);
-            if (altered is not null && altered.Note.MidiKey != previous.Note.MidiKey)
-            {
-                result.Add((index, altered));
-            }
-        }
-
-        return result;
     }
 
     // ---- Progresja ----

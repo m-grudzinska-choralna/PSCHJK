@@ -41,7 +41,7 @@ public sealed class UpbeatAndTieTests
     public void Classes_from_the_third_know_both(int classNumber)
     {
         var level = Ask.Class(classNumber);
-        Assert.Equal(classNumber >= 3 ? new[] { "przedtakt", "łuk" } : Array.Empty<string>(), level.Features.Select(feature => feature.Title));
+        Assert.Equal(classNumber >= 3 ? new[] { "przedtakt", "łuk" } : Array.Empty<string>(), level.Features.Take(2).Select(feature => feature.Title));
         foreach (var kind in DictationKindInfo.All.Where(info => info.IsDictation && info.Kind != DictationKind.Song).Select(info => info.Kind))
         {
             var dictations = Create(level, kind).Select(item => item.Dictation).ToList();
@@ -192,8 +192,8 @@ public sealed class UpbeatAndTieTests
     public void Editor_saves_the_choice()
     {
         var editor = new StudyLevelEditor(Ask.Class(3).ToOwn("w1", "Trzecia"), Array.Empty<string>(), isNew: true);
-        var section = editor.Sections.Single(item => item.Title == "Przedtakt i łuk");
-        Assert.All(section.Items, item => Assert.True(item.IsSelected && item.CanChange));
+        var section = editor.Sections.Single(item => item.Title == "Dodatki w dyktandach");
+        Assert.All(section.Items.Take(2), item => Assert.True(item.IsSelected && item.CanChange));
         section.Items.Single(item => item.Title == "łuk").IsSelected = false;
         Assert.Equal(new[] { "upbeat" }, editor.CreateLevel().Features);
 
