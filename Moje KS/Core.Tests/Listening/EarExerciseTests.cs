@@ -13,6 +13,7 @@ public sealed class EarExerciseTests
 {
     private const string Features = "Cechy melodii";
     private const string Playing = "Jak to zagrano?";
+    private const string Works = "Faktura i forma";
 
     private static readonly Dictionary<string, Func<Random, EarExercise>> Exercises = new()
     {
@@ -29,7 +30,8 @@ public sealed class EarExerciseTests
         ["Który zapis?"] = random => new WhichNotationExercise(random),
         ["Takie same czy różne?"] = random => new SameOrDifferentExercise(random),
         ["Ile razy?"] = random => new HowManyExercise(random),
-        [Playing] = random => new PerformanceExercise(random)
+        [Playing] = random => new PerformanceExercise(random),
+        [Works] = random => new WorkExercise(random)
     };
 
     /// <summary>Każde ćwiczenie we wszystkich klasach, dla których jest przeznaczone.</summary>
@@ -52,7 +54,7 @@ public sealed class EarExerciseTests
         return cases;
     }
 
-    private static bool IsListOfQuestions(string name) => name is Features or Playing;
+    private static bool IsListOfQuestions(string name) => name is Features or Playing or Works;
 
     private static EarExercise Create(string name) => Exercises[name](new Random(1));
 

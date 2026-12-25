@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+
+namespace KsztalcenieSluchu.Models;
+
+/// <summary>Elementy dzieła muzycznego, faktura, formy i gatunki jako pojęcia. Podstawa programowa, wiedza o muzyce, s. 217–219.</summary>
+public sealed class WorkElementsExercise : FactsExercise
+{
+    private static readonly FactGroup Elements = new("elements", "elementy dzieła", "Melodyka, rytmika, harmonika i inne");
+    private static readonly FactGroup Texture = new("texture", "faktura", "Ile jest głosów i co je łączy");
+    private static readonly FactGroup Forms = new("forms", "formy", "Z jakich części składa się utwór");
+    private static readonly FactGroup Genres = new("genres", "gatunki", "Fuga, suita, symfonia, koncert, opera");
+
+    internal static IReadOnlyList<MusicFact> Facts { get; } = new MusicFact[]
+    {
+        new("melodyka", 4, Elements, "następstwo dźwięków o różnej wysokości", "melodyka") { Examples = new[] { "melodia wznosząca się", "skok o oktawę w górę" } },
+        new("rytmika", 4, Elements, "układ dźwięków dłuższych i krótszych", "rytmika") { Examples = new[] { "synkopa", "triola", "rytm punktowany" } },
+        new("metrum", 4, Elements, "układ akcentów w takcie", "rytmika") { Examples = new[] { "takt na trzy czwarte", "przedtakt" } },
+        new("harmonika", 4, Elements, "akordy i ich następstwa", "harmonika") { Examples = new[] { "dominanta septymowa", "kadencja wielka doskonała" } },
+        new("dynamika", 4, Elements, "głośność i jej zmiany", "dynamika") { Examples = new[] { "crescendo", "mezzoforte", "pianissimo" } },
+        new("agogika", 4, Elements, "tempo i jego zmiany", "agogika") { Examples = new[] { "allegro", "ritardando", "andante" } },
+        new("artykulacja", 4, Elements, "sposób wydobycia dźwięku", "artykulacja") { Examples = new[] { "staccato", "legato", "pizzicato" } },
+        new("kolorystyka", 4, Elements, "barwa głosów i instrumentów", "kolorystyka") { Examples = new[] { "melodia przechodzi z fletu do trąbki", "jasne brzmienie skrzypiec" } },
+
+        new("faktura jednogłosowa", 4, Texture, "sama melodia bez towarzyszenia", "jeden głos") { Sound = ("texture", "mono") },
+        new("faktura homofoniczna", 4, Texture, "główna melodia z towarzyszeniem", "homofonia") { Sound = ("texture", "homo") },
+        new("faktura polifoniczna", 4, Texture, "kilka samodzielnych melodii naraz", "polifonia") { Sound = ("texture", "poly") },
+        new("akompaniament", 4, Texture, "towarzyszenie dla głównej melodii", "homofonia"),
+        new("imitacja", 5, Texture, "powtarzanie melodii jednego głosu przez drugi", "polifonia") { Sound = ("texture", "poly") },
+
+        new("forma AB", 5, Forms, "dwie części, każda inna", "ab") { Sound = ("form", "ab") },
+        new("forma ABA", 5, Forms, "trzy części, ostatnia jak pierwsza", "aba") { Sound = ("form", "aba") },
+        new("rondo", 5, Forms, "refren, który wraca między kupletami", "rondo") { Sound = ("form", "rondo") },
+        new("wariacje", 5, Forms, "temat i jego kolejne przekształcenia", "wariacje") { Sound = ("form", "variations") },
+        new("kanon", 5, Forms, "melodia, w której głosy wchodzą po kolei", "polifonia") { Sound = ("form", "canon") },
+        new("forma sonatowa", 5, Forms, "ekspozycja, przetworzenie i repryza", "sonata"),
+        new("okres", 5, Forms, "budowa z poprzednika i następnika", "okres") { Sound = ("structure", "period") },
+        new("budowa ewolucyjna", 5, Forms, "melodia snuta bez podziału na odcinki", "ewolucja") { Sound = ("structure", "evolution") },
+
+        new("inwencja", 6, Genres, "krótki utwór polifoniczny na klawesyn", "polifonia"),
+        new("fuga", 6, Genres, "utwór, w którym temat wchodzi w każdym głosie", "polifonia"),
+        new("suita", 6, Genres, "kilka tańców ułożonych w jeden utwór", "suita"),
+        new("sonata", 6, Genres, "kilka części na jeden lub dwa instrumenty", "sonata"),
+        new("symfonia", 6, Genres, "wieloczęściowy utwór na orkiestrę", "symfonia"),
+        new("koncert", 6, Genres, "utwór na solistę z orkiestrą", "koncert"),
+        new("opera", 6, Genres, "przedstawienie, w którym aktorzy śpiewają", "opera"),
+        new("balet", 6, Genres, "przedstawienie, w którym artyści tańczą", "balet"),
+        new("pieśń", 6, Genres, "utwór na głos z fortepianem", "pieśń")
+    };
+
+    private readonly WorkExercise _sounds;
+
+    public WorkElementsExercise(Random? random = null) : base(Facts, random) => _sounds = new WorkExercise(Random);
+
+    protected override IReadOnlyList<NoteSound.ScoreTone> GetScore(MusicFact fact) =>
+        fact.Sound is { } sound ? _sounds.CreateScore(sound.Topic, sound.Answer) : base.GetScore(fact);
+
+    public override ReviewKind Review => ReviewKind.WorkElements;
+
+    protected override string GetMeaningQuestion(MusicFact fact) => $"Co to {(fact.Name == "wariacje" ? "są" : "jest")} {fact.Name}?";
+
+    protected override string GetExampleQuestion(string example) => $"Do którego elementu należy: {example}?";
+}

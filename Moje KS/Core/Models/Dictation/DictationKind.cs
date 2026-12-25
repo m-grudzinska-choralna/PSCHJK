@@ -43,7 +43,9 @@ public enum DictationKind
     RhythmPattern,
     Performance,
     Signs,
-    Terms
+    Terms,
+    Works,
+    WorkElements
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -136,6 +138,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.Functions, "Funkcje harmoniczne", "Tonika, subdominanta czy dominanta?", 4, StudyArea.Chords, DictationMode.Series),
         new(DictationKind.MelodyEnds, "Początek i koniec", "Jaki interwał zaczyna albo kończy melodię?", 4, StudyArea.Intervals, DictationMode.Series),
         new(DictationKind.Cadences, "Kadencje", "Mała, wielka, zawieszona, plagalna czy zwodnicza?", 5, StudyArea.Chords, DictationMode.Series),
+        new(DictationKind.Works, "Faktura i forma", "Co się zmienia? Ile jest głosów? ABA czy rondo?", 4, StudyArea.Music, DictationMode.Series),
         new(DictationKind.TrueOrFalse, "Prawda czy fałsz?", "Czy zabrzmiało to, co widzisz w nutach?", 2, StudyArea.Comparing, DictationMode.Series),
         new(DictationKind.WhichNotation, "Który zapis?", "Posłuchaj i wskaż właściwe nuty", 2, StudyArea.Comparing, DictationMode.Series),
         new(DictationKind.SoundOrder, "Jaka kolejność?", "Ponumeruj nuty tak, jak po sobie brzmią", 2, StudyArea.Comparing, DictationMode.Order),
@@ -152,7 +155,8 @@ public sealed record DictationKindInfo(
         new(DictationKind.ReadFunctions, "Funkcje w zapisie", "Triada, D7 i trójdźwięki na stopniach", 2, StudyArea.Chords, DictationMode.Reading),
         new(DictationKind.ReadScales, "Gamy w zapisie", "Dur czy moll i jaka odmiana?", 3, StudyArea.Scales, DictationMode.Reading),
         new(DictationKind.Signs, "Znaki w nutach", "Jak się nazywają i co oznaczają?", 1, StudyArea.Notes, DictationMode.Reading),
-        new(DictationKind.Terms, "Włoskie określenia", "Allegro, dolce, a tempo: co to znaczy?", 3, StudyArea.Music, DictationMode.Reading)
+        new(DictationKind.Terms, "Włoskie określenia", "Allegro, dolce, a tempo: co to znaczy?", 3, StudyArea.Music, DictationMode.Reading),
+        new(DictationKind.WorkElements, "Elementy i formy", "Co to jest harmonika, polifonia, rondo?", 4, StudyArea.Music, DictationMode.Reading)
     };
 
     /// <summary>Melodia albo rytm do zapisania, ułożenia lub wskazania.</summary>
@@ -161,7 +165,7 @@ public sealed record DictationKindInfo(
     public ExerciseGroup Group => Mode switch
     {
         DictationMode.Construction => ExerciseGroup.Building,
-        DictationMode.Reading when Kind is DictationKind.Signs or DictationKind.Terms => ExerciseGroup.Knowledge,
+        DictationMode.Reading when Kind is DictationKind.Signs or DictationKind.Terms or DictationKind.WorkElements => ExerciseGroup.Knowledge,
         DictationMode.Reading => ExerciseGroup.Reading,
         _ when Area == StudyArea.Comparing => ExerciseGroup.Comparing,
         _ => IsDictation ? ExerciseGroup.Writing : ExerciseGroup.Listening

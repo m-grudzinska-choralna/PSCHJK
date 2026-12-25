@@ -135,6 +135,7 @@ public sealed class ReadingTests
         DictationKind.ReadFunctions => "funkcja|",
         DictationKind.Signs => "znak|",
         DictationKind.Terms => "slowo|",
+        DictationKind.WorkElements => "dzielo|",
         _ => "gama|"
     };
 
@@ -163,7 +164,7 @@ public sealed class ReadingTests
             chosen.SelectCommand.Execute(null);
             Assert.Same(review.Question.Solution, review.SheetRows);
             Assert.Equal(review.Question.Word?.Solved, review.Word);
-            if (!isRight && kind is (DictationKind.Signs or DictationKind.Terms))
+            if (!isRight && StudyExercise.Get(kind, isRhythmOnly: false).Kind!.Group == ExerciseGroup.Knowledge)
             {
                 Assert.EndsWith($" {review.Question.Explanation}", review.Message);
             }

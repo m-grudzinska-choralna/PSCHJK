@@ -16,7 +16,8 @@ public enum ReviewKind
     Tonalities,
     Functions,
     Signs,
-    Terms
+    Terms,
+    WorkElements
 }
 
 /// <summary>Podpis kafelka z odpowiedzią.</summary>
@@ -97,7 +98,8 @@ public static class ReviewDeck
         ReviewKind.Tonalities => "tonacja|",
         ReviewKind.Functions => "funkcja|",
         ReviewKind.Signs => "znak|",
-        _ => "slowo|"
+        ReviewKind.Terms => "slowo|",
+        _ => "dzielo|"
     };
 
     public static IReadOnlyList<ReviewCard> ForNotes(NoteRangeSettings settings)

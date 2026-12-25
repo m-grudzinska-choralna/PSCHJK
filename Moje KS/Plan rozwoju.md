@@ -36,7 +36,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
 | 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zostało | średni | 4 |
 | 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
-| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | zostało | duży | 3 i 6 |
+| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | 23b zrobione | duży | 3 i 6 |
 | 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zostało | średni | 5 |
 | 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | zrobione | | |
 
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 3. Wiedza o muzyce** | | |
-| [23b. Elementy dzieła, faktura i formy](#23-wiedza-o-muzyce) | duży | W zbiorze z Konina ma najwięcej zadań z wiedzy o muzyce. Nie potrzebuje nagrań. |
 | [23c. Tańce narodowe](#23-wiedza-o-muzyce) | średni | Też bez nagrań: taniec poznaje się po rytmie, metrum i tempie. |
 | [23a. Głosy i zespoły](#23-wiedza-o-muzyce) | średni | Potrzebuje nagrań głosów. Do tego czasu trzeba je zdobyć. |
 | [23d. Epoki i kompozytorzy](#23-wiedza-o-muzyce) | średni | Na początek wystarczą pytania bez nagrań. Fragmenty utworów można dołożyć później. |
@@ -76,7 +75,7 @@ to zawsze „Próbny test CEA”.
 | [24. Zapisywanie kadencji](#24-zapisywanie-kadencji) | średni | Rozwija wpisywanie akordów z 7, tym razem na dwóch pięcioliniach. |
 | [9. Koło kwintowe](#9-koło-kwintowe) | średni | Nie zależy od innych punktów. Rozpoznawanie tonacji po znakach jest już w „Teorii”. |
 | [11. Porządek w takcie](#11-porządek-w-takcie) | średni | Od razu obejmie triole. |
-| [13. Dokończ melodię](#13-dokończ-melodię) | średni | Melodie z poprzednika i następnika powstaną przy 23b. |
+| [13. Dokończ melodię](#13-dokończ-melodię) | średni | Program układa już melodie z poprzednika i następnika. |
 | [12. Transpozycja i progresja](#12-transpozycja-i-progresja) | średni | Transpozycja jest w podstawie, ale w przykładowych testach jej nie było. |
 | **Etap 6. Poza pisemnym testem** | | |
 | [18a. Czytanie nut głosem, bez mikrofonu](#18-czytanie-nut-głosem) | mały | Nie zależy od innych punktów. Można go wstawić wcześniej, gdy przyda się coś krótkiego. |
@@ -586,7 +585,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2283 testy, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 2346 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
   w przeglądarce”. Trwają około kwadransa. Szybciej jest otworzyć stronę testów
@@ -598,8 +597,9 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy ćwiczeń 1–8, 10, 14, 15 i 25 też sprawdzono: wykryły wszystkie błędy
-  wprowadzone do kodu celowo (239). Do kilku z nich trzeba było dopisać test.
+- Testy ćwiczeń 1–8, 10, 14, 15, 23b i 25 też sprawdzono: wykryły wszystkie
+  błędy wprowadzone do kodu celowo (296). Do kilku z nich trzeba było dopisać
+  test.
 
 ### Co warto jeszcze sprawdzić
 
@@ -689,7 +689,7 @@ progresje” oraz „dokonuje pisemnie transpozycji”.
 
 ### 13. Dokończ melodię
 
-Klasy 4–6, nakład średni. Łatwiej po punkcie 23b.
+Klasy 4–6, nakład średni.
 
 Program pokazuje i gra poprzednik, a uczeń dopisuje następnik. Program sprawdza,
 czy takty są pełne, czy dźwięki należą do tonacji i czy melodia kończy się na
@@ -806,16 +806,12 @@ program nie umie zapisać.
 ### 23. Wiedza o muzyce
 
 Klasy 4–6, nakład duży. W teście CEA to osobna część: w 2025 r. miała 6 zadań
-z 14. Punkt ma pięć części.
+z 14. Punkt ma pięć części. Zostały cztery, a 23b jest
+gotowe.
 
 - **23a. Głosy i zespoły** (klasa 4, nakład średni): sopran, mezzosopran, alt,
   tenor, baryton i bas; kwartet smyczkowy, kwintet dęty, kwintet fortepianowy,
   orkiestra, chór. To rozszerzenie ćwiczenia „Jaki to instrument?”.
-- **23b. Elementy dzieła, faktura i formy** (klasy 4–5, nakład duży): melodyka,
-  rytmika, harmonika, dynamika, artykulacja, tempo i kolorystyka; faktura
-  jednogłosowa, homofoniczna i polifoniczna; budowa okresowa i ewolucyjna; formy
-  AB, ABA, rondo, wariacje, kanon i forma sonatowa. Krótkie przykłady program
-  może ułożyć sam.
 - **23c. Tańce narodowe** (klasa 5, nakład średni): krakowiak, kujawiak, mazur,
   oberek i polonez po rytmie, metrum i tempie.
 - **23d. Epoki i kompozytorzy** (klasa 6, nakład średni): od średniowiecza do XXI
@@ -826,6 +822,32 @@ z 14. Punkt ma pięć części.
 
 Zawody muzyczne, festiwale i patron szkoły to pytania bez dźwięku. Można je dodać
 jako karty w „Nauce z sową”.
+
+**23b. Elementy dzieła, faktura i formy (zrobione).** Są dwa nowe ćwiczenia, oba
+od klasy 4.
+
+**Faktura i forma** jest w „Dyktandach”, w grupie „Rozpoznaj ze słuchu”.
+Wszystkie przykłady układa program, więc za każdym razem są inne. Uczeń
+rozpoznaje:
+
+- **od klasy 4, co się zmienia**: ta sama melodia brzmi dwa razy, za drugim
+  razem z jedną zmianą. Trzeba wskazać, który to element: melodyka, rytmika,
+  harmonika, dynamika, artykulacja, tempo czy kolorystyka;
+- **od klasy 4, faktura**: jednogłosowa, homofoniczna czy polifoniczna;
+- **od klasy 5, forma**: AB, ABA, rondo, wariacje czy kanon;
+- **od klasy 5, budowa**: okresowa czy ewolucyjna.
+
+Po odpowiedzi można posłuchać osobno każdej części, np. refrenu i kupletów ronda
+albo poprzednika i następnika.
+
+**Elementy i formy** jest w „Teorii”, w grupie „Wiedza o muzyce”, i w „Nauce
+z sową”. Ma 30 pojęć: elementy dzieła, faktury, formy, a od klasy 6 także
+gatunki, np. fugę, suitę i symfonię.
+
+- Pytania są trzy: co to jest, jak to się nazywa i do którego elementu coś
+  należy, np. staccato albo synkopa.
+- Po pytaniu o fakturę lub formę słychać przykład. Forma sonatowa i gatunki
+  przykładów nie mają, bo są na to za długie.
 
 **Program ma już:** 24 instrumenty w sześciu grupach, a w „Cechach melodii”
 rozpoznawanie metrum, trybu i progresji.
@@ -921,8 +943,7 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 **Część słuchowa**
 
 - zapisywanie kadencji (punkt 24);
-- głosy, zespoły, elementy dzieła, faktura, formy, tańce, instrumenty ludowe
-  i epoki (23).
+- głosy, zespoły, tańce, instrumenty ludowe i epoki (23).
 
 **Teoria i zapis**
 
@@ -986,8 +1007,8 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | transpozycja pisemna | – | 12 |
 | improwizacja głosem | – | na piśmie (13) |
 
-Z wiedzy o muzyce (s. 217–219) program ma tylko rozpoznawanie instrumentów. Reszta
-to punkt 23.
+Z wiedzy o muzyce (s. 217–219) program ma instrumenty, dynamikę, artykulację,
+agogikę, elementy dzieła, faktury i formy. Reszta to punkt 23.
 
 ### Przykładowe zadania
 
@@ -1012,13 +1033,13 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Rozpoznaj instrument i jego grupę | Konin | „Jaki to instrument?” |
 | Porównaj brzmienie z zapisem: prawda czy fałsz, kolejność, takie same czy różne | Odolanów 7, Konin | „Porównaj i policz” |
 | Policz interwały albo akordy | Konin | „Ile razy?” |
-| Zapisz powtarzany schemat rytmiczny i metrum | Skawina 7 | brak, punkt 15 |
+| Zapisz powtarzany schemat rytmiczny i metrum | Skawina 7 | „Powtarzany rytm” |
 | Zbuduj interwał, trójdźwięk albo D7, zapisz gamę i triadę | Skawina 2, 4 i 6, Konin | „Zbuduj i zapisz” w „Teorii” |
 | Określ tonację przykładu | Konin | „Jaka to tonacja?” |
 | Koło kwintowe, gama równoległa i jednoimienna | Konin | brak, punkt 9 |
 | Postaw kreski taktowe i pogrupuj wartości | Konin | brak, punkt 11 |
 | Dopisz następnik | Konin | brak, punkt 13 |
-| Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | brak, punkty 10 i 23 |
+| Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | forma, faktura i tempo: „Faktura i forma”, „Elementy i formy”, „Jak to zagrano?”; brak reszty, punkt 23 |
 
 ## O czym pamiętać
 

@@ -346,7 +346,7 @@ public partial class ReviewViewModel : ViewModelBase
 
     // Np. „moll 6 (molowy, I przewrót)”
     // Opis znaku albo słowa nie jest nazwą, więc po „To jest” nie byłby zdaniem
-    private string Explain(ReviewAnswer correct) => _kind is ReviewKind.Signs or ReviewKind.Terms && Question?.Explanation is { } explanation
+    private string Explain(ReviewAnswer correct) => StudyExercise.Get(_kind).ReviewSource?.Group == ExerciseGroup.Knowledge && Question?.Explanation is { } explanation
         ? explanation
         : $"To jest {Describe(correct)}.";
 

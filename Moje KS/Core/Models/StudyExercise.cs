@@ -58,6 +58,7 @@ public sealed record StudyExercise(string Code, string Title, StudyArea Area, in
         yield return CreateReview(ReviewKind.Scales, "gamy", DictationKind.ReadScales);
         yield return CreateReview(ReviewKind.Signs, "znaki", DictationKind.Signs);
         yield return CreateReview(ReviewKind.Terms, "określenia", DictationKind.Terms);
+        yield return CreateReview(ReviewKind.WorkElements, "elementy i formy", DictationKind.WorkElements);
         foreach (var info in DictationKindInfo.All.Where(info => info.IsMelodyOrRhythm))
         {
             yield return new StudyExercise($"{info.Kind}|rytm", $"{info.Title} (sam rytm)", StudyArea.Rhythm, info.FromClass) { Kind = info, IsRhythmOnly = true };
