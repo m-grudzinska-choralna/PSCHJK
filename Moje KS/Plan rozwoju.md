@@ -94,7 +94,8 @@ a każdy następny punkt dołoży do testu swoje.
 - Jest obejrzane w przeglądarce, także w oknie 1024×700 i po odpowiedzi ucznia.
 - Ten plik jest uaktualniony: stan w przeglądzie, kolejka, opis w części
   „Zrobione” i część o egzaminie CEA.
-- `Stan prac.md` jest uaktualniony, więc pracę można kontynuować w nowej sesji.
+- `Stan prac.md`, `Wskazówki techniczne.md` i `Materiał do punktów.md` są
+  uaktualnione, więc pracę można kontynuować w nowej sesji.
 
 Po każdym punkcie zmiany są od razu zapisywane w repozytorium. Wdrożenie na
 Cloudflare robi się osobno, po sprawdzeniu programu.
@@ -598,10 +599,9 @@ Jak to działa:
 
 - Projekt `Core.Tests` ma 2487 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
-- Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
-  w przeglądarce”. Trwają około kwadransa. Szybciej jest otworzyć stronę testów
-  w kilku przeglądarkach naraz i na końcu adresu każdej dopisać jej część, np.
-  `#2/6`.
+- Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
+  w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
+  w przeglądarce”, ale w jednym oknie trwa to dużo dłużej.
 - Polecenie `dotnet test` ich nie uruchamia. Testy działają w przeglądarce, bo
   Smart App Control w Windows blokuje świeżo zbudowane biblioteki.
 - Testy znalazły kilka usterek, najwięcej w małym oknie: ucięte rozwiązanie
@@ -624,7 +624,8 @@ Jak to działa:
 
 Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
 co trzeba dodać. Punkty 19, 21 i 22 nie wynikają wprost z podstawy: pomagają
-w nauce i w pracy nauczyciela.
+w nauce i w pracy nauczyciela. Dokładniejsze wymagania, przykładowe zadania
+i tropy nagrań są w pliku `Materiał do punktów.md`.
 
 ### 9. Koło kwintowe
 
@@ -1108,7 +1109,9 @@ Programy i wymagania szkół:
   i [wiedza o muzyce, klasy 4–6](https://www.gov.pl/attachment/5d7fdda8-95b0-4bb4-afe7-38c412ab6f1b);
 - wymagania edukacyjne z kształcenia słuchu:
   [klasy 1–3](https://www.gov.pl/attachment/39168312-85f2-4ca3-90a3-fcea2d083e60)
-  i [klasy 4–6](https://www.gov.pl/attachment/88d6861b-7a48-4be7-b35b-c18b7678b2f5).
+  i [klasy 4–6](https://www.gov.pl/attachment/88d6861b-7a48-4be7-b35b-c18b7678b2f5);
+- wymagania edukacyjne z audycji muzycznych:
+  [klasy 5 i 6](https://www.gov.pl/attachment/6e72f57c-c95f-428c-acf7-df194905b1c8).
 
 Przykładowe zadania:
 

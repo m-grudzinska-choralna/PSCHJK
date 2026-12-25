@@ -1,0 +1,300 @@
+# Wskazówki techniczne
+
+Mapa programu i błędy, które już raz się zdarzyły. Przeczytać w całości, zanim
+zacznie się pierwszy punkt w sesji. Nowy wniosek dopisać do pasującej części,
+a nieaktualny usunąć.
+
+## 1. Mapa programu
+
+| Folder w `Core` | Co w nim jest |
+|---|---|
+| `Models` | nuty, tonacje, metrum, wyniki, powtórki, dźwięk i wspólne podstawy ćwiczeń |
+| `Models/Dictation` | układanie i granie dyktand oraz sprawdzanie zapisu |
+| `Models/Listening` | ćwiczenia ze słuchu i układanie akordów |
+| `Models/Comparing` | „Porównaj i policz” |
+| `Models/Theory` | „Zbuduj i zapisz” i „Rozpoznaj w zapisie” |
+| `Models/Knowledge` | znaki, określenia, elementy i formy, tańce, głosy i spis nagrań |
+| `ViewModels/Dictation` | ekran każdego ćwiczenia, podzielony na pliki według sposobu odpowiadania |
+| `ViewModels` | okno główne, „Co już umiem”, „Nauka z sową”, własny zakres, edytor |
+| `Controls` | pięciolinie, klawiatura, rysunki na kartach, sowa |
+| `Views` | widoki XAML |
+
+Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewModel.cs`,
+`MainViewModel.cs`, `MainView.axaml`, `DictationView.axaml`.
+
+**Od pytania do wyniku:**
+
+- `DictationKind` i `DictationKindInfo.All` to spis wszystkich ćwiczeń: nazwa,
+  opis, klasa, dział wyników (`StudyArea`) i sposób odpowiadania (`DictationMode`).
+- `TopicExercise` daje listę „Pytaj o” (`GetTopics`), dodatkową opcję
+  (`GetSetting`), tonacje i klucz. `EarExercise` układa z tego pytanie
+  (`EarQuestion`), a `BuildExercise` zadanie do napisania (`BuildTask`).
+- `StudyLevel` to klasa albo własny zakres nauczyciela (`OwnLevel`). Ćwiczenie bierze
+  materiał stąd, a nie z numeru klasy, żeby działał własny zakres.
+- `StudyResults` zapisuje wyniki, a `ReviewProgress` powtórki. Klucze w pamięci
+  przeglądarki: `moje-ks-wyniki`, `moje-ks-powtorki`, `moje-ks-zakres`.
+- `KSweb/Program.cs` podłącza to, co zależy od przeglądarki: dźwięk, pamięć, pliki
+  i wczytywanie nagrań. `Core` nie wie nic o JavaScripcie.
+
+**Gotowe części, z których warto korzystać:**
+
+| Potrzeba | Część |
+|---|---|
+| pytania o pojęcia, nazwy i przykłady | `FactsExercise`, `MusicFact`, `FactGroup` |
+| losowanie bez powtórek pod rząd | `EarDeck`, a „tak albo nie” `EarCoin` |
+| melodia według klasy | `DictationGenerator` z `DictationRequest` |
+| melodia z poprzednikiem i następnikiem, akompaniament | `WorkComposer`, `Accompaniment` |
+| akordy z poprawnym łączeniem głosów | `ChordProgression` |
+| tonika i odliczanie przed zadaniem | `DictationPlayback` |
+| podział na takty i belki | `RhythmicGrouping`, `Metre`, `RhythmCell` |
+| tonacje, znaki, gama równoległa | `Tonality` |
+| pisanie na pięciolinii i sprawdzanie | `BuildAnswer`, `BuildSlot`; dyktanda `DictationAnswer` |
+| nuty na ekranie | `SheetCanvas`, dwie pięciolinie `GrandStaff`, pola do wpisywania `SlotStaff` |
+| nagranie z pliku | `Recording`, `SoundClips`, `NoteSound.ScoreTone.CreateClip` |
+| odmiana słów | `PolishText` |
+
+**Ekran ćwiczenia** to siatka `Exercise` w `DictationView.axaml`. Jej klasy `ear`,
+`theory`, `knowledge`, `comparing`, `low` i `narrow` decydują o wielkości kart
+i czcionek. Układanie kart w kolejności jest w `DictationViewModel.Order.cs`.
+
+**Rysunki na kartach** mają pole 100 × 100 i składają się z `VectorPart` (`Filled`,
+`Line`, `Ellipse`). Gotowe instrumenty zmniejsza `Shrink` w `VoicePictures.cs`.
+
+**Styl kodu:** nazwy po angielsku, komentarze i teksty po polsku. Komentarz podaje
+powód, a nie powtarza kodu. Przy materiale z podstawy programowej jest numer strony.
+
+**Liczby w kodzie:** nuta 23 to c¹ (MIDI 60), 16 to c małe, 9 to C wielkie, zakres
+0–51. Ćwierćnuta trwa 48 jednostek (`RhythmicValue.Quarter`). W „Zbuduj i zapisz”
+klucz wiolinowy ma nuty 18–39, a basowy 7–28. Kolory: wyróżnienie `#D9480F`, dobrze
+`#1F7A3D`, źle `#D32F2F`.
+
+## 2. Jak dodać ćwiczenie
+
+Najlepiej wzorować się na commitach „23a. Głosy i zespoły”, „23b. Faktura, formy
+i elementy dzieła” i „23c. Tańce narodowe”: `git show --stat <commit>`.
+
+1. Klasa ćwiczenia w `Core/Models/Knowledge`, `Listening`, `Theory` albo
+   `Comparing`. Dziedziczy po `EarExercise`, a pojęcia po `FactsExercise`.
+2. `DictationKind.cs`: nowa wartość na końcu wyliczenia i wiersz w spisie. Nazwa
+   wartości jest kluczem zapisanych wyników ucznia, więc potem jej nie zmieniać.
+   Ćwiczenie z grupy „Wiedza o muzyce” w „Teorii” dopisać też we właściwości
+   `Group`, bo inaczej trafi do „Rozpoznaj w zapisie”.
+3. `DictationViewModel.Series.cs`: wpis w `CreateExercise`.
+4. „Nauka z sową”: nowy rodzaj kart w `ReviewDeck.cs`, `StudyExercise.CreateReview`
+   i `ReviewViewModel.cs`. Gdy pojęcia dochodzą do „Elementów i form”, nie trzeba.
+5. Rysunki na kartach: `Core/Controls`, dołączone w `EarPicture.cs`.
+6. Nowe brzmienie z banku: `NoteTimbre` i `NoteSound.Timbres`, numer programu
+   w `SampledInstruments.ProgramOf`, potem `InstrumentExercise`
+   i `InstrumentPictures`. Spis brzmień: `py narzedzia/bank.py fragment`.
+7. Nagrania: plik w `KSweb/wwwroot/nagrania`, wpis w `VoiceRecordings.cs`
+   i w `zrodla.txt`, zobacz część 7.
+8. Własne testy ćwiczenia oraz testy ze spisem albo liczbą ćwiczeń:
+
+| Test | Co zmienić |
+|---|---|
+| `StudyExerciseTests` | spis kodów |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 36, 43, 51, 55, 55) |
+| `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
+| `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
+| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 31) |
+| `ReadingTests` | początek nazw kart sowy w `GetPrefix` |
+| `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
+| `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
+| `EarPictureTests` | ćwiczenia z rysunkami |
+
+## 3. Błędy w ćwiczeniach, które już się zdarzyły
+
+**Losowanie:**
+
+- `EarDeck.Draw` wywołać przed `First(...)`, nigdy w środku warunku. Warunek liczy
+  się dla każdego elementu, więc talia losuje za każdym razem co innego i program
+  się przerywa.
+- Poprawna odpowiedź musi być jedną z kart, które widać. Talia losuje kody, a lista
+  kart mogła się tymczasem zmienić.
+- Szukanie melodii w zagnieżdżonych pętlach zawiesiło program na kilka minut, bo
+  w przeglądarce kod działa wolno. Od razu wykrywać, że zadania nie da się ułożyć
+  (`NoMaterialException`), i mierzyć najgorszy przypadek: własny zakres z jedną
+  wartością, jedną tonacją i wąskim zakresem nut.
+- Zmieniony wariant („Znajdź błędy”, „Prawda czy fałsz?”) musi dać się usłyszeć.
+  Porównywać brzmienie, a nie tylko zapis.
+
+**Ekran i wyniki:**
+
+- „Pokaż rozwiązanie” bez własnej odpowiedzi nie zapisuje wyniku.
+- Nowe pytanie przewija ekran na górę, a zmiana ćwiczenia usuwa stare pytanie.
+- „Graj wolniej” ukryć (`HasFixedTempo`), gdy tempo jest częścią odpowiedzi albo
+  brzmi nagranie.
+- Najdłuższe wyjaśnienie nie może przesunąć kart w oknie 1024×768. Najdłuższe jest
+  po ostatnim pytaniu serii, bo dochodzi „Koniec serii… Gwiazdki…”.
+- Granice tekstów: nazwa w „Pytaj o” do ok. 14 znaków, nazwa w liście opcji do ok.
+  18, opis kafelka najwyżej dwa wiersze.
+
+**Muzyka:**
+
+- W klasach 1–3 najwyżej jeden znak przy nucie i bez ces, fes, eis i his.
+- Pisownia trytonu zależy od tonacji: kwarta zwiększona albo kwinta zmniejszona.
+  W testach porównywać nazwy nut, a nie tylko numer dźwięku.
+- „Dorycka” znaczy w polskich szkołach molową z podwyższonym VI i VII stopniem
+  w obu kierunkach.
+- Dźwięki toniki, pulsu i odliczania są częścią zadania: przed dyktandem rytmicznym
+  dwa takty odliczania jednym dźwiękiem (`DictationPlayback`).
+
+**Polszczyzna:** wygenerowane zdania przeczytać wszystkie, a nie kilka przykładów.
+Błędne były np. „To jest łączy…” i „To jednogłosowa…”. Bez form zależnych od płci
+i bez żargonu.
+
+## 4. Avalonia 11.2 w przeglądarce
+
+- `Grid.ColumnSpacing` jeszcze nie istnieje.
+- Wyśrodkowany `TextBlock` z łamaniem wierszy rysuje się przesunięty albo ucięty.
+  Używać `TextLines.Wrap` albo rozciągnięcia.
+- `TextBlock` bez `MaxWidth` przy pierwszym otwarciu ekranu potrafi pokazać stary
+  tekst albo nic. Dlatego style w `DictationView.axaml` i `ResultsView.axaml` mają
+  `MaxWidth` 2000.
+- Wygrywa styl zapisany później, więc style zależne od wielkości okna (`low`,
+  `narrow`, ustawiane w `DictationView.axaml.cs`) stoją na końcu `UserControl.Styles`.
+- Kontrolka zmieniona tuż przed ukryciem panelu nie mierzy się od nowa. Odświeżyć
+  ją przy pokazaniu.
+- Ukryta pięciolinia ma szerokość 0 i skalę 0. Nie dzielić przez nią.
+- `DrawingGroup().Open()` nie działa. Do pomiaru wystarczy
+  `RenderTargetBitmap` 1×1 i `CreateDrawingContext()`.
+- W przeglądarce nie ma czcionek z symbolami (np. ⚙ albo ⚠). Rysować je jako `Path`
+  lub w `VectorDrawing`. Znaki muzyczne pochodzą z czcionki Bravura.
+- RadioButtony spoza okna mają jedną wspólną grupę, więc stary widok zmienia nowy.
+- JSON tylko przez generowany `JsonSerializerContext`. Właściwości z `init` po
+  wczytaniu bywają puste, więc `set`. `WhenWritingDefault` gubi `false`.
+- Ostrzeżenia IL20xx przy budowaniu są nieszkodliwe.
+
+## 5. Testy
+
+- Cały zestaw to 2487 testów, około 7–8 minut. Co trwa najdłużej:
+  `py narzedzia/postep.py najwolniejsze`.
+- Filtr w `testy.py` to fragment nazwy klasy albo testu, a nie folder.
+- Własny program uruchamiający nie zna `params` w testach. xUnit w przeglądarce
+  czyta tablice wyliczeń jako liczby, więc podawać listę. `[DisplayName("NN. …")]`
+  działa tylko na klasie. Pakietu zbiorczego `xunit` nie dodawać.
+- `GetView<T>()` dopiero po pokazaniu okna.
+- Test nie może zależeć od szczęśliwego losowania ani od krótkiego czasu. W sześciu
+  oknach naraz 6 sekund to za mało, 8 wystarcza.
+- Celowy błąd znaleziony tylko przez niezwiązany albo niestabilny test nie jest
+  dowodem. Zawieszenie się testów liczy się jako wykrycie. Gdy zmiany nic nie
+  wykrywa, bo niczego nie zmienia, ten kod jest zbędny i trzeba go usunąć.
+- Nie uruchamiać dwóch zestawów naraz: mają te same porty i foldery.
+- Gdy w folderze są już zmiany następnego punktu, sprawdzić sam stan dodany do commita.
+  Kopię robi się z folderu nadrzędnego, a pierwsze budowanie trwa około 3 minut:
+
+  ```bash
+  git ls-files -z "Moje KS" | git checkout-index -z --stdin --prefix="FOLDER/"
+  py narzedzia/testy.py --katalog "FOLDER/Moje KS"
+  ```
+
+- Nazwa testu to angielskie zdanie, np. `Unknown_picture_draws_nothing`. `Textbook` ma
+  wiadomości z teorii zapisane niezależnie od programu. Nowe fakty muzyczne w testach też
+  brać ze źródła, a nie z kodu, który się sprawdza.
+- Pomocnicy: `Ask` (pytania i zadania), `Student` (odpowiada na ekranie), `Reader`,
+  `Writer`, `Textbook`, `SheetReader` (nuty), `Recordings`, `Storage`, `Files`,
+  `Drawing` (piksele), `ScreenTests` (okna, `AssertFits`, `AssertTextsFit`,
+  `InEveryWindow`).
+
+## 6. Podgląd w przeglądarce
+
+`py narzedzia/podglad.py start` w tle, potem w skrypcie w scratchpadzie:
+
+```python
+import sys; sys.path.insert(0, 'narzedzia')
+from podglad import Ekran
+e = Ekran(); e.klasa(6); e.klik(349, 143); e.obraz('dyktanda')
+```
+
+Pozycje w oknie 1400×900, sprawdzone na obrazach 25 grudnia 2026 r. Po dodaniu
+kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za błąd.
+
+| Miejsce | Pozycje |
+|---|---|
+| okno powitalne „OK” | 700,509 |
+| menu po uruchomieniu | Dyktanda 349,143; Teoria 500,143 |
+| menu, gdy otwarte są Dyktanda albo Teoria | Dyktanda 319,143; Teoria 469,143 |
+| „Co już umiem” | 1290,85 |
+| opcje: klasa, własny zakres, lista ustawienia | 141,292; 105,327; 141,534 |
+| kolumny kafelków | x = 450, 710, 970, 1230 |
+| „Zapisz, co słyszysz”, rzędy | y = 361, 468, 574 |
+| po `e.kolko(800, 700, 900)`: „Rozpoznaj ze słuchu” | y = 331, 437, 543 |
+| po tym samym przewinięciu: „Porównaj i policz” | y = 692, 798 |
+| „Teoria”, rzędy | y = 380, 487; 635; 785 |
+| ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |
+| „Zbuduj i zapisz”: „Pokaż rozwiązanie”, „Dalej” | 755,831; 888,831 |
+
+Karty z odpowiedziami najłatwiej wybierać klawiszem: `e.klawisz('1')`.
+`e.zapisz('moje-ks-wyniki', …)` podstawia wyniki ucznia.
+
+Nieszkodliwe wpisy w konsoli: favicon 404, `AbortError: The play() request was
+interrupted`, `blob: ERR_FILE_NOT_FOUND`. `WYJĄTEK JS: ManagedError` to zawsze
+prawdziwy błąd programu.
+
+## 7. Nagrania i brzmienia
+
+**Prawa.** Potrzebne są dwie rzeczy naraz: wolny utwór i wolne nagranie.
+
+- Utwór jest wolny, gdy kompozytor zmarł ponad 70 lat temu. Szymanowski (zm. 1937)
+  tak. **Lutosławski, Penderecki, Strawiński i Bernstein nie**, więc o nich tylko
+  pytania bez dźwięku.
+- W Unii wygasły prawa do nagrań wydanych przed 1963 r., ale utwór musi być wolny
+  osobno. Dlatego na Commons są w domenie publicznej płyty z lat 50.
+- Nagranie: domena publiczna, CC0, CC BY albo CC BY-SA. Na stronach bywają błędnie
+  opisane, więc czytać opis, autora i źródło, a nie samą etykietę. Współczesny
+  utwór „w stylu” epoki, np. „Gregorian Chant” Kevina MacLeoda, nie jest jej
+  przykładem.
+
+**Szukanie:** `py narzedzia/szukaj_nagran.py`. Wyszukiwarka Commons (`commons`) często
+nie odpowiada, a polecenie `kategoria` działa od razu, np. dla „Audio files of music by
+Karol Szymanowski”. Gdy plików jest ponad 100, licencje pokaże `opis`.
+
+**Pobieranie:** jeden plik co 90 sekund, po błędzie 429 przerwa 10 minut. Skrypt sam
+tego pilnuje, więc uruchomić go w tle i zająć się czymś innym.
+
+**Wycinanie** (`narzedzia/nagranie.py`). Pakiety instaluje się w osobnym środowisku
+w scratchpadzie: `py -m venv FOLDER`, potem `FOLDER/Scripts/python -m pip install numpy
+soundfile pillow`.
+
+1. `widmo` pokazuje na obrazie, gdzie jest głos, a gdzie wstęp i oklaski;
+2. `ciche` podaje granice fraz;
+3. `wytnij` zapisuje WAV w dobrym formacie i ustawia głośność.
+
+**Czego pilnują testy `VoicesTests`:** 3–5 nagrań na wykonawcę, 8–17 sekund, długość
+w spisie co do 0,06 s, plik 80–400 kB, szczyt 0,25–0,99, średnia głośność 0,06–0,2,
+ciche brzegi, licencja z listy, adres strony nagrania na Commons albo archive.org,
+zgodność `VoiceRecordings.cs` z `zrodla.txt`. Najlepsze są całe frazy 12–16 sekund.
+
+**Odtwarzanie:** `KSweb/wwwroot/ks-sound.js` gra jeden plik WAV naraz, a program sam
+układa w nim wszystkie głosy. Nie podaje dokładnej chwili, gdy dźwięk zabrzmi.
+`SoundClips` pobiera nagranie dopiero przed graniem i trzyma cztery ostatnie.
+
+## 8. Praca na tym komputerze
+
+- Python z polskimi znakami: `py -X utf8`. Bez tego wypisywanie przerywa się
+  w połowie i skrypt mógł zmienić tylko część plików.
+- `Plan rozwoju.md` i `KSweb/Program.cs` mają końce wierszy CRLF, inne pliki zwykle
+  LF. Zostawiać tak, jak jest. `grep` w Git Bash źle pokazuje znak CR; prawdę mówi
+  `git ls-files --eol`. Ostrzeżenia gita o LF i CRLF są nieszkodliwe.
+- Polecenie na pierwszym planie przerywa się po 120 sekundach. Dłuższe uruchamiać
+  w tle.
+- `grep` bez wyniku ma kod wyjścia 1, więc łączyć polecenia średnikiem, a nie `&&`.
+  `grep` bez podanego pliku czeka na dane w nieskończoność.
+- Usuwanie folderu ze zmienną w ścieżce jest blokowane. Podać pełną ścieżkę wprost.
+- PDF czytać jako tekst: `pdftotext -layout`. Zamiany na obrazy nie ma.
+- Na baterii komputer usypia po 5 minutach i zrywa połączenie z Chrome.
+- Powiadomienia na telefon nie dochodzą. Informacje pisać w rozmowie.
+
+## 9. Strony, których nie próbować
+
+| Strona | Dlaczego |
+|---|---|
+| bjk.cea-art.pl | nieważny certyfikat |
+| cea-art.pl | wyłączona, treść jest na gov.pl |
+| ludowe.instrumenty.edu.pl | zły certyfikat; nagrania wymagają zgody instytutu |
+| zenodo.org, musopen.org, smsuchabeskidzka.pl | odmawiają automatycznego pobierania |
+| docplayer.pl | bez treści do pobrania |
+
+Zbiory Musopen są na archive.org i tam działają. W podstawie programowej z 2026 r.
+właściwe są strony 212–219; strony 125–133 dotyczą innego typu szkoły. W wymaganiach
+dla klas 4–6 z Jeleniej Góry pierwsza część dotyczy cyklu 4-letniego: pominąć ją.

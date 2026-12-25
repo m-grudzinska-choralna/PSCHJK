@@ -2,8 +2,9 @@
 
     py narzedzia/postep.py         stan na teraz
     py narzedzia/postep.py 120     stan za 120 sekund albo od razu po końcu testów
+    py narzedzia/postep.py najwolniejsze    które testy z ostatniego uruchomienia trwały najdłużej
 """
-import json, os, sys, time
+import json, os, re, sys, time
 from wspolne import w_roboczym
 
 STAN = w_roboczym('postep.json')
@@ -37,7 +38,23 @@ def opisz(stan):
     return tekst + f'trwa {czas(trwa)}{zostalo}'
 
 
+def najwolniejsze(ile=12):
+    with open(w_roboczym('testy.txt'), encoding='utf-8') as plik:
+        testy = [(int(ms), klasa, nazwa) for ms, klasa, nazwa in re.findall(r'^(?:dobrze|ŹLE) (\d+) ms (\w+)\.(.*)', plik.read(), flags=re.M)]
+    klasy = {}
+    for ms, klasa, _ in testy:
+        klasy[klasa] = klasy.get(klasa, 0) + ms
+    print(f'Testów: {len(testy)}, razem {czas(sum(klasy.values()) / 1000)} pracy jednego okna')
+    for klasa, ms in sorted(klasy.items(), key=lambda para: -para[1])[:ile]:
+        print(f'{ms / 1000:7.1f} s  {klasa}')
+    print()
+    for ms, klasa, nazwa in sorted(testy, reverse=True)[:ile]:
+        print(f'{ms / 1000:7.1f} s  {klasa}.{nazwa}')
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['najwolniejsze']:
+        sys.exit(najwolniejsze())
     koniec = time.time() + (float(sys.argv[1]) if len(sys.argv) > 1 else 0)
     while time.time() < koniec and not (czytaj() or {}).get('koniec'):
         time.sleep(1)

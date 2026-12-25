@@ -47,10 +47,12 @@ def uruchom_serwer(folder, port):
     return serwer
 
 
-def opublikuj(projekt, wynik, katalog=PROJEKT):
+def opublikuj(projekt, wynik, katalog=PROJEKT, jak_f5=False):
     """Publikuje projekt w wersji Debug. Zwraca pusty napis albo błędy kompilacji."""
+    # Bez kompresji jest szybciej, ale zmiana ustawień kazałaby następnemu F5 budować wszystko od nowa
+    ustawienia = [] if jak_f5 else ['-p:CompressionEnabled=false']
     praca = subprocess.run(
-        ['dotnet', 'publish', projekt, '-c', 'Debug', '-o', wynik, '-p:CompressionEnabled=false', '-v', 'q', '-nologo'],
+        ['dotnet', 'publish', projekt, '-c', 'Debug', '-o', wynik, *ustawienia, '-v', 'q', '-nologo'],
         cwd=katalog, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if praca.returncode == 0:
         return ''

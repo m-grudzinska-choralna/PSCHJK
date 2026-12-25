@@ -8,7 +8,7 @@
 Z innego skryptu (folder narzedzia musi być w sys.path):
 
     from podglad import Ekran
-    e = Ekran(); e.nowa(); e.klik(349, 143); e.obraz('dyktanda')
+    e = Ekran(); e.klasa(6); e.klik(349, 143); e.obraz('dyktanda')
 
 Obrazy trafiają do folderu obrazy w folderze roboczym, a konsola strony do konsola.txt.
 """
@@ -81,6 +81,19 @@ class Ekran:
 
     def js(self, kod):
         return self.b.evaluate(kod)
+
+    def klasa(self, numer, szerokosc=1400, wysokosc=900):
+        """Wybiera klasę, zapomina inne ustawienia i wczytuje program od nowa."""
+        self.zapisz('moje-ks-zakres', {'Selected': str(numer), 'Own': [], 'Topics': {}, 'Options': {}})
+        self.nowa(szerokosc=szerokosc, wysokosc=wysokosc)
+
+    def zapisz(self, klucz, dane):
+        """Pamięć programu w przeglądarce: moje-ks-zakres, moje-ks-wyniki, moje-ks-powtorki. Program czyta ją przy wczytaniu, więc potem `nowa()`."""
+        self.js(f'localStorage.setItem({json.dumps(klucz)}, {json.dumps(json.dumps(dane, ensure_ascii=False))})')
+
+    def odczytaj(self, klucz):
+        tekst = self.js(f'localStorage.getItem({json.dumps(klucz)})')
+        return json.loads(tekst) if tekst else None
 
 
 def start(czy_budowac):
