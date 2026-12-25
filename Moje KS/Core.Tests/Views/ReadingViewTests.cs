@@ -187,6 +187,13 @@ public sealed class ReadingViewTests : ScreenTests
                 Assert.Equal(before, (sheet.TranslatePoint(default, View), sheet.Bounds.Size));
                 Main.Review.NextCommand.Execute(null);
                 Main.Review.CloseRewardCommand.Execute(null);
+
+                // Po kilku dobrych odpowiedziach z rzędu może się skończyć nauka na dziś
+                if (Main.Review.IsFinished)
+                {
+                    Main.Review.ContinueCommand.Execute(null);
+                }
+
                 await Settle();
             }
 

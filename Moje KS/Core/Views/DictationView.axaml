@@ -152,6 +152,30 @@
             <Setter Property="FontSize" Value="13" />
             <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
+        <!-- Litera karty z nutami, a pod nią miejsce na numer, więc nadanie numeru niczego nie przesuwa -->
+        <Style Selector="Button.answer StackPanel.mark">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="62" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.place">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="Background" Value="#1257A8" />
+        </Style>
+        <Style Selector="Button.right Border.place">
+            <Setter Property="Background" Value="#1F7A3D" />
+        </Style>
+        <Style Selector="Button.mistake Border.place">
+            <Setter Property="Background" Value="#D32F2F" />
+        </Style>
+        <Style Selector="Button.answer controls|SheetCanvas">
+            <Setter Property="FixedSpacing" Value="12" />
+        </Style>
+        <Style Selector="DockPanel.wide Button.answer controls|SheetCanvas">
+            <Setter Property="FixedSpacing" Value="9" />
+        </Style>
         <Style Selector="DockPanel.wide Button.answer">
             <Setter Property="Margin" Value="4" />
             <Setter Property="MinHeight" Value="54" />
@@ -336,6 +360,35 @@
                 <Setter Property="FixedSpacing" Value="11" />
             </Style>
         </Style>
+        <!-- Porównywanie: karty z nutami mieszczą się bez przewijania, a dłuższe wyjaśnienie niczego nie przesuwa -->
+        <Style Selector="Button.answer.notes">
+            <Setter Property="Padding" Value="2,0" />
+        </Style>
+        <Style Selector="Grid.comparing.narrow">
+            <Style Selector="^ Border.message">
+                <Setter Property="MinHeight" Value="110" />
+            </Style>
+            <Style Selector="^ Button.answer controls|SheetCanvas">
+                <Setter Property="FixedSpacing" Value="9" />
+            </Style>
+            <Style Selector="^ DockPanel.wide Button.answer controls|SheetCanvas">
+                <Setter Property="FixedSpacing" Value="8" />
+            </Style>
+        </Style>
+        <Style Selector="Grid.comparing.low">
+            <Style Selector="^ Button.answer controls|SheetCanvas">
+                <Setter Property="FixedSpacing" Value="8.5" />
+            </Style>
+            <Style Selector="^ DockPanel.wide Button.answer controls|SheetCanvas">
+                <Setter Property="FixedSpacing" Value="7.5" />
+            </Style>
+            <Style Selector="^ controls|SheetCanvas.solution">
+                <Setter Property="FixedSpacing" Value="9" />
+            </Style>
+        </Style>
+        <Style Selector="Grid.comparing.low.narrow Border.message">
+            <Setter Property="MinHeight" Value="94" />
+        </Style>
         <!-- W wąskim oknie obok nut mieszczą się trzy karty, a pod nutami sześć krótkich -->
         <Style Selector="Grid.theory.narrow Button.answer">
             <Setter Property="Margin" Value="3" />
@@ -370,7 +423,8 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" IsVisible="{Binding IsExercise}"
+        <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" Classes.comparing="{Binding IsComparing}"
+              IsVisible="{Binding IsExercise}"
               RowDefinitions="Auto,Auto,*,Auto,Auto">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <controls:MascotCanvas Mood="{Binding Mood}" />
@@ -502,13 +556,25 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:DictationCard">
-                                    <Button Classes="card answer" Classes.picture="{Binding HasPicture}" Classes.right="{Binding IsRight}"
+                                    <Button Classes="card answer" Classes.picture="{Binding HasPicture}" Classes.notes="{Binding HasRows}" Classes.right="{Binding IsRight}"
                                             Classes.mistake="{Binding IsMistake}" Classes.faded="{Binding IsFaded}" Command="{Binding SelectCommand}">
-                                        <StackPanel>
-                                            <controls:EarPicture Picture="{Binding Answer.Picture}" IsVisible="{Binding HasPicture}" />
-                                            <TextBlock Classes="title" Text="{Binding Title}" />
-                                            <TextBlock Classes="description" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
-                                        </StackPanel>
+                                        <Panel>
+                                            <StackPanel IsVisible="{Binding !HasRows}">
+                                                <controls:EarPicture Picture="{Binding Answer.Picture}" IsVisible="{Binding HasPicture}" />
+                                                <TextBlock Classes="title" Text="{Binding Title}" />
+                                                <TextBlock Classes="description" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" IsVisible="{Binding HasRows}">
+                                                <StackPanel Classes="mark">
+                                                    <TextBlock Classes="title" Text="{Binding Title}" />
+                                                    <Border Classes="place" IsVisible="{Binding HasPlace}">
+                                                        <TextBlock Text="{Binding Place}" FontSize="18" FontWeight="Bold" Foreground="White"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <controls:SheetCanvas Rows="{Binding Rows}" IsHitTestVisible="False" />
+                                            </StackPanel>
+                                        </Panel>
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

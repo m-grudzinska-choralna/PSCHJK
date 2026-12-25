@@ -10,8 +10,17 @@ namespace KsztalcenieSluchu.Models;
 /// <param name="Picture">Nazwa rysunku na karcie; null oznacza kartę z samym tekstem.</param>
 public record EarAnswer(string Code, string Title, string Description, string? Picture = null)
 {
-    /// <summary>Nazwa w podsumowaniu wyników, gdzie sam symbol z karty byłby niejasny.</summary>
+    /// <summary>
+    /// Nazwa w podsumowaniu wyników, gdzie sam symbol z karty byłby niejasny. Pusta, gdy wybór tej karty nie mówi, z czym uczeń
+    /// pomylił to, co słyszał.
+    /// </summary>
     public string Name { get; init; } = Title;
+
+    /// <summary>Nuty na karcie; null oznacza kartę bez nut.</summary>
+    public IReadOnlyList<SheetRow>? Sheet { get; init; }
+
+    /// <summary>Te same nuty po odpowiedzi, już z podpisem.</summary>
+    public IReadOnlyList<SheetRow>? Solution { get; init; }
 }
 
 /// <summary>Fragment pytania do osobnego posłuchania.</summary>
@@ -24,6 +33,12 @@ public sealed record EarPart(string Label, IReadOnlyList<NoteSound.ScoreTone> Sc
 public sealed record EarQuestion(
     string Text, IReadOnlyList<EarAnswer> Answers, EarAnswer Correct, IReadOnlyList<NoteSound.ScoreTone> Score, string Explanation)
 {
+    /// <summary>To, co sprawdza pytanie, w podsumowaniu wyników.</summary>
+    public string Asked { get; init; } = Correct.Name;
+
+    /// <summary>Kolejność, w której trzeba ułożyć wszystkie karty; <see cref="Correct"/> jest wtedy pierwsza. Null, gdy wybiera się jedną.</summary>
+    public IReadOnlyList<EarAnswer>? Order { get; init; }
+
     public IReadOnlyList<EarPart> Parts { get; init; } = Array.Empty<EarPart>();
 
     /// <summary>Fragmenty, które zdradzałyby odpowiedź, więc pojawiają się dopiero po niej.</summary>
@@ -32,7 +47,7 @@ public sealed record EarQuestion(
     /// <summary>Zapis nutowy, na który uczeń patrzy przed odpowiedzią. Potem w tym samym miejscu staje <see cref="Solution"/>.</summary>
     public IReadOnlyList<SheetRow>? Sheet { get; init; }
 
-    /// <summary>Zapis jest długi, więc karty stoją pod nim, a nie obok.</summary>
+    /// <summary>Zapis jest długi, więc karty stoją pod nim, a nie obok. Nuty na samych kartach są wtedy mniejsze.</summary>
     public bool IsWide { get; init; }
 
     /// <summary>Zapis nutowy pokazywany po odpowiedzi.</summary>
@@ -89,6 +104,20 @@ internal sealed class EarDeck
 
         return _last = _upcoming.Dequeue();
     }
+}
+
+/// <summary>Losuje „tak” albo „nie”: na każde dziesięć razy po pięć, ale w kolejności, której nie da się przewidzieć.</summary>
+internal sealed class EarCoin
+{
+    private static readonly string[] Sides = Enumerable.Range(0, 10).Select(index => index % 2 == 0 ? $"tak{index}" : $"nie{index}").ToArray();
+
+    private readonly EarDeck _deck;
+
+    public EarCoin(Random random) => _deck = new EarDeck(random);
+
+    public void Reset() => _deck.Reset();
+
+    public bool Flip() => _deck.Draw(Sides).StartsWith("tak", StringComparison.Ordinal);
 }
 
 /// <summary>Tonacje w ćwiczeniach słuchu.</summary>

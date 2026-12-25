@@ -75,6 +75,7 @@ public partial class ResultsViewModel : ViewModelBase
         (StudyArea.Scales, "Gamy i tonacje"),
         (StudyArea.Rhythm, "Rytm"),
         (StudyArea.Melody, "Melodia"),
+        (StudyArea.Comparing, "Porównywanie i liczenie"),
         (StudyArea.Music, "Wiedza o muzyce")
     };
 

@@ -26,7 +26,10 @@ public sealed class RecordedResultsTests
         for (var question = 0; question < 4; question++)
         {
             var isRight = question != 2;
-            var (asked, wrong) = (student.RightCard.Answer!.Name, student.WrongCard.Answer!.Name);
+            var (asked, wrong) = (student.Screen.Question!.Asked, student.WrongCard.Answer!.Name);
+
+            // Nie każda karta mówi, z czym uczeń pomylił to, co słyszał, np. „różne”
+            wrong = wrong.Length == 0 ? null : wrong;
             student.Answer(isRight);
 
             // Drugie kliknięcie po odpowiedzi już się nie liczy

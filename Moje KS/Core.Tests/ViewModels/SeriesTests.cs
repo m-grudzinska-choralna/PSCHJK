@@ -57,7 +57,17 @@ public sealed class SeriesTests
 
         Assert.Equal($"{question.Explanation} Posłuchaj jeszcze raz.", screen.Message);
         Assert.Equal(MascotMood.Comforting, screen.Mood);
-        Assert.Same(question.Solution, screen.SolutionRows);
+        if (question.Sheet is null)
+        {
+            Assert.Same(question.Solution, screen.SolutionRows);
+        }
+        else
+        {
+            // Zapis z pytania zamienia się w rozwiązanie na swoim miejscu
+            Assert.False(screen.HasSolution);
+            Assert.Same(question.Solution, screen.Rows);
+        }
+
         Assert.Equal(
             question.Parts.Concat(question.SolutionParts).Select(part => part.Label), screen.Fragments.Select(fragment => fragment.Label));
         Assert.All(screen.Choices, card =>

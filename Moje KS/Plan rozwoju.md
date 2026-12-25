@@ -38,7 +38,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
 | 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | zostało | duży | 3 i 6 |
 | 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zostało | średni | 5 |
-| 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | zostało | średni | 1 |
+| 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | zrobione | | |
 
 Etapy są opisane w następnej części. Nakład pracy:
 
@@ -64,8 +64,6 @@ to zawsze „Próbny test CEA”.
 
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
-| **Etap 1. Podstawy i teoria** | | |
-| [25. Porównaj z zapisem](#25-porównaj-z-zapisem) | średni | W przykładowych testach to najczęstsze zadania z kształcenia słuchu, których program nie ma. |
 | **Etap 2. Rytm i melodia** | | |
 | [14a. Triola](#14-triola-przedtakt-i-łuk) | duży | Zmienia liczenie długości nut w całym programie. Im później, tym więcej ćwiczeń do poprawienia. |
 | [14b. Przedtakt i łuk](#14-triola-przedtakt-i-łuk) | średni | Dotyczy tych samych części programu co 14a. |
@@ -411,6 +409,37 @@ o muzyce.
 Bez pliku wyniki są tylko w przeglądarce, w której uczeń ćwiczył. Własnych
 zakresów z punktu 16 plik nie przenosi.
 
+### 25. Porównaj z zapisem
+
+Klasy 2–6. W „Dyktandach” powstała część „Porównaj i policz”.
+
+Ćwiczenia:
+
+- **Prawda czy fałsz?** Uczeń widzi interwał, trójdźwięk albo gamę i słucha.
+  Decyduje, czy zabrzmiało to, co w nutach. Po odpowiedzi obok pojawia się to,
+  co było słychać, a różnice są pomarańczowe.
+- **Który zapis?** Uczeń słucha i wskazuje właściwe nuty na jednej z czterech
+  kart. Potem może posłuchać każdej karty.
+- **Jaka kolejność?** Brzmią cztery interwały albo trójdźwięki, a uczeń numeruje
+  karty z nutami. Złe numery można poprawiać, ale do wyniku liczy się pierwsze
+  sprawdzenie. Seria ma pięć przykładów.
+- **Takie same czy różne?** Dwa trójdźwięki po sobie, od tej samej nuty albo od
+  innej.
+- **Ile razy?** Uczeń liczy, ile razy w melodii jest podany interwał albo ile
+  razy wśród akordów podany trójdźwięk. Rozwiązanie pokazuje te miejsca
+  w nutach.
+
+Jak to działa:
+
+- Materiał jest taki jak w zakresie klasy, a gamy dochodzą od klasy 3. W klasach
+  2 i 3 porównywane przykłady zaczynają się od tej samej nuty, a od klasy 4 mogą
+  zaczynać się od różnych. Gamy w „Który zapis?” są w różnych tonacjach.
+- Prawda i fałsz oraz „takie same” i „różne” trafiają się po równo, ale nie na
+  przemian.
+- Fałszywy przykład jest podobny do prawdziwego, np. tercja mała zamiast
+  wielkiej.
+- Każde ćwiczenie działa w kluczu wiolinowym i basowym.
+
 ### Poprawki w starszych ćwiczeniach
 
 - „Która melodia?” z opcją „Sam rytm” potrafiła zawiesić program na wiele minut.
@@ -431,7 +460,7 @@ zakresów z punktu 16 plik nie przenosi.
 
 ### Testy
 
-- Projekt `Core.Tests` ma 1660 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 1870 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
   w przeglądarce”. Trwają około kwadransa. Szybciej jest otworzyć stronę testów
@@ -443,8 +472,8 @@ zakresów z punktu 16 plik nie przenosi.
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy ćwiczeń 1–8 też sprawdzono: wykryły wszystkie 50 błędów wprowadzonych
-  do kodu celowo. Do jednego z nich trzeba było dopisać test.
+- Testy ćwiczeń 1–8 i 25 też sprawdzono: wykryły wszystkie 75 błędów
+  wprowadzonych do kodu celowo. Do dwóch z nich trzeba było dopisać test.
 
 ### Co warto jeszcze sprawdzić
 
@@ -785,10 +814,10 @@ w obu.
 
 **Wymagania:** podstawa, s. 217–219.
 
-## Nowe punkty: 24 i 25
+## Nowy punkt: 24
 
-Nie było ich na pierwszej liście. Wyszły przy porównaniu programu z podstawą
-i z przykładowymi testami.
+Nie było go na pierwszej liście. Wyszedł przy porównaniu programu z podstawą
+i z przykładowymi testami, tak jak zrobiony już punkt 25.
 
 ### 24. Zapisywanie kadencji
 
@@ -805,27 +834,6 @@ i zapis na dwóch pięcioliniach.
 
 **Wymagania:** podstawa, s. 214: uczeń „zapisuje, uzupełnia i koryguje” także
 kadencje.
-
-### 25. Porównaj z zapisem
-
-Klasy 2–6, nakład średni. Po punkcie 7.
-
-Uczeń widzi nuty i słucha przykładu. Rodzaje zadań:
-
-- **prawda czy fałsz**: czy zabrzmiał ten akord, interwał albo gama;
-- **kolejność**: w jakiej kolejności zabrzmiały cztery zapisane interwały albo
-  trójdźwięki;
-- **takie same czy różne**: dwa trójdźwięki jeden po drugim;
-- **ile razy**: ile razy w melodii wystąpiła na przykład seksta.
-
-**Program ma już:** karty z zapisem nutowym w „Która melodia?” oraz losowanie
-interwałów, akordów i gam.
-
-**Trzeba dodać:** ustawianie kolejności, pytania o liczbę i nowe zestawy kart.
-
-**Wymagania:** podstawa, s. 213 („percepcja słuchowa, wzrokowa
-i słuchowo-wzrokowa”). Takie są zadanie 7 z testu w Odolanowie i kilka zadań ze
-zbioru z Konina.
 
 ## Egzamin CEA w klasie 6
 
@@ -856,7 +864,6 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 **Część słuchowa**
 
 - zapisywanie kadencji (punkt 24);
-- porównywanie brzmienia z zapisem (25);
 - triola, przedtakt i takt niepełny (14);
 - melodie w moll naturalnej i doryckiej, zapisywanie dźwięków zmienionych,
   powtarzany schemat rytmiczny (15);
@@ -901,9 +908,9 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii”; triada w „Akordach w tonacji” i „Funkcjach w zapisie” | progresja i transpozycja w zapisie (12) |
 | wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach | triola (14), grupowanie (11) |
 | **Rozpoznawanie ze słuchu, s. 213** | | |
-| interwały | „Interwały”, „Łańcuszek interwałów”, „Początek i koniec” | porównanie z zapisem (25) |
+| interwały | „Interwały”, „Łańcuszek interwałów”, „Początek i koniec”, „Porównaj i policz” | – |
 | dźwięki zmienione w melodii | „Cechy melodii” | zapisywanie ich (15) |
-| trójdźwięki z przewrotami | „Trójdźwięki” | porównanie z zapisem (25) |
+| trójdźwięki z przewrotami | „Trójdźwięki”, „Porównaj i policz” | – |
 | D7 z rozwiązaniem | „Funkcje harmoniczne”, „Trójdźwięki” | – |
 | skala durowa i odmiany molowej | „Gamy” | – |
 | **Rozpoznawanie w zapisie, s. 213** | | |
@@ -950,7 +957,8 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Podpisz funkcje akordów | Konin | „Funkcje harmoniczne”, po jednym akordzie |
 | Nazwij oktawę, w której leży melodia | Konin | „Rozpoznawanie nut” z pełnymi nazwami |
 | Rozpoznaj instrument i jego grupę | Konin | „Jaki to instrument?” |
-| Porównaj brzmienie z zapisem: prawda czy fałsz, kolejność, takie same czy różne | Odolanów 7, Konin | brak, punkt 25 |
+| Porównaj brzmienie z zapisem: prawda czy fałsz, kolejność, takie same czy różne | Odolanów 7, Konin | „Porównaj i policz” |
+| Policz interwały albo akordy | Konin | „Ile razy?” |
 | Zapisz powtarzany schemat rytmiczny i metrum | Skawina 7 | brak, punkt 15 |
 | Zbuduj interwał, trójdźwięk albo D7, zapisz gamę i triadę | Skawina 2, 4 i 6, Konin | „Zbuduj i zapisz” w „Teorii” |
 | Określ tonację przykładu | Konin | „Jaka to tonacja?” |

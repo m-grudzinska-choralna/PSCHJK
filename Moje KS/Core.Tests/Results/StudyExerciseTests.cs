@@ -19,7 +19,8 @@ public sealed class StudyExerciseTests
             "Song", "Memory", "TwoVoices", "Intervals", "Chords", "Degrees", "MelodyFeatures", "Instruments", "IntervalChain", "IntervalSearch", "Scales",
             "Functions", "MelodyEnds", "Cadences", "Choice|rytm", "Puzzle|rytm", "Gaps|rytm", "Errors|rytm", "Memory|rytm",
             "WriteNotes", "WriteScale", "BuildInterval", "KeyChords", "BuildChord", "ResolvedIntervals",
-            "ReadChords", "ReadKeys", "ReadFunctions", "ReadScales", "Nauka|Chords", "Nauka|Functions", "Nauka|Tonalities", "Nauka|Scales"
+            "ReadChords", "ReadKeys", "ReadFunctions", "ReadScales", "Nauka|Chords", "Nauka|Functions", "Nauka|Tonalities", "Nauka|Scales",
+            "TrueOrFalse", "WhichNotation", "SoundOrder", "SameOrDifferent", "HowMany"
         };
         Assert.Empty(codes.Except(StudyExercise.All.Select(exercise => exercise.Code)));
         Assert.Equal(StudyExercise.All.Count, StudyExercise.All.DistinctBy(exercise => exercise.Code).Count());

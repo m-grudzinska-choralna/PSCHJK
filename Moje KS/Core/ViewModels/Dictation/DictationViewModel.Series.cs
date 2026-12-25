@@ -47,6 +47,11 @@ public partial class DictationViewModel
         DictationKind.ReadKeys => new ReadKeysExercise(),
         DictationKind.ReadFunctions => new ReadFunctionsExercise(),
         DictationKind.ReadScales => new ReadScalesExercise(),
+        DictationKind.TrueOrFalse => new TrueOrFalseExercise(),
+        DictationKind.WhichNotation => new WhichNotationExercise(),
+        DictationKind.SoundOrder => new SoundOrderExercise(),
+        DictationKind.SameOrDifferent => new SameOrDifferentExercise(),
+        DictationKind.HowMany => new HowManyExercise(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
@@ -214,13 +219,15 @@ public partial class DictationViewModel
     {
         var question = ((EarExercise)_exercise!).Create(CreateRequest(topics));
         _question = question;
+        _checks = 0;
         Rows = question.Sheet;
         Choices = question.Answers.Select((answer, index) => new DictationCard(SelectAnswer)
         {
             Index = index,
             Answer = answer,
             Title = answer.Title,
-            Description = answer.Description
+            Description = answer.Description,
+            Rows = answer.Sheet
         }).ToList();
         Fragments = CreateFragments(question.Parts);
         Message = question.Text;
@@ -236,6 +243,12 @@ public partial class DictationViewModel
             return;
         }
 
+        if (question.Order is not null)
+        {
+            PlaceCard(card);
+            return;
+        }
+
         var isCorrect = card.Answer == question.Correct;
         foreach (var other in Choices)
         {
@@ -244,7 +257,8 @@ public partial class DictationViewModel
             other.IsFaded = !other.IsRight && other != card;
         }
 
-        Record(StudyAnswer.Create(question.Correct.Name, isCorrect ? null : card.Answer!.Name));
+        Record(CreateAnswer(question.Asked, isCorrect ? null : card.Answer));
+        ShowCaptions();
         if (question.Sheet is null)
         {
             SolutionRows = question.Solution;
@@ -256,6 +270,19 @@ public partial class DictationViewModel
 
         Fragments = CreateFragments(question.Parts.Concat(question.SolutionParts));
         FinishQuestion(isCorrect, question.Explanation);
+    }
+
+    /// <param name="mistake">Karta wskazana zamiast dobrej; null, gdy odpowiedź jest dobra.</param>
+    private static StudyAnswer CreateAnswer(string asked, EarAnswer? mistake) =>
+        mistake is null ? StudyAnswer.Create(asked, null) : StudyAnswer.CreateMistake(asked, mistake.Name);
+
+    /// <summary>Podpisuje nuty na kartach, gdy pytanie jest już skończone.</summary>
+    private void ShowCaptions()
+    {
+        foreach (var card in Choices)
+        {
+            card.Rows = card.Answer?.Solution ?? card.Rows;
+        }
     }
 
     // ---- Nauka z sową ----

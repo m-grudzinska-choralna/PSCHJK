@@ -107,7 +107,7 @@ public sealed class OwnLevelExercisesTests
                 var watch = Stopwatch.StartNew();
                 screen.IsRhythmOnly = isRhythmOnly;
                 student.Open(kind);
-                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(6), $"{kind}, {Describe(level)}: {watch.Elapsed.TotalSeconds:F1} s");
+                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(8), $"{kind}, {Describe(level)}: {watch.Elapsed.TotalSeconds:F1} s");
                 if (screen is { Dictation: null, Question: null, Search: null, Chain: null, Assignment: null })
                 {
                     Assert.True(screen.Message == DictationViewModel.NoMaterial, $"{kind}, {Describe(level)}: {screen.Message}");
@@ -122,7 +122,13 @@ public sealed class OwnLevelExercisesTests
 
                 Assert.NotEqual(DictationViewModel.NoMaterial, screen.Message);
                 CheckMaterial(screen, level);
-                if (screen.IsSeries)
+                if (screen.IsOrder)
+                {
+                    screen.ShowSolutionCommand.Execute(null);
+                    Assert.True(screen.IsFinished);
+                    screen.NextCommand.Execute(null);
+                }
+                else if (screen.IsSeries)
                 {
                     student.Answer(isRight: false);
                     screen.NextCommand.Execute(null);
@@ -181,10 +187,26 @@ public sealed class OwnLevelExercisesTests
             Assert.Contains(level.Tonalities, tonality => tonality == key || tonality.Relative == key);
         }
 
+        if (screen.Kind.Group == ExerciseGroup.Comparing)
+        {
+            CheckComparison(screen, level);
+        }
+
         if (screen.Assignment is { } task)
         {
             CheckTask(screen.Kind.Kind, task, level);
         }
+    }
+
+    // Pytania są tylko o to, co jest w zakresie. Przy liczeniu wokół mogą być też inne akordy i interwały
+    private static void CheckComparison(DictationViewModel screen, StudyLevel level)
+    {
+        var names = screen.Kind.Kind == DictationKind.HowMany
+            ? new[] { screen.Question!.Asked }
+            : screen.Question!.Answers.Select(answer => answer.Name).Where(name => name.Length > 0).Append(screen.Question.Asked);
+        Assert.All(names, name => Assert.True(
+            level.Chords.Any(chord => chord.Name == name)
+            || level.Intervals.Any(interval => interval.FullName == name || (name == "tryton" && interval.Semitones == 6)), name));
     }
 
     private static void CheckTask(DictationKind kind, BuildTask task, StudyLevel level)

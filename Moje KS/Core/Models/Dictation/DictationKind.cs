@@ -34,7 +34,12 @@ public enum DictationKind
     ReadChords,
     ReadKeys,
     ReadFunctions,
-    ReadScales
+    ReadScales,
+    TrueOrFalse,
+    WhichNotation,
+    SoundOrder,
+    SameOrDifferent,
+    HowMany
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -62,7 +67,10 @@ public enum DictationMode
     Construction,
 
     /// <summary>Seria pytań o to, co jest w nutach. Posłuchać można dopiero po odpowiedzi.</summary>
-    Reading
+    Reading,
+
+    /// <summary>Seria, w której karty dostają numery w takiej kolejności, w jakiej zabrzmiały.</summary>
+    Order
 }
 
 /// <summary>Dział z ćwiczeniami: osobna pozycja w menu i ekran wyboru.</summary>
@@ -83,6 +91,7 @@ public sealed record ExerciseGroup(string Title, ExerciseSection Section)
 {
     public static ExerciseGroup Writing { get; } = new("Zapisz, co słyszysz", ExerciseSection.Dictations);
     public static ExerciseGroup Listening { get; } = new("Rozpoznaj ze słuchu", ExerciseSection.Dictations);
+    public static ExerciseGroup Comparing { get; } = new("Porównaj i policz", ExerciseSection.Dictations);
     public static ExerciseGroup Building { get; } = new("Zbuduj i zapisz", ExerciseSection.Theory);
     public static ExerciseGroup Reading { get; } = new("Rozpoznaj w zapisie", ExerciseSection.Theory);
 }
@@ -120,6 +129,11 @@ public sealed record DictationKindInfo(
         new(DictationKind.Functions, "Funkcje harmoniczne", "Tonika, subdominanta czy dominanta?", 4, StudyArea.Chords, DictationMode.Series),
         new(DictationKind.MelodyEnds, "Początek i koniec", "Jaki interwał zaczyna albo kończy melodię?", 4, StudyArea.Intervals, DictationMode.Series),
         new(DictationKind.Cadences, "Kadencje", "Mała, wielka, zawieszona, plagalna czy zwodnicza?", 5, StudyArea.Chords, DictationMode.Series),
+        new(DictationKind.TrueOrFalse, "Prawda czy fałsz?", "Czy zabrzmiało to, co widzisz w nutach?", 2, StudyArea.Comparing, DictationMode.Series),
+        new(DictationKind.WhichNotation, "Który zapis?", "Posłuchaj i wskaż właściwe nuty", 2, StudyArea.Comparing, DictationMode.Series),
+        new(DictationKind.SoundOrder, "Jaka kolejność?", "Ponumeruj nuty tak, jak po sobie brzmią", 2, StudyArea.Comparing, DictationMode.Order),
+        new(DictationKind.SameOrDifferent, "Takie same czy różne?", "Porównaj dwa trójdźwięki", 2, StudyArea.Comparing, DictationMode.Series),
+        new(DictationKind.HowMany, "Ile razy?", "Policz interwały w melodii albo akordy", 2, StudyArea.Comparing, DictationMode.Series),
         new(DictationKind.WriteNotes, "Zapisz nuty", "Postaw na pięciolinii nuty o podanych nazwach", 1, StudyArea.Notes, DictationMode.Construction),
         new(DictationKind.WriteScale, "Zapisz gamę", "Durowa i odmiany molowej", 1, StudyArea.Scales, DictationMode.Construction),
         new(DictationKind.BuildInterval, "Zbuduj interwał", "Dopisz nutę, żeby powstał podany interwał", 2, StudyArea.Intervals, DictationMode.Construction),
@@ -139,6 +153,7 @@ public sealed record DictationKindInfo(
     {
         DictationMode.Construction => ExerciseGroup.Building,
         DictationMode.Reading => ExerciseGroup.Reading,
+        _ when Area == StudyArea.Comparing => ExerciseGroup.Comparing,
         _ => IsDictation ? ExerciseGroup.Writing : ExerciseGroup.Listening
     };
 

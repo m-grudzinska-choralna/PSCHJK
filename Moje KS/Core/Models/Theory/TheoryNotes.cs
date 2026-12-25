@@ -17,9 +17,17 @@ internal static class TheoryNotes
         .SelectMany(number => new[] { "none", "none", "sharp", "flat" }.Select(sign => new MusicNote(number, sign)));
 
     /// <summary>Zapis, który uczeń tej klasy umie przeczytać: bez podwójnych znaków, a w młodszych klasach też bez eis, his, ces i fes.</summary>
-    private static bool IsReadable(IReadOnlyCollection<MusicNote> notes, StudyLevel level) =>
-        notes.Count(note => note.ChromaticSign != "none") <= level.Number switch { <= 3 => 1, 4 => 2, _ => 3 }
+    /// <param name="extraSigns">O ile więcej znaków dopuścić, niż przewiduje klasa.</param>
+    private static bool IsReadable(IReadOnlyCollection<MusicNote> notes, StudyLevel level, int extraSigns = 0) =>
+        notes.Count(note => note.ChromaticSign != "none") <= level.Number switch { <= 3 => 1, 4 => 2, _ => 3 } + extraSigns
         && notes.All(note => note.ChromaticSign is "none" or "sharp" or "flat" && (level.Number >= 5 || !IsOdd(note)));
+
+    /// <summary>Zakres czytania klasy, a gdy jest za wąski, cała pięciolinia.</summary>
+    private static IEnumerable<(int From, int To)> GetRanges(EarRequest request) =>
+        new[] { request.Bass ? request.Level.BassNotes : request.Level.TrebleNotes, GetReadableRange(request.Bass) };
+
+    private static bool Fits(IEnumerable<MusicNote> notes, (int From, int To) range) =>
+        notes.All(note => note.Number >= range.From && note.Number <= range.To);
 
     /// <summary>Eis, his, ces i fes brzmią jak sąsiednia nuta bez znaku.</summary>
     public static bool IsOdd(MusicNote note) =>
@@ -33,13 +41,12 @@ internal static class TheoryNotes
     /// <exception cref="NoMaterialException">Nie ma żadnego układu.</exception>
     public static IReadOnlyList<MusicNote> Pick(Random random, EarRequest request, Func<MusicNote, IReadOnlyList<MusicNote>?> create)
     {
-        var known = request.Bass ? request.Level.BassNotes : request.Level.TrebleNotes;
-        foreach (var (from, to) in new[] { known, GetReadableRange(request.Bass) })
+        foreach (var range in GetRanges(request))
         {
-            var candidates = GetNotes(from, to)
+            var candidates = GetNotes(range.From, range.To)
                 .Select(create)
                 .OfType<IReadOnlyList<MusicNote>>()
-                .Where(notes => notes.All(note => note.Number >= from && note.Number <= to) && IsReadable(notes, request.Level))
+                .Where(notes => Fits(notes, range) && IsReadable(notes, request.Level))
                 .ToList();
             if (candidates.Count > 0)
             {
@@ -48,6 +55,32 @@ internal static class TheoryNotes
         }
 
         throw new NoMaterialException("Tego układu nut nie da się zapisać w zakresie klasy.");
+    }
+
+    /// <summary>Po jednym układzie z każdego sposobu, wszystkie od tej samej nuty. Null, gdy takiej nuty nie ma.</summary>
+    public static IReadOnlyList<IReadOnlyList<MusicNote>>? PickTogether(
+        Random random, EarRequest request, IReadOnlyList<Func<MusicNote, IReadOnlyList<MusicNote>?>> create)
+    {
+        // Np. trójdźwięków zmniejszonego i zwiększonego od jednej nuty nie da się zapisać po jednym znaku, które zna klasa 3
+        const int maxExtraSigns = 2;
+        for (var extraSigns = 0; extraSigns <= maxExtraSigns; extraSigns++)
+        {
+            foreach (var range in GetRanges(request))
+            {
+                var candidates = GetNotes(range.From, range.To)
+                    .Select(start => create.Select(layout => layout(start)).OfType<IReadOnlyList<MusicNote>>()
+                        .Where(notes => Fits(notes, range) && IsReadable(notes, request.Level, extraSigns))
+                        .ToList())
+                    .Where(layouts => layouts.Count == create.Count)
+                    .ToList();
+                if (candidates.Count > 0)
+                {
+                    return candidates[random.Next(candidates.Count)];
+                }
+            }
+        }
+
+        return null;
     }
 
     // ---- Dźwięki gamy ----

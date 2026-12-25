@@ -38,6 +38,11 @@ public sealed class StudyAnswer
     /// <summary>Odpowiedź na jedno pytanie.</summary>
     /// <param name="given">Null, gdy odpowiedź jest dobra.</param>
     public static StudyAnswer Create(string asked, string? given) => new() { Asked = asked, Given = given, Right = given is null ? 1 : 0, Total = 1 };
+
+    /// <summary>Zła odpowiedź na jedno pytanie.</summary>
+    /// <param name="given">Pusta albo taka sama jak <paramref name="asked"/> nie mówi, co uczeń z czym pomylił, więc nie trafia do wyniku.</param>
+    public static StudyAnswer CreateMistake(string asked, string given) =>
+        new() { Asked = asked, Given = given.Length == 0 || given == asked ? null : given, Total = 1 };
 }
 
 /// <summary>Ostatnie odpowiedzi ucznia w każdym ćwiczeniu, zapisywane między uruchomieniami.</summary>

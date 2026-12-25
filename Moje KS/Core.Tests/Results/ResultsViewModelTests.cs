@@ -57,11 +57,11 @@ public sealed class ResultsViewModelTests : IDisposable
 
     [Theory]
     [InlineData(1, 18)]
-    [InlineData(2, 28)]
-    [InlineData(3, 33)]
-    [InlineData(4, 37)]
-    [InlineData(5, 39)]
-    [InlineData(6, 39)]
+    [InlineData(2, 33)]
+    [InlineData(3, 38)]
+    [InlineData(4, 42)]
+    [InlineData(5, 44)]
+    [InlineData(6, 44)]
     public void New_pupil_sees_exercises_of_the_class(int classNumber, int count)
     {
         Open(classNumber);
@@ -72,9 +72,8 @@ public sealed class ResultsViewModelTests : IDisposable
             Rows.Select(row => row.Exercise).ToHashSet());
         Assert.All(Rows, row => Assert.Equal(("jeszcze bez wyniku", "", false, ResultMark.Unknown), (row.Details, row.Score, row.HasResult, row.Mark)));
         Assert.All(_screen.Areas, area => Assert.False(area.HasResult));
-        Assert.Equal(
-            new[] { "Nuty i znaki", "Interwały", "Trójdźwięki i harmonia", "Gamy i tonacje", "Rytm", "Melodia", "Wiedza o muzyce" },
-            _screen.Areas.Select(area => area.Title));
+        var areas = new[] { "Nuty i znaki", "Interwały", "Trójdźwięki i harmonia", "Gamy i tonacje", "Rytm", "Melodia", "Porównywanie i liczenie", "Wiedza o muzyce" };
+        Assert.Equal(areas.Where(area => classNumber > 1 || area != "Porównywanie i liczenie"), _screen.Areas.Select(area => area.Title));
         Assert.Equal("Tu zobaczysz, co już umiesz. Wybierz ćwiczenie i zaczynamy!", _screen.Message);
         Assert.Null(_screen.Suggestion);
         Assert.Equal("0 gwiazdek", _screen.StarsText);

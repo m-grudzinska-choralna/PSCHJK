@@ -67,6 +67,9 @@ public sealed record SheetSlot(IReadOnlyList<SheetNote> Notes, double Width, str
     /// <summary>Kolor tła, np. „#FFF4D1”.</summary>
     public string? Background { get; init; }
 
+    /// <summary>Szerokość, pod której środkiem stoi podpis, gdy obejmuje on też następne miejsca. Null oznacza samo to miejsce.</summary>
+    public double? CaptionWidth { get; init; }
+
     public SheetBarLine EndLine { get; init; }
 }
 

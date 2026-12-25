@@ -123,9 +123,10 @@ internal sealed class SlotStaff
             DrawBarLine(slot.EndLine, X(start + slot.Width));
             if (slot.Caption.Length > 0)
             {
+                var width = slot.CaptionWidth ?? slot.Width;
                 GrandStaff.DrawCaption(
-                    context, slot.Caption, X(center), Y(_bottomLine - GapBeforeCaption), CaptionSize * spacing, fontFamily,
-                    maxWidth: (slot.Width - 4 * SlotMargin) * spacing);
+                    context, slot.Caption, X(start + width / 2), Y(_bottomLine - GapBeforeCaption), CaptionSize * spacing, fontFamily,
+                    maxWidth: (width - 4 * SlotMargin) * spacing);
             }
         }
 

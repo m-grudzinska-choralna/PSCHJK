@@ -12,7 +12,8 @@ public enum StudyArea
     Scales,
     Rhythm,
     Melody,
-    Music
+    Music,
+    Comparing
 }
 
 /// <summary>Ćwiczenie, z którego program zapisuje wyniki.</summary>

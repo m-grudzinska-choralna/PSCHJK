@@ -23,25 +23,31 @@ public sealed class EarExerciseTests
         ["Kadencje"] = random => new CadenceExercise(random),
         [Features] = random => new MelodyFeatureExercise(random),
         ["Początek i koniec"] = random => new MelodyEndsExercise(random),
-        ["Jaki to instrument?"] = random => new InstrumentExercise(random)
+        ["Jaki to instrument?"] = random => new InstrumentExercise(random),
+        ["Prawda czy fałsz?"] = random => new TrueOrFalseExercise(random),
+        ["Który zapis?"] = random => new WhichNotationExercise(random),
+        ["Takie same czy różne?"] = random => new SameOrDifferentExercise(random),
+        ["Ile razy?"] = random => new HowManyExercise(random)
     };
 
     /// <summary>Każde ćwiczenie we wszystkich klasach, dla których jest przeznaczone.</summary>
-    public static TheoryData<string, int> Cases
-    {
-        get
-        {
-            var cases = new TheoryData<string, int>();
-            foreach (var name in Exercises.Keys)
-            {
-                for (var number = DictationKindInfo.All.Single(kind => kind.Title == name).FromClass; number <= 6; number++)
-                {
-                    cases.Add(name, number);
-                }
-            }
+    public static TheoryData<string, int> Cases => CreateCases(_ => true);
 
-            return cases;
+    /// <summary>Tylko te, w których odpowiedzi to pozycje listy „Pytaj o”, a nie np. „Prawda” i „Fałsz”.</summary>
+    public static TheoryData<string, int> RecognitionCases => CreateCases(info => info.Group == ExerciseGroup.Listening);
+
+    private static TheoryData<string, int> CreateCases(Func<DictationKindInfo, bool> isIncluded)
+    {
+        var cases = new TheoryData<string, int>();
+        foreach (var info in Exercises.Keys.Select(name => DictationKindInfo.All.Single(kind => kind.Title == name)).Where(isIncluded))
+        {
+            for (var number = info.FromClass; number <= 6; number++)
+            {
+                cases.Add(info.Title, number);
+            }
         }
+
+        return cases;
     }
 
     private static EarExercise Create(string name) => Exercises[name](new Random(1));
@@ -96,7 +102,7 @@ public sealed class EarExerciseTests
     }
 
     [Theory]
-    [MemberData(nameof(Cases))]
+    [MemberData(nameof(RecognitionCases))]
     public void Topics_come_equally_often_and_never_twice_in_a_row(string name, int classNumber)
     {
         const int rounds = 3;
@@ -112,7 +118,7 @@ public sealed class EarExerciseTests
     }
 
     [Theory]
-    [MemberData(nameof(Cases))]
+    [MemberData(nameof(RecognitionCases))]
     public void Only_selected_topics_are_asked(string name, int classNumber)
     {
         var exercise = Create(name);

@@ -5,7 +5,10 @@ using Avalonia.Controls;
 
 namespace KsztalcenieSluchu.Controls;
 
-/// <summary>Układa elementy w rzędach i daje wszystkim wymiary największego, dzięki czemu karty odpowiedzi są równe.</summary>
+/// <summary>
+/// Układa elementy w rzędach i daje wszystkim wymiary największego, dzięki czemu karty odpowiedzi są równe. Rzędów jest jak najmniej,
+/// a karty dzielą się między nie po równo: cztery stoją dwie nad dwiema, a nie trzy i jedna.
+/// </summary>
 public sealed class EqualWrapPanel : Panel
 {
     protected override Size MeasureOverride(Size availableSize)
@@ -17,7 +20,7 @@ public sealed class EqualWrapPanel : Panel
 
         var cell = GetCellSize();
         var columns = GetColumnCount(availableSize.Width, cell.Width);
-        return new Size(Math.Min(columns, Children.Count) * cell.Width, (Children.Count + columns - 1) / columns * cell.Height);
+        return new Size(Math.Min(columns, Children.Count) * cell.Width, GetRowCount(columns) * cell.Height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -36,11 +39,18 @@ public sealed class EqualWrapPanel : Panel
         Children.Select(child => child.DesiredSize.Width).DefaultIfEmpty(0).Max(),
         Children.Select(child => child.DesiredSize.Height).DefaultIfEmpty(0).Max());
 
+    private int GetRowCount(int columns) => (Children.Count + columns - 1) / columns;
+
     private int GetColumnCount(double width, double cellWidth)
     {
         // Zaokrąglenia układu nie mogą zabrać ostatniej kolumny
         const double tolerance = 0.01;
-        var count = cellWidth <= 0 || double.IsInfinity(width) ? Children.Count : (int)((width + tolerance) / cellWidth);
-        return Math.Max(1, count);
+        if (cellWidth <= 0 || double.IsInfinity(width))
+        {
+            return Math.Max(1, Children.Count);
+        }
+
+        var rows = GetRowCount(Math.Max(1, (int)((width + tolerance) / cellWidth)));
+        return Math.Max(1, (Children.Count + rows - 1) / Math.Max(1, rows));
     }
 }

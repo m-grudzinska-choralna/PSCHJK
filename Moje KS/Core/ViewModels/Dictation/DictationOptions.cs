@@ -129,7 +129,10 @@ public partial class DictationCard : ObservableObject
 
     public DictationCard(Action<DictationCard> select) => _select = select;
 
-    public IReadOnlyList<SheetRow>? Rows { get; init; }
+    [ObservableProperty]
+    private IReadOnlyList<SheetRow>? _rows;
+
+    public bool HasRows => Rows is not null;
 
     /// <summary>Numer taktu albo wariantu dyktanda.</summary>
     public int Index { get; init; }
@@ -139,6 +142,13 @@ public partial class DictationCard : ObservableObject
     public bool HasDescription => Description.Length > 0;
     public EarAnswer? Answer { get; init; }
     public bool HasPicture => Answer?.Picture is not null;
+
+    /// <summary>Numer nadany karcie przy układaniu kolejności, liczony od 1.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPlace))]
+    private int? _place;
+
+    public bool HasPlace => Place is not null;
 
     [ObservableProperty]
     private bool _isRight;
