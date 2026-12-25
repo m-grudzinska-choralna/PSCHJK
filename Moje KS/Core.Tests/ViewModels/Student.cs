@@ -77,6 +77,11 @@ internal sealed class Student
         {
             Screen.Pitches.Single(pitch => pitch.Note.Number == note.Note.Number && pitch.Note.MidiKey == note.Note.MidiKey).SelectCommand.Execute(null);
         }
+
+        if (note.IsTied)
+        {
+            Screen.ToggleTieCommand.Execute(null);
+        }
     }
 
     /// <summary>Pisze rozwiązanie zadania z działu „Teoria”: klika miejsca na pięciolinii i przyciski znaków.</summary>

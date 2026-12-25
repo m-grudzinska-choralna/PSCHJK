@@ -124,6 +124,12 @@ public partial class DictationPitchOption : ObservableObject
     private void Select() => _select(this);
 }
 
+/// <summary>Przycisk, który podwyższa albo obniża nutę o półton.</summary>
+public sealed record DictationSignOption(bool IsSharp, IRelayCommand Command)
+{
+    public string Tip => IsSharp ? "Podwyższ nutę o półton (Shift + strzałka w górę)" : "Obniż nutę o półton (Shift + strzałka w dół)";
+}
+
 /// <summary>Karta: takt układanki, melodia do wyboru albo odpowiedź w rozpoznawaniu ze słuchu.</summary>
 public partial class DictationCard : ObservableObject
 {

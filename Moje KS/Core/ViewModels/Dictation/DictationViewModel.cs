@@ -187,7 +187,13 @@ public partial class DictationViewModel : ViewModelBase
     private IReadOnlyList<DictationValueOption> _values = Array.Empty<DictationValueOption>();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PitchKeys))]
     private IReadOnlyList<DictationPitchOption> _pitches = Array.Empty<DictationPitchOption>();
+
+    /// <summary>Przyciski dźwięków i zaraz za nimi, w tym samym rzędzie, przyciski znaków.</summary>
+    public IReadOnlyList<object> PitchKeys => !AreSignsVisible
+        ? Pitches
+        : Pitches.Append<object>(new DictationSignOption(IsSharp: true, RaiseNoteCommand)).Append(new DictationSignOption(IsSharp: false, LowerNoteCommand)).ToList();
 
     [ObservableProperty]
     private bool _areValuesVisible;
@@ -195,8 +201,20 @@ public partial class DictationViewModel : ViewModelBase
     [ObservableProperty]
     private bool _arePitchesVisible;
 
+    /// <summary>Takt, który uczeń właśnie zapisuje albo poprawia.</summary>
+    public int? ActiveBar => IsPaletteVisible ? _answer?.ActiveBar : null;
+
+    /// <summary>Uczeń może połączyć nuty łukiem.</summary>
+    [ObservableProperty]
+    private bool _isTieVisible;
+
+    /// <summary>Od zaznaczonej nuty, a bez zaznaczenia od ostatniej, prowadzi łuk.</summary>
+    [ObservableProperty]
+    private bool _isTied;
+
     /// <summary>Krzyżyk i bemol są potrzebne tylko w tonacjach molowych z podwyższonym VII stopniem.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PitchKeys))]
     private bool _areSignsVisible;
 
     [ObservableProperty]
@@ -290,7 +308,7 @@ public partial class DictationViewModel : ViewModelBase
         {
             dictation = _generator.Create(new DictationRequest(
                 Kind.Kind, SelectedLevel, SelectedTonality?.Value, SelectedMetre?.Value, SelectedBarCount ?? SelectedLevel.DefaultBars, IsBass,
-                IsCurrentRhythmOnly, WritesUpper, SelectedSong?.Value));
+                IsCurrentRhythmOnly, WritesUpper, SelectedSong?.Value, HasFeatures: true));
         }
         catch (NoMaterialException)
         {
@@ -300,7 +318,8 @@ public partial class DictationViewModel : ViewModelBase
 
         _dictation = dictation;
         CreateFragments(dictation);
-        Details = (dictation.IsRhythmOnly ? string.Empty : $"{dictation.Tonality} · ") + $"{dictation.Metre} · {DescribeBars(dictation.Bars.Count)}";
+        Details = (dictation.IsRhythmOnly ? string.Empty : $"{dictation.Tonality} · ") + $"{dictation.Metre} · {DescribeBars(dictation.NumberedBars)}"
+            + (dictation.Upbeat > 0 ? " z przedtaktem" : string.Empty);
         if (IsPuzzle)
         {
             StartPuzzle(dictation);
@@ -328,7 +347,7 @@ public partial class DictationViewModel : ViewModelBase
         Choices = Pool = Placed = Array.Empty<DictationCard>();
         Slots = Array.Empty<IntervalSlot>();
         IntervalKeys = Array.Empty<IntervalKeyPair>();
-        AreValuesVisible = ArePitchesVisible = AreSignsVisible = false;
+        AreValuesVisible = ArePitchesVisible = AreSignsVisible = IsTieVisible = false;
         Details = Comment = string.Empty;
         Message = NoMaterial;
         NotifyState();
@@ -338,7 +357,8 @@ public partial class DictationViewModel : ViewModelBase
 
     private void CreateFragments(Dictation dictation)
     {
-        var count = dictation.Bars.Count;
+        var count = dictation.NumberedBars;
+        var upbeatBars = dictation.Bars.Count - count;
         if (Kind.Kind == DictationKind.Memory)
         {
             Fragments = Array.Empty<DictationFragment>();
@@ -350,7 +370,8 @@ public partial class DictationViewModel : ViewModelBase
             .Select(index => (First: index * length, Count: Math.Min(length, count - index * length)))
             .Select(part => new DictationFragment(
                 part.Count == 1 ? $"Takt {part.First + 1}" : $"Takty {part.First + 1}–{part.First + part.Count}",
-                () => _ = PlayBars(part.First, part.Count)))
+                // Przedtakt należy do pierwszego fragmentu
+                () => _ = part.First == 0 ? PlayBars(0, part.Count + upbeatBars) : PlayBars(part.First + upbeatBars, part.Count)))
             .ToList();
     }
 
@@ -435,7 +456,8 @@ public partial class DictationViewModel : ViewModelBase
             voices.Add(given.Bars.Skip(first).Take(count).ToList());
         }
 
-        await Play(DictationPlayback.Create(voices, dictation.Metre, Tempo, dictation.IsRhythmOnly && !RhythmAsMelody, HasCountIn, HasPulse));
+        await Play(DictationPlayback.Create(voices, dictation.Metre, Tempo, dictation.IsRhythmOnly && !RhythmAsMelody, HasCountIn, HasPulse,
+            first == 0 ? dictation.Upbeat : 0));
     }
 
     /// <summary>Podaje tonację: rozłożony trójdźwięk toniczny i akord.</summary>
@@ -462,7 +484,7 @@ public partial class DictationViewModel : ViewModelBase
         else if (_dictation is { } dictation && _answer is { } answer && answer.Notes.Any(bar => bar.Count > 0))
         {
             await Play(DictationPlayback.Create(
-                new[] { answer.Notes }, dictation.Metre, Tempo, dictation.IsRhythmOnly, HasCountIn, HasPulse));
+                new[] { answer.Notes }, dictation.Metre, Tempo, dictation.IsRhythmOnly, HasCountIn, HasPulse, dictation.Upbeat));
         }
     }
 
@@ -521,6 +543,8 @@ public partial class DictationViewModel : ViewModelBase
         AreValuesVisible = Kind.Kind != DictationKind.Melody;
         ArePitchesVisible = !dictation.IsRhythmOnly;
         AreSignsVisible = ArePitchesVisible && !dictation.Tonality.IsMajor;
+        IsTieVisible = Kind.Kind is DictationKind.Rhythm or DictationKind.MelodyRhythm or DictationKind.Memory
+            && SelectedLevel.Features.Contains(DictationFeature.Tie);
         Values = rhythm.Select((value, index) => new DictationValueOption(value, index + 1, SelectValue)).ToList();
         CreatePitches();
         SetCurrentValue(Values.FirstOrDefault(value => value is { Duration: RhythmicValue.Quarter, IsRest: false }) ?? Values[0]);
@@ -623,6 +647,25 @@ public partial class DictationViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Dodaje albo usuwa łuk od zaznaczonej nuty do następnej, a bez zaznaczenia od ostatniej.</summary>
+    [RelayCommand]
+    private void ToggleTie()
+    {
+        if (!IsPaletteVisible || !IsTieVisible || _answer is not { } answer)
+        {
+            return;
+        }
+
+        if (answer.ToggleTie())
+        {
+            OnEdited();
+        }
+        else
+        {
+            ShowHint(answer.TieNote is null ? "Najpierw wpisz nutę, od której poprowadzisz łuk." : "Pauzy nie łączy się łukiem.");
+        }
+    }
+
     private static MusicNote GetMiddleNote(Dictation dictation) => new(dictation.Bass ? DictationNote.MiddleBass : DictationNote.MiddleTreble);
 
     private static DictationNote CreateNote(MusicNote note, int duration) => DictationNote.Create(note.Number, note.ChromaticSign, duration);
@@ -666,7 +709,7 @@ public partial class DictationViewModel : ViewModelBase
 
         if (!answer.Add(note))
         {
-            ShowHint($"Ta wartość nie zmieści się już w takcie {bar + 1}.");
+            ShowHint($"Ta wartość nie zmieści się już {(_dictation?.GetNumber(bar) is { } number ? $"w takcie {number}" : "w przedtakcie")}.");
             return false;
         }
 
@@ -720,7 +763,7 @@ public partial class DictationViewModel : ViewModelBase
         answer.ChooseBar(place.BarIndex);
         if (answer.TargetBar != place.BarIndex)
         {
-            ShowHint($"Takt {place.BarIndex + 1} jest już pełny. Kliknij w nutę, żeby ją zmienić.");
+            ShowHint($"{(dictation.GetNumber(place.BarIndex) is { } full ? $"Takt {full}" : "Przedtakt")} jest już pełny. Kliknij w nutę, żeby ją zmienić.");
             ShowAnswer();
             return;
         }
@@ -961,6 +1004,7 @@ public partial class DictationViewModel : ViewModelBase
             Rows = new SheetRow[] { written };
         }
 
+        IsTied = answer.TieNote is { IsTied: true };
         ShowSelectedValue();
         NotifyState();
     }
@@ -1084,6 +1128,15 @@ public partial class DictationViewModel : ViewModelBase
             return;
         }
 
+        // Zbędny łuk to zwykle pomyłka w pisaniu, a nie w słuchaniu
+        if (IsWriting && _answer is { HasBrokenTie: true })
+        {
+            ShowHint(IsCurrentRhythmOnly
+                ? "Łuk musi prowadzić do następnej nuty. Popraw go albo usuń."
+                : "Łuk przedłuża nutę tylko wtedy, gdy następna ma tę samą wysokość. Popraw go albo usuń.");
+            return;
+        }
+
         StopPlayback();
         _checks++;
         if (IsPuzzle)
@@ -1151,8 +1204,15 @@ public partial class DictationViewModel : ViewModelBase
 
         ShowAnswer();
         var wrong = answer.GetWrongBars();
-        var bars = string.Join(", ", wrong.Select(index => (index + 1).ToString(CultureInfo.CurrentCulture)));
-        Comfort($"Dobrze: {correct} z {total}. Popraw {(wrong.Count == 1 ? "takt" : "takty")}: {bars}.");
+        Comfort($"Dobrze: {correct} z {total}. Popraw {DescribeWrongBars(_dictation!, wrong)}.");
+    }
+
+    // Przedtakt nie ma numeru
+    private static string DescribeWrongBars(Dictation dictation, IReadOnlyList<int> bars)
+    {
+        var numbers = bars.Select(dictation.GetNumber).OfType<int>().ToList();
+        var text = numbers.Count == 0 ? string.Empty : $"{(numbers.Count == 1 ? "takt" : "takty")}: {string.Join(", ", numbers)}";
+        return numbers.Count == bars.Count ? text : numbers.Count == 0 ? "przedtakt" : $"przedtakt i {text}";
     }
 
     // ---- Wyniki ----
@@ -1237,7 +1297,7 @@ public partial class DictationViewModel : ViewModelBase
 
     private static IReadOnlyList<SheetRow> CreateSolution(Dictation dictation) => new SheetRow[]
     {
-        DictationSheet.CreateRow(dictation.Tonality, dictation.Metre, dictation.Bass, dictation.IsRhythmOnly, dictation.Bars, offset: 0)
+        DictationSheet.CreateRow(dictation.Tonality, dictation.Metre, dictation.Bass, dictation.IsRhythmOnly, dictation.Bars, offset: 0, dictation.Upbeat)
     };
 
     [RelayCommand(CanExecute = nameof(CanGoNext))]

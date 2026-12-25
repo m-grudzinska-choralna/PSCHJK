@@ -56,6 +56,7 @@ public sealed class StudyLevel
         Intervals = Find(MusicInterval.All, interval => interval.Symbol, intervals);
         Chords = HarmonyAnswer.AllChords.Where(chord => chord.FromClass <= number).ToList();
         Rhythms = RhythmCell.All.Where(cell => cell.FromClass <= number).ToList();
+        Features = DictationFeature.All.Where(feature => feature.FromClass <= number).ToList();
         TrebleNotes = trebleNotes;
         BassNotes = bassNotes;
         Range = range;
@@ -74,6 +75,7 @@ public sealed class StudyLevel
         Intervals = AllIntervals.Where(interval => own.Intervals.Contains(interval.Symbol)).ToList();
         Chords = HarmonyAnswer.AllChords.Where(chord => own.Chords.Contains(chord.Code)).ToList();
         Rhythms = RhythmCell.All.Where(cell => cell.IsBasic || own.Rhythms.Contains(cell.Code)).ToList();
+        Features = DictationFeature.All.Where(feature => own.Features.Contains(feature.Code)).ToList();
         TrebleNotes = ChooseNotes(own.TrebleFrom, own.TrebleTo, NoteRangeSettings.TrebleNotes, start.TrebleNotes);
         BassNotes = ChooseNotes(own.BassFrom, own.BassTo, NoteRangeSettings.BassNotes, start.BassNotes);
         Range = start.Range;
@@ -94,6 +96,7 @@ public sealed class StudyLevel
     public IReadOnlyList<MusicInterval> Intervals { get; }
     public IReadOnlyList<HarmonyAnswer> Chords { get; }
     public IReadOnlyList<RhythmCell> Rhythms { get; }
+    public IReadOnlyList<DictationFeature> Features { get; }
 
     /// <summary>Numery nut do czytania w kluczu wiolinowym i w basowym.</summary>
     public (int From, int To) TrebleNotes { get; }
@@ -124,6 +127,7 @@ public sealed class StudyLevel
         Intervals = Intervals.Select(interval => interval.Symbol).ToList(),
         Chords = Chords.Select(chord => chord.Code).ToList(),
         Rhythms = Rhythms.Select(cell => cell.Code).ToList(),
+        Features = Features.Select(feature => feature.Code).ToList(),
         TrebleFrom = TrebleNotes.From,
         TrebleTo = TrebleNotes.To,
         BassFrom = BassNotes.From,
@@ -136,24 +140,31 @@ public sealed class StudyLevel
     internal IEnumerable<RhythmCell> GetCells(Metre metre) =>
         Rhythms.Where(cell => !cell.IsEnding && cell.IsCompound == IsCompound(metre) && cell.Length <= metre.Length);
 
+    /// <summary>Długość przedtaktu: jedna jednostka metrum. Zero, gdy zakres nie ma przedtaktu albo rytmu, który by go dopełnił.</summary>
+    internal int GetUpbeat(Metre metre) =>
+        Features.Contains(DictationFeature.Upbeat) && GetEndings(metre, upbeat: metre.Beat).Count > 0 ? metre.Beat : 0;
+
     /// <summary>Rytmy ostatniego taktu. Gdy zakres nie ma długich nut, takt wypełniają same miary.</summary>
     /// <param name="isAllowed">Dodatkowy warunek na długości nut.</param>
-    internal IReadOnlyList<RhythmEnding> GetEndings(Metre metre, Func<IReadOnlyList<int>, bool>? isAllowed = null)
+    /// <param name="upbeat">Długość przedtaktu, o którą ostatni takt jest krótszy.</param>
+    internal IReadOnlyList<RhythmEnding> GetEndings(Metre metre, Func<IReadOnlyList<int>, bool>? isAllowed = null, int upbeat = 0)
     {
+        var length = metre.Length - upbeat;
         var known = Rhythms.Select(cell => cell.Code).ToHashSet();
         var endings = RhythmEnding.All
-            .Where(ending => ending.IsCompound == IsCompound(metre) && ending.Length == metre.Length && ending.Needs.All(known.Contains))
+            .Where(ending => ending.IsCompound == IsCompound(metre) && ending.Length == length && ending.Needs.All(known.Contains))
             .Where(ending => isAllowed?.Invoke(ending.Durations) != false)
             .ToList();
         var beat = RhythmCell.All.First(cell => cell.IsBasic && cell.IsCompound == IsCompound(metre));
-        return endings.Count > 0
+        return endings.Count > 0 || length % beat.Length > 0
             ? endings
-            : new[] { new RhythmEnding(1, IsCompound(metre), Array.Empty<string>(), string.Join(' ', Enumerable.Repeat(beat.Code, metre.Length / beat.Length))) };
+            : new[] { new RhythmEnding(1, IsCompound(metre), Array.Empty<string>(), string.Join(' ', Enumerable.Repeat(beat.Code, length / beat.Length))) };
     }
 
     /// <summary>Długości nut i pauz (ujemne), których może użyć uczeń, od najdłuższych.</summary>
     public IReadOnlyList<int> GetValues(Metre metre) => GetCells(metre).SelectMany(cell => cell.Durations)
-        .Concat(GetEndings(metre).SelectMany(ending => ending.Durations))
+        .Concat(GetEndings(metre).Concat(GetUpbeat(metre) is > 0 and var upbeat ? GetEndings(metre, upbeat: upbeat) : Array.Empty<RhythmEnding>())
+            .SelectMany(ending => ending.Durations))
         .Distinct()
         .OrderBy(duration => duration < 0)
         .ThenByDescending(Math.Abs)
@@ -192,6 +203,10 @@ public sealed class OwnLevel
     public List<string> Intervals { get; set; } = new();
     public List<string> Chords { get; set; } = new();
     public List<string> Rhythms { get; set; } = new();
+
+    /// <summary>Zakresy zapisane, zanim program miał przedtakt i łuk, nie mają żadnego.</summary>
+    public List<string> Features { get; set; } = new();
+
     public int TrebleFrom { get; set; }
     public int TrebleTo { get; set; }
     public int BassFrom { get; set; }

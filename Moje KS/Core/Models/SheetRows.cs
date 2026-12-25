@@ -79,8 +79,11 @@ public sealed record SheetSlot(IReadOnlyList<SheetNote> Notes, double Width, str
 /// <param name="StartsClef">Przed taktem stoi klucz, nawet jeśli nie zaczyna on linii.</param>
 public sealed record SheetBar(bool Bass, IReadOnlyList<SheetNote> Notes, bool StartsClef, SheetBarLine EndLine)
 {
-    /// <summary>Numer taktu, do którego można wpisywać nuty; jest też pokazany nad taktem (od 1).</summary>
+    /// <summary>Miejsce taktu, do którego można wpisywać nuty.</summary>
     public int? Index { get; init; }
+
+    /// <summary>Numer pokazany nad taktem; przedtakt go nie ma.</summary>
+    public int? Number { get; init; }
 
     /// <summary>Wolne miejsce na nuty, których jeszcze brakuje w takcie, w odstępach między liniami.</summary>
     public double FreeSpace { get; init; }
@@ -106,7 +109,7 @@ public enum SheetBarLine
 /// Liczba belek łączących nutę z następną w grupie rytmicznej; 0 na końcu grupy. Grupa nut trioli dostaje cyfrę 3.
 /// </param>
 /// <param name="HookLeft">Belka, której nie ma z czym połączyć, wystaje w lewo zamiast w prawo.</param>
-/// <param name="IsTiedFromPrevious">Dalszy ciąg nuty, która nie zmieściła się w takcie.</param>
+/// <param name="IsTiedFromPrevious">Dalszy ciąg nuty, połączony z nią łukiem.</param>
 /// <param name="IsTiedToNext">Nuta trwa dalej w następnej, połączonej łukiem.</param>
 /// <param name="IsWithPrevious">Nuta brzmi razem z poprzednią, niższą, i stoi nad nią (zapis harmoniczny). Tylko w taktach bez metrum.</param>
 /// <param name="Index">Numer nuty w edytorze, wspólny dla wszystkich jej części połączonych łukiem.</param>

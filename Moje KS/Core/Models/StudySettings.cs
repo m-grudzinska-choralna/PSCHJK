@@ -30,7 +30,7 @@ public sealed class StudySettings
     public static StudySettings Load()
     {
         var settings = Read() ?? new StudySettings { Selected = ReviewStorage.Read?.Invoke(OldClassKey) ?? string.Empty };
-        settings.Own.RemoveAll(own => own is not { Code: not null, Name: not null, Tonalities: not null, Metres: not null, Intervals: not null, Chords: not null, Rhythms: not null });
+        settings.Own.RemoveAll(own => own is not { Code: not null, Name: not null, Tonalities: not null, Metres: not null, Intervals: not null, Chords: not null, Rhythms: not null, Features: not null });
         return settings;
     }
 

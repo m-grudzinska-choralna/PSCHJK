@@ -80,6 +80,9 @@
             <Setter Property="FixedSpacing" Value="13" />
             <Setter Property="Margin" Value="0,0,0,4" />
         </Style>
+        <Style Selector="controls|SheetCanvas.written">
+            <Setter Property="FixedSpacing" Value="11" />
+        </Style>
         <Style Selector="StackPanel.work">
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
@@ -250,6 +253,16 @@
             <Setter Property="Height" Value="40" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
+        <Style Selector="Button.key.pitch">
+            <Setter Property="Height" Value="42" />
+        </Style>
+        <Style Selector="Button.key.pitch Image">
+            <Setter Property="Height" Value="26" />
+        </Style>
+        <Style Selector="Button.key controls|RhythmIcon">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="40" />
+        </Style>
         <Style Selector="Button.key.sign">
             <Setter Property="FontSize" Value="20" />
             <Setter Property="FontWeight" Value="Bold" />
@@ -278,8 +291,29 @@
             <Setter Property="Background" Value="#C8DEFF" />
             <Setter Property="BorderBrush" Value="#1257A8" />
         </Style>
-        <!-- W niskim oknie, np. na małym laptopie, wszystko dookoła maleje, żeby zmieściły się karty odpowiedzi i nuty -->
-        <Style Selector="Grid.ear.low">
+        <!-- W małym oknie, np. na małym laptopie albo tablecie, wszystko dookoła maleje, żeby zmieściły się karty odpowiedzi i nuty -->
+        <Style Selector="Grid.low controls|SheetCanvas.written">
+            <Setter Property="FixedSpacing" Value="10" />
+        </Style>
+        <Style Selector="Grid.low Button.key, Grid.narrow Button.key">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="MinWidth" Value="40" />
+            <Setter Property="Margin" Value="0,0,3,3" />
+        </Style>
+        <Style Selector="Grid.low Button.key.pitch, Grid.narrow Button.key.pitch">
+            <Setter Property="Height" Value="34" />
+        </Style>
+        <Style Selector="Grid.low Button.key.pitch Image, Grid.narrow Button.key.pitch Image">
+            <Setter Property="Height" Value="22" />
+        </Style>
+        <Style Selector="Grid.low Button.key controls|RhythmIcon, Grid.narrow Button.key controls|RhythmIcon">
+            <Setter Property="Width" Value="25" />
+            <Setter Property="Height" Value="33" />
+        </Style>
+        <Style Selector="Grid.narrow controls|SheetCanvas.written">
+            <Setter Property="FixedSpacing" Value="9" />
+        </Style>
+        <Style Selector="Grid.low">
             <Style Selector="^ controls|MascotCanvas">
                 <Setter Property="Width" Value="54" />
                 <Setter Property="Height" Value="54" />
@@ -467,7 +501,7 @@
 
             <ScrollViewer x:Name="Work" Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Classes="work" Spacing="4">
-                    <controls:SheetCanvas Rows="{Binding Rows}" FixedSpacing="11" IsVisible="{Binding IsWriting}" HorizontalAlignment="Left"
+                    <controls:SheetCanvas x:Name="Written" Classes="written" Rows="{Binding Rows}" IsVisible="{Binding IsWriting}" HorizontalAlignment="Left"
                                           SelectNoteCommand="{Binding SelectNoteCommand}" PlaceNoteCommand="{Binding PlaceNoteCommand}" />
 
                     <!-- Wszystkie miejsca są w jednym rzędzie, a w wąskim oknie maleją -->
@@ -600,49 +634,56 @@
             </ScrollViewer>
 
             <StackPanel Grid.Row="3" IsVisible="{Binding IsPaletteVisible}" Margin="0,4,0,0">
-                <ItemsControl ItemsSource="{Binding Values}" IsVisible="{Binding AreValuesVisible}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:DictationValueOption">
-                            <Button Classes="key" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}"
-                                    AutomationProperties.Name="{Binding Name}">
-                                <controls:RhythmIcon Rhythm="{Binding Rhythm}" IsDotted="{Binding IsDotted}" IsRest="{Binding IsRest}" IsTriplet="{Binding IsTriplet}"
-                                                     Width="30" Height="40" />
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <WrapPanel IsVisible="{Binding ArePitchesVisible}">
-                    <ItemsControl ItemsSource="{Binding Pitches}">
+                <WrapPanel IsVisible="{Binding AreValuesVisible}">
+                    <ItemsControl ItemsSource="{Binding Values}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:DictationPitchOption">
-                                <Button Classes="key" Height="42" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Name}" FontSize="19" FontWeight="Bold" />
-                                        <TextBlock Text="{Binding Octave}" FontSize="12" FontWeight="Bold" />
-                                    </StackPanel>
+                            <DataTemplate x:DataType="vm:DictationValueOption">
+                                <Button Classes="key" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}"
+                                        AutomationProperties.Name="{Binding Name}">
+                                    <controls:RhythmIcon Rhythm="{Binding Rhythm}" IsDotted="{Binding IsDotted}" IsRest="{Binding IsRest}" IsTriplet="{Binding IsTriplet}" />
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <StackPanel Orientation="Horizontal" IsVisible="{Binding AreSignsVisible}" Margin="8,0,0,0">
-                        <Button Classes="key" Height="42" Command="{Binding RaiseNoteCommand}" ToolTip.Tip="Podwyższ nutę o półton (Shift + strzałka w górę)">
-                            <Image Source="avares://KsztalcenieSluchu.Core/Assets/krzyzyk.png" Height="26" />
-                        </Button>
-                        <Button Classes="key" Height="42" Command="{Binding LowerNoteCommand}" ToolTip.Tip="Obniż nutę o półton (Shift + strzałka w dół)">
-                            <Image Source="avares://KsztalcenieSluchu.Core/Assets/bemol.png" Height="26" />
-                        </Button>
-                    </StackPanel>
+                    <Button Name="TieKey" Classes="key" Classes.selected="{Binding IsTied}" Command="{Binding ToggleTieCommand}" IsVisible="{Binding IsTieVisible}"
+                            Margin="8,0,0,4" Padding="8,2" ToolTip.Tip="Łuk do następnej nuty tej samej wysokości (klawisz T)" AutomationProperties.Name="łuk">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Data="M 0,23 A 5.5,4 -20 1 1 9.5,20 L 9.5,0 L 11,0 L 11,22 A 5.5,4 -20 0 1 0,23 Z M 26,23 A 5.5,4 -20 1 1 35.5,20 L 35.5,0 L 37,0 L 37,22 A 5.5,4 -20 0 1 26,23 Z M 5,30 C 11,37 25,37 31,30 C 25,34 11,34 5,30 Z"
+                                  Fill="#123F7D" VerticalAlignment="Center" />
+                            <TextBlock Text="Łuk" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </WrapPanel>
+                <ItemsControl ItemsSource="{Binding PitchKeys}" IsVisible="{Binding ArePitchesVisible}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.DataTemplates>
+                        <DataTemplate DataType="vm:DictationPitchOption">
+                            <Button Classes="key pitch" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" FontSize="19" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding Octave}" FontSize="12" FontWeight="Bold" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                        <DataTemplate DataType="vm:DictationSignOption">
+                            <Button Classes="key pitch" Command="{Binding Command}" ToolTip.Tip="{Binding Tip}">
+                                <Panel>
+                                    <Image Source="avares://KsztalcenieSluchu.Core/Assets/krzyzyk.png" IsVisible="{Binding IsSharp}" />
+                                    <Image Source="avares://KsztalcenieSluchu.Core/Assets/bemol.png" IsVisible="{Binding !IsSharp}" />
+                                </Panel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                </ItemsControl>
             </StackPanel>
 
             <ItemsControl x:Name="IntervalPalette" Grid.Row="3" ItemsSource="{Binding IntervalKeys}" IsVisible="{Binding AreIntervalKeysVisible}"

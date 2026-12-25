@@ -18,6 +18,7 @@ public sealed class DictationSong
         _bars = notes.Split('|')
             .Select(bar => (IReadOnlyList<(int, int)>)bar.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Parse).ToList())
             .ToList();
+        Upbeat = _bars[0].Sum(note => note.Duration) is var length && length < Metre.Length ? length : 0;
     }
 
     public static IReadOnlyList<DictationSong> All { get; } = new DictationSong[]
@@ -33,12 +34,23 @@ public sealed class DictationSong
         new("Dzwonią dzwonki sań (refren)", 2, "4/4",
             "2q 2q 2h|2q 2q 2h|2q 4q 0q. 1e|2w"),
         new("Cicha noc (początek)", 3, "3/4",
-            "4q. 5e 4q|2h.|4q. 5e 4q|2h.|8h 8q|6h.|7h 7q|4h.")
+            "4q. 5e 4q|2h.|4q. 5e 4q|2h.|8h 8q|6h.|7h 7q|4h."),
+        new("Happy Birthday", 4, "3/4",
+            "4e 4e|5q 4q 7q|6h 4e 4e|5q 4q 8q|7h 4e 4e|11q 9q 7q|6q 5q 10e 10e|9q 7q 8q|7h")
     };
 
     public string Title { get; }
     public int FromClass { get; }
     public Metre Metre { get; }
+
+    /// <summary>Długość przedtaktu, zobacz <see cref="Dictation.Upbeat"/>.</summary>
+    public int Upbeat { get; }
+
+    /// <summary>Piosenki, których rytm jest w zakresie.</summary>
+    /// <param name="classNumber">Klasa, dla której są piosenki; bez niej klasa zakresu.</param>
+    public static IReadOnlyList<DictationSong> GetFor(StudyLevel level, int? classNumber = null) => All
+        .Where(song => song.FromClass <= (classNumber ?? level.Number) && (song.Upbeat == 0 || level.Features.Contains(DictationFeature.Upbeat)))
+        .ToList();
 
     public IReadOnlyList<IReadOnlyList<DictationNote>> CreateBars(Tonality tonality, bool bass)
     {

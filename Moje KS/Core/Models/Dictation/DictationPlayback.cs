@@ -19,56 +19,69 @@ public static class DictationPlayback
     /// <param name="isFlat">Wszystkie nuty na jednej wysokości.</param>
     /// <param name="countIn">Dwa takty stukania jednym dźwiękiem przed początkiem.</param>
     /// <param name="hasPulse">Stukanie przez cały czas.</param>
+    /// <param name="upbeat">Długość przedtaktu, od którego zaczyna się pierwszy głos. Odliczanie kończy się wtedy odpowiednio wcześniej.</param>
     public static IReadOnlyList<NoteSound.ScoreTone> Create(
-        IReadOnlyList<IReadOnlyList<IReadOnlyList<DictationNote>>> voices, Metre metre, double tempo, bool isFlat, bool countIn, bool hasPulse)
+        IReadOnlyList<IReadOnlyList<IReadOnlyList<DictationNote>>> voices, Metre metre, double tempo, bool isFlat, bool countIn, bool hasPulse,
+        int upbeat = 0)
     {
         const int flatKey = 71;
         var unit = 60 / tempo / RhythmicValue.Quarter;
         var tones = new List<NoteSound.ScoreTone>();
-        var start = 0;
-        if (countIn)
-        {
-            for (var bar = 0; bar < CountInBars; bar++)
-            {
-                AddClicks(start, isSameSound: true);
-                start += metre.Length;
-            }
-        }
+        var start = countIn ? CountInBars * metre.Length - upbeat : 0;
+        var end = start;
+        AddClicks(0, start, isSameSound: true);
 
         foreach (var voice in voices)
         {
             var position = start;
+            DictationNote? previous = null;
             foreach (var note in voice.SelectMany(bar => bar))
             {
-                if (!note.IsRest)
+                if (previous is { IsTied: true } && previous.CanBeTiedTo(note, isFlat))
+                {
+                    tones[^1] = tones[^1] with { Seconds = tones[^1].Seconds + note.Duration * unit };
+                }
+                else if (!note.IsRest)
                 {
                     tones.Add(new NoteSound.ScoreTone(
                         position * unit, isFlat ? flatKey : note.Note.MidiKey, note.Duration * unit, voices.Count > 1 ? 0.6 : 0.85));
                 }
 
                 position += note.Duration;
+                previous = note;
             }
+
+            end = Math.Max(end, position);
         }
 
         if (hasPulse)
         {
-            for (var bar = 0; bar < voices[0].Count; bar++)
+            // Przedtakt jest końcem taktu
+            var firstBar = upbeat > 0 ? start + upbeat - metre.Length : start;
+            for (var bar = firstBar; bar < end; bar += metre.Length)
             {
-                AddClicks(start + bar * metre.Length, isSameSound: false);
+                AddClicks(bar, bar + metre.Length, isSameSound: false);
             }
         }
 
         return tones;
 
-        void AddClicks(int from, bool isSameSound)
+        // Stukanie od początku taktu, ale tylko wtedy, gdy trwa odliczanie albo melodia
+        void AddClicks(int from, int to, bool isSameSound)
         {
             // Mocniejsze stuknięcie na początku każdej grupy, w taktach ćwierćnutowych tylko na początku taktu.
             // Przy jednym dźwięku różni się tylko głośnością, żeby nadal było słychać metrum
-            for (var position = 0; position < metre.Length; position += metre.Beat)
+            for (var time = from; time < to; time += metre.Beat)
             {
+                if (!isSameSound && (time < start || time >= end))
+                {
+                    continue;
+                }
+
+                var position = (time - from) % metre.Length;
                 var isStrong = position == 0 || (metre.Unit == 8 && metre.IsGroupBorder(position));
                 tones.Add(new NoteSound.ScoreTone(
-                    (from + position) * unit, isStrong || isSameSound ? StrongClick : WeakClick, ClickSeconds, isStrong ? 0.35 : 0.2, NoteTimbre.Xylophone));
+                    time * unit, isStrong || isSameSound ? StrongClick : WeakClick, ClickSeconds, isStrong ? 0.35 : 0.2, NoteTimbre.Xylophone));
             }
         }
     }

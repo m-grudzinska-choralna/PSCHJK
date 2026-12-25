@@ -79,6 +79,18 @@ public sealed record RhythmCell(int FromClass, int Weight, bool IsCompound, stri
     public override string ToString() => Code;
 }
 
+/// <summary>Coś, co może się trafić w dyktandzie oprócz grup rytmicznych. Tak samo jak grupy wybiera się to do własnego zakresu.</summary>
+/// <param name="Name">Pełna nazwa w podpowiedzi i w wynikach.</param>
+public sealed record DictationFeature(string Code, int FromClass, string Title, string Name)
+{
+    /// <summary>Melodia zaczyna się niepełnym taktem, a ostatni takt jest o niego krótszy.</summary>
+    public static DictationFeature Upbeat { get; } = new("upbeat", 3, "przedtakt", "przedtakt i niepełny ostatni takt");
+
+    public static DictationFeature Tie { get; } = new("tie", 3, "łuk", "nuta przedłużona łukiem");
+
+    public static IReadOnlyList<DictationFeature> All { get; } = new[] { Upbeat, Tie };
+}
+
 /// <summary>Rytm ostatniego taktu; kończy się długą nutą.</summary>
 /// <param name="Needs">Kody grup, które trzeba już znać, żeby go zapisać.</param>
 internal sealed record RhythmEnding(int Weight, bool IsCompound, string[] Needs, string Code)
@@ -102,6 +114,11 @@ internal sealed record RhythmEnding(int Weight, bool IsCompound, string[] Needs,
         new(2, false, new[] { "1" }, "1"),
         new(4, false, new[] { Half }, "4 4 2"),
         new(3, false, new[] { Half }, "2 2"),
+        // Ostatni takt po przedtakcie; w metrach 3/4 i 4/4 pasują do niego rytmy krótszych taktów
+        new(1, false, new string[0], "4"),
+        new(1, true, new[] { "4 8" }, "4"),
+        new(3, true, new[] { "4 8" }, "4. 4"),
+        new(1, true, new[] { "4 8", "8 8 8" }, "8 8 8 4"),
         new(4, true, new string[0], "4."),
         new(4, true, new[] { DottedHalf }, "2."),
         new(3, true, new string[0], "4. 4."),

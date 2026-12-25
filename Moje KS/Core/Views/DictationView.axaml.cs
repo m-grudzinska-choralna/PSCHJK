@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using KsztalcenieSluchu.Controls;
+using KsztalcenieSluchu.ViewModels;
 
 namespace KsztalcenieSluchu.Views;
 
@@ -32,6 +34,24 @@ public partial class DictationView : UserControl
         IntervalPalette.PropertyChanged += OnPartPropertyChanged;
         TaskPalette.PropertyChanged += OnPartPropertyChanged;
         TaskSolution.PropertyChanged += OnSolutionPropertyChanged;
+        Written.PropertyChanged += OnWrittenPropertyChanged;
+    }
+
+    // W małym oknie długie dyktando nie mieści się w całości, więc przewija się razem z pisaniem
+    private void OnWrittenPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == SheetCanvas.RowsProperty)
+        {
+            // Miejsca taktów są znane dopiero po narysowaniu
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (Work.Extent.Height > Work.Viewport.Height && (DataContext as DictationViewModel)?.ActiveBar is { } bar
+                    && Written.FindBarArea(bar) is { } area)
+                {
+                    Written.BringIntoView(area);
+                }
+            }, DispatcherPriority.Background);
+        }
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)

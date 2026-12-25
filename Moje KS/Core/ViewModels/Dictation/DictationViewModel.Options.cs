@@ -174,8 +174,7 @@ public partial class DictationViewModel
         SelectedMetre = Metres[0];
 
         SelectedSong = null;
-        Songs = DictationSong.All
-            .Where(song => song.FromClass <= Math.Max(level.Number, Kind.FromClass))
+        Songs = DictationSong.GetFor(level, Math.Max(level.Number, Kind.FromClass))
             .Select(song => new DictationOption<DictationSong>(song.Title, song))
             .Prepend(new DictationOption<DictationSong>("losowa", null))
             .ToList();

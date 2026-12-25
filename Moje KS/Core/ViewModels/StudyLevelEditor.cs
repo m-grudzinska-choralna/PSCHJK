@@ -65,6 +65,7 @@ public partial class StudyLevelEditor : ObservableObject
     private readonly StudySection _metres;
     private readonly StudySection _rhythms;
     private readonly StudySection _compoundRhythms;
+    private readonly StudySection _features;
     private readonly StudySection _intervals;
     private readonly StudySection _chords;
     private bool _isLoading;
@@ -84,13 +85,15 @@ public partial class StudyLevelEditor : ObservableObject
             .Select(metre => Create(metre.ToString(), metre.ToString(), $"takt {metre}")).ToList());
         _rhythms = new StudySection("Rytmy w taktach 2/4, 3/4 i 4/4", "Półnuta z kropką i cała nuta kończą dyktanda.", CreateRhythms(isCompound: false));
         _compoundRhythms = new StudySection("Rytmy w taktach 3/8 i 6/8", string.Empty, CreateRhythms(isCompound: true));
+        _features = new StudySection("Przedtakt i łuk", "W dyktandach rytmicznych, melodycznych i pamięciowych.", DictationFeature.All
+            .Select(feature => Create(feature.Code, feature.Title, feature.Name, width: 96)).ToList());
         _intervals = new StudySection("Interwały", string.Empty, StudyLevel.AllIntervals
             .Select(interval => interval.Symbol == IntervalStep.Tritone
                 ? Create(interval.Symbol, IntervalStep.TritoneText, "tryton, czyli kwarta zwiększona albo kwinta zmniejszona")
                 : Create(interval.Symbol, interval.Symbol, interval.FullName)).ToList());
         _chords = new StudySection("Trójdźwięki i D7", string.Empty, HarmonyAnswer.AllChords
             .Select(chord => Create(chord.Code, chord.Title, chord.Description, width: 78)).ToList());
-        Sections = new[] { _tonalities, _metres, _rhythms, _compoundRhythms, _intervals, _chords };
+        Sections = new[] { _tonalities, _metres, _rhythms, _compoundRhythms, _features, _intervals, _chords };
         Show(own);
     }
 
@@ -178,6 +181,7 @@ public partial class StudyLevelEditor : ObservableObject
         Intervals = GetSelected(_intervals),
         Chords = GetSelected(_chords),
         Rhythms = GetSelected(_rhythms).Concat(GetSelected(_compoundRhythms)).ToList(),
+        Features = GetSelected(_features),
         TrebleFrom = NoteRangeSettings.NoteNumber(TrebleFrom),
         TrebleTo = NoteRangeSettings.NoteNumber(TrebleTo),
         BassFrom = NoteRangeSettings.NoteNumber(BassFrom),
@@ -192,6 +196,7 @@ public partial class StudyLevelEditor : ObservableObject
         Mark(_metres, own.Metres);
         Mark(_rhythms, own.Rhythms);
         Mark(_compoundRhythms, own.Rhythms);
+        Mark(_features, own.Features);
         Mark(_intervals, own.Intervals);
         Mark(_chords, own.Chords);
         TrebleFrom = NoteRangeSettings.Notes[own.TrebleFrom];

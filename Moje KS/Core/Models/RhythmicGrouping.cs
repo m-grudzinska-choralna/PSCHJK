@@ -58,10 +58,11 @@ public static class RhythmicGrouping
     }
 
     /// <summary>Jeden takt, także niepełny. Nuty, które się w nim nie mieszczą, zostają za jego końcem bez belek.</summary>
-    public static IReadOnlyList<SheetNote> CreateBar(IReadOnlyList<SheetNote> notes, Metre metre)
+    /// <param name="start">Miejsce w takcie, w którym zaczyna się przedtakt.</param>
+    public static IReadOnlyList<SheetNote> CreateBar(IReadOnlyList<SheetNote> notes, Metre metre, int start = 0)
     {
         var bar = new List<TimedNote>();
-        var position = 0;
+        var position = start;
         foreach (var item in notes)
         {
             bar.Add(new TimedNote(item, position));

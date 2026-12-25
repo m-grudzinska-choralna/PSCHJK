@@ -30,6 +30,9 @@ public sealed class DictationAnswer
     private readonly List<Bar> _bars;
     private int? _chosenBar;
 
+    // Takt, który ostatnio dopisana nuta wypełniła do końca. Miejsce wpisywania jest już wtedy gdzie indziej, np. po poprawce ostatniego taktu z błędem
+    private int? _filledBar;
+
     private DictationAnswer(Dictation dictation, IEnumerable<Bar> bars)
     {
         _dictation = dictation;
@@ -82,7 +85,7 @@ public sealed class DictationAnswer
     {
         get
         {
-            bool HasSpace(int index) => !_bars[index].IsLocked && _bars[index].Used < _dictation.Metre.Length;
+            bool HasSpace(int index) => !_bars[index].IsLocked && _bars[index].Used < _dictation.GetLength(index);
             if (_chosenBar is { } chosen && HasSpace(chosen))
             {
                 return chosen;
@@ -93,9 +96,11 @@ public sealed class DictationAnswer
         }
     }
 
-    public bool IsComplete => _bars.All(bar => bar.Used == _dictation.Metre.Length);
+    public bool IsComplete => _bars.Select((bar, index) => bar.Used == _dictation.GetLength(index)).All(isFull => isFull);
 
-    public bool HasOverfullBar => _bars.Any(bar => bar.Used > _dictation.Metre.Length);
+    public bool HasOverfullBar => Enumerable.Range(0, _bars.Count).Any(IsOverfull);
+
+    private bool IsOverfull(int index) => _bars[index].Used > _dictation.GetLength(index);
 
     /// <summary>Czy uczeń wpisał już choć jedną nutę.</summary>
     public bool IsStarted => _bars.Any(bar => bar.Entries.Any(entry => !entry.IsLocked));
@@ -103,13 +108,22 @@ public sealed class DictationAnswer
     public IReadOnlyList<IReadOnlyList<DictationNote>> Notes =>
         _bars.Select(bar => (IReadOnlyList<DictationNote>)bar.Entries.Select(entry => entry.Note).ToList()).ToList();
 
+    /// <summary>Takt, który uczeń właśnie zapisuje albo poprawia.</summary>
+    public int? ActiveBar => Selected is { } index ? Find(index)?.Bar : TargetBar;
+
     /// <summary>Ostatnia nuta przed miejscem wpisywania, od której liczy się najbliższa oktawa.</summary>
     public DictationNote? LastNote => _bars.Take((TargetBar ?? _bars.Count - 1) + 1)
         .SelectMany(bar => bar.Entries).Select(entry => entry.Note).LastOrDefault(note => !note.IsRest);
 
     /// <summary>Zaznacza nutę; podanej nie można zaznaczyć.</summary>
-    public void Select(int? index) =>
+    public void Select(int? index)
+    {
         Selected = index is { } value && Find(value) is { } place && !_bars[place.Bar].Entries[place.Position].IsLocked ? value : null;
+        if (Selected is not null)
+        {
+            _filledBar = null;
+        }
+    }
 
     public void ChooseBar(int index) => _chosenBar = index;
 
@@ -120,17 +134,19 @@ public sealed class DictationAnswer
     /// <summary>Dopisuje nutę na końcu taktu. Zwraca false, gdy się nie mieści.</summary>
     public bool Add(DictationNote note)
     {
-        if (TargetBar is not { } index || _bars[index].Used + note.Duration > _dictation.Metre.Length)
+        if (TargetBar is not { } index || _bars[index].Used + note.Duration > _dictation.GetLength(index))
         {
             return false;
         }
 
         ClearMarks();
         _chosenBar = index;
+        _filledBar = null;
         _bars[index].Entries.Add(new Entry(ToWritten(note), IsLocked: false));
-        if (_bars[index].Used == _dictation.Metre.Length)
+        if (_bars[index].Used == _dictation.GetLength(index))
         {
             _chosenBar = null;
+            _filledBar = index;
         }
 
         return true;
@@ -142,9 +158,31 @@ public sealed class DictationAnswer
         if (Selected is { } index && Find(index) is { } place)
         {
             ClearMarks();
-            _bars[place.Bar].Entries[place.Position] = new Entry(ToWritten(note), IsLocked: false);
+            var isTied = !note.IsRest && _bars[place.Bar].Entries[place.Position].Note.IsTied;
+            _bars[place.Bar].Entries[place.Position] = new Entry(ToWritten(note) with { IsTied = isTied }, IsLocked: false);
         }
     }
+
+    private (int Bar, int Position)? TiePlace => Selected is { } index ? Find(index) : FindLastWritten();
+
+    /// <summary>Nuta, od której uczeń może poprowadzić łuk: zaznaczona, a bez zaznaczenia ostatnia.</summary>
+    public DictationNote? TieNote => TiePlace is { } place ? _bars[place.Bar].Entries[place.Position].Note : null;
+
+    /// <summary>Dodaje łuk do następnej nuty albo go usuwa. Zwraca false, gdy nie ma nuty, od której mógłby prowadzić.</summary>
+    public bool ToggleTie()
+    {
+        if (TiePlace is not { } place || TieNote is not { IsRest: false } note)
+        {
+            return false;
+        }
+
+        ClearMarks();
+        _bars[place.Bar].Entries[place.Position] = new Entry(note with { IsTied = !note.IsTied }, IsLocked: false);
+        return true;
+    }
+
+    /// <summary>Któryś łuk prowadzi do nuty o innej wysokości, do pauzy albo donikąd.</summary>
+    public bool HasBrokenTie => DictationSound.Find(_dictation, Notes).Any(sound => sound.IsBroken);
 
     /// <summary>Usuwa zaznaczoną nutę, a bez zaznaczenia ostatnią wpisaną przed miejscem wpisywania.</summary>
     public void Remove()
@@ -171,6 +209,7 @@ public sealed class DictationAnswer
         }
 
         _chosenBar = found.Bar;
+        _filledBar = null;
         Selected = null;
     }
 
@@ -184,9 +223,10 @@ public sealed class DictationAnswer
         ClearMarks();
         Selected = null;
         _chosenBar = null;
+        _filledBar = null;
     }
 
-    /// <summary>Przesuwa zaznaczenie o jedną nutę, z pominięciem podanych.</summary>
+    /// <summary>Przesuwa zaznaczenie o jedną nutę, z pominięciem podanych. Bez zaznaczenia w lewo jest ostatnio wpisana nuta.</summary>
     public void MoveSelection(int step)
     {
         var editable = Enumerable.Range(0, _bars.Sum(bar => bar.Entries.Count))
@@ -199,7 +239,9 @@ public sealed class DictationAnswer
 
         if (Selected is not { } selected)
         {
-            Selected = step < 0 ? editable[^1] : editable[0];
+            Selected = step > 0 ? editable[0]
+                : FindLastWritten() is { } last ? _bars.Take(last.Bar).Sum(bar => bar.Entries.Count) + last.Position
+                : editable[^1];
             return;
         }
 
@@ -209,31 +251,31 @@ public sealed class DictationAnswer
     }
 
     /// <summary>
-    /// Oznacza nuty jako dobre i złe. Nuta jest dobra, gdy w tym samym miejscu taktu jest taka sama w dyktandzie.
+    /// Oznacza nuty jako dobre i złe. Nuta jest dobra, gdy w tym samym miejscu taktu jest taka sama w dyktandzie. Nuty połączone łukiem
+    /// to jeden dźwięk, więc są dobre albo złe razem.
     /// </summary>
-    /// <returns>Liczba dobrych nut i wszystkich nut dyktanda, bez podanych uczniowi.</returns>
+    /// <returns>Liczba dobrych dźwięków i wszystkich dźwięków dyktanda, bez podanych uczniowi.</returns>
     public (int Correct, int Total) Check()
     {
+        var expected = DictationSound.Find(_dictation, _dictation.Bars).ToDictionary(sound => (sound.Bar, sound.Position));
         var correct = 0;
-        var total = 0;
-        for (var index = 0; index < _bars.Count; index++)
+        var total = expected.Count;
+        foreach (var sound in DictationSound.Find(_dictation, Notes))
         {
-            var bar = _bars[index];
-            var expected = GetStarts(_dictation.Bars[index]);
-            var position = 0;
-            for (var note = 0; note < bar.Entries.Count; note++)
+            var isCorrect = expected.TryGetValue((sound.Bar, sound.Position), out var pattern) && sound.Matches(pattern, _dictation.IsRhythmOnly);
+            if (_bars[sound.Bar].Entries[sound.Parts[0].Index].IsLocked)
             {
-                var entry = bar.Entries[note];
-                var isCorrect = expected.TryGetValue(position, out var pattern) && entry.Note.Matches(pattern, _dictation.IsRhythmOnly);
-                position += entry.Note.Duration;
-                if (!entry.IsLocked)
-                {
-                    bar.Entries[note] = entry with { Mark = isCorrect ? DictationMark.Correct : DictationMark.Wrong };
-                    correct += isCorrect ? 1 : 0;
-                }
+                total--;
+            }
+            else
+            {
+                correct += isCorrect ? 1 : 0;
             }
 
-            total += expected.Count - bar.Entries.Count(entry => entry.IsLocked);
+            foreach (var (bar, index) in sound.Parts.Where(part => !_bars[part.Bar].Entries[part.Index].IsLocked))
+            {
+                _bars[bar].Entries[index] = _bars[bar].Entries[index] with { Mark = isCorrect ? DictationMark.Correct : DictationMark.Wrong };
+            }
         }
 
         return (correct, total);
@@ -248,17 +290,17 @@ public sealed class DictationAnswer
         var rhythm = 0;
         var pitch = 0;
         var missed = new List<string>();
-        foreach (var (bar, expected) in _bars.Zip(_dictation.Bars).Where(pair => !pair.First.IsLocked))
+        var written = DictationSound.Find(_dictation, Notes).ToDictionary(sound => (sound.Bar, sound.Position));
+        foreach (var bar in DictationSound.Find(_dictation, _dictation.Bars).GroupBy(sound => sound.Bar).Where(bar => !_bars[bar.Key].IsLocked))
         {
-            var written = GetStarts(bar.Entries.Select(entry => entry.Note).ToList());
-            var wrongRhythms = new HashSet<int>();
-            foreach (var (position, note) in GetStarts(expected))
+            var wrong = new List<DictationSound>();
+            foreach (var sound in bar)
             {
-                if (!written.TryGetValue(position, out var own) || own.Duration != note.Duration || own.IsRest != note.IsRest)
+                if (!written.TryGetValue((sound.Bar, sound.Position), out var own) || !own.HasSameRhythm(sound))
                 {
-                    wrongRhythms.Add(position);
+                    wrong.Add(sound);
                 }
-                else if (!own.Matches(note, _dictation.IsRhythmOnly))
+                else if (!own.Matches(sound, _dictation.IsRhythmOnly))
                 {
                     pitch++;
                 }
@@ -267,27 +309,42 @@ public sealed class DictationAnswer
             // W dyktandzie melodycznym rytm jest podany, więc brakuje najwyżej wysokości
             if (_dictation.Kind == DictationKind.Melody)
             {
-                pitch += wrongRhythms.Count;
+                pitch += wrong.Count;
                 continue;
             }
 
-            rhythm += wrongRhythms.Count;
-            var group = RhythmCell.Split(expected, _dictation.Metre)
-                .FirstOrDefault(item => wrongRhythms.Any(position => position >= item.Start && position < item.End));
-            if (group.Cell is { IsBasic: false } cell)
+            rhythm += wrong.Count;
+            if (wrong.Count > 0 && GetName(wrong[0]) is { } name)
             {
-                missed.Add(cell.Name);
+                missed.Add(name);
             }
         }
 
         return (rhythm, pitch, missed);
+
+        string? GetName(DictationSound sound) => sound.Parts.Count > 1
+            ? DictationFeature.Tie.Name
+            : RhythmCell.Split(_dictation.Bars[sound.Bar], _dictation.Metre)
+                .FirstOrDefault(item => sound.Position >= item.Start && sound.Position < item.End).Cell is { IsBasic: false } cell
+                ? cell.Name
+                : null;
     }
 
     public bool IsCorrect => IsComplete && _dictation.IsSame(Notes);
 
     /// <summary>Numery taktów różniących się od dyktanda.</summary>
-    public IReadOnlyList<int> GetWrongBars() =>
-        Enumerable.Range(0, _bars.Count).Where(index => !_dictation.IsSameBar(_dictation.Bars[index], Notes[index])).ToList();
+    public IReadOnlyList<int> GetWrongBars()
+    {
+        var expected = DictationSound.Find(_dictation, _dictation.Bars);
+        var written = DictationSound.Find(_dictation, Notes);
+        return Enumerable.Range(0, _bars.Count)
+            .Where(bar => !DictationSound.AreSame(GetSounds(expected, bar), GetSounds(written, bar), _dictation.IsRhythmOnly))
+            .ToList();
+
+        // Dźwięk przedłużony przez kreskę taktową należy do obu taktów
+        static IEnumerable<DictationSound> GetSounds(IEnumerable<DictationSound> sounds, int bar) =>
+            sounds.Where(sound => sound.Parts.Any(part => part.Bar == bar));
+    }
 
     /// <summary>Takty do narysowania: podane nuty czarne, wpisane niebieskie, a po sprawdzeniu zielone i czerwone.</summary>
     public IReadOnlyList<SheetBar> CreateSheet(bool isEditable, bool isMarked)
@@ -300,6 +357,7 @@ public sealed class DictationAnswer
 
         var wrongBars = isMarked ? GetWrongBars() : Array.Empty<int>();
         var number = 0;
+        DictationNote? previous = null;
         var sheet = new List<SheetBar>();
         for (var index = 0; index < _bars.Count; index++)
         {
@@ -307,7 +365,9 @@ public sealed class DictationAnswer
             var notes = bar.Entries.Select(entry =>
             {
                 var current = number++;
-                return DictationSheet.CreateNote(entry.Note) with
+                var note = DictationSheet.CreateNote(entry.Note, previous, _dictation.IsRhythmOnly);
+                previous = entry.Note;
+                return note with
                 {
                     Index = isEditable && !entry.IsLocked ? current : null,
                     IsActive = isEditable && current == Selected,
@@ -319,10 +379,11 @@ public sealed class DictationAnswer
                     }
                 };
             }).ToList();
-            sheet.Add(DictationSheet.CreateBar(_dictation.Bass, notes, _dictation.Metre, index, _bars.Count) with
+            sheet.Add(DictationSheet.CreateBar(_dictation.Bass, notes, _dictation.Metre, index, _bars.Count, _dictation.Upbeat) with
             {
                 Index = index,
-                Background = wrongBars.Contains(index) || bar.Used > _dictation.Metre.Length ? wrongBackground
+                Number = _dictation.GetNumber(index),
+                Background = wrongBars.Contains(index) || IsOverfull(index) ? wrongBackground
                     : isEditable && Selected is null && index == TargetBar ? activeBackground
                     : null
             });
@@ -334,9 +395,8 @@ public sealed class DictationAnswer
     // W samym rytmie wszystkie nuty leżą na jednej linii
     private DictationNote ToWritten(DictationNote note) =>
         note.IsRest ? DictationNote.CreateRest(note.Duration, _dictation.Bass)
-        : _dictation.IsRhythmOnly
-            ? DictationNote.Create(_dictation.Bass ? DictationNote.MiddleBass : DictationNote.MiddleTreble, "none", note.Duration)
-            : note;
+        : _dictation.IsRhythmOnly ? DictationSheet.ToMiddleLine(note, _dictation.Bass)
+        : note;
 
     private void ClearMarks()
     {
@@ -347,19 +407,6 @@ public sealed class DictationAnswer
                 bar.Entries[index] = bar.Entries[index] with { Mark = DictationMark.None };
             }
         }
-    }
-
-    private static Dictionary<int, DictationNote> GetStarts(IReadOnlyList<DictationNote> bar)
-    {
-        var starts = new Dictionary<int, DictationNote>();
-        var position = 0;
-        foreach (var note in bar)
-        {
-            starts.Add(position, note);
-            position += note.Duration;
-        }
-
-        return starts;
     }
 
     private (int Bar, int Position)? Find(int index)
@@ -379,7 +426,7 @@ public sealed class DictationAnswer
 
     private (int Bar, int Position)? FindLastWritten()
     {
-        for (var bar = TargetBar ?? _bars.Count - 1; bar >= 0; bar--)
+        for (var bar = (_chosenBar is null ? _filledBar : null) ?? TargetBar ?? _bars.Count - 1; bar >= 0; bar--)
         {
             if (_bars[bar].Entries.Count > 0 && !_bars[bar].Entries[^1].IsLocked)
             {
@@ -397,14 +444,23 @@ public static class DictationSheet
     // Mniej więcej tyle miejsca zajmuje ćwierćnuta z odstępem
     private const double QuarterWidth = 3.6;
 
-    // Pusty podpis, bo null oznacza nazwę nuty i miejsce na nią
-    public static SheetNote CreateNote(DictationNote note) => new(note.Note, Caption: string.Empty, IsRest: note.IsRest);
+    /// <summary>Nuta samego rytmu, który stoi na środkowej linii.</summary>
+    public static DictationNote ToMiddleLine(DictationNote note, bool bass) =>
+        DictationNote.Create(bass ? DictationNote.MiddleBass : DictationNote.MiddleTreble, "none", note.Duration, note.IsRest) with { IsTied = note.IsTied };
 
-    public static SheetBar CreateBar(bool bass, IReadOnlyList<SheetNote> notes, Metre metre, int index, int count)
+    /// <param name="previous">Poprzednia nuta, od której może prowadzić łuk.</param>
+    public static SheetNote CreateNote(DictationNote note, DictationNote? previous = null, bool rhythmOnly = false) =>
+        // Pusty podpis, bo null oznacza nazwę nuty i miejsce na nią
+        new(note.Note, Caption: string.Empty, IsRest: note.IsRest,
+            IsTiedFromPrevious: previous is { IsTied: true } && previous.CanBeTiedTo(note, rhythmOnly), IsTiedToNext: note.IsTied);
+
+    /// <param name="upbeat">Długość przedtaktu, zobacz <see cref="Dictation.Upbeat"/>.</param>
+    public static SheetBar CreateBar(bool bass, IReadOnlyList<SheetNote> notes, Metre metre, int index, int count, int upbeat = 0)
     {
-        var missing = metre.Length - notes.Sum(note => note.Note.Duration);
+        var missing = Dictation.GetLength(metre, upbeat, index, count) - notes.Sum(note => note.Note.Duration);
+        var start = upbeat > 0 && index == 0 ? metre.Length - upbeat : 0;
         return new SheetBar(
-            bass, RhythmicGrouping.CreateBar(notes, metre), StartsClef: index == 0, index == count - 1 ? SheetBarLine.Final : SheetBarLine.Single)
+            bass, RhythmicGrouping.CreateBar(notes, metre, start), StartsClef: index == 0, index == count - 1 ? SheetBarLine.Final : SheetBarLine.Single)
         {
             FreeSpace = Math.Max(0, missing) * QuarterWidth / RhythmicValue.Quarter
         };
@@ -413,16 +469,27 @@ public static class DictationSheet
     /// <summary>Gotowy zapis, bez możliwości zmian.</summary>
     /// <param name="offset">Numer pierwszego taktu; null oznacza takty bez numerów.</param>
     public static SheetBarsRow CreateRow(
-        Tonality tonality, Metre metre, bool bass, bool isRhythmOnly, IReadOnlyList<IReadOnlyList<DictationNote>> bars, int? offset = null)
+        Tonality tonality, Metre metre, bool bass, bool isRhythmOnly, IReadOnlyList<IReadOnlyList<DictationNote>> bars, int? offset = null,
+        int upbeat = 0)
     {
-        var middle = bass ? DictationNote.MiddleBass : DictationNote.MiddleTreble;
-        var sheet = bars.Select((bar, index) => CreateBar(
-            bass,
-            bar.Select(note => CreateNote(isRhythmOnly && !note.IsRest ? DictationNote.Create(middle, "none", note.Duration) : note)).ToList(),
-            metre, index, bars.Count) with
+        DictationNote? previous = null;
+        var sheet = new List<SheetBar>();
+        foreach (var bar in bars)
         {
-            Index = offset + index
-        }).ToList();
+            var notes = new List<SheetNote>();
+            foreach (var note in bar.Select(note => isRhythmOnly && !note.IsRest ? ToMiddleLine(note, bass) : note))
+            {
+                notes.Add(CreateNote(note, previous, isRhythmOnly));
+                previous = note;
+            }
+
+            var index = sheet.Count;
+            sheet.Add(CreateBar(bass, notes, metre, index, bars.Count, upbeat) with
+            {
+                Index = offset + index,
+                Number = offset + Dictation.GetNumber(upbeat, index)
+            });
+        }
 
         // Na jednej linii znaki tonacji nie obowiązują, inaczej przed nutą stanąłby kasownik
         return new SheetBarsRow(isRhythmOnly ? Tonality.CMajor : tonality, sheet, metre, isRhythmOnly);

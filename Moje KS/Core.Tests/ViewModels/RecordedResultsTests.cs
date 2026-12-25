@@ -198,7 +198,8 @@ public sealed class RecordedResultsTests
     [Fact]
     public void Wrong_pitch_is_told_from_wrong_rhythm()
     {
-        var student = new Student(5, DictationKind.MelodyRhythm);
+        // Bez łuków, bo dwie połączone nuty liczyłyby się jak jedna
+        var student = new Student(Ask.Own(5, own => own.Features = new()), DictationKind.MelodyRhythm);
         student.Screen.GiveFirstNote = false;
         var total = student.Screen.Dictation!.Bars.Sum(bar => bar.Count);
         var first = student.Screen.Dictation.Bars[0][0];
@@ -224,6 +225,7 @@ public sealed class RecordedResultsTests
         {
             own.Rhythms = new() { "8. 16" };
             own.Metres = new() { "2/4" };
+            own.Features = new();
         });
         var student = new Student(level, DictationKind.Rhythm);
         while (!student.Screen.Dictation!.Bars.Take(3).Any(IsDotted))
@@ -253,7 +255,13 @@ public sealed class RecordedResultsTests
         Assert.Equal(0, student.Results.Count);
 
         student.Screen.NextCommand.Execute(null);
-        var total = student.Screen.Dictation!.Bars.Sum(bar => bar.Count);
+        while (student.Screen.Dictation!.Bars[0][0].IsTied)
+        {
+            student.Screen.NextCommand.Execute(null);
+        }
+
+        // Nuty połączone łukiem to jeden dźwięk
+        var total = DictationSound.Find(student.Screen.Dictation, student.Screen.Dictation.Bars).Count;
         var first = student.Screen.Dictation.Bars[0][0];
         student.Screen.Values.Single(value => value.Duration == first.Duration && value.IsRest == first.IsRest).SelectCommand.Execute(null);
         student.Screen.ShowSolutionCommand.Execute(null);

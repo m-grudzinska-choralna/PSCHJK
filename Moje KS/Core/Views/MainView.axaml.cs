@@ -264,6 +264,9 @@ public partial class MainView : UserControl
             case Key.C or Key.D or Key.E or Key.F or Key.G or Key.A or Key.H when !isShift:
                 dictation.EnterLetter(char.ToLowerInvariant(e.Key.ToString()[0]));
                 return true;
+            case Key.T when !isShift && dictation.IsTieVisible:
+                dictation.ToggleTieCommand.Execute(null);
+                return true;
             case >= Key.D1 and <= Key.D9 when !isShift:
                 dictation.SelectByDigit(e.Key - Key.D0);
                 return true;

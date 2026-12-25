@@ -116,7 +116,7 @@ public sealed class TripletTests
     public void Beams_join_three_notes(string metre, string codes, string expected)
     {
         var bar = CreateBar(codes);
-        var sheet = RhythmicGrouping.CreateBar(bar.Select(DictationSheet.CreateNote).ToList(), GetMetre(metre));
+        var sheet = RhythmicGrouping.CreateBar(bar.Select(note => DictationSheet.CreateNote(note)).ToList(), GetMetre(metre));
         Assert.Equal(expected, string.Join(" ", sheet.Select(note => note.BeamsToNext)));
         Assert.Equal(bar.Select(note => note.Note), sheet.Select(note => note.Note));
     }

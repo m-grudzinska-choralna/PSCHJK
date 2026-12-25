@@ -202,6 +202,19 @@ public sealed class SheetCanvas : Control
         SetHoveredPlace(null);
     }
 
+    /// <summary>Miejsce narysowanego taktu razem z jego numerem; null, gdy nie ma go na arkuszu.</summary>
+    public Rect? FindBarArea(int index)
+    {
+        const double number = 20;
+        foreach (var bar in _barAreas.Where(bar => bar.Index == index))
+        {
+            var top = Math.Max(0, bar.Area.Y - number);
+            return new Rect(bar.Area.X, top, bar.Area.Width, bar.Area.Bottom - top);
+        }
+
+        return null;
+    }
+
     // Tapped zamiast naciśnięcia, żeby przewijanie palcem nie zaznaczało nut
     private void OnTapped(object? sender, TappedEventArgs e)
     {
@@ -1129,8 +1142,10 @@ public sealed class SheetCanvas : Control
 
                 if (note.Item.IsTiedToNext)
                 {
-                    yield return CreateTie(
-                        note, GetHeadCenter(note), next is null ? _position : GetHeadCenter(next), note.StemUp == false || next?.StemUp == false);
+                    // Łuk, którego druga nuta jest w następnej linii albo nie jest jeszcze wpisana, zostaje krótki
+                    const double openLength = 3;
+                    var end = next?.Item.IsTiedFromPrevious == true ? GetHeadCenter(next) : Math.Min(_position, GetHeadCenter(note) + openLength);
+                    yield return CreateTie(note, GetHeadCenter(note), end, note.StemUp == false || next?.StemUp == false);
                 }
             }
         }
@@ -1191,10 +1206,10 @@ public sealed class SheetCanvas : Control
                 continue;
             }
 
-            if (bar.IsBeginning)
+            if (bar is { IsBeginning: true, Source.Number: { } barNumber })
             {
                 var number = new FormattedText(
-                    (index + 1).ToString(CultureInfo.InvariantCulture), CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                    barNumber.ToString(CultureInfo.InvariantCulture), CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
                     new Typeface(TextElement.GetFontFamily(this), FontStyle.Normal, FontWeight.SemiBold), BarNumberSize * spacing, BarNumberBrush);
                 context.DrawText(number, new Point(area.Left + 2, area.Top - number.Height));
             }
