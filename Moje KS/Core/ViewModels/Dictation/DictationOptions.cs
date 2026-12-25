@@ -69,7 +69,7 @@ public partial class DictationValueOption : ObservableObject
 
     private readonly Action<DictationValueOption> _select;
 
-    /// <param name="value">Długość w sześćdziesięcioczwórkach, ujemna dla pauzy.</param>
+    /// <param name="value">Długość, ujemna dla pauzy.</param>
     /// <param name="key">Cyfra, która wybiera tę wartość na klawiaturze.</param>
     public DictationValueOption(int value, int key, Action<DictationValueOption> select)
     {
@@ -77,10 +77,11 @@ public partial class DictationValueOption : ObservableObject
         IsRest = value < 0;
         Key = key;
         _select = select;
-        var (rhythm, isDotted) = RhythmicValue.FromDuration(Duration)!.Value;
+        var (rhythm, isDotted, isTriplet) = RhythmicValue.FromDuration(Duration)!.Value;
         Rhythm = rhythm.Name;
         IsDotted = isDotted;
-        Name = (IsRest ? Names[Rhythm].Pause : Names[Rhythm].Note) + (isDotted ? " z kropką" : string.Empty);
+        IsTriplet = isTriplet;
+        Name = (IsRest ? Names[Rhythm].Pause : Names[Rhythm].Note) + (isDotted ? " z kropką" : isTriplet ? " w trioli" : string.Empty);
     }
 
     public int Duration { get; }
@@ -88,6 +89,7 @@ public partial class DictationValueOption : ObservableObject
     public int Key { get; }
     public string Rhythm { get; }
     public bool IsDotted { get; }
+    public bool IsTriplet { get; }
     public string Name { get; }
     public string Tip => Key <= 9 ? $"{Name} (klawisz {Key})" : Name;
 

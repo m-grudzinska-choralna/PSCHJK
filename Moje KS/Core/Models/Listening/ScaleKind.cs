@@ -55,24 +55,24 @@ internal sealed record ScaleKind(EarAnswer Answer, string ShortTitle, ScaleVaria
         };
     }
 
-    // Stopnie gamy z długościami. Początek zawiera tercję, a zakończenie VI i VII stopień, więc znać tryb i odmianę
+    // Stopnie gamy z wartościami nut. Początek zawiera tercję, a zakończenie VI i VII stopień, więc znać tryb i odmianę
     private static readonly (string Metre, string[] Openings, string[] Endings)[] Phrases =
     {
         ("2/4",
             new[]
             {
-                "1:16 3:16 5:32", "5:16 4:8 3:8 5:32", "1:8 2:8 3:8 4:8 5:32", "3:16 1:16 5:32", "1:16 2:8 3:8 4:16 5:16", "3:8 2:8 3:8 4:8 5:32"
+                "1:4 3:4 5:2", "5:4 4:8 3:8 5:2", "1:8 2:8 3:8 4:8 5:2", "3:4 1:4 5:2", "1:4 2:8 3:8 4:4 5:4", "3:8 2:8 3:8 4:8 5:2"
             },
             new[]
             {
-                "5:8 6:8 7:16 8:32", "6:16 7:16 8:32", "8:8 7:8 6:8 5:8 1:32", "5:8 6:8 7:8 5:8 8:32", "6:8 5:8 6:8 7:8 8:32", "8:8 7:8 6:8 7:8 8:32"
+                "5:8 6:8 7:4 8:2", "6:4 7:4 8:2", "8:8 7:8 6:8 5:8 1:2", "5:8 6:8 7:8 5:8 8:2", "6:8 5:8 6:8 7:8 8:2", "8:8 7:8 6:8 7:8 8:2"
             }),
         ("3/4",
-            new[] { "1:16 2:16 3:16 5:48", "5:32 3:16 5:48", "3:16 4:16 5:16 5:48", "1:32 2:16 3:16 4:16 5:16", "1:16 3:16 5:16 3:16 4:16 5:16" },
-            new[] { "5:16 6:16 7:16 8:48", "8:16 7:16 6:16 5:16 1:32", "6:32 7:16 8:48", "6:16 5:16 7:16 8:48", "8:32 7:8 6:8 5:16 1:32" }),
+            new[] { "1:4 2:4 3:4 5:2.", "5:2 3:4 5:2.", "3:4 4:4 5:4 5:2.", "1:2 2:4 3:4 4:4 5:4", "1:4 3:4 5:4 3:4 4:4 5:4" },
+            new[] { "5:4 6:4 7:4 8:2.", "8:4 7:4 6:4 5:4 1:2", "6:2 7:4 8:2.", "6:4 5:4 7:4 8:2.", "8:2 7:8 6:8 5:4 1:2" }),
         ("4/4",
-            new[] { "1:16 2:16 3:16 4:16 5:32 3:32", "1:16 3:16 5:16 3:16 4:32 5:32", "3:16 4:16 5:16 3:16 5:64", "5:32 3:16 4:16 5:64" },
-            new[] { "5:16 6:16 7:16 5:16 8:64", "8:16 7:16 6:16 5:16 8:64", "6:16 5:16 6:16 7:16 8:64", "8:32 7:16 6:16 5:32 1:32" })
+            new[] { "1:4 2:4 3:4 4:4 5:2 3:2", "1:4 3:4 5:4 3:4 4:2 5:2", "3:4 4:4 5:4 3:4 5:1", "5:2 3:4 4:4 5:1" },
+            new[] { "5:4 6:4 7:4 5:4 8:1", "8:4 7:4 6:4 5:4 8:1", "6:4 5:4 6:4 7:4 8:1", "8:2 7:4 6:4 5:2 1:2" })
     };
 
     /// <summary>Krótka melodia, w której słychać i widać budowę gamy.</summary>
@@ -92,7 +92,7 @@ internal sealed record ScaleKind(EarAnswer Answer, string ShortTitle, ScaleVaria
                 bars.Add(new List<DictationNote>());
             }
 
-            bars[^1].Add(DictationNote.Create(note.Number, note.ChromaticSign, int.Parse(parts[1])));
+            bars[^1].Add(DictationNote.Create(note.Number, note.ChromaticSign, RhythmicValue.Parse(parts[1])[0]));
         }
 
         return (bars, metre);

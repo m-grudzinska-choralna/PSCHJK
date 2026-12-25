@@ -412,6 +412,17 @@ public sealed class StaffCanvas : Control
         context.DrawEllipse(brush, null, new Point(x + radius, centerY), radius, radius);
     }
 
+    /// <summary>Wysokość cyfry nad triolą, w odstępach między liniami.</summary>
+    internal const double TripletHeight = 1.15;
+
+    /// <summary>Cyfra 3 przy trioli; <paramref name="x"/> to jej środek.</summary>
+    internal static void DrawTriplet(DrawingContext context, IBrush brush, double x, double top, double spacing)
+    {
+        var (image, _) = GetSymbolImage("metrum_3");
+        var size = new Size(image.Size.Width / image.Size.Height, 1) * (TripletHeight * spacing);
+        DrawTintedSymbol(context, "metrum_3", brush, new Point(x - size.Width / 2, top), size.Height);
+    }
+
     // KS2 Rysowanie.RysujSymbol
     private static void DrawSymbol(DrawingContext context, ImageInfo info, double x, double y, double spacing, out double width, IBrush? brush = null)
     {

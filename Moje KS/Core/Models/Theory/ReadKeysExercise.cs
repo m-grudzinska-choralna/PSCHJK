@@ -19,6 +19,9 @@ public sealed class ReadKeysExercise : ReadingExercise
     /// <summary>Melodii molowej bez podwyższonego VII stopnia jest mało, więc zwykle udaje się pierwsza próba.</summary>
     private const int MelodyAttempts = 12;
 
+    /// <summary>Gęstsza melodia nie mieści się w jednej linii małego okna.</summary>
+    internal const int MaxMelodyNotes = 22;
+
     private static readonly EarSettingItem[] Clues =
     {
         new(BySigns, "znakach przy kluczu"),
@@ -119,7 +122,7 @@ public sealed class ReadKeysExercise : ReadingExercise
     private Dictation CreateMelody(EarRequest request, Tonality key)
     {
         var melody = Create();
-        for (var attempt = 1; attempt < MelodyAttempts && !key.IsMajor && melody.Bars.SelectMany(bar => bar).All(IsPlain); attempt++)
+        for (var attempt = 1; attempt < MelodyAttempts && !IsSuitable(); attempt++)
         {
             melody = Create();
         }
@@ -128,6 +131,13 @@ public sealed class ReadKeysExercise : ReadingExercise
 
         Dictation Create() => _melodies.Create(new DictationRequest(
             DictationKind.MelodyRhythm, request.Level, key, Metre: null, BarCount, request.Bass, IsRhythmOnly: false));
+
+        // W melodii molowej trzeba choć raz zobaczyć podwyższony VII stopień
+        bool IsSuitable()
+        {
+            var notes = melody.Bars.SelectMany(bar => bar).ToList();
+            return notes.Count <= MaxMelodyNotes && (key.IsMajor || !notes.All(IsPlain));
+        }
 
         bool IsPlain(DictationNote note) => note.IsRest || EarKeys.Contains(key, note.Note);
     }

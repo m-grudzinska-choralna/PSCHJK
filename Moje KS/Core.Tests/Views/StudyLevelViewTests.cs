@@ -61,7 +61,7 @@ public sealed class StudyLevelViewTests : ScreenTests
         Assert.All(icons, icon =>
         {
             Assert.True(icon.Bounds.Height > 20, icon.Rhythm!.Code);
-            Assert.True(icon.Bounds.Width > icon.Rhythm!.Durations.Length * 7, icon.Rhythm.Code);
+            Assert.True(icon.Bounds.Width > icon.Rhythm!.Durations.Count * 7, icon.Rhythm.Code);
             AssertFits(icon, icon.FindAncestorOfType<ToggleButton>()!, icon.Rhythm.Name);
         });
     }

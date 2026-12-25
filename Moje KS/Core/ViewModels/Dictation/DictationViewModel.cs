@@ -523,7 +523,7 @@ public partial class DictationViewModel : ViewModelBase
         AreSignsVisible = ArePitchesVisible && !dictation.Tonality.IsMajor;
         Values = rhythm.Select((value, index) => new DictationValueOption(value, index + 1, SelectValue)).ToList();
         CreatePitches();
-        SetCurrentValue(Values.FirstOrDefault(value => value is { Duration: 16, IsRest: false }) ?? Values[0]);
+        SetCurrentValue(Values.FirstOrDefault(value => value is { Duration: RhythmicValue.Quarter, IsRest: false }) ?? Values[0]);
         Message = Kind.Kind switch
         {
             DictationKind.Rhythm => "Posłuchaj i zapisz rytm.",
@@ -945,7 +945,10 @@ public partial class DictationViewModel : ViewModelBase
 
         var written = new SheetBarsRow(
             dictation.IsRhythmOnly ? Tonality.CMajor : dictation.Tonality,
-            answer.CreateSheet(isEditable: !IsFinished, isMarked: _isMarked), dictation.Metre, dictation.IsRhythmOnly);
+            answer.CreateSheet(isEditable: !IsFinished, isMarked: _isMarked), dictation.Metre, dictation.IsRhythmOnly)
+        {
+            ReservesTriplets = AreValuesVisible && Values.Any(value => value.IsTriplet)
+        };
         if (dictation.GivenVoice is { } given)
         {
             var row = DictationSheet.CreateRow(dictation.Tonality, dictation.Metre, given.Bass, isRhythmOnly: false, given.Bars);

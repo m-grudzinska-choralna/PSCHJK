@@ -13,6 +13,8 @@ public static class RhythmicGrouping
     // Belki sześćdziesięcioczwórek
     private const int MaxBeams = 4;
 
+    private const int TripletNotes = 3;
+
     private static readonly IReadOnlyList<int> SingleNoteDurations = RhythmicValue.All
         .SelectMany(value => value.CanBeDotted ? new[] { value.Duration, value.Duration * 3 / 2 } : new[] { value.Duration })
         .OrderByDescending(duration => duration)
@@ -78,7 +80,7 @@ public static class RhythmicGrouping
             return item;
         }
 
-        var (value, isDotted) = RhythmicValue.FromDuration(duration)!.Value;
+        var (value, isDotted, _) = RhythmicValue.FromDuration(duration)!.Value;
         return item with
         {
             Note = item.Note.WithRhythm(value.Name, isDotted),
@@ -121,24 +123,43 @@ public static class RhythmicGrouping
     /// <summary>Najmniejsza liczba wartości o podanej łącznej długości, od najkrótszej, np. 7 = 3 + 4.</summary>
     private static IEnumerable<int> GetValues(int length)
     {
-        for (var unit = 1; length > 0; unit *= 2)
+        for (var unit = RhythmicValue.All[^1].Duration; length > 0; unit *= 2)
         {
-            if ((length & unit) != 0)
+            if (length / unit % 2 != 0)
             {
                 // Dwie sąsiednie wartości to jedna z kropką
-                var value = (length & (2 * unit)) != 0 ? 3 * unit : unit;
+                var value = length / unit % 4 == 3 ? 3 * unit : unit;
                 yield return value;
                 length -= value;
             }
         }
     }
 
+    /// <summary>
+    /// Dzieli takt na grupy łączone belkami. Triola to zawsze trzy kolejne nuty, także wtedy, gdy uczeń zaczął ją w złym miejscu, a z innymi
+    /// nutami się nie łączy.
+    /// </summary>
+    private static IEnumerable<(int Start, int Length, IReadOnlyList<TimedNote> Notes)> Split(IReadOnlyList<TimedNote> bar, Metre metre)
+    {
+        for (var index = 0; index < bar.Count;)
+        {
+            var first = bar[index];
+            var (start, length) = first.Item.Note.IsTriplet ? (first.Start, TripletNotes * first.Duration)
+                : first.Start < metre.Length ? metre.GetGroup(first.Start)
+                : (first.Start, first.Duration);
+            var notes = bar.Skip(index)
+                .TakeWhile(note => note.Item.Note.IsTriplet == first.Item.Note.IsTriplet && note.Start < start + length)
+                .ToList();
+            yield return (start, length, notes);
+            index += notes.Count;
+        }
+    }
+
     private static IReadOnlyList<SheetNote> AddBeams(IReadOnlyList<TimedNote> bar, Metre metre)
     {
         var result = new List<SheetNote>();
-        foreach (var group in bar.GroupBy(note => note.Start < metre.Length ? metre.GetGroup(note.Start) : (Start: note.Start, Length: note.Duration)))
+        foreach (var (start, length, notes) in Split(bar, metre))
         {
-            var notes = group.ToList();
             var beamsFromPrevious = 0;
             for (var index = 0; index < notes.Count; index++)
             {
@@ -147,14 +168,14 @@ public static class RhythmicGrouping
                     ? 0
                     : Math.Min(
                         Math.Min(note.Flags, notes[index + 1].Flags),
-                        GetBeamLimit(notes, group.Key.Start, group.Key.Length, notes[index + 1].Start));
+                        notes[0].Item.Note.IsTriplet ? MaxBeams : GetBeamLimit(notes, start, length, notes[index + 1].Start));
 
                 // Belka bez pary wystaje w stronę nuty, z którą ta tworzy dłuższą wartość, np. szesnastka w stronę ósemki z kropką
-                var pairLength = 16 >> Math.Max(beamsFromPrevious, beamsToNext);
+                var pairLength = RhythmicValue.Quarter >> Math.Max(beamsFromPrevious, beamsToNext);
                 result.Add(note.Item with
                 {
                     BeamsToNext = beamsToNext,
-                    HookLeft = (note.Start - group.Key.Start) % pairLength != 0
+                    HookLeft = (note.Start - start) % pairLength != 0
                 });
                 beamsFromPrevious = beamsToNext;
             }
@@ -189,5 +210,6 @@ public static class RhythmicGrouping
         }
     }
 
-    private static bool IsTernary(int length) => length % 3 == 0;
+    // Grupa trójdzielna trwa tyle co nuta z kropką
+    private static bool IsTernary(int length) => RhythmicValue.FromDuration(length) is { IsDotted: true };
 }

@@ -15,14 +15,14 @@ public sealed class StudyLevelTests
     private const string ThirdRhythms = SecondRhythms + " | 16 16 16 16 | 8 16 16 | 16 16 8 | 4. | 8 8 8 | 4 8";
 
     private const string FourthRhythms = SecondRhythms
-        + " | 16 16 16 16 | 8 16 16 | 16 16 8 | 8. 16 | 8 4 8 | 8 p8 | p8 8 | 4. | 8 8 8 | 4 8 | 8 4 | 8 8 p8";
+        + " | 16 16 16 16 | 8 16 16 | 16 16 8 | 8. 16 | 8 4 8 | 8t 8t 8t | 8 p8 | p8 8 | 4. | 8 8 8 | 4 8 | 8 4 | 8 8 p8";
 
     private const string FifthRhythms = SecondRhythms
-        + " | 16 16 16 16 | 8 16 16 | 16 16 8 | 8. 16 | 8 4 8 | 8 p8 | p8 8 | 16 8 16 | 16 8."
+        + " | 16 16 16 16 | 8 16 16 | 16 16 8 | 8. 16 | 8 4 8 | 8t 8t 8t | 8 p8 | p8 8 | 16 8 16 | 16 8."
         + " | 4. | 8 8 8 | 4 8 | 8 4 | 8 8 p8 | 8. 16 8 | 8 8 16 16";
 
     private const string AllRhythms = SecondRhythms
-        + " | 16 16 16 16 | 8 16 16 | 16 16 8 | 8. 16 | 8 4 8 | 8 p8 | p8 8 | 16 8 16 | 16 8. | 8 4. | 8 p16 16 | p16 16 8"
+        + " | 16 16 16 16 | 8 16 16 | 16 16 8 | 8. 16 | 8 4 8 | 8t 8t 8t | 8 p8 | p8 8 | 16 8 16 | 16 8. | 8 4. | 8 p16 16 | p16 16 8"
         + " | 4. | 8 8 8 | 4 8 | 8 4 | 8 8 p8 | 8. 16 8 | 8 8 16 16 | 8 16 16 8 | p8 8 8";
 
     private static string Join<T>(IEnumerable<T> items) => string.Join(" ", items);
@@ -155,9 +155,9 @@ public sealed class StudyLevelTests
     public void Every_metre_has_an_ending_even_without_long_notes()
     {
         var level = Ask.Own(6, own => own.Rhythms.Clear());
-        var expected = new Dictionary<string, string> { ["2/4"] = "16 16", ["3/4"] = "16 16 16", ["4/4"] = "16 16 16 16", ["3/8"] = "24", ["6/8"] = "24 24" };
-        Assert.Equal(expected, level.Metres.ToDictionary(metre => metre.ToString(), metre => Join(Assert.Single(level.GetEndings(metre)).Durations)));
-        Assert.All(level.Metres, metre => Assert.All(level.GetValues(metre), value => Assert.Contains(value, new[] { 16, 24 })));
+        var expected = new Dictionary<string, string> { ["2/4"] = "4 4", ["3/4"] = "4 4 4", ["4/4"] = "4 4 4 4", ["3/8"] = "4.", ["6/8"] = "4. 4." };
+        Assert.Equal(expected, level.Metres.ToDictionary(metre => metre.ToString(), metre => Assert.Single(level.GetEndings(metre)).Code));
+        Assert.All(level.Metres, metre => Assert.All(level.GetValues(metre), value => Assert.Contains(value, RhythmicValue.Parse("4 4."))));
     }
 
     // Dwugłos nie używa ósemek, a jedyne znane zakończenie mogłoby je mieć
@@ -166,7 +166,7 @@ public sealed class StudyLevelTests
     {
         var level = Ask.Own(6, own => own.Rhythms = new List<string> { "8 8 8" });
         var metre = level.Metres.Single(item => item.ToString() == "6/8");
-        Assert.Equal(new[] { "24 24", "8 8 8 24" }, level.GetEndings(metre).Select(ending => Join(ending.Durations)));
-        Assert.Equal("24 24", Join(Assert.Single(level.GetEndings(metre, durations => durations.Count == 0)).Durations));
+        Assert.Equal(new[] { "4. 4.", "8 8 8 4." }, level.GetEndings(metre).Select(ending => ending.Code));
+        Assert.Equal("4. 4.", Assert.Single(level.GetEndings(metre, durations => durations.Count == 0)).Code);
     }
 }

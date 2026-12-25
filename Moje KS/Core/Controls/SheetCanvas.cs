@@ -303,6 +303,11 @@ public sealed class SheetCanvas : Control
         public double Height => Math.Clamp(0.3 + 0.08 * (End - Start), 0.5, 1);
     }
 
+    /// <summary>Cyfra 3 przy belce albo lasce nut trioli.</summary>
+    /// <param name="X">Środek cyfry.</param>
+    /// <param name="Top">Linia, na której cyfra się zaczyna.</param>
+    private sealed record PlacedTriplet(SheetNote Item, double X, double Top);
+
     /// <summary>Interwał w zapisie harmonicznym; X i Width obejmują go razem ze znakami chromatycznymi.</summary>
     /// <param name="Single">Jedyna widoczna nuta. Ma własną laskę, żeby nie zdradzała położenia ukrytej.</param>
     private sealed record PlacedInterval(SheetNote Lower, SheetNote Upper, HarmonicInterval Drawing, PlacedNote? Single, double X, double Width);
@@ -320,9 +325,10 @@ public sealed class SheetCanvas : Control
         double End)
     {
         public IReadOnlyList<PlacedBar> Bars { get; init; } = Array.Empty<PlacedBar>();
+        public IReadOnlyList<PlacedTriplet> Triplets { get; init; } = Array.Empty<PlacedTriplet>();
         public bool IsRhythmOnly { get; init; }
 
-        /// <summary>Linie, do których sięgają laski, belki i łuki.</summary>
+        /// <summary>Linie, do których sięgają laski, belki, łuki i cyfry trioli.</summary>
         public double Highest { get; init; } = 5;
         public double Lowest { get; init; } = 1;
     }
@@ -414,7 +420,9 @@ public sealed class SheetCanvas : Control
 
     private bool ReservesSpace => BarRows.Any(row => row.ReservedNotes.Count > 0);
 
-    private double? CompactReserve => FixedSpacing <= 0 ? null : PlaceNoteCommand is null && !ReservesSpace ? 0.8 : 2.2;
+    private double? CompactReserve => FixedSpacing <= 0 ? null : PlaceNoteCommand is null && !ReservesSpace ? 0.8
+        : BarRows.Any(row => row.ReservesTriplets) ? 2.6
+        : 2.2;
 
     // Pusty podpis oznacza brak podpisu, a null nazwę nuty
     private bool HasCaptions => ShowNames
@@ -846,6 +854,7 @@ public sealed class SheetCanvas : Control
         private readonly List<PlacedInterval> _intervals = new();
         private readonly List<(double, SheetBarLine)> _barLines = new();
         private readonly List<BeamGroup> _beamGroups = new();
+        private readonly List<PlacedTriplet> _triplets = new();
         private double _position = GapBeforeFirst;
         private double _pendingGap;
         private double _captionEnd = double.NegativeInfinity;
@@ -964,9 +973,26 @@ public sealed class SheetCanvas : Control
                         stemUp);
                     _beamGroups.Add(beamGroup);
                     Include(beamGroup.StemEnds);
+                    AddTriplet(group[0].Item, beamGroup.Middle, stemUp);
+                }
+                else
+                {
+                    var note = _notes[^1];
+                    AddTriplet(note.Item, (GetHeadCenter(note), StaffCanvas.GetStemEnd(note.Rhythm, note.Line, stemUp)), stemUp);
                 }
 
                 start += length;
+            }
+        }
+
+        private void AddTriplet(SheetNote item, (double X, double Line) stemEnd, bool stemUp)
+        {
+            const double gap = 0.2;
+            if (item.Note.IsTriplet)
+            {
+                var top = stemUp ? stemEnd.Line + gap + StaffCanvas.TripletHeight : stemEnd.Line - gap;
+                _triplets.Add(new PlacedTriplet(item, stemEnd.X, top));
+                Include(new[] { top, top - StaffCanvas.TripletHeight });
             }
         }
 
@@ -1018,6 +1044,7 @@ public sealed class SheetCanvas : Control
             return new StaffLayout(_symbols, _notes, _intervals, _barLines, _beamGroups, ties, _position)
             {
                 Bars = _bars,
+                Triplets = _triplets,
                 IsRhythmOnly = _isRhythmOnly,
                 Highest = _highest,
                 Lowest = _lowest
@@ -1319,6 +1346,11 @@ public sealed class SheetCanvas : Control
             foreach (var group in layout.BeamGroups)
             {
                 group.Draw(context, GetBrush, X, Y);
+            }
+
+            foreach (var triplet in layout.Triplets)
+            {
+                StaffCanvas.DrawTriplet(context, GetBrush(triplet.Item), X(triplet.X), Y(triplet.Top), spacing);
             }
 
             foreach (var tie in layout.Ties)

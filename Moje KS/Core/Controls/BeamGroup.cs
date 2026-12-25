@@ -58,6 +58,16 @@ internal sealed class BeamGroup
     /// <summary>Linie, do których sięgają laski.</summary>
     public IEnumerable<double> StemEnds => _notes.Select(note => ToLine(GetHeight(note.X)));
 
+    /// <summary>Miejsce nad środkiem belki albo pod nim.</summary>
+    public (double X, double Line) Middle
+    {
+        get
+        {
+            var x = (_notes[0].X + _notes[^1].X + StemWidth) / 2;
+            return (x, ToLine(GetHeight(x)));
+        }
+    }
+
     /// <summary>O kierunku lasek decyduje nuta najdalsza od środkowej linii, a przy równych odległościach większość.</summary>
     public static bool IsStemUp(IReadOnlyCollection<double> lines)
     {

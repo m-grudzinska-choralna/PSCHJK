@@ -166,7 +166,7 @@ public sealed class DictationGenerator
 
     private static List<int> CreateEvenBar(Metre metre, bool isLast)
     {
-        const int quarter = 16;
+        const int quarter = RhythmicValue.Quarter;
         var beats = metre.Length / quarter;
         return !isLast ? Enumerable.Repeat(quarter, beats).ToList()
             : beats == 4 ? new List<int> { quarter, quarter, 2 * quarter }
@@ -182,7 +182,7 @@ public sealed class DictationGenerator
             var fitting = cells.Where(cell =>
                 position + cell.Length <= metre.Length
                 // Dłuższa komórka w 4/4 nie przechodzi przez środek taktu
-                && (cell.Length <= metre.Groups[0] || metre.Length != 64 || position % 32 == 0)
+                && (cell.Length <= metre.Groups[0] || metre.Length != RhythmicValue.Whole || position % HalfNote == 0)
                 && (cell.Durations[0] > 0 || (bar.Count > 0 ? bar[^1] > 0 : !isFirst))).ToList();
 
             // Nowe wartości z tej klasy pojawiają się częściej
@@ -193,6 +193,9 @@ public sealed class DictationGenerator
 
         return bar;
     }
+
+    private const int EighthNote = RhythmicValue.Quarter / 2;
+    private const int HalfNote = 2 * RhythmicValue.Quarter;
 
     private sealed record Event(int Bar, int Duration, bool IsStrong);
 
@@ -367,7 +370,7 @@ public sealed class DictationGenerator
     {
         // Oba głosy mają ten sam rytm (nota przeciw nocie), bez wartości krótszych od ćwierćnuty
         var rhythm = CreateRhythm(
-            request.Level, metre, request.BarCount, isEven: false, durations => durations.All(duration => duration is 16 or 32 or 48 or 64));
+            request.Level, metre, request.BarCount, isEven: false, durations => durations.All(duration => duration > 0 && duration % RhythmicValue.Quarter == 0));
         var upper = AddPitches(rhythm, tonality, metre, (27, 34), request.Level.Number, bass: false);
         var lowerRange = request.Bass ? (From: 12, To: 23) : (From: 20, To: 27);
         var pool = Enumerable.Range(lowerRange.From, lowerRange.To - lowerRange.From + 1).ToList();
@@ -595,14 +598,32 @@ public sealed class DictationGenerator
             }
         }
 
+        // Triolę najłatwiej pomylić z inną grupą trzech nut
+        var threes = level.GetCells(metre)
+            .Where(cell => cell.Length == RhythmicValue.Quarter && cell.Durations.Count == 3 && cell.Durations.All(duration => duration > 0))
+            .Select(cell => cell.Durations)
+            .ToList();
+        for (var index = 0; index + 3 <= original.Count; index++)
+        {
+            var group = original.Skip(index).Take(3).ToList();
+            var isBeat = group.All(duration => duration > 0) && group.Sum() == RhythmicValue.Quarter;
+            foreach (var other in threes.Where(other => isBeat && IsTriplet(group[0]) != IsTriplet(other[0])))
+            {
+                candidates.Add(original.Take(index).Concat(other).Concat(original.Skip(index + 3)).ToList());
+            }
+        }
+
         return candidates.DistinctBy(item => string.Join(' ', item)).Where(item => IsReadable(item, metre, level.HasSyncopation));
     }
 
-    // Wartość zaczęta poza początkiem grupy nie wychodzi z niej, oprócz synkopy
+    private static bool IsTriplet(int duration) => RhythmicValue.FromDuration(Math.Abs(duration)) is { IsTriplet: true };
+
+    // Wartość zaczęta poza początkiem grupy nie wychodzi z niej, oprócz synkopy. Dzięki temu triola zawsze jest cała i zaczyna się z miarą
     private static bool IsReadable(IReadOnlyList<int> bar, Metre metre, bool hasSyncopation)
     {
         // Dwie ósemki z kropką w grupie trójkowej to duola, której szkoła I stopnia nie wprowadza
-        if (metre.Unit == 8 && Enumerable.Range(1, bar.Count - 1).Any(index => bar[index - 1] == 12 && bar[index] == 12))
+        const int dottedEighth = EighthNote * 3 / 2;
+        if (metre.Unit == 8 && Enumerable.Range(1, bar.Count - 1).Any(index => bar[index - 1] == dottedEighth && bar[index] == dottedEighth))
         {
             return false;
         }
@@ -614,8 +635,10 @@ public sealed class DictationGenerator
             var duration = Math.Abs(value);
             var (start, length) = metre.GetGroup(position);
             var isInside = position + duration <= start + length;
-            var isOnBeat = position == start && (length == 24 || metre.Length != 64 || position % 32 == 0 || duration <= 16 || metre.Length - position <= 32);
-            var isSyncopation = hasSyncopation && length == 16 && position % 16 == 8 && duration == 16;
+            var isOnBeat = position == start && (length != RhythmicValue.Quarter || metre.Length != RhythmicValue.Whole || position % HalfNote == 0
+                || duration <= RhythmicValue.Quarter || metre.Length - position <= HalfNote);
+            var isSyncopation = hasSyncopation && length == RhythmicValue.Quarter && position % RhythmicValue.Quarter == EighthNote
+                && duration == RhythmicValue.Quarter;
             if (!(isInside || isOnBeat || isSyncopation) || (value < 0 && isRest))
             {
                 return false;

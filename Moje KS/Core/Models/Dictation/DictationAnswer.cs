@@ -406,7 +406,7 @@ public static class DictationSheet
         return new SheetBar(
             bass, RhythmicGrouping.CreateBar(notes, metre), StartsClef: index == 0, index == count - 1 ? SheetBarLine.Final : SheetBarLine.Single)
         {
-            FreeSpace = Math.Max(0, missing) * QuarterWidth / 16
+            FreeSpace = Math.Max(0, missing) * QuarterWidth / RhythmicValue.Quarter
         };
     }
 

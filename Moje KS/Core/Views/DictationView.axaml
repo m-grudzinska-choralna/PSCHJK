@@ -610,7 +610,8 @@
                         <DataTemplate x:DataType="vm:DictationValueOption">
                             <Button Classes="key" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}"
                                     AutomationProperties.Name="{Binding Name}">
-                                <controls:RhythmIcon Rhythm="{Binding Rhythm}" IsDotted="{Binding IsDotted}" IsRest="{Binding IsRest}" Width="30" Height="40" />
+                                <controls:RhythmIcon Rhythm="{Binding Rhythm}" IsDotted="{Binding IsDotted}" IsRest="{Binding IsRest}" IsTriplet="{Binding IsTriplet}"
+                                                     Width="30" Height="40" />
                             </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

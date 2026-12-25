@@ -10,14 +10,13 @@ public sealed record DictationNote(MusicNote Note, bool IsRest = false)
     public const int MiddleTreble = 29;
     public const int MiddleBass = 17;
 
-    /// <summary>Długość w sześćdziesięcioczwórkach.</summary>
     public int Duration => Note.Duration;
 
     public static DictationNote Create(int number, string sign, int duration, bool isRest = false)
     {
-        var (value, isDotted) = RhythmicValue.FromDuration(duration)
+        var (value, isDotted, isTriplet) = RhythmicValue.FromDuration(duration)
             ?? throw new System.ArgumentOutOfRangeException(nameof(duration));
-        return new DictationNote(new MusicNote(number, sign, value.Name, isDotted), isRest);
+        return new DictationNote(new MusicNote(number, sign, value.Name, isDotted, isTriplet), isRest);
     }
 
     public static DictationNote CreateRest(int duration, bool bass) =>

@@ -7,8 +7,6 @@ namespace KsztalcenieSluchu.Models;
 /// <summary>Zamienia dyktando na dźwięki ułożone w czasie.</summary>
 public static class DictationPlayback
 {
-    private const int Quarter = 16;
-
     // Stukanie pulsu ma być słyszalne, ale nie zagłuszać melodii
     private const double ClickSeconds = 0.12;
     private const int StrongClick = 96;
@@ -25,7 +23,7 @@ public static class DictationPlayback
         IReadOnlyList<IReadOnlyList<IReadOnlyList<DictationNote>>> voices, Metre metre, double tempo, bool isFlat, bool countIn, bool hasPulse)
     {
         const int flatKey = 71;
-        var unit = 60 / tempo / Quarter;
+        var unit = 60 / tempo / RhythmicValue.Quarter;
         var tones = new List<NoteSound.ScoreTone>();
         var start = 0;
         if (countIn)
@@ -66,8 +64,7 @@ public static class DictationPlayback
         {
             // Mocniejsze stuknięcie na początku każdej grupy, w taktach ćwierćnutowych tylko na początku taktu.
             // Przy jednym dźwięku różni się tylko głośnością, żeby nadal było słychać metrum
-            var step = 64 / metre.Unit;
-            for (var position = 0; position < metre.Length; position += step)
+            for (var position = 0; position < metre.Length; position += metre.Beat)
             {
                 var isStrong = position == 0 || (metre.Unit == 8 && metre.IsGroupBorder(position));
                 tones.Add(new NoteSound.ScoreTone(

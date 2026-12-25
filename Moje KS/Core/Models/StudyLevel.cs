@@ -145,10 +145,10 @@ public sealed class StudyLevel
             .Where(ending => ending.IsCompound == IsCompound(metre) && ending.Length == metre.Length && ending.Needs.All(known.Contains))
             .Where(ending => isAllowed?.Invoke(ending.Durations) != false)
             .ToList();
-        var beat = RhythmCell.All.First(cell => cell.IsBasic && cell.IsCompound == IsCompound(metre)).Length;
+        var beat = RhythmCell.All.First(cell => cell.IsBasic && cell.IsCompound == IsCompound(metre));
         return endings.Count > 0
             ? endings
-            : new[] { new RhythmEnding(1, IsCompound(metre), Array.Empty<string>(), Enumerable.Repeat(beat, metre.Length / beat).ToArray()) };
+            : new[] { new RhythmEnding(1, IsCompound(metre), Array.Empty<string>(), string.Join(' ', Enumerable.Repeat(beat.Code, metre.Length / beat.Length))) };
     }
 
     /// <summary>Długości nut i pauz (ujemne), których może użyć uczeń, od najdłuższych.</summary>

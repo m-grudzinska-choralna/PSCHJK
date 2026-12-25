@@ -6,13 +6,13 @@ namespace KsztalcenieSluchu.Models;
 
 /// <summary>
 /// Metrum z podziałem taktu na grupy główne: przy x/2 są nimi półnuty, przy x/4 ćwierćnuty, przy x/8 ćwierćnuty z kropką,
-/// a w metrach nieregularnych jedne i drugie. Długości są w sześćdziesięcioczwórkach.
+/// a w metrach nieregularnych jedne i drugie.
 /// </summary>
 public sealed class Metre
 {
-    private const int Quarter = 16;
-    private const int DottedQuarter = 24;
-    private const int Half = 32;
+    private const int Quarter = RhythmicValue.Quarter;
+    private const int DottedQuarter = Quarter * 3 / 2;
+    private const int Half = 2 * Quarter;
 
     /// <summary>Na początku metra n/1 z edytora KS2; ich takty dzielą się na ćwierćnuty.</summary>
     public static IReadOnlyList<Metre> All { get; } = Enumerable.Range(1, 5).Select(beats => new Metre(beats, 1, Quarter))
@@ -43,12 +43,16 @@ public sealed class Metre
     {
         Beats = beats;
         Unit = unit;
-        Length = beats * 64 / unit;
+        Beat = RhythmicValue.Whole / unit;
+        Length = beats * Beat;
         Groups = groups.Length == 1 ? Enumerable.Repeat(groups[0], Length / groups[0]).ToList() : groups;
     }
 
     public int Beats { get; }
     public int Unit { get; }
+
+    /// <summary>Długość jednostki metrum, np. ósemki w 6/8.</summary>
+    public int Beat { get; }
 
     /// <summary>Długość taktu.</summary>
     public int Length { get; }
@@ -79,5 +83,5 @@ public sealed class Metre
     public bool IsGroupBorder(int position) => position == Length || GetGroup(position).Start == position;
 
     public override string ToString() =>
-        $"{Beats}/{Unit}" + (Groups.Distinct().Count() > 1 ? $" ({string.Join("+", Groups.Select(length => length * Unit / 64))})" : string.Empty);
+        $"{Beats}/{Unit}" + (Groups.Distinct().Count() > 1 ? $" ({string.Join("+", Groups.Select(length => length / Beat))})" : string.Empty);
 }

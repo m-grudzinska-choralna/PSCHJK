@@ -88,7 +88,7 @@ internal static class TheoryNotes
     /// <summary>Dźwięk gamy durowej albo molowej harmonicznej.</summary>
     public static MusicNote GetScaleNote(Tonality tonality, int number)
     {
-        var note = DictationGenerator.CreateScaleNote(tonality, number, duration: 64).Note;
+        var note = DictationGenerator.CreateScaleNote(tonality, number, RhythmicValue.Whole).Note;
         return new MusicNote(note.Number, note.ChromaticSign);
     }
 

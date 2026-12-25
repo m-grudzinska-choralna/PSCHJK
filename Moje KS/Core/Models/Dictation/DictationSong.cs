@@ -62,9 +62,9 @@ public sealed class DictationSong
     {
         var isDotted = text[^1] == '.';
         var letter = text[isDotted ? ^2 : ^1];
-        var duration = letter switch { 'w' => 64, 'h' => 32, 'q' => 16, 'e' => 8, 's' => 4, _ => throw new FormatException(text) };
+        var value = letter switch { 'w' => "1", 'h' => "2", 'q' => "4", 'e' => "8", 's' => "16", _ => throw new FormatException(text) };
         var step = int.Parse(text[..^(isDotted ? 2 : 1)], System.Globalization.CultureInfo.InvariantCulture);
-        return (step, isDotted ? duration * 3 / 2 : duration);
+        return (step, RhythmicValue.Parse(isDotted ? value + "." : value)[0]);
     }
 
     public override string ToString() => Title;

@@ -20,7 +20,11 @@ public sealed class RhythmIcon : Control
     public static readonly StyledProperty<bool> IsRestProperty =
         AvaloniaProperty.Register<RhythmIcon, bool>(nameof(IsRest));
 
-    static RhythmIcon() => AffectsRender<RhythmIcon>(RhythmProperty, IsDottedProperty, IsRestProperty);
+    /// <summary>Nuta trioli, z cyfrą 3 nad laską.</summary>
+    public static readonly StyledProperty<bool> IsTripletProperty =
+        AvaloniaProperty.Register<RhythmIcon, bool>(nameof(IsTriplet));
+
+    static RhythmIcon() => AffectsRender<RhythmIcon>(RhythmProperty, IsDottedProperty, IsRestProperty, IsTripletProperty);
 
     public RhythmIcon() => RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.HighQuality);
 
@@ -40,6 +44,12 @@ public sealed class RhythmIcon : Control
     {
         get => GetValue(IsRestProperty);
         set => SetValue(IsRestProperty, value);
+    }
+
+    public bool IsTriplet
+    {
+        get => GetValue(IsTripletProperty);
+        set => SetValue(IsTripletProperty, value);
     }
 
     public override void Render(DrawingContext context)
@@ -69,6 +79,11 @@ public sealed class RhythmIcon : Control
         if (IsDotted)
         {
             StaffCanvas.DrawDot(context, Brushes.Black, x + (noteWidth + GapBeforeDot) * spacing, LineY(0), spacing);
+        }
+
+        if (IsTriplet)
+        {
+            StaffCanvas.DrawTriplet(context, Brushes.Black, Bounds.Width / 2, 0, spacing);
         }
     }
 }

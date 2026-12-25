@@ -2,9 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using System.Runtime.InteropServices;
-using Avalonia;
-using Avalonia.Media.Imaging;
 using KsztalcenieSluchu.Controls;
 using KsztalcenieSluchu.Models;
 using Xunit;
@@ -39,30 +36,7 @@ public sealed class EarPictureTests
     }
 
     /// <summary>Ile punktów rysunku jest zamalowanych.</summary>
-    private static int CountPixels(string? picture)
-    {
-        const int bytesPerPixel = 4;
-        var control = new EarPicture { Picture = picture, Width = Side, Height = Side };
-        control.Measure(new Size(Side, Side));
-        control.Arrange(new Rect(0, 0, Side, Side));
-        using var bitmap = new RenderTargetBitmap(new PixelSize(Side, Side));
-        bitmap.Render(control);
-
-        var bytes = new byte[Side * Side * bytesPerPixel];
-        var buffer = Marshal.AllocHGlobal(bytes.Length);
-        try
-        {
-            bitmap.CopyPixels(new PixelRect(0, 0, Side, Side), buffer, bytes.Length, Side * bytesPerPixel);
-            Marshal.Copy(buffer, bytes, 0, bytes.Length);
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(buffer);
-        }
-
-        // Czwarty bajt to krycie
-        return Enumerable.Range(0, Side * Side).Count(pixel => bytes[pixel * bytesPerPixel + 3] > 0);
-    }
+    private static int CountPixels(string? picture) => new Drawing(new EarPicture { Picture = picture, Width = Side, Height = Side }, Side, Side).Count;
 
     [Fact]
     public void Every_card_has_a_drawing()

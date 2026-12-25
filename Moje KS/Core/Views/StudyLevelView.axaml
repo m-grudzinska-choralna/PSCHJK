@@ -83,7 +83,7 @@
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="vm:StudyToggle">
-                                                        <ToggleButton Classes="item" MinWidth="{Binding Width}" IsEnabled="{Binding CanChange}"
+                                                        <ToggleButton Classes="item" MinWidth="{Binding Width}" VerticalAlignment="Stretch" IsEnabled="{Binding CanChange}"
                                                                       IsChecked="{Binding IsSelected, Mode=TwoWay}" ToolTip.Tip="{Binding Description}"
                                                                       AutomationProperties.Name="{Binding Description}">
                                                             <Panel>

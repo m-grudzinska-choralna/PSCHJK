@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -120,6 +121,32 @@ public sealed class ReadingViewTests : ScreenTests
         }
     }
 
+    // Gdyby nuty podzieliły się na dwie linie, wypchnęłyby karty z małego okna
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Densest_melodies_fit_in_one_line(bool bass)
+    {
+        Open(DictationKind.ReadKeys, "melodii");
+        var densest = Ask.Questions(new ReadKeysExercise(new Random(7)), 6, 400, "melodii", bass: bass)
+            .Select(question => question.Sheet!)
+            .OrderByDescending(rows => rows.OfType<SheetBarsRow>().Sum(row => row.Bars.Sum(bar => bar.Notes.Count)))
+            .Take(12)
+            .ToList();
+        await InEveryWindow(() =>
+        {
+            foreach (var rows in densest)
+            {
+                Sheet.SetCurrentValue(SheetCanvas.RowsProperty, rows);
+                View.UpdateLayout();
+                AssertFits(Sheet, Work, "Pięciolinia");
+                AssertFits(Answers, Work, "Karty");
+            }
+
+            return Task.CompletedTask;
+        });
+    }
+
     // Najdłuższe wyjaśnienia mieszczą się w miejscu, które jest na nie zostawione
     [Theory]
     [MemberData(nameof(Cases))]
@@ -177,6 +204,7 @@ public sealed class ReadingViewTests : ScreenTests
             await Settle();
             Assert.True(Main.IsReviewVisible);
             Assert.False(Exercise.IsEffectivelyVisible);
+            await Continue();
             for (var number = 1; number <= 6; number++)
             {
                 AssertVisible();
@@ -187,14 +215,7 @@ public sealed class ReadingViewTests : ScreenTests
                 Assert.Equal(before, (sheet.TranslatePoint(default, View), sheet.Bounds.Size));
                 Main.Review.NextCommand.Execute(null);
                 Main.Review.CloseRewardCommand.Execute(null);
-
-                // Po kilku dobrych odpowiedziach z rzędu może się skończyć nauka na dziś
-                if (Main.Review.IsFinished)
-                {
-                    Main.Review.ContinueCommand.Execute(null);
-                }
-
-                await Settle();
+                await Continue();
             }
 
             toggle.IsChecked = false;
@@ -203,6 +224,17 @@ public sealed class ReadingViewTests : ScreenTests
             AssertFits(Sheet, Work, "Pięciolinia");
             AssertFits(Answers, Work, "Karty");
         });
+
+        // Po kilku dobrych odpowiedziach z rzędu może się skończyć nauka na dziś
+        async Task Continue()
+        {
+            if (Main.Review.IsFinished)
+            {
+                Main.Review.ContinueCommand.Execute(null);
+            }
+
+            await Settle();
+        }
 
         void AssertVisible()
         {

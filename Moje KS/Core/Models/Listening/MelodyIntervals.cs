@@ -216,7 +216,7 @@ public sealed class IntervalSearchGenerator
     /// <summary>Pary dźwięków gamy, które w podanym zakresie tworzą szukany interwał.</summary>
     internal static IEnumerable<(int First, int Second)> FindPairs(Tonality tonality, MusicInterval target, (int From, int To) range)
     {
-        const int anyDuration = 16;
+        const int anyDuration = RhythmicValue.Quarter;
         var notes = Enumerable.Range(range.From, range.To - range.From + 1)
             .Select(number => DictationGenerator.CreateScaleNote(tonality, number, anyDuration).Note)
             .ToList();
@@ -381,7 +381,7 @@ public sealed class MelodyEndsExercise : EarExercise
     private IReadOnlyList<IReadOnlyList<DictationNote>>? TryPlace(Dictation melody, MusicInterval target, bool isEnding, (int From, int To) range)
     {
         const int longestStep = 3;
-        const int shortest = 8;
+        const int shortest = RhythmicValue.Quarter / 2;
         var notes = melody.Bars.SelectMany(bar => bar).ToList();
         var first = isEnding ? notes.Count - 2 : 0;
         if (notes.Count < 5 || notes.Skip(first).Take(2).Any(note => note.IsRest || note.Duration < shortest))

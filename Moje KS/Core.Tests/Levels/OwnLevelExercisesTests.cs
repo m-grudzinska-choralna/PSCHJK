@@ -53,7 +53,7 @@ public sealed class OwnLevelExercisesTests
     /// <summary>Czy takt da się złożyć z grup rytmicznych zakresu.</summary>
     private static bool IsBuiltFrom(IReadOnlyList<int> durations, IReadOnlyList<RhythmCell> cells) =>
         durations.Count == 0 || cells.Any(cell =>
-            durations.Take(cell.Durations.Length).SequenceEqual(cell.Durations) && IsBuiltFrom(durations.Skip(cell.Durations.Length).ToList(), cells));
+            durations.Take(cell.Durations.Count).SequenceEqual(cell.Durations) && IsBuiltFrom(durations.Skip(cell.Durations.Count).ToList(), cells));
 
     private static List<int> GetDurations(IEnumerable<DictationNote> bar) => bar.Select(note => note.IsRest ? -note.Duration : note.Duration).ToList();
 

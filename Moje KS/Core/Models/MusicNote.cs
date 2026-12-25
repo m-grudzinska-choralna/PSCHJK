@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 
@@ -9,6 +10,14 @@ public sealed record NoteOctave(int Number, string Name, string NoteName);
 
 public sealed record RhythmicValue(string Name, float ReciprocalLength, float Length)
 {
+    /// <summary>
+    /// Długość ćwierćnuty. W całym programie długości są liczone w jednostkach, z których trzy tworzą sześćdziesięcioczwórkę, więc także
+    /// nuta trioli ma długość całkowitą.
+    /// </summary>
+    public const int Quarter = 48;
+
+    public const int Whole = 4 * Quarter;
+
     /// <summary>Wszystkie wartości od najdłuższej do najkrótszej.</summary>
     public static IReadOnlyList<RhythmicValue> All { get; } = new RhythmicValue[]
     {
@@ -24,23 +33,40 @@ public sealed record RhythmicValue(string Name, float ReciprocalLength, float Le
     public static IReadOnlyDictionary<string, RhythmicValue> Values { get; } =
         All.ToDictionary(value => value.Name, StringComparer.Ordinal);
 
-    /// <summary>Długość bez kropki w sześćdziesięcioczwórkach.</summary>
-    public int Duration => (int)(64 / ReciprocalLength);
+    private static readonly IReadOnlyDictionary<int, (RhythmicValue Value, bool IsDotted, bool IsTriplet)> ByDuration = All
+        .SelectMany(value => new (RhythmicValue Value, bool IsDotted, bool IsTriplet)[] { (value, false, false), (value, true, false), (value, false, true) })
+        .Where(item => !item.IsDotted || item.Value.CanBeDotted)
+        .ToDictionary(item => item.Value.GetDuration(item.IsDotted, item.IsTriplet));
+
+    /// <summary>Długość bez kropki.</summary>
+    public int Duration => (int)(Whole / ReciprocalLength);
 
     /// <summary>Liczba chorągiewek, a w grupie rytmicznej belek.</summary>
     public int Flags => Math.Max(0, BitOperations.Log2((uint)ReciprocalLength) - 2);
 
     /// <summary>Kropka przy sześćdziesięcioczwórce wymagałaby wartości krótszej od niej.</summary>
-    public bool CanBeDotted => Duration > 1;
+    public bool CanBeDotted => ReciprocalLength < 64;
 
-    /// <summary>Wartość o podanej długości, także z kropką. Null, gdy taką długość zapisuje się kilkoma nutami.</summary>
-    public static (RhythmicValue Value, bool IsDotted)? FromDuration(int duration)
+    /// <summary>Długość nuty z kropką, która przedłuża ją o połowę, albo w trioli, w której trzy nuty trwają tyle co dwie zwykłe.</summary>
+    public int GetDuration(bool isDotted, bool isTriplet) => isDotted ? Duration * 3 / 2 : isTriplet ? Duration * 2 / 3 : Duration;
+
+    /// <summary>Wartość o podanej długości, także z kropką albo w trioli. Null, gdy taką długość zapisuje się kilkoma nutami.</summary>
+    public static (RhythmicValue Value, bool IsDotted, bool IsTriplet)? FromDuration(int duration) =>
+        ByDuration.TryGetValue(duration, out var found) ? found : null;
+
+    /// <summary>
+    /// Długości z zapisu w rodzaju „8. 16”, „8 p8” albo „8t 8t 8t”: p to pauza, a t nuta trioli. Pauzy mają długości ujemne.
+    /// Zapamiętany zakres materiału poznaje po tym zapisie grupy rytmiczne, więc nie może się on zmienić.
+    /// </summary>
+    public static int[] Parse(string codes) => codes.Split(' ').Select(code =>
     {
-        var value = All.First(item => item.Duration <= duration);
-        return duration == value.Duration ? (value, false)
-            : duration * 2 == value.Duration * 3 ? (value, true)
-            : null;
-    }
+        var isRest = code[0] == 'p';
+        var isDotted = code[^1] == '.';
+        var isTriplet = code[^1] == 't';
+        var number = int.Parse(code[(isRest ? 1 : 0)..(isDotted || isTriplet ? ^1 : ^0)], CultureInfo.InvariantCulture);
+        var duration = All.First(value => (int)value.ReciprocalLength == number).GetDuration(isDotted, isTriplet);
+        return isRest ? -duration : duration;
+    }).ToArray();
 
     public static RhythmicValue Get(string name)
     {
@@ -89,8 +115,11 @@ public sealed class MusicNote
     public RhythmicValue RhythmicValue { get; }
     public bool IsDotted { get; }
 
-    /// <summary>Długość nuty w sześćdziesięcioczwórkach; kropka przedłuża ją o połowę.</summary>
-    public int Duration => IsDotted ? RhythmicValue.Duration * 3 / 2 : RhythmicValue.Duration;
+    /// <summary>Jedna z trzech nut trioli.</summary>
+    public bool IsTriplet { get; }
+
+    /// <summary>Długość nuty w jednostkach opisanych przy <see cref="RhythmicValue.Quarter"/>.</summary>
+    public int Duration => RhythmicValue.GetDuration(IsDotted, IsTriplet);
 
     public int NumberInOctave { get; }
     public int DistanceToNext { get; }
@@ -106,7 +135,7 @@ public sealed class MusicNote
     public string SignatureType { get; set; } = "brak";
     public string? OtherSignature { get; set; }
 
-    public MusicNote(int number, string chromaticSign = "none", string rhythmicValueName = "cala_nuta", bool isDotted = false)
+    public MusicNote(int number, string chromaticSign = "none", string rhythmicValueName = "cala_nuta", bool isDotted = false, bool isTriplet = false)
     {
         if (number < 0 || number >= NoteRangeSettings.Notes.Count)
         {
@@ -117,12 +146,13 @@ public sealed class MusicNote
         ChromaticSign = NormalizeChromaticSign(chromaticSign);
         Ks2ChromaticSign = ToKs2ChromaticSign(ChromaticSign);
         RhythmicValue = RhythmicValue.Get(rhythmicValueName);
-        if (isDotted && !RhythmicValue.CanBeDotted)
+        if (isDotted && (isTriplet || !RhythmicValue.CanBeDotted))
         {
             throw new ArgumentException("This rhythmic value cannot be dotted.", nameof(isDotted));
         }
 
         IsDotted = isDotted;
+        IsTriplet = isTriplet;
 
         OctaveNumber = (Number + 5) / 7;
         Octave = Octaves[OctaveNumber];

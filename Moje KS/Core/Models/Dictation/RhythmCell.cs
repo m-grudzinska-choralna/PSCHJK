@@ -1,19 +1,19 @@
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 
 namespace KsztalcenieSluchu.Models;
 
-/// <summary>Grupa rytmiczna; ujemne długości (w sześćdziesięcioczwórkach) to pauzy.</summary>
+/// <summary>Grupa rytmiczna.</summary>
 /// <param name="IsCompound">Grupa taktów ósemkowych (3/8, 6/8), w których miarą jest ćwierćnuta z kropką.</param>
-public sealed record RhythmCell(int FromClass, int Weight, bool IsCompound, string Name, params int[] Durations)
+/// <param name="Code">Wartości nut, np. „8. 16”; zasady opisuje <see cref="RhythmicValue.Parse"/>.</param>
+public sealed record RhythmCell(int FromClass, int Weight, bool IsCompound, string Name, string Code)
 {
-    public int Length { get; } = Durations.Sum(duration => duration < 0 ? -duration : duration);
+    /// <summary>Długości kolejnych nut; pauzy mają ujemne.</summary>
+    public IReadOnlyList<int> Durations { get; } = RhythmicValue.Parse(Code);
 
-    /// <summary>
-    /// Zapis w rodzaju „8. 16” albo „8 p8” (p to pauza), po którym zapamiętany zakres poznaje grupę. Nie zależy od jednostki długości.
-    /// </summary>
-    public string Code { get; } = string.Join(' ', Durations.Select(DescribeValue));
+    public int Length => Durations.Sum(System.Math.Abs);
+
+    public bool IsTriplet => Durations.Any(duration => RhythmicValue.FromDuration(duration) is { IsTriplet: true });
 
     /// <summary>Wypełnia każdy takt, więc jest w każdym zakresie.</summary>
     public bool IsBasic { get; init; }
@@ -23,35 +23,36 @@ public sealed record RhythmCell(int FromClass, int Weight, bool IsCompound, stri
 
     public static IReadOnlyList<RhythmCell> All { get; } = new RhythmCell[]
     {
-        new(1, 8, false, "ćwierćnuta", 16) { IsBasic = true },
-        new(1, 6, false, "dwie ósemki", 8, 8),
-        new(1, 3, false, "półnuta", 32),
-        new(1, 0, false, "półnuta z kropką", 48) { IsEnding = true },
-        new(2, 0, false, "cała nuta", 64) { IsEnding = true },
-        new(1, 1, false, "pauza ćwierćnutowa", -16),
-        new(2, 4, false, "ćwierćnuta z kropką i ósemka", 24, 8),
-        new(3, 3, false, "cztery szesnastki", 4, 4, 4, 4),
-        new(3, 3, false, "ósemka i dwie szesnastki", 8, 4, 4),
-        new(3, 3, false, "dwie szesnastki i ósemka", 4, 4, 8),
-        new(4, 3, false, "ósemka z kropką i szesnastka", 12, 4),
-        new(4, 3, false, "synkopa: ósemka, ćwierćnuta, ósemka", 8, 16, 8),
-        new(4, 1, false, "ósemka i pauza ósemkowa", 8, -8),
-        new(4, 2, false, "pauza ósemkowa i ósemka", -8, 8),
-        new(5, 3, false, "synkopa: szesnastka, ósemka, szesnastka", 4, 8, 4),
-        new(5, 2, false, "szesnastka i ósemka z kropką", 4, 12),
-        new(6, 2, false, "ósemka i ćwierćnuta z kropką", 8, 24),
-        new(6, 2, false, "ósemka, pauza szesnastkowa i szesnastka", 8, -4, 4),
-        new(6, 2, false, "pauza szesnastkowa, szesnastka i ósemka", -4, 4, 8),
+        new(1, 8, false, "ćwierćnuta", "4") { IsBasic = true },
+        new(1, 6, false, "dwie ósemki", "8 8"),
+        new(1, 3, false, "półnuta", "2"),
+        new(1, 0, false, "półnuta z kropką", "2.") { IsEnding = true },
+        new(2, 0, false, "cała nuta", "1") { IsEnding = true },
+        new(1, 1, false, "pauza ćwierćnutowa", "p4"),
+        new(2, 4, false, "ćwierćnuta z kropką i ósemka", "4. 8"),
+        new(3, 3, false, "cztery szesnastki", "16 16 16 16"),
+        new(3, 3, false, "ósemka i dwie szesnastki", "8 16 16"),
+        new(3, 3, false, "dwie szesnastki i ósemka", "16 16 8"),
+        new(4, 3, false, "ósemka z kropką i szesnastka", "8. 16"),
+        new(4, 3, false, "synkopa: ósemka, ćwierćnuta, ósemka", "8 4 8"),
+        new(4, 3, false, "triola ósemkowa", "8t 8t 8t"),
+        new(4, 1, false, "ósemka i pauza ósemkowa", "8 p8"),
+        new(4, 2, false, "pauza ósemkowa i ósemka", "p8 8"),
+        new(5, 3, false, "synkopa: szesnastka, ósemka, szesnastka", "16 8 16"),
+        new(5, 2, false, "szesnastka i ósemka z kropką", "16 8."),
+        new(6, 2, false, "ósemka i ćwierćnuta z kropką", "8 4."),
+        new(6, 2, false, "ósemka, pauza szesnastkowa i szesnastka", "8 p16 16"),
+        new(6, 2, false, "pauza szesnastkowa, szesnastka i ósemka", "p16 16 8"),
 
-        new(3, 4, true, "ćwierćnuta z kropką", 24) { IsBasic = true },
-        new(3, 7, true, "trzy ósemki", 8, 8, 8),
-        new(3, 6, true, "ćwierćnuta i ósemka", 16, 8),
-        new(4, 3, true, "ósemka i ćwierćnuta", 8, 16),
-        new(4, 2, true, "dwie ósemki i pauza ósemkowa", 8, 8, -8),
-        new(5, 3, true, "ósemka z kropką, szesnastka i ósemka", 12, 4, 8),
-        new(5, 3, true, "dwie ósemki i dwie szesnastki", 8, 8, 4, 4),
-        new(6, 2, true, "ósemka, dwie szesnastki i ósemka", 8, 4, 4, 8),
-        new(6, 2, true, "pauza ósemkowa i dwie ósemki", -8, 8, 8)
+        new(3, 4, true, "ćwierćnuta z kropką", "4.") { IsBasic = true },
+        new(3, 7, true, "trzy ósemki", "8 8 8"),
+        new(3, 6, true, "ćwierćnuta i ósemka", "4 8"),
+        new(4, 3, true, "ósemka i ćwierćnuta", "8 4"),
+        new(4, 2, true, "dwie ósemki i pauza ósemkowa", "8 8 p8"),
+        new(5, 3, true, "ósemka z kropką, szesnastka i ósemka", "8. 16 8"),
+        new(5, 3, true, "dwie ósemki i dwie szesnastki", "8 8 16 16"),
+        new(6, 2, true, "ósemka, dwie szesnastki i ósemka", "8 16 16 8"),
+        new(6, 2, true, "pauza ósemkowa i dwie ósemki", "p8 8 8")
     };
 
     /// <summary>Dzieli takt na grupy, z których każda kończy się razem z miarą. Grupa spoza listy ma <c>Cell</c> null.</summary>
@@ -75,39 +76,35 @@ public sealed record RhythmCell(int FromClass, int Weight, bool IsCompound, stri
         }
     }
 
-    private static string DescribeValue(int duration)
-    {
-        var (value, isDotted) = RhythmicValue.FromDuration(duration < 0 ? -duration : duration)!.Value;
-        return (duration < 0 ? "p" : string.Empty) + value.ReciprocalLength.ToString(CultureInfo.InvariantCulture) + (isDotted ? "." : string.Empty);
-    }
-
     public override string ToString() => Code;
 }
 
 /// <summary>Rytm ostatniego taktu; kończy się długą nutą.</summary>
 /// <param name="Needs">Kody grup, które trzeba już znać, żeby go zapisać.</param>
-internal sealed record RhythmEnding(int Weight, bool IsCompound, string[] Needs, params int[] Durations)
+internal sealed record RhythmEnding(int Weight, bool IsCompound, string[] Needs, string Code)
 {
     private const string Half = "2";
     private const string DottedHalf = "2.";
 
-    public int Length { get; } = Durations.Sum(duration => duration < 0 ? -duration : duration);
+    public IReadOnlyList<int> Durations { get; } = RhythmicValue.Parse(Code);
+
+    public int Length => Durations.Sum(System.Math.Abs);
 
     public static IReadOnlyList<RhythmEnding> All { get; } = new RhythmEnding[]
     {
-        new(4, false, new[] { Half }, 32),
-        new(2, false, new string[0], 16, 16),
-        new(2, false, new[] { "8 8" }, 8, 8, 16),
-        new(1, false, new[] { "p4" }, 16, -16),
-        new(4, false, new[] { DottedHalf }, 48),
-        new(2, false, new[] { Half }, 16, 32),
-        new(2, false, new[] { Half, "p4" }, 32, -16),
-        new(2, false, new[] { "1" }, 64),
-        new(4, false, new[] { Half }, 16, 16, 32),
-        new(3, false, new[] { Half }, 32, 32),
-        new(4, true, new string[0], 24),
-        new(4, true, new[] { DottedHalf }, 48),
-        new(3, true, new string[0], 24, 24),
-        new(3, true, new[] { "8 8 8" }, 8, 8, 8, 24)
+        new(4, false, new[] { Half }, "2"),
+        new(2, false, new string[0], "4 4"),
+        new(2, false, new[] { "8 8" }, "8 8 4"),
+        new(1, false, new[] { "p4" }, "4 p4"),
+        new(4, false, new[] { DottedHalf }, "2."),
+        new(2, false, new[] { Half }, "4 2"),
+        new(2, false, new[] { Half, "p4" }, "2 p4"),
+        new(2, false, new[] { "1" }, "1"),
+        new(4, false, new[] { Half }, "4 4 2"),
+        new(3, false, new[] { Half }, "2 2"),
+        new(4, true, new string[0], "4."),
+        new(4, true, new[] { DottedHalf }, "2."),
+        new(3, true, new string[0], "4. 4."),
+        new(3, true, new[] { "8 8 8" }, "8 8 8 4.")
     };
 }

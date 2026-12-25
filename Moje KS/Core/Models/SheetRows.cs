@@ -31,6 +31,9 @@ public sealed record SheetBarsRow(Tonality Tonality, IReadOnlyList<SheetBar> Bar
     /// na podpisy, a nie ma go na numery taktów. Dzięki temu nic się nie przesuwa podczas pisania.
     /// </summary>
     public IReadOnlyList<MusicNote> ReservedNotes { get; init; } = Array.Empty<MusicNote>();
+
+    /// <summary>Uczeń może wpisać triolę, więc zwarty arkusz zostawia miejsce na jej cyfrę.</summary>
+    public bool ReservesTriplets { get; init; }
 }
 
 /// <summary>Akordy w całych nutach na dwóch pięcioliniach: bas w kluczu basowym, a wyższe głosy w wiolinowym.</summary>
@@ -99,7 +102,9 @@ public enum SheetBarLine
 /// <param name="Caption">Podpis zamiast nazwy nuty; pusty oznacza brak podpisu.</param>
 /// <param name="IsVisible">Ukryta nuta zostawia puste miejsce, a jej podpis jest nadal widoczny.</param>
 /// <param name="IsHighlighted">Nuta narysowana na czerwono, np. spoza zakresu.</param>
-/// <param name="BeamsToNext">Liczba belek łączących nutę z następną w grupie rytmicznej; 0 na końcu grupy.</param>
+/// <param name="BeamsToNext">
+/// Liczba belek łączących nutę z następną w grupie rytmicznej; 0 na końcu grupy. Grupa nut trioli dostaje cyfrę 3.
+/// </param>
 /// <param name="HookLeft">Belka, której nie ma z czym połączyć, wystaje w lewo zamiast w prawo.</param>
 /// <param name="IsTiedFromPrevious">Dalszy ciąg nuty, która nie zmieściła się w takcie.</param>
 /// <param name="IsTiedToNext">Nuta trwa dalej w następnej, połączonej łukiem.</param>

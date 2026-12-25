@@ -232,7 +232,7 @@ public sealed class RecordedResultsTests
         }
 
         var dotted = student.Screen.Dictation!.Bars.ToList().FindIndex(IsDotted);
-        var quarter = DictationNote.Create(DictationNote.MiddleTreble, "none", 16);
+        var quarter = DictationNote.Create(DictationNote.MiddleTreble, "none", RhythmicValue.Quarter);
         student.Write((bar, notes) => bar == dotted ? new[] { quarter, quarter } : notes);
         student.Screen.CheckCommand.Execute(null);
         var answer = Assert.Single(GetAnswers(student));
@@ -242,7 +242,7 @@ public sealed class RecordedResultsTests
         // W samym rytmie nie ma czego porównywać z wysokością
         Assert.Equal((0, 0), (answer.RhythmMistakes, answer.PitchMistakes));
 
-        static bool IsDotted(IReadOnlyList<DictationNote> notes) => notes.Any(note => note.Duration == 12);
+        static bool IsDotted(IReadOnlyList<DictationNote> notes) => notes.Any(note => note.Note.IsDotted);
     }
 
     [Fact]
@@ -262,7 +262,7 @@ public sealed class RecordedResultsTests
 
         // Rozwiązanie po sprawdzeniu nie dopisuje drugiego wyniku
         student.Screen.NextCommand.Execute(null);
-        student.Screen.Values.Single(value => value is { Duration: 16, IsRest: false }).SelectCommand.Execute(null);
+        student.Screen.Values.Single(value => value is { Duration: RhythmicValue.Quarter, IsRest: false }).SelectCommand.Execute(null);
         student.Screen.CheckCommand.Execute(null);
         student.Screen.ShowSolutionCommand.Execute(null);
         Assert.Equal(2, GetAnswers(student).Count);

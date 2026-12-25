@@ -25,9 +25,8 @@ internal static class Accompaniment
         const double chordGain = 0.17;
         const double chordLength = 0.8;
 
-        // Długości są w sześćdziesięcioczwórkach, a ćwierćnuta ma ich szesnaście
-        var unit = 60 / tempo / 16;
-        var beat = 64 / metre.Unit;
+        var unit = 60 / tempo / RhythmicValue.Quarter;
+        var beat = metre.Beat;
         var tones = new List<NoteSound.ScoreTone>();
         for (var index = 0; index < bars.Count; index++)
         {
@@ -55,12 +54,12 @@ internal static class Accompaniment
 
     private static IEnumerable<int> FindNotes(Tonality tonality, int from, params int[] degrees) => Enumerable.Range(from, ScaleLength)
         .Where(number => degrees.Contains(DictationGenerator.GetDegree(tonality, number)))
-        .Select(number => DictationGenerator.CreateScaleNote(tonality, number, duration: 16).Note.MidiKey);
+        .Select(number => DictationGenerator.CreateScaleNote(tonality, number, RhythmicValue.Quarter).Note.MidiKey);
 
     /// <summary>Akord, z którym zgadza się najwięcej dźwięków taktu, zwłaszcza na mocnych częściach.</summary>
     private static int[] ChooseChord(Tonality tonality, Metre metre, IReadOnlyList<DictationNote> bar, bool isBeforeLast)
     {
-        const int dominantBonus = 12;
+        const int dominantBonus = RhythmicValue.Quarter * 3 / 4;
         return new[] { Tonic, Dominant, Subdominant }.MaxBy(chord =>
         {
             var position = 0;

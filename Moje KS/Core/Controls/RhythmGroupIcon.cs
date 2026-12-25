@@ -25,6 +25,7 @@ public sealed class RhythmGroupIcon : Control
     private const double BottomLine = 0.4;
     private const double GapBeforeDot = 0.25;
     private const double MinGapAfterFlag = 0.3;
+    private const double GapBeforeTriplet = 0.2;
 
     private sealed record PlacedNote(SheetNote Item, double X, double Width);
 
@@ -51,8 +52,10 @@ public sealed class RhythmGroupIcon : Control
     protected override Size MeasureOverride(Size availableSize)
     {
         var notes = LayOut();
-        return notes.Count == 0 ? default : new Size(notes.Max(note => note.X + note.Width) * Spacing, (TopLine - BottomLine) * Spacing);
+        return notes.Count == 0 ? default : new Size(notes.Max(note => note.X + note.Width) * Spacing, (Top - BottomLine) * Spacing);
     }
+
+    private double Top => TopLine + (Rhythm?.IsTriplet == true ? StaffCanvas.TripletHeight : 0);
 
     private IReadOnlyList<PlacedNote> LayOut()
     {
@@ -102,7 +105,7 @@ public sealed class RhythmGroupIcon : Control
         var items = notes.Select(note => note.Item).ToList();
         var brush = Foreground ?? Brushes.Black;
         double X(double position) => position * Spacing;
-        double Y(double line) => (TopLine - line) * Spacing;
+        double Y(double line) => (Top - line) * Spacing;
 
         for (var index = 0; index < notes.Count; index++)
         {
@@ -120,9 +123,15 @@ public sealed class RhythmGroupIcon : Control
             if (length > 1)
             {
                 var head = StaffCanvas.GetSymbolWidth(StaffCanvas.GetNoteSymbol(StaffCanvas.NoteHead, stemUp: true));
-                new BeamGroup(
+                var group = new BeamGroup(
                     notes.Skip(start).Take(length).Select(note => new BeamedNote(note.Item, note.X + head - BeamGroup.StemWidth, HeadLine)).ToList(),
-                    stemUp: true).Draw(context, _ => brush, X, Y);
+                    stemUp: true);
+                group.Draw(context, _ => brush, X, Y);
+                if (items[start].Note.IsTriplet)
+                {
+                    var (x, line) = group.Middle;
+                    StaffCanvas.DrawTriplet(context, brush, X(x), Y(line + GapBeforeTriplet + StaffCanvas.TripletHeight), Spacing);
+                }
             }
 
             start += length;

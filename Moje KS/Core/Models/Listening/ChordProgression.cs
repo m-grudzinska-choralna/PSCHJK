@@ -126,7 +126,7 @@ public static class ChordProgression
     {
         var tones = GetTones(function);
         int GetTone(int number) => Array.IndexOf(tones, DictationGenerator.GetDegree(tonality, number));
-        MusicNote CreateNote(int number) => DictationGenerator.CreateScaleNote(tonality, number, duration: 64).Note;
+        MusicNote CreateNote(int number) => DictationGenerator.CreateScaleNote(tonality, number, RhythmicValue.Whole).Note;
 
         var numbers = Enumerable.Range(UpperFrom, UpperTo - UpperFrom + 1).Where(number => GetTone(number) >= 0).ToList();
         var uppers =

@@ -10,7 +10,7 @@ namespace KsztalcenieSluchu.Models;
 /// </summary>
 public sealed class MelodyFeatureExercise : EarExercise
 {
-    private const int Quarter = 16;
+    private const int Quarter = RhythmicValue.Quarter;
 
     /// <param name="FromClass">Klasa, od której cecha jest na liście.</param>
     /// <param name="SelectedFrom">Klasy, w których jest od razu zaznaczona.</param>

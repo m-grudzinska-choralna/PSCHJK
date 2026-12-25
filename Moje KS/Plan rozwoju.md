@@ -1,6 +1,6 @@
 # Plan rozwoju programu „Moje KS”
 
-Stan na 24 grudnia 2026 r.
+Stan na 25 grudnia 2026 r.
 
 Dokument opisuje wszystkie punkty z listy propozycji, zrobione i te, które
 zostały. Osobna część dotyczy egzaminu CEA w klasie 6: co na nim jest, co program
@@ -27,7 +27,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zostało | średni | 5 |
 | 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | 5 |
 | 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zostało | średni | 5 |
-| 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zostało | duży | 2 |
+| 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | triola zrobiona | średni | 2 |
 | 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zostało | średni | 2 |
 | 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zrobione | | |
 | 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zostało | duży | 6 |
@@ -65,8 +65,7 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 2. Rytm i melodia** | | |
-| [14a. Triola](#14-triola-przedtakt-i-łuk) | duży | Zmienia liczenie długości nut w całym programie. Im później, tym więcej ćwiczeń do poprawienia. |
-| [14b. Przedtakt i łuk](#14-triola-przedtakt-i-łuk) | średni | Dotyczy tych samych części programu co 14a. |
+| [14b. Przedtakt i łuk](#14-triola-przedtakt-i-łuk) | średni | Rozwija zapis rytmu w dyktandach, tak jak zrobiona już triola. |
 | [15. Bogatsze melodie](#15-bogatsze-melodie) | średni | Zmienia losowanie melodii, więc musi być przed 21. Inaczej stare linki dałyby inne przykłady. |
 | **Etap 3. Wiedza o muzyce** | | |
 | [10. Znaki i określenia](#10-znaki-i-określenia) | średni | Uczy nazw temp, dynamiki i artykulacji, o które pyta 23b. |
@@ -80,7 +79,7 @@ to zawsze „Próbny test CEA”.
 | **Etap 5. Reszta materiału do testu** | | |
 | [24. Zapisywanie kadencji](#24-zapisywanie-kadencji) | średni | Rozwija wpisywanie akordów z 7, tym razem na dwóch pięcioliniach. |
 | [9. Koło kwintowe](#9-koło-kwintowe) | średni | Nie zależy od innych punktów. Rozpoznawanie tonacji po znakach jest już w „Teorii”. |
-| [11. Porządek w takcie](#11-porządek-w-takcie) | średni | Po 14a od razu obejmie triole. |
+| [11. Porządek w takcie](#11-porządek-w-takcie) | średni | Od razu obejmie triole. |
 | [13. Dokończ melodię](#13-dokończ-melodię) | średni | Melodie z poprzednika i następnika powstaną przy 23b. |
 | [12. Transpozycja i progresja](#12-transpozycja-i-progresja) | średni | Transpozycja jest w podstawie, ale w przykładowych testach jej nie było. |
 | **Etap 6. Poza pisemnym testem** | | |
@@ -460,7 +459,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 1870 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 1921 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
   w przeglądarce”. Trwają około kwadransa. Szybciej jest otworzyć stronę testów
@@ -472,8 +471,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy ćwiczeń 1–8 i 25 też sprawdzono: wykryły wszystkie 75 błędów
-  wprowadzonych do kodu celowo. Do dwóch z nich trzeba było dopisać test.
+- Testy ćwiczeń 1–8, 14a i 25 też sprawdzono: wykryły wszystkie 91 błędów
+  wprowadzonych do kodu celowo. Do trzech z nich trzeba było dopisać test.
 
 ### Co warto jeszcze sprawdzić
 
@@ -550,7 +549,7 @@ Materiał według klas:
 
 - **2**: 2/4, 3/4 i 4/4 z ćwierćnutami, ósemkami i półnutami;
 - **3**: 3/8, 6/8 i szesnastki;
-- **4–6**: synkopy i coraz trudniejsze grupy, triole po punkcie 14.
+- **4–6**: triola, synkopy i coraz trudniejsze grupy.
 
 **Program ma już:** zasady grupowania. Sam łączy nuty belkami w edytorze
 i w dyktandach, więc ma gotowy wzór do porównania.
@@ -610,19 +609,30 @@ brakujący następnik”.
 Klasy 2–6, nakład duży. Potrzebne do punktu 22, jeśli w dyktandach są triole,
 łuki albo przedtakt.
 
-Dyktanda mają dziś tylko pełne takty i zwykłe wartości nut. Brakuje trzech rzeczy
-z podstawy: trioli ósemkowej, przedtaktu z niepełnym taktem na końcu i łuku
-przedłużającego wartość. Punkt ma dwie części.
+Punkt ma dwie części. Pierwsza jest zrobiona.
 
-- **14a. Triola** (nakład duży). Według wymagań edukacyjnych uczeń zna ją po
-  klasie 4. Program liczy długości w sześćdziesięcioczwórkach: zwykła ósemka to
-  8 takich jednostek, a ósemka w trioli to 5⅓, czyli liczba ułamkowa. Jednostka
-  musi być trzy razy mniejsza, i to w całym programie: w losowaniu rytmów,
-  zapisie, belkach, sprawdzaniu i odtwarzaniu.
-- **14b. Przedtakt i łuk** (nakład średni). Łuk ma działać w takcie i przez kreskę
-  taktową. Rysowanie łuków już jest: „Edytor nut” łączy nim nutę, która nie
-  mieści się w takcie. Sprawdzanie zapisu zakłada dziś, że wszystkie takty są
-  równie długie, i to trzeba zmienić.
+**14a. Triola (zrobione).** Triola ósemkowa jest we wszystkich dyktandach
+z rytmem, w taktach 2/4, 3/4 i 4/4.
+
+- Dochodzi w klasie 4. We własnym zakresie można ją włączyć albo wyłączyć tak
+  jak każdą inną grupę rytmiczną.
+- Uczeń wpisuje ją przyciskiem „ósemka w trioli”, trzy razy po jednej nucie.
+  Program sam łączy nuty belką i dopisuje cyfrę 3.
+- W „Znajdź błędy” i „Która melodia?” zły zapis czasem ma w miejscu trioli
+  ósemkę i dwie szesnastki albo odwrotnie, bo te grupy najłatwiej pomylić.
+- W „Co już umiem” triola jest na liście rytmów do poćwiczenia, jeśli uczeń się
+  na niej myli.
+- „Edytor nut” trioli nie ma.
+
+Długości nut w całym programie liczy teraz jednostka trzy razy mniejsza niż
+wcześniej. Stary i nowy program porównano na kilku tysiącach dyktand i zapisów
+bez trioli: nuty, belki, łuki i odtwarzanie są takie same.
+
+**14b. Przedtakt i łuk** (nakład średni). Dyktanda mają dziś tylko pełne takty,
+a nuty nie są łączone łukiem. Łuk ma działać w takcie i przez kreskę taktową.
+Rysowanie łuków już jest: „Edytor nut” łączy nim nutę, która nie mieści się
+w takcie. Sprawdzanie zapisu zakłada dziś, że wszystkie takty są równie długie,
+i to trzeba zmienić.
 
 **Wymagania:** podstawa, s. 212–213 (triola ósemkowa, przedtakt i takt niepełny,
 znaki przedłużające wartości).
@@ -743,7 +753,7 @@ komputerze nauczyciela.
 sam ułoży.
 
 **Trzeba dodać:** odczytywanie plików i jasny komunikat, gdy plik ma coś, czego
-program nie umie zapisać. Do czasu punktu 14 dotyczy to trioli, łuków
+program nie umie zapisać. Do czasu punktu 14b dotyczy to łuków
 i przedtaktu.
 
 ### 23. Wiedza o muzyce
@@ -864,7 +874,7 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 **Część słuchowa**
 
 - zapisywanie kadencji (punkt 24);
-- triola, przedtakt i takt niepełny (14);
+- przedtakt i takt niepełny (14);
 - melodie w moll naturalnej i doryckiej, zapisywanie dźwięków zmienionych,
   powtarzany schemat rytmiczny (15);
 - głosy, zespoły, elementy dzieła, faktura, formy, tańce, instrumenty ludowe
@@ -906,7 +916,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | skale do 3 znaków | podgląd w „Materiałach”, „Zapisz gamę”, „Gamy w zapisie”, „Jaka to tonacja?” | – |
 | pokrewieństwo tonacji | – | 9 |
 | triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii”; triada w „Akordach w tonacji” i „Funkcjach w zapisie” | progresja i transpozycja w zapisie (12) |
-| wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach | triola (14), grupowanie (11) |
+| wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach, z triolą | grupowanie (11) |
 | **Rozpoznawanie ze słuchu, s. 213** | | |
 | interwały | „Interwały”, „Łańcuszek interwałów”, „Początek i koniec”, „Porównaj i policz” | – |
 | dźwięki zmienione w melodii | „Cechy melodii” | zapisywanie ich (15) |

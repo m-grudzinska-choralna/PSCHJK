@@ -217,6 +217,13 @@ public sealed class ConstructionTests
     {
         var student = new Student(6, DictationKind.BuildInterval);
         var screen = student.Screen;
+
+        // Znak przy podanej nucie obowiązywałby też dla nut stawianych na tej samej linii
+        while (screen.Assignment!.Slots[0].Given.Any(note => note.Number is 29 or 30))
+        {
+            screen.NextCommand.Execute(null);
+        }
+
         screen.SetSignCommand.Execute("flat");
         Assert.Equal(("Najpierw postaw nutę, a potem dodaj przy niej znak.", MascotMood.Comforting), (screen.Comment, screen.Mood));
         Assert.False(screen.CheckCommand.CanExecute(null));
