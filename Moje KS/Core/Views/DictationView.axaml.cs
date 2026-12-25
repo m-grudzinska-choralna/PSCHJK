@@ -33,6 +33,7 @@ public partial class DictationView : UserControl
         IntervalSlots.PropertyChanged += OnPartPropertyChanged;
         IntervalPalette.PropertyChanged += OnPartPropertyChanged;
         TaskPalette.PropertyChanged += OnPartPropertyChanged;
+        BarValues.PropertyChanged += OnPartPropertyChanged;
         TaskSolution.PropertyChanged += OnSolutionPropertyChanged;
         Written.PropertyChanged += OnWrittenPropertyChanged;
     }
@@ -97,6 +98,8 @@ public partial class DictationView : UserControl
         var task = Work.Bounds.Height - (TaskPalette.IsVisible ? 0 : TaskPalette.Bounds.Height + TaskPalette.Margin.Top);
         Staff.ViewportHeight = Math.Max(1, task);
         TaskSolutionSheet.ViewportHeight = Math.Max(1, task - TaskSolutionSheet.Margin.Top);
+        Bars.ViewportHeight = Math.Max(
+            1, Work.Bounds.Height - (BarValues.IsVisible || BarValues.ItemCount == 0 ? 0 : BarValues.Bounds.Height + BarValues.Margin.Top));
     }
 
     // Na małym ekranie rozwiązanie wypada poniżej widocznej części, a uczeń nie wie, że się pojawiło. Następne pytanie zaczyna się od góry

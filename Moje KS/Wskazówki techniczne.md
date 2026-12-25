@@ -50,6 +50,8 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | akordy z poprawnym łączeniem głosów | `ChordProgression` |
 | tonika i odliczanie przed zadaniem | `DictationPlayback` |
 | podział na takty i belki | `RhythmicGrouping`, `Metre`, `RhythmCell` |
+| belki, kreski taktowe i wartości, które wpisuje uczeń | `BarRules`, `BarTask`, `BarAnswer`; ekran `DictationViewModel.Bars.cs` |
+| klikanie między nutami, ramka „?” zamiast nuty | `SheetNote.Gap` i `SelectGapCommand` w `SheetCanvas`, `SheetNote.IsBlank` |
 | tonacje, znaki, gama równoległa | `Tonality` |
 | pokrewieństwa tonacji i rysunek koła | `CircleOfFifths`, `CircleDiagram`, `CircleCanvas`; pytanie z kołem to `EarQuestion.Circle` |
 | pisanie na pięciolinii i sprawdzanie | `BuildAnswer`, `BuildSlot`; dyktanda `DictationAnswer` |
@@ -72,7 +74,7 @@ dopisać w `ExamPlan.Create`; `ExamPlanTests` pilnują liczby zadań i punktów.
 **Zestawy dla uczniów** korzystają z tego samego ekranu (`ExamViewModel.Sheet.cs`),
 a ekran nauczyciela to `WorksheetsViewModel` i `WorksheetsView`. Adres strony daje
 `WorksheetLink.PageAddress`, ustawiany w `KSweb/Program.cs`. Nowe ćwiczenie z trybem
-`Series`, `Order`, `Reading`, `Construction` albo `ChordWriting` trafia do zestawów samo.
+`Series`, `Order`, `Reading`, `Construction`, `ChordWriting` albo `Bars` trafia do zestawów samo.
 
 **Wersja losowania.** Każda zmiana, po której ten sam numer daje inne przykłady,
 psuje rozesłane linki i klucze. Pilnuje tego `WorksheetTests.Changed_examples_need_a_new_version`: ma
@@ -116,7 +118,7 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | Test | Co zmienić |
 |---|---|
 | `StudyExerciseTests` | spis kodów |
-| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 36, 43, 53, 61, 61) |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 37, 44, 54, 62, 62) |
 | `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
 | `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
 | `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 33) |
@@ -124,7 +126,8 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
 | `EarPictureTests` | ćwiczenia z rysunkami |
-| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 41) i wzorzec przykładów |
+| `OwnLevelExercisesTests` | nowy rodzaj zadania na ekranie (warunek z `Assignment: null`) i skąd bierze materiał w `CheckMaterial` |
+| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 42) i wzorzec przykładów |
 
 ## 3. Błędy w ćwiczeniach, które już się zdarzyły
 
@@ -139,6 +142,8 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
   w przeglądarce kod działa wolno. Od razu wykrywać, że zadania nie da się ułożyć
   (`NoMaterialException`), i mierzyć najgorszy przypadek: własny zakres z jedną
   wartością, jedną tonacją i wąskim zakresem nut.
+- Zadanie ułożone poprawnie może być za łatwe: takty 3/8 rozdzielały same belki,
+  a w belkach bywała jedna pomyłka. Test ma liczyć, ile jest do zrobienia.
 - Zmieniony wariant („Znajdź błędy”, „Prawda czy fałsz?”) musi dać się usłyszeć.
   Porównywać brzmienie, a nie tylko zapis.
 
@@ -205,17 +210,21 @@ i bez żargonu.
   także w tonacji z trzema znakami, np. fis-moll.
 - Nowy rodzaj wiersza w `SheetCanvas` ze stałą skalą trzeba dopisać w `GetLineEnds`, bo
   inaczej pięciolinia ma rozmiar 0 i jej nie widać.
+- Mieszczenie się w oknie zależy od wylosowanych nut: triole mają cyfrę nad belką,
+  a zła odpowiedź dodaje znaki. Test ma wstawiać najwyższy i najszerszy przypadek, a pięciolinii
+  dać `ViewportHeight` w `FitSheets`.
 - Rzecz, która musi być duża, np. rysunek, w oknie 1280×593 nie zmieści się obok kart
   w `Work` (zostaje ok. 190 pikseli). Koło stoi w drugiej kolumnie siatki `Exercise`
   i ma całą wysokość pod dymkiem.
 
 ## 5. Testy
 
-- Cały zestaw to 2881 testów, około 8–12 minut. Co trwa najdłużej:
+- Cały zestaw to 3018 testów, około 8–12 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
   bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
 - `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,
   gdzie zaczyna się nowe. Sprawdzanie każdego piksela trwało 5 minut na jeden przypadek.
+  Z `FindGap` tak samo, dlatego test czyta miejsca z `GapAreas`.
 - Testy samego modelu ekranu nie wykryją błędu w XAML. Po zmianie widoku uruchomić też
   test, który go pokazuje (`ScreenTests`).
 - Filtr w `testy.py` to fragment nazwy klasy albo testu, a nie folder.
@@ -275,6 +284,8 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | po `e.kolko(800, 700, 900)`: „Rozpoznaj ze słuchu” | y = 331, 437, 543 |
 | po tym samym przewinięciu: „Porównaj i policz” | y = 692, 798 |
 | „Teoria”, rzędy | y = 380, 487; 635; 785 (czwarty w ostatnim: „Epoki i kompozytorzy”) |
+| „Porządek w takcie”: kafelek; „Pokaż rozwiązanie”, „Dalej” | 970,487; 632,829; 760,829 |
+| „Porządek w takcie”: kreski taktowe, belki, brak nuty, brak pauzy | 83,427; 194,427; 83,461; 194,461 |
 | „Nauka z sową” w opcjach ćwiczenia | 140,409 |
 | próbny test: przycisk nad ćwiczeniami, „Zaczynam”, zadanie k w arkuszu | 1280,224; 382,490; 130,205 + 22·k |
 | ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |

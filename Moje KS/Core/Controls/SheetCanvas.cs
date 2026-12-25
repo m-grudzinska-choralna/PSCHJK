@@ -96,6 +96,13 @@ public sealed class SheetCanvas : Control
     public static readonly StyledProperty<ICommand?> PlaceNoteCommandProperty =
         AvaloniaProperty.Register<SheetCanvas, ICommand?>(nameof(PlaceNoteCommand));
 
+    /// <summary>Włącza klikanie między nutami. Dostaje <see cref="SheetGap.Index"/>.</summary>
+    public static readonly StyledProperty<ICommand?> SelectGapCommandProperty =
+        AvaloniaProperty.Register<SheetCanvas, ICommand?>(nameof(SelectGapCommand));
+
+    private readonly List<(int Index, Rect Area)> _gapAreas = new();
+    private int? _hoveredGap;
+
     // Takty i miejsca, do których można wpisywać nuty. Top to wysokość górnej linii, a Center środek miejsca na nutę
     private readonly List<(int Index, Rect Area, double Top, bool Bass, bool IsRhythmOnly, double? Center)> _barAreas = new();
     private (double X, double Line, double Top)? _hoveredPlace;
@@ -104,10 +111,13 @@ public sealed class SheetCanvas : Control
     private (IReadOnlyList<SheetRow>? Rows, double Width) _drawn;
 
     private const double SelectionMargin = 0.35;
+    private const double BlankWidth = 2.2;
+    private static readonly IBrush WrongBrush = new SolidColorBrush(Color.Parse("#FFD6D6")).ToImmutable();
     private static readonly IBrush HoverBrush = new SolidColorBrush(Color.Parse("#DCE8FA"));
     private static readonly IBrush ActiveBrush = new SolidColorBrush(Color.Parse("#C8DEFF"));
     private static readonly IPen ActivePen = new Pen(new SolidColorBrush(Color.Parse("#1257A8")), 2);
     private static readonly IBrush PlaceBrush = new SolidColorBrush(Color.Parse("#7FA6D8")).ToImmutable();
+    private static readonly IPen BlankPen = new Pen(PlaceBrush, 2, new DashStyle(new[] { 2d, 2 }, 0)).ToImmutable();
     private static readonly IBrush BarNumberBrush = new SolidColorBrush(Color.Parse("#5B6B85")).ToImmutable();
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
 
@@ -123,10 +133,10 @@ public sealed class SheetCanvas : Control
     static SheetCanvas()
     {
         AffectsMeasure<SheetCanvas>(
-            RowsProperty, ShowNamesProperty, ViewportHeightProperty, UseEditorScaleProperty, FixedSpacingProperty, PlaceNoteCommandProperty);
+            RowsProperty, ShowNamesProperty, ViewportHeightProperty, UseEditorScaleProperty, FixedSpacingProperty, PlaceNoteCommandProperty, SelectGapCommandProperty);
         AffectsRender<SheetCanvas>(
             RowsProperty, ShowNamesProperty, ShowNotesProperty, ViewportHeightProperty, UseEditorScaleProperty, SelectNoteCommandProperty,
-            FixedSpacingProperty, PlaceNoteCommandProperty);
+            FixedSpacingProperty, PlaceNoteCommandProperty, SelectGapCommandProperty);
     }
 
     public IReadOnlyList<SheetRow>? Rows
@@ -177,6 +187,12 @@ public sealed class SheetCanvas : Control
         set => SetValue(PlaceNoteCommandProperty, value);
     }
 
+    public ICommand? SelectGapCommand
+    {
+        get => GetValue(SelectGapCommandProperty);
+        set => SetValue(SelectGapCommandProperty, value);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -184,6 +200,7 @@ public sealed class SheetCanvas : Control
         {
             // Pod kursorem może być już inna nuta; pokaże to następny ruch myszy
             SetHovered(null);
+            SetHoveredGap(null);
         }
     }
 
@@ -194,6 +211,7 @@ public sealed class SheetCanvas : Control
         var isTouch = e.Pointer.Type == PointerType.Touch;
         var note = isTouch ? null : FindNote(position);
         SetHovered(note);
+        SetHoveredGap(isTouch ? null : FindGap(position));
         SetHoveredPlace(isTouch || note is not null || FindBar(position) is not { IsRhythmOnly: false } bar
             ? null
             : (bar.Center ?? position.X, ToLine(position.Y, bar.Top), bar.Top));
@@ -204,19 +222,14 @@ public sealed class SheetCanvas : Control
         base.OnPointerExited(e);
         SetHovered(null);
         SetHoveredPlace(null);
+        SetHoveredGap(null);
     }
 
     /// <summary>Miejsce taktu razem z jego numerem; null, gdy nie ma go na arkuszu.</summary>
     public Rect? FindBarArea(int index)
     {
         const double number = 20;
-        if (_drawn != (Rows, Bounds.Width))
-        {
-            // Na zajętym komputerze ekran odświeża się później, a stare miejsca nie pasują do nowych nut
-            using var picture = new RenderTargetBitmap(new PixelSize(1, 1));
-            using var context = picture.CreateDrawingContext();
-            Render(context);
-        }
+        UpdateAreas();
 
         foreach (var bar in _barAreas.Where(bar => bar.Index == index))
         {
@@ -231,6 +244,12 @@ public sealed class SheetCanvas : Control
     private void OnTapped(object? sender, TappedEventArgs e)
     {
         var position = e.GetPosition(this);
+        if (SelectGapCommand is { } select && FindGap(position) is { } gap)
+        {
+            select.Execute(gap);
+            return;
+        }
+
         var note = FindNote(position);
         if (note is null && PlaceNoteCommand is { } command && GetPlace(position) is { } place)
         {
@@ -281,6 +300,41 @@ public sealed class SheetCanvas : Control
             InvalidateVisual();
         }
     }
+
+    private void SetHoveredGap(int? index)
+    {
+        if (_hoveredGap != index)
+        {
+            _hoveredGap = index;
+            Cursor = index is null ? null : HandCursor;
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>Narysowane miejsca między nutami.</summary>
+    internal IReadOnlyList<(int Index, Rect Area)> GapAreas
+    {
+        get
+        {
+            UpdateAreas();
+            return _gapAreas;
+        }
+    }
+
+    /// <summary>Na zajętym komputerze ekran odświeża się później, a stare miejsca nie pasują do nowych nut.</summary>
+    private void UpdateAreas()
+    {
+        if (_drawn != (Rows, Bounds.Width))
+        {
+            using var picture = new RenderTargetBitmap(new PixelSize(1, 1));
+            using var context = picture.CreateDrawingContext();
+            Render(context);
+        }
+    }
+
+    /// <summary>Miejsce między nutami w podanym punkcie.</summary>
+    internal int? FindGap(Point position) =>
+        _gapAreas.Where(gap => gap.Area.Contains(position)).Select(gap => (int?)gap.Index).FirstOrDefault();
 
     /// <summary>Nuta w podanym miejscu, a w gęstym zapisie najbliższa z nich.</summary>
     private int? FindNote(Point position)
@@ -488,6 +542,7 @@ public sealed class SheetCanvas : Control
     {
         base.Render(context);
         _noteAreas.Clear();
+        _gapAreas.Clear();
         _barAreas.Clear();
         _drawn = (Rows, Bounds.Width);
         if (SelectNoteCommand is not null || PlaceNoteCommand is not null)
@@ -695,7 +750,7 @@ public sealed class SheetCanvas : Control
     }
 
     private VerticalExtent CreateExtent(IEnumerable<SheetRow> rows, IReadOnlyCollection<StaffLayout> lines) =>
-        new(rows, lines, CompactReserve, HasCaptions, hasBarNumbers: !ReservesSpace);
+        new(rows, lines, CompactReserve, HasCaptions, hasBarNumbers: !ReservesSpace && SelectGapCommand is null);
 
     private static (double Width, double Height) MeasureReference(Func<Tonality, IReadOnlyList<MusicNote>> createNotes)
     {
@@ -996,6 +1051,7 @@ public sealed class SheetCanvas : Control
                 if (notes[start].Item.IsRest)
                 {
                     AddRest(notes[start].Item);
+                    WidenGap(notes[start].Item);
                     start++;
                     continue;
                 }
@@ -1025,7 +1081,18 @@ public sealed class SheetCanvas : Control
                     AddTriplet(note.Item, (GetHeadCenter(note), StaffCanvas.GetStemEnd(note.Rhythm, note.Line, stemUp)), stemUp);
                 }
 
+                WidenGap(group[^1].Item);
                 start += length;
+            }
+        }
+
+        // Miejsce na kreskę jest od początku, więc postawienie jej niczego nie przesuwa
+        private void WidenGap(SheetNote item)
+        {
+            const double lineGap = 2.8;
+            if (item.Gap is { Kind: SheetGapKind.Line })
+            {
+                _pendingGap = Math.Max(_pendingGap, lineGap);
             }
         }
 
@@ -1043,7 +1110,7 @@ public sealed class SheetCanvas : Control
         private void AddRest(SheetNote item)
         {
             AddPendingGap();
-            var width = StaffCanvas.GetSymbolWidth(StaffCanvas.GetRestSymbol(item.Note.RhythmicValue.Name));
+            var width = item.IsBlank ? BlankWidth : StaffCanvas.GetSymbolWidth(StaffCanvas.GetRestSymbol(item.Note.RhythmicValue.Name));
             _notes.Add(new PlacedNote(item, _bass, "brak", _position, width) { StemUp = true, End = _position + width });
             _position += width;
             _pendingGap = GetGapAfter(item.Note.RhythmicValue);
@@ -1300,9 +1367,10 @@ public sealed class SheetCanvas : Control
                     continue;
                 }
 
-                var (bottom, highest) = placed.GetVerticalRange();
+                // Zaznaczenie nad wysoką nutą w pierwszej linii kończy się na brzegu arkusza, żeby było widać całą ramkę
+                var (bottom, highest) = placed.Item.IsBlank ? (0.9, 5.1) : placed.GetVerticalRange();
                 var area = new Rect(
-                    new Point(X(placed.X - SelectionMargin), Y(highest)),
+                    new Point(X(placed.X - SelectionMargin), Math.Max(ActivePen.Thickness / 2, Y(highest))),
                     new Point(X(Math.Max(placed.End, placed.X + placed.Width) + SelectionMargin), Y(bottom)));
                 _noteAreas.Add((index, area));
                 if (placed.Item.IsActive || index == _hoveredIndex)
@@ -1313,6 +1381,7 @@ public sealed class SheetCanvas : Control
             }
         }
 
+        DrawGaps(context, layout, X, Y);
         for (var line = 1; line <= 5; line++)
         {
             if (line == 3 || !layout.IsRhythmOnly)
@@ -1332,6 +1401,17 @@ public sealed class SheetCanvas : Control
             var placed = layout.Notes[index];
             var (item, bass, sign, x, width) = placed;
             var note = item.Note;
+            if (item.IsBlank)
+            {
+                var area = new Rect(new Point(X(x), Y(4.6)), new Point(X(x + width), Y(1.4)));
+                context.DrawRectangle(Brushes.White, BlankPen, area, 6, 6);
+                var text = new FormattedText(
+                    "?", CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                    new Typeface(TextElement.GetFontFamily(this), FontStyle.Normal, FontWeight.Bold), 2 * spacing, PlaceBrush);
+                context.DrawText(text, new Point(area.Center.X - text.Width / 2, area.Center.Y - text.Height / 2));
+                continue;
+            }
+
             if (placed.IsRest)
             {
                 if (ShowNotes && item.IsVisible)
@@ -1423,6 +1503,55 @@ public sealed class SheetCanvas : Control
             }
         }
     }
+
+    /// <summary>Miejsca między nutami: kreski ucznia, a tam, gdzie można kliknąć, jasne ślady kreski albo belki.</summary>
+    private void DrawGaps(DrawingContext context, StaffLayout layout, Func<double, double> toX, Func<double, double> toY)
+    {
+        for (var index = 0; index < layout.Notes.Count; index++)
+        {
+            var placed = layout.Notes[index];
+            if (placed.Item.Gap is not { } gap)
+            {
+                continue;
+            }
+
+            var next = index + 1 < layout.Notes.Count ? layout.Notes[index + 1] : null;
+            var (start, end) = (placed.X + placed.Width / 2, next is null ? layout.End : next.X + next.Width / 2);
+            var area = new Rect(new Point(toX(start), toY(Math.Max(7, layout.Highest))), new Point(toX(end), toY(0.5)));
+            var isActive = gap.Index is not null && SelectGapCommand is not null;
+            if (isActive)
+            {
+                _gapAreas.Add((gap.Index!.Value, area));
+            }
+
+            if (gap.IsWrong || (isActive && gap.Index == _hoveredGap))
+            {
+                context.DrawRectangle(gap.IsWrong ? WrongBrush : HoverBrush, null, area, 6, 6);
+            }
+
+            if (gap.Kind == SheetGapKind.Line)
+            {
+                // Na końcu wiersza kreska stoi na jego brzegu
+                var x = toX(next is null ? layout.End : (Math.Max(placed.End, placed.X + placed.Width) + next.X) / 2);
+                if (gap.IsSet)
+                {
+                    context.DrawLine(new Pen(GetBrush(gap.Color), 3), new Point(x, toY(5)), new Point(x, toY(1)));
+                }
+                else if (isActive)
+                {
+                    context.DrawLine(BlankPen, new Point(x, toY(4.6)), new Point(x, toY(1.4)));
+                }
+            }
+            else if (isActive && placed.Item.BeamsToNext == 0 && next is not null)
+            {
+                const double stemTop = 6.6;
+                context.DrawLine(
+                    BlankPen, new Point(toX(placed.X + placed.Width + 0.4), toY(stemTop)), new Point(toX(next.X + next.Width - 0.4), toY(stemTop)));
+            }
+        }
+    }
+
+    private static IBrush GetBrush(string? color) => GetBrush(new SheetNote(new MusicNote(0), Color: color));
 
     private static IBrush GetBrush(SheetNote note)
     {

@@ -128,6 +128,25 @@ internal sealed class Student
         }
     }
 
+    /// <summary>Rozwiązuje „Porządek w takcie”: klika miejsca między nutami i przyciski wartości.</summary>
+    public void Arrange()
+    {
+        var task = Screen.BarAssignment!;
+        var marks = Screen.Rows!.OfType<SheetBarsRow>().Single().Bars.SelectMany(bar => bar.Notes)
+            .Where(note => note.Gap is { IsSet: true }).Select(note => note.Gap!.Index!.Value).ToHashSet();
+        var right = task.Kind == BarTaskKind.Lines ? task.BarEnds : BarRules.FindBeams(task.Bars, task.Metre).Intersect(task.Gaps);
+        foreach (var gap in task.Kind == BarTaskKind.Values ? Enumerable.Empty<int>() : right.Except(marks).Concat(marks.Except(right)).ToList())
+        {
+            Screen.ToggleGapCommand.Execute(gap);
+        }
+
+        foreach (var blank in task.Blanks)
+        {
+            Screen.SelectNoteCommand.Execute(blank);
+            Screen.BarValues.Single(value => value.Duration == task.Notes[blank].Duration && value.IsRest == task.Notes[blank].IsRest).SelectCommand.Execute(null);
+        }
+    }
+
     public void Put(int slot, MusicNote note)
     {
         Screen.PlaceNoteCommand.Execute(new SheetPlace(slot, note.Number));

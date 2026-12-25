@@ -63,6 +63,7 @@ public sealed class WorksheetTests
         KeyChords 0EC3679A
         BuildChord DDA37974
         ResolvedIntervals 6A1E7FA1
+        BarOrder 9F6635FF
         ReadChords C2623264
         ReadKeys AF40096A
         ReadFunctions 23A429FD
@@ -95,7 +96,7 @@ public sealed class WorksheetTests
     public void Only_exercises_with_points_are_offered()
     {
         var kinds = WorksheetTask.Kinds.Select(info => info.Kind).ToList();
-        Assert.Equal(41, kinds.Count);
+        Assert.Equal(42, kinds.Count);
         foreach (var kind in new[]
         {
             DictationKind.Memory, DictationKind.Song, DictationKind.Puzzle, DictationKind.Choice, DictationKind.RhythmPattern, DictationKind.IntervalChain, DictationKind.IntervalSearch

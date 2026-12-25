@@ -145,6 +145,9 @@ public partial class DictationViewModel
             case BuildExample build:
                 ShowBuild(build, isReview);
                 break;
+            case BarExample bars:
+                ShowBarExample(bars, isReview);
+                break;
             case WritingExample writing:
                 ShowWriting(writing, isReview);
                 break;

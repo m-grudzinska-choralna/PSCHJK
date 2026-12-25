@@ -56,6 +56,21 @@ public sealed class ExamTests
             case BuildExample:
                 _student.Build(isRight ? null : (_, notes) => notes.Select(note => new MusicNote(note.Number + 1, note.ChromaticSign)).ToList());
                 break;
+            case BarExample bars:
+                if (isRight)
+                {
+                    _student.Arrange();
+                }
+                else if (bars.Assignment.Kind == BarTaskKind.Values)
+                {
+                    Screen.SelectByDigit(1);
+                }
+                else
+                {
+                    Screen.ToggleGapCommand.Execute(bars.Assignment.Gaps[0]);
+                }
+
+                break;
             case WritingExample when Screen.Kind.Kind == DictationKind.Errors:
                 foreach (var bar in isRight ? Session.Current is WritingExample writing ? writing.Answer.GetWrongBars() : new List<int>() : new List<int>())
                 {
@@ -490,7 +505,7 @@ public sealed class ExamTests
             var example = Session.Current;
             Assert.Equal((true, false, true), (Screen.IsExamReview, Screen.IsExamRunning, Screen.IsFinished));
             Assert.Equal((false, false, false), (Screen.HasCheckButton, Screen.HasClearButton, Screen.HasRemoveButton));
-            var text = Screen.IsConstruction ? Screen.Comment : Screen.Message;
+            var text = Screen.IsConstruction || Screen.IsBars ? Screen.Comment : Screen.Message;
             Assert.StartsWith(
                 example.IsRight ? "Dobrze!" : !example.IsAnswered ? "Bez odpowiedzi." : example.Points > 0 ? "Częściowo dobrze:" : "Tu był błąd.", text);
             Assert.Equal(example.IsRight ? MascotMood.Happy : MascotMood.Comforting, Screen.Mood);

@@ -39,6 +39,12 @@ public static class WorksheetPage
     public static string CreateKey(Worksheet sheet, IEnumerable<string> pupils)
     {
         var page = new StringBuilder();
+        if (sheet.CreatePlan().Tasks.Any(task => task.Kind == DictationKind.BarOrder))
+        {
+            Add(page, "p", "Takty bez wysokości są zapisane wartościami, np. „1/8”. Kropka przy wartości to nuta z kropką, „t” nuta trioli, „p” pauza, "
+                + "„+” wspólna belka, kreska „|” koniec taktu, a w nawiasie kwadratowym stoi wartość do dopisania.", "info");
+        }
+
         if (sheet.CreatePlan().Tasks.Any(task => task.Info.IsDictation))
         {
             Add(page, "p", "Dyktanda są zapisane literami i wartościami, np. „g¹ 1/4”. Kropka przy wartości to nuta z kropką, „t” nuta trioli, "
@@ -79,6 +85,7 @@ public static class WorksheetPage
     {
         CardExample card => card.Question.Explanation,
         BuildExample build => $"{build.Assignment.Text} {build.Assignment.Explanation}{GetHeardNotes(build.Assignment)}",
+        BarExample bars => $"{bars.Assignment.Text} {bars.Assignment.Describe()}.",
         WritingExample writing => GetNotes(writing.Dictation),
         _ => throw new ArgumentOutOfRangeException(nameof(example))
     };

@@ -45,7 +45,13 @@ internal sealed class Drawing
     public int Count => Enumerable.Range(0, _height).Sum(row => GetPixels(row).Count());
 
     /// <summary>Ile punktów jest wyraźnie niebieskich. Czerwień i błękit to pierwszy i trzeci bajt, w kolejności zależnej od systemu.</summary>
-    public int BlueCount => Enumerable.Range(0, _width * _height).Count(point => Math.Abs(_bytes[point * BytesPerPixel] - _bytes[point * BytesPerPixel + 2]) > 100);
+    public int BlueCount => CountColored(100);
+
+    /// <summary>To samo razem z jasnoniebieskimi śladami miejsc do kliknięcia.</summary>
+    public int LightBlueCount => CountColored(75);
+
+    private int CountColored(int difference) => Enumerable.Range(0, _width * _height)
+        .Count(point => Math.Abs(_bytes[point * BytesPerPixel] - _bytes[point * BytesPerPixel + 2]) > difference);
 
     /// <summary>Kolumny zamalowane w podanym wierszu. Czwarty bajt punktu to krycie.</summary>
     public IEnumerable<int> GetPixels(int row) =>

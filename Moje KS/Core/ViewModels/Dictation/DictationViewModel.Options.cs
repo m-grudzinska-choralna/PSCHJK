@@ -80,7 +80,7 @@ public partial class DictationViewModel
     private bool _useSolmization;
 
     /// <summary>Nagłówek listy, z której biorą się pytania albo zadania.</summary>
-    public string TopicsTitle => IsConstruction ? "Ćwiczę" : "Pytaj o";
+    public string TopicsTitle => IsConstruction || IsBars ? "Ćwiczę" : "Pytaj o";
 
     /// <summary>Lista „Pytaj o”. Zmiany są zapamiętywane osobno dla każdego zakresu i ćwiczenia.</summary>
     [ObservableProperty]
@@ -165,7 +165,7 @@ public partial class DictationViewModel
     private void PrepareKind()
     {
         var level = SelectedLevel;
-        _exercise = IsSeries || IsConstruction ? TopicExercise.Create(Kind.Kind) : null;
+        _exercise = IsSeries || IsConstruction || IsBars ? TopicExercise.Create(Kind.Kind) : null;
         PrepareTopics();
 
         // Najpierw puste wybory, żeby lista po zamianie pozycji nie została bez zaznaczenia

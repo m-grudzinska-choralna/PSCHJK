@@ -108,7 +108,7 @@ public sealed class OwnLevelExercisesTests
                 screen.IsRhythmOnly = isRhythmOnly;
                 student.Open(kind);
                 Assert.True(watch.Elapsed < TimeSpan.FromSeconds(8), $"{kind}, {Describe(level)}: {watch.Elapsed.TotalSeconds:F1} s");
-                if (screen is { Dictation: null, Question: null, Search: null, Chain: null, Assignment: null, Pattern: null })
+                if (screen is { Dictation: null, Question: null, Search: null, Chain: null, Assignment: null, BarAssignment: null, Pattern: null })
                 {
                     Assert.True(screen.Message == DictationViewModel.NoMaterial, $"{kind}, {Describe(level)}: {screen.Message}");
                     Assert.Empty(screen.Choices);
@@ -168,6 +168,15 @@ public sealed class OwnLevelExercisesTests
         if (screen.Pattern is { } pattern)
         {
             Assert.All(pattern.Bars.SelectMany(bar => bar), note => Assert.Contains(level.GetValues(pattern.Metre), value => value == note.Duration));
+        }
+
+        if (screen.BarAssignment is { } bars)
+        {
+            Assert.Contains(bars.Metre, level.Metres);
+
+            // Pauza do dopisania stoi w miejscu nuty, więc zakres nie musi jej mieć
+            Assert.All(bars.Notes.Where((_, index) => !bars.Blanks.Contains(index)), note => Assert.Contains(
+                level.GetValues(bars.Metre), value => value == (note.IsRest ? -note.Duration : note.Duration)));
         }
 
         if (screen.Search is { } search)

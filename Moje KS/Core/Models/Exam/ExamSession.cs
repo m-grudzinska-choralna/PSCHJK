@@ -98,6 +98,7 @@ public sealed class ExamSession
         return () => Retry(topics.Count, () => exercise switch
         {
             BuildExercise build => new BuildExample(task, build.Create(request)),
+            BarExercise bars => new BarExample(task, bars.Create(request)),
             _ => new CardExample(task, ((EarExercise)exercise).Create(request))
         });
     }

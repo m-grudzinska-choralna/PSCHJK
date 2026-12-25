@@ -8,23 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 11. Porządek w takcie
-
-| Klasa | Według wymagań i programu |
-|---|---|
-| 3 | grupowanie i synkopa |
-| 4 | takty 2/4, 3/4, 4/4, 3/8 i 6/8, triola ósemkowa, synkopy |
-| 5 | pauza szesnastkowa, pauza ósemkowa z kropką, dwie kropki, szesnastka z kropką i trzydziestodwójka, rytm punktowany, zrywany i synkopowany |
-| 6 | cztery trzydziestodwójki, ósemka z dwiema kropkami i trzydziestodwójka, duola; pojęcia: multimetria, polimetria, muzyka ataktowa |
-
-Konin: „postaw kreski taktowe, ugrupuj prawidłowo wartości rytmiczne, dopisz brakujące
-kropki” (przykład gra 4 razy); uzupełnij puste miejsca brakującymi wartościami.
-
-**W kodzie:** `RhythmicGrouping` łączy nuty w grupy, `Metre` zna granice grup
-(`IsGroupBorder`), `StudyLevel.Rhythms` podaje materiał klasy, `BeamGroup` rysuje belki.
-Zadanie bez dźwięku może mieć kilka dobrych rozwiązań, więc porównywać z zasadami,
-a nie z jednym wzorem.
-
 ## 13. Dokończ melodię
 
 - Klasy 1–3: improwizowanie zakończenia. Klasy 4–6: następnik do podanego poprzednika.

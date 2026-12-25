@@ -24,7 +24,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 8 | [Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | 1–6 | zrobione | | |
 | 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zrobione | | |
 | 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zrobione | | |
-| 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zostało | średni | 5 |
+| 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zrobione | | |
 | 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | 5 |
 | 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zostało | średni | 5 |
 | 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zrobione | | |
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 5. Reszta materiału do testu** | | |
-| [11. Porządek w takcie](#11-porządek-w-takcie) | średni | Od razu obejmie triole. |
 | [13. Dokończ melodię](#13-dokończ-melodię) | średni | Program układa już melodie z poprzednika i następnika. |
 | [12. Transpozycja i progresja](#12-transpozycja-i-progresja) | średni | Transpozycja jest w podstawie, ale w przykładowych testach jej nie było. |
 | **Etap 6. Poza pisemnym testem** | | |
@@ -75,9 +74,9 @@ to zawsze „Próbny test CEA”.
 | [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
-Próbny test (19) jest gotowy. Punkty 11, 13 i 12 mają dołożyć do niego swoje
-zadania, tak jak zrobiły to punkty 24 i 9. Najlepiej zrobić je do połowy kwietnia
-2027 r., żeby został czas na ćwiczenie.
+Próbny test (19) jest gotowy. Punkty 13 i 12 mają dołożyć do niego swoje
+zadania, tak jak zrobiły to punkty 24, 9 i 11. Najlepiej zrobić je do połowy
+kwietnia 2027 r., żeby został czas na ćwiczenie.
 
 ### Kiedy punkt jest gotowy
 
@@ -423,6 +422,36 @@ jest w pliku `Core/Assets/Licencja znaków muzycznych.txt`.
 **Wymagania:** podstawa, s. 212 (notacja muzyczna) i s. 213 (skróty pisowni),
 a w wiedzy o muzyce s. 218 (dynamika, artykulacja, agogika).
 
+### 11. Porządek w takcie
+
+Klasy 2–6. W „Teorii”, w części „Zbuduj i zapisz”. Rytm stoi na jednej linii,
+a uczeń wybiera na liście „Ćwiczę”, co chce robić:
+
+| Ćwiczę | Od klasy | Zadanie |
+|---|---|---|
+| kreski taktowe | 2 | Klika miejsca między nutami i dzieli rytm na takty. |
+| belki | 3 | Łączy i rozdziela krótkie nuty tak, żeby było widać miary taktu. |
+| brak nuty | 2 | W każdym z trzech taktów dopisuje nutę, której brakuje. |
+| brak pauzy | 2 | To samo z pauzą. |
+
+- Rytmy są takie jak w dyktandach danej klasy, z triolą od klasy 4. Uczniowie
+  klasy 2 mogą spróbować belek, ale same się nie pojawią.
+- Po pomyłce sowa mówi, w którym takcie i co jest nie tak, np. „Takt 1 trwa tyle
+  co 5 ósemek, a w metrum 2/4 powinien trwać tyle co 4”. Potem można poprawiać.
+- Po dobrej odpowiedzi słychać rytm z pulsem, więc kreski i belki łączą się z tym,
+  co się słyszy.
+- Same ósemki można łączyć po kilka miar, byle nie przez środek taktu 4/4. Program
+  uznaje oba zapisy.
+- Jest zadanie w próbnym teście i w zestawach dla uczniów.
+
+**Zasady belek:** [Kent State University](https://www.personal.kent.edu/~sbirch/Common/Encyclopedia/Rudiments/beaming_rules.htm),
+[The Open University](https://www.open.edu/openlearn/mod/oucontent/view.php?id=1791&section=3.9)
+i [Musicnotes](https://www.musicnotes.com/blog/note-beaming-and-grouping-in-music-theory).
+
+**Wymagania:** podstawa, s. 213 (zasady grupowania w taktach 2/4, 3/4, 4/4, 3/8
+i 6/8). W zbiorze z Konina: „postaw kreski taktowe, ugrupuj prawidłowo wartości
+rytmiczne, dopisz brakujące kropki”.
+
 ### 14. Triola, przedtakt i łuk
 
 Klasy 3–6: przedtakt i łuk od klasy 3, triola od klasy 4.
@@ -612,7 +641,7 @@ Klasy 1–6. „Zestawy dla uczniów” w opcjach pod wyborem klasy to ekran nau
 
 - Nauczyciel wybiera do ośmiu ćwiczeń z klasy albo własnego zakresu i liczbę
   przykładów w każdym. Ćwiczenie pyta o to, co jest zaznaczone w jego opcjach.
-- Jest 41 ćwiczeń: wszystkie, po których program sam liczy punkty. Nie ma m.in.
+- Jest 42 ćwiczenia: wszystkie, po których program sam liczy punkty. Nie ma m.in.
   dyktand pamięciowych, znanych piosenek, układanki i łańcuszka.
 - Każdy uczeń ma inne przykłady. Można wysłać osobny link każdemu numerowi albo
   jeden link całej klasie. W tym drugim uczeń sam wybiera swój numer.
@@ -713,7 +742,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2881 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 3018 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -724,8 +753,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy punktów 1–10, 14, 15, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
-  wszystkie błędy wprowadzone do kodu celowo (628). Do kilku z nich trzeba było
+- Testy punktów 1–11, 14, 15, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
+  wszystkie błędy wprowadzone do kodu celowo (689). Do kilku z nich trzeba było
   dopisać test.
 
 ### Co warto jeszcze sprawdzić
@@ -742,32 +771,6 @@ Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, 
 co trzeba dodać. Punkt 22 nie wynika wprost z podstawy: pomaga
 w nauce i w pracy nauczyciela. Dokładniejsze wymagania, przykładowe zadania
 i tropy nagrań są w pliku `Materiał do punktów.md`.
-
-### 11. Porządek w takcie
-
-Klasy 2–6, nakład średni.
-
-Trzy rodzaje zadań:
-
-- postaw kreski taktowe w podanym metrum;
-- popraw grupowanie, tak żeby belki pokazywały miary taktu;
-- uzupełnij takt brakującą nutą albo pauzą.
-
-Materiał według klas:
-
-- **2**: 2/4, 3/4 i 4/4 z ćwierćnutami, ósemkami i półnutami;
-- **3**: 3/8, 6/8 i szesnastki;
-- **4–6**: triola, synkopy i coraz trudniejsze grupy.
-
-**Program ma już:** zasady grupowania. Sam łączy nuty belkami w edytorze
-i w dyktandach, więc ma gotowy wzór do porównania.
-
-**Trzeba dodać:** ekran, na którym uczeń stawia kreski i łączy belki, oraz
-losowanie zadań.
-
-**Wymagania:** podstawa, s. 213 (zasady grupowania w taktach 2/4, 3/4, 4/4, 3/8
-i 6/8). W zbiorze z Konina: „postaw kreski taktowe, ugrupuj prawidłowo wartości
-rytmiczne, dopisz brakujące kropki”.
 
 ### 12. Transpozycja i progresja
 
@@ -1032,7 +1035,6 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 
 **Teoria i zapis**
 
-- kreski taktowe i grupowanie (11);
 - transpozycja i progresja w zapisie (12);
 - dopisywanie następnika (13).
 
@@ -1062,9 +1064,9 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | interwały | „Rozpoznawanie interwałów”, „Zbuduj interwał” | – |
 | trójdźwięki i D7 | „Zbuduj trójdźwięk”, „Akordy w tonacji”, „Trójdźwięki w zapisie” | – |
 | skale do 3 znaków | podgląd w „Materiałach”, „Zapisz gamę”, „Gamy w zapisie”, „Jaka to tonacja?” | – |
-| pokrewieństwo tonacji | – | 9 |
+| pokrewieństwo tonacji | „Koło kwintowe” | – |
 | triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii”; triada w „Akordach w tonacji” i „Funkcjach w zapisie” | progresja i transpozycja w zapisie (12) |
-| wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach, z triolą | grupowanie (11) |
+| wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach, z triolą; „Porządek w takcie” | – |
 | **Rozpoznawanie ze słuchu, s. 213** | | |
 | interwały | „Interwały”, „Łańcuszek interwałów”, „Początek i koniec”, „Porównaj i policz” | – |
 | dźwięki zmienione w melodii | „Cechy melodii”, „Melodyczne”, „Melodyczno-rytmiczne”, „Pamięciowe” | – |
@@ -1074,11 +1076,11 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | **Rozpoznawanie w zapisie, s. 213** | | |
 | interwały | „Rozpoznawanie interwałów”, „Znajdź interwał” | – |
 | trójdźwięki, D7, skale, triada | „Trójdźwięki w zapisie”, „Gamy w zapisie”, „Funkcje w zapisie” | – |
-| wartości, grupy rytmiczne, pauzy | „Rozpoznawanie symboli” | grupy (11) |
+| wartości, grupy rytmiczne, pauzy | „Rozpoznawanie symboli”, „Porządek w takcie” | – |
 | przedtakt i takt niepełny | dyktanda | – |
 | **Zapisywanie, s. 213** | | |
 | dźwięki, interwały, trójdźwięki, D7, skale, triada | dyktanda i wszystkie ćwiczenia „Zbuduj i zapisz” | – |
-| grupowanie wartości | – | 11 |
+| grupowanie wartości | „Porządek w takcie” | – |
 | przedtakt, skróty pisowni | przedtakt w dyktandach, „Znaki w nutach” | – |
 | **Czytanie nut, s. 213–214** | | |
 | śpiew a vista, transponowanie głosem | – | 18 |
@@ -1122,7 +1124,7 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Zbuduj interwał, trójdźwięk albo D7, zapisz gamę i triadę | Skawina 2, 4 i 6, Konin | „Zbuduj i zapisz” w „Teorii” |
 | Określ tonację przykładu | Konin | „Jaka to tonacja?” |
 | Koło kwintowe, gama równoległa i jednoimienna | Konin | „Koło kwintowe” |
-| Postaw kreski taktowe i pogrupuj wartości | Konin | brak, punkt 11 |
+| Postaw kreski taktowe i pogrupuj wartości | Konin | „Porządek w takcie” |
 | Dopisz następnik | Konin | brak, punkt 13 |
 | Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | „Faktura i forma”, „Głosy i zespoły”, „Tańce narodowe”, „Jak to zagrano?”, „Elementy i formy”, „Jaka to epoka?” |
 

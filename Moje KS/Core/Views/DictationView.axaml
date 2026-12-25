@@ -337,7 +337,8 @@
         </Style>
         <Style Selector="Grid.chords.narrow">
             <Style Selector="^ controls|SheetCanvas.task">
-                <Setter Property="FixedSpacing" Value="10.5" />
+                <Setter Property="FixedSpacing" Value="10" />
+                <Setter Property="Margin" Value="0,0,6,0" />
             </Style>
             <Style Selector="^ controls|SheetCanvas.result">
                 <Setter Property="FixedSpacing" Value="8" />
@@ -482,6 +483,12 @@
                 <Setter Property="FixedSpacing" Value="11" />
             </Style>
         </Style>
+        <Style Selector="controls|SheetCanvas.bars">
+            <Setter Property="FixedSpacing" Value="17" />
+        </Style>
+        <Style Selector="Grid.low controls|SheetCanvas.bars, Grid.narrow controls|SheetCanvas.bars">
+            <Setter Property="FixedSpacing" Value="10.5" />
+        </Style>
         <!-- Koło kwintowe w małym oknie jest mniejsze -->
         <Style Selector="controls|CircleCanvas.circle">
             <Setter Property="Width" Value="460" />
@@ -624,6 +631,9 @@
                 <StackPanel Classes="work" Spacing="4">
                     <controls:SheetCanvas x:Name="Written" Classes="written" Rows="{Binding Rows}" IsVisible="{Binding IsWriting}" HorizontalAlignment="Left"
                                           SelectNoteCommand="{Binding SelectNoteCommand}" PlaceNoteCommand="{Binding PlaceNoteCommand}" />
+
+                    <controls:SheetCanvas x:Name="Bars" Classes="bars" Rows="{Binding Rows}" IsVisible="{Binding IsBars}" HorizontalAlignment="Left"
+                                          SelectNoteCommand="{Binding SelectNoteCommand}" SelectGapCommand="{Binding ToggleGapCommand}" />
 
                     <!-- Wszystkie miejsca są w jednym rzędzie, a w wąskim oknie maleją -->
                     <ItemsControl x:Name="IntervalSlots" ItemsSource="{Binding Slots}" IsVisible="{Binding IsChain}" HorizontalAlignment="Left">
@@ -870,6 +880,21 @@
                             <Button Classes="key interval" Content="{Binding Down.Text}" Command="{Binding Down.EnterCommand}" ToolTip.Tip="{Binding Down.Name}"
                                     IsVisible="{Binding HasDown}" />
                         </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <ItemsControl x:Name="BarValues" Grid.Row="4" ItemsSource="{Binding BarValues}" IsVisible="{Binding AreBarValuesVisible}" Margin="0,4,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DictationValueOption">
+                        <Button Classes="key" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Name}">
+                            <controls:RhythmIcon Rhythm="{Binding Rhythm}" IsDotted="{Binding IsDotted}" IsRest="{Binding IsRest}" />
+                        </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

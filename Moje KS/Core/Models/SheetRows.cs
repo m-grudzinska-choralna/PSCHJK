@@ -149,4 +149,28 @@ public sealed record SheetNote(
     bool IsActive = false,
     string? Color = null,
     bool IsRest = false,
-    bool IsCaptionBetween = false);
+    bool IsCaptionBetween = false)
+{
+    /// <summary>Miejsce za nutą, w którym uczeń stawia kreskę taktową albo zaczyna belkę. Tylko w taktach z metrum.</summary>
+    public SheetGap? Gap { get; init; }
+
+    /// <summary>Zamiast nuty stoi ramka na wartość, której brakuje.</summary>
+    public bool IsBlank { get; init; }
+}
+
+public enum SheetGapKind
+{
+    Line,
+    Beam
+}
+
+/// <param name="Index">Numer miejsca do kliknięcia; null, gdy nie można go już zmienić.</param>
+/// <param name="IsSet">Stoi kreska. Belkę do następnej nuty podaje <see cref="SheetNote.BeamsToNext"/>.</param>
+public sealed record SheetGap(int? Index, SheetGapKind Kind, bool IsSet)
+{
+    /// <summary>Kolor kreski, np. „#1E88E5”.</summary>
+    public string? Color { get; init; }
+
+    /// <summary>Czerwone tło po sprawdzeniu.</summary>
+    public bool IsWrong { get; init; }
+}

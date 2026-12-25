@@ -277,7 +277,7 @@ public partial class WorksheetsViewModel : ViewModelBase
     {
         DictationMode.Writing => 1,
         DictationMode.Order or DictationMode.ChordWriting => 2,
-        DictationMode.Construction => 3,
+        DictationMode.Construction or DictationMode.Bars => 3,
         _ => 5
     };
 

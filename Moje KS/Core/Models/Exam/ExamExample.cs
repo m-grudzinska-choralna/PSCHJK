@@ -107,6 +107,28 @@ public sealed class BuildExample : ExamExample
     public override IReadOnlyList<StudyAnswer> CreateResults() => Assignment.CreateResults(Work.Check());
 }
 
+/// <summary>Zadanie z kreskami taktowymi, belkami albo brakującymi wartościami.</summary>
+public sealed class BarExample : ExamExample
+{
+    public BarExample(ExamTask task, BarTask assignment) : base(task)
+    {
+        Assignment = assignment;
+        Work = new BarAnswer(assignment);
+    }
+
+    public BarTask Assignment { get; }
+
+    public BarAnswer Work { get; }
+
+    public override bool IsAnswered => Work.IsStarted;
+
+    public override bool IsComplete => IsAnswered && Work.MissingCount == 0;
+
+    public override bool IsRight => Work.Check().IsRight;
+
+    public override IReadOnlyList<StudyAnswer> CreateResults() => new[] { Assignment.CreateResult(Work.Check()) };
+}
+
 /// <summary>Dyktando do uzupełnienia, poprawienia albo zapisania.</summary>
 public sealed class WritingExample : ExamExample
 {

@@ -51,7 +51,8 @@ public enum DictationKind
     Epochs,
     EpochSounds,
     WriteCadence,
-    CircleOfFifths
+    CircleOfFifths,
+    BarOrder
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -83,6 +84,9 @@ public enum DictationMode
 
     /// <summary>Seria pytań o to, co jest w nutach. Posłuchać można dopiero po odpowiedzi.</summary>
     Reading,
+
+    /// <summary>Seria zadań, w których uczeń stawia kreski taktowe, łączy nuty belkami i dopisuje wartości.</summary>
+    Bars,
 
     /// <summary>Seria, w której karty dostają numery w takiej kolejności, w jakiej zabrzmiały.</summary>
     Order
@@ -163,6 +167,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.KeyChords, "Akordy w tonacji", "Triada, D7 z rozwiązaniem i trójdźwięki na stopniach", 2, StudyArea.Chords, DictationMode.Construction),
         new(DictationKind.BuildChord, "Zbuduj trójdźwięk", "Dopisz do podanej nuty resztę akordu", 3, StudyArea.Chords, DictationMode.Construction),
         new(DictationKind.ResolvedIntervals, "Rozwiąż interwał", "Trytony i interwały charakterystyczne", 5, StudyArea.Intervals, DictationMode.Construction),
+        new(DictationKind.BarOrder, "Porządek w takcie", "Kreski taktowe, belki i brakujące nuty", 2, StudyArea.Rhythm, DictationMode.Bars),
         new(DictationKind.ReadChords, "Trójdźwięki w zapisie", "Nazwij akord, który widzisz", 1, StudyArea.Chords, DictationMode.Reading),
         new(DictationKind.ReadKeys, "Jaka to tonacja?", "Po znakach przy kluczu albo po melodii", 2, StudyArea.Scales, DictationMode.Reading),
         new(DictationKind.ReadFunctions, "Funkcje w zapisie", "Triada, D7 i trójdźwięki na stopniach", 2, StudyArea.Chords, DictationMode.Reading),
@@ -179,7 +184,7 @@ public sealed record DictationKindInfo(
 
     public ExerciseGroup Group => Mode switch
     {
-        DictationMode.Construction => ExerciseGroup.Building,
+        DictationMode.Construction or DictationMode.Bars => ExerciseGroup.Building,
         DictationMode.ChordWriting => ExerciseGroup.Writing,
         DictationMode.Reading when Kind is DictationKind.Signs or DictationKind.Terms or DictationKind.WorkElements or DictationKind.Epochs
             or DictationKind.CircleOfFifths => ExerciseGroup.Knowledge,

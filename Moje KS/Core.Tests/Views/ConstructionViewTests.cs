@@ -35,7 +35,7 @@ public sealed class ConstructionViewTests : ScreenTests
     private ScrollViewer Work => Find<ScrollViewer>(Exercise, "Work");
 
     public static TheoryData<DictationKind> Kinds =>
-        new(DictationKindInfo.All.Where(info => info.Group == ExerciseGroup.Building).Select(info => info.Kind));
+        new(DictationKindInfo.All.Where(info => info.Mode == DictationMode.Construction).Select(info => info.Kind));
 
     private void Open(DictationKind kind)
     {
@@ -298,7 +298,7 @@ public sealed class ConstructionViewTests : ScreenTests
         Assert.Equal(
             new[]
             {
-                "Zapisz nuty", "Zapisz gamę", "Zbuduj interwał", "Akordy w tonacji", "Zbuduj trójdźwięk", "Rozwiąż interwał",
+                "Zapisz nuty", "Zapisz gamę", "Zbuduj interwał", "Akordy w tonacji", "Zbuduj trójdźwięk", "Rozwiąż interwał", "Porządek w takcie",
                 "Trójdźwięki w zapisie", "Jaka to tonacja?", "Funkcje w zapisie", "Gamy w zapisie",
                 "Znaki w nutach", "Włoskie określenia", "Koło kwintowe", "Elementy i formy", "Epoki i kompozytorzy"
             }, GetTiles());

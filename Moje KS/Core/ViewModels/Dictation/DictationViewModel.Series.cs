@@ -44,6 +44,9 @@ public partial class DictationViewModel
         _search = null;
         _task = null;
         _work = null;
+        _barTask = null;
+        _barWork = null;
+        BarValues = Array.Empty<DictationValueOption>();
         Circle = null;
         Comment = string.Empty;
         IsFinished = false;
@@ -92,6 +95,10 @@ public partial class DictationViewModel
                 else if (IsConstruction)
                 {
                     CreateTask(topics);
+                }
+                else if (IsBars)
+                {
+                    CreateBarTask(topics);
                 }
                 else
                 {

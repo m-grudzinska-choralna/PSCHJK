@@ -24,6 +24,7 @@ public sealed class ExamPlanTests
     {
         CardExample card => $"{card.Question.Text}|{card.Question.Explanation}|{string.Join(",", card.Question.Answers.Select(answer => answer.Name))}",
         BuildExample build => $"{build.Assignment.Text}|{build.Assignment.Explanation}",
+        BarExample bars => $"{bars.Assignment.Text}|{bars.Assignment.Describe()}",
         WritingExample writing => string.Join("|", writing.Dictation.Bars.Concat(writing.Answer.Notes).Select(bar => DictationNote.Describe(bar, rhythmOnly: false))),
         _ => throw new InvalidOperationException()
     };
@@ -125,6 +126,9 @@ public sealed class ExamPlanTests
                 break;
             case BuildExample build:
                 Writer.Fill(build.Work, build.Assignment);
+                break;
+            case BarExample bars:
+                bars.Work.Solve();
                 break;
             case WritingExample writing:
                 Rewrite(writing, writing.Dictation.Bars);

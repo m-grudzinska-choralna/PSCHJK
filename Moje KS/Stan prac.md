@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 9.
+Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 11.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -15,12 +15,12 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 2. Gdzie jesteśmy
 
-- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–10, 14, 15, 16, 19,
+- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–11, 14, 15, 16, 19,
   20, 21, 23a, 23b, 23c, 23d, 24 i 25.
-- Następny w kolejce: **11. Porządek w takcie**. Żaden punkt nie jest zaczęty ani
+- Następny w kolejce: **13. Dokończ melodię**. Żaden punkt nie jest zaczęty ani
   przerwany w połowie.
-- Następna sesja ma robić wszystkie punkty z kolejki po kolei, aż do STOP. Polecenie
-  na początek: „Kontynuuj pracę z planu”.
+- Użytkownik napisał STOP w czasie punktu 11, więc praca zatrzymała się po nim.
+  Polecenie na początek następnej sesji: „Kontynuuj pracę z planu”.
 - Ostatnich commitów nie wysłano na GitHub. Robi to użytkownik.
 
 ## 3. Decyzje i ich powody
@@ -62,6 +62,10 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Koło kwintowe: tonacja na dole koła najpierw pod nazwą z mniejszą liczbą znaków | tak się ją częściej spotyka: H-dur, a nie Ces-dur |
 | W pytaniu o pokrewieństwo kwintowe nie ma na kartach tonacji równoległych do sąsiednich | niektóre źródła też nazywają je spokrewnionymi, więc byłyby dwie dobre odpowiedzi |
 | Koło można klikać dopiero po odpowiedzi | wcześniej dałoby się odczytać rozwiązanie |
+| Belki: ósemki pod wspólną belką przez kilka miar są dobrze, ale nie przez środek 4/4 | tak piszą podręczniki; co do sześciu ósemek w 3/4 źródła są podzielone, więc program uznaje oba zapisy |
+| W zadaniu z belkami nie liczy się to, co od początku było dobrze | inaczej punkty byłyby za nic |
+| W zadaniu z kreskami są zawsze co najmniej dwa miejsca, w których kreska jest zła | w 3/8 belka łączy cały takt i nie byłoby czego liczyć |
+| Brakująca nuta i pauza: po jednej w każdym takcie | przy dwóch pustych miejscach byłoby kilka dobrych odpowiedzi |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -144,16 +148,21 @@ publiczna, od klasycyzmu do późnego romantyzmu),
   Każde pole da się kliknąć, ale nie sprawdzono tego palcem na tablecie.
 - Pokrewieństwa tonacji uczeń nie rozpoznaje jeszcze ze słuchu, a wymagania klasy 5
   mówią o słuchu i zapisie. W „Kole kwintowym” obie gamy słychać dopiero po odpowiedzi.
+- „Porządek w takcie” nie ma jeszcze duoli, trzydziestodwójek ani dwóch kropek, które
+  szkoła ma w klasach 5 i 6. Nie ma ich też w dyktandach, skąd biorą się rytmy.
+  Osobnego zadania „dopisz brakujące kropki” też nie ma: kropki są w „brak nuty”.
+- Miejsca między nutami mają w małych oknach co najmniej 16 pikseli szerokości.
+  Klikania palcem na tablecie nie sprawdzono.
 - Nie sprawdzono z uczniem, czy 45 minut wystarcza na próbny test. Czas jest
   w `ExamPlan.DefaultMinutes`.
-- Do próbnego testu trzeba dołożyć zadania z punktów 11, 13 i 12, gdy będą
+- Do próbnego testu trzeba dołożyć zadania z punktów 13 i 12, gdy będą
   gotowe (`ExamPlan.Create`).
 - **Brzmienia nikt jeszcze nie ocenił słuchem.** Fragmenty nagrań wybrano
   z wykresów dźwięku. Stare płyty z lat 1904–1924 szumią.
 - **Program sprawdzono tylko w przeglądarkach Chrome i Edge na Windowsie.**
   Firefoksa ani Safari na iPadzie i iPhonie nie sprawdzano, a tam dźwięk może
   działać inaczej.
-- Wersji z punktami 9, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
+- Wersji z punktami 9, 11, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.
