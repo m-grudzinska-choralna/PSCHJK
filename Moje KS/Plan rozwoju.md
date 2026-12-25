@@ -99,6 +99,20 @@ a każdy następny punkt dołoży do testu swoje.
 Po każdym punkcie zmiany są od razu zapisywane w repozytorium. Wdrożenie na
 Cloudflare robi się osobno, po sprawdzeniu programu.
 
+### Praca ciągła i zatrzymanie
+
+Po poleceniu „Kontynuuj pracę z planu” Claude robi punkty z kolejki jeden po
+drugim. Każdy kończy się dokładnym sprawdzeniem i commitem. Pracę można zatrzymać
+na trzy sposoby:
+
+- napisać w rozmowie „STOP”;
+- uruchomić w VS Code zadanie „STOP po bieżącym punkcie” (menu Terminal);
+- utworzyć plik `STOP.txt` w folderze `Moje KS`.
+
+Bieżący punkt zostanie wtedy dokończony, razem ze sprawdzeniem i commitem,
+a następny się nie zacznie. Zatrzymanie cofa zadanie „Cofnij STOP” albo ponowne
+polecenie „Kontynuuj pracę z planu”.
+
 ### Co przygotować wcześniej
 
 Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etapu 3.

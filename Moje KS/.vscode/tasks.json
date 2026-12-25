@@ -68,6 +68,28 @@
             "dependsOn": "publish testy"
         },
         {
+            "label": "STOP po bieżącym punkcie",
+            "detail": "Claude dokończy punkt, sprawdzi go, zrobi commit i się zatrzyma",
+            "type": "process",
+            "command": "py",
+            "args": [
+                "${workspaceFolder}/narzedzia/stop.py",
+                "wlacz"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Cofnij STOP",
+            "detail": "Claude przejdzie po bieżącym punkcie do następnego",
+            "type": "process",
+            "command": "py",
+            "args": [
+                "${workspaceFolder}/narzedzia/stop.py",
+                "wylacz"
+            ],
+            "problemMatcher": []
+        },
+        {
             "label": "Publikuj na Cloudflare",
             "detail": "Buduje wersję Release, sprawdza limit 25 MiB i otwiera folder do wgrania",
             "type": "process",

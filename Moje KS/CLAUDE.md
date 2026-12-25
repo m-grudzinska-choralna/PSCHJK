@@ -49,14 +49,25 @@ Kolejność prac i opis funkcji: `Plan rozwoju.md`. Na początku sesji przeczyta
 - Porównać `KsztalcenieSluchu.Core.wasm` z portu 8080 z nowym plikiem; dopiero wtedy mówić, że zmiany widać.
 - Nie zatrzymywać serwera użytkownika; w razie potrzeby poprosić o zamknięcie terminala „serve KSweb”.
 
+## Praca ciągła i STOP
+Polecenie „Kontynuuj pracę z planu” oznacza: robić punkty z kolejki w `Plan rozwoju.md` jeden po drugim, bez pytania o zgodę na następny, aż do STOP albo końca kolejki. Polecenie „Zrób punkt X” dotyczy tylko tego punktu.
+- Na początku: gdy użytkownik sam napisał polecenie kontynuowania, wykonać `py narzedzia/stop.py wylacz` (stary STOP już nie obowiązuje). Po skróceniu rozmowy albo automatycznym wznowieniu STOP zostaje. Potem `git status`: przerwany punkt najpierw dokończyć.
+- Przed każdym punktem wykonać `py narzedzia/stop.py`: podaje następny punkt albo każe się zatrzymać.
+- Każdy punkt po kolei: wykonanie, dokładne sprawdzenie, notatki (część niżej), commit na bieżącej gałęzi, wersja na 8080, krótka informacja w rozmowie. Nie łączyć punktów w jednym commicie i nie kończyć odpowiedzi między punktami.
+- Dokładne sprawdzenie to: wszystkie testy bez błędu, celowe błędy w nowym kodzie wykryte przez nowe testy, obejrzenie w przeglądarce (także 1024×700 i po odpowiedzi), poprawność muzyczna ze źródłem, `sprawdz_plan.py`, brak danych osobowych w zmianach, a po zmianie zasobów także `publish-cloudflare.ps1 -NoOpen`. Gdy coś nie przechodzi, poprawić; nie robić commita i nie zaczynać następnego punktu.
+- STOP daje użytkownik: pisze w rozmowie „STOP” (także „zatrzymaj się”), uruchamia w VS Code zadanie „STOP po bieżącym punkcie” albo tworzy plik `STOP.txt` w folderze projektu. Po słowie w rozmowie od razu wykonać `py narzedzia/stop.py wlacz` i potwierdzić, który punkt będzie ostatni.
+- STOP nie przerywa bieżącego punktu: dokończyć go w całości, razem ze sprawdzeniem, notatkami i commitem, i dopiero wtedy się zatrzymać. Gdy żaden punkt nie jest zaczęty, zatrzymać się od razu. Przerwać w połowie tylko wtedy, gdy użytkownik wyraźnie napisze „przerwij natychmiast”.
+- Gdy potrzebna jest decyzja użytkownika, wybrać rozsądne rozwiązanie zgodne z planem i podstawą programową, zapisać je z powodem w `Stan prac.md` i robić dalej. Punkt, którego nie da się zrobić bez materiałów od użytkownika, zrobić w możliwej części albo przenieść na koniec kolejki z dopiskiem, czego brakuje, i przejść do następnego. Gdy zostały tylko takie punkty, zatrzymać się i napisać, co jest potrzebne.
+- Praca ciągła nie obejmuje wysyłania na GitHub, wdrażania ani usuwania cudzych plików.
+
 ## Po każdym punkcie: przekazanie pracy
-Użytkownik po każdym punkcie otwiera nową sesję, więc nic ważnego nie może zostać tylko w rozmowie ani w folderze tymczasowym.
+Użytkownik może po każdym punkcie otworzyć nową sesję, więc nic ważnego nie może zostać tylko w rozmowie ani w folderze tymczasowym.
 - Przed commitem punktu uaktualnić `Stan prac.md`: gdzie jesteśmy, decyzje i ich powody, nieudane próby i odrzucone pomysły, nowe wymagania użytkownika, aktualne pliki i linki, otwarte problemy i rzeczy niesprawdzone. Zmieniać wpisy, a nie dopisywać dziennika; nieaktualne usuwać.
 - Część „Materiał do następnego punktu” zastąpić materiałem do kolejnego: wymagania według klas, źródła, przykładowe zadania, pytania do użytkownika.
 - Stałe zasady od użytkownika zapisać w `CLAUDE.md`, a stan punktu w `Plan rozwoju.md`; sprawdzić go przez `py narzedzia/sprawdz_plan.py`.
 - Skrypty, które przydadzą się dalej, zapisać w `narzedzia`, bez ścieżek użytkownika i danych osobowych.
 - Przejrzeć rozmowę pod kątem rzeczy, których użytkownik mógł nie wymienić, i je dopisać. Pliki z tej części włączyć do commita punktu.
-- Na koniec napisać, czy można bezpiecznie przejść do nowej sesji, i podać gotowe polecenie na jej początek. Następnego punktu nie zaczynać bez prośby.
+- Po zatrzymaniu napisać, czy można bezpiecznie przejść do nowej sesji, i podać gotowe polecenie na jej początek.
 
 ## Cloudflare
 - Wdraża wyłącznie użytkownik.

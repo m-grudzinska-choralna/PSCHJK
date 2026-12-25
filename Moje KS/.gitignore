@@ -11,4 +11,6 @@ publish-debug/
 *.suo
 
 ## Misc
+/STOP
+/STOP.*
 *.log

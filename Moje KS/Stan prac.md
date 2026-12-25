@@ -12,8 +12,10 @@ w `Plan rozwoju.md`.
 
 - Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–8, 10, 14, 15, 16, 20,
   23a, 23b, 23c i 25.
-- Następny w kolejce: **23d. Epoki i kompozytorzy**. Zaczynać dopiero na prośbę
-  użytkownika.
+- Następny w kolejce: **23d. Epoki i kompozytorzy**.
+- Następna sesja ma robić wszystkie punkty z kolejki po kolei, aż do STOP. Zasady są
+  w `CLAUDE.md`, w części „Praca ciągła i STOP”. Polecenie na początek: „Kontynuuj
+  pracę z planu”.
 - Żaden punkt nie jest zaczęty ani przerwany w połowie.
 
 ## 3. Decyzje i ich powody
@@ -21,7 +23,8 @@ w `Plan rozwoju.md`.
 | Decyzja | Powód |
 |---|---|
 | Docelowo powstaną wszystkie punkty z planu, w ustalonej kolejności | decyzja użytkownika; na początku kolejki jest to, co pomaga w teście CEA |
-| Po punkcie 23a przerwa, następne punkty na prośbę | polecenie użytkownika z 25 grudnia; zastępuje wcześniejsze „rób po kolei do końca” |
+| Punkty robi się jeden po drugim, każdy ze sprawdzeniem i commitem, aż do STOP | polecenie użytkownika z 25 grudnia; zastępuje przerwę po punkcie 23a |
+| STOP jest plikiem, a nie tylko słowem w rozmowie | działa też po skróceniu rozmowy i w nowej sesji |
 | Nagrania tylko z domeny publicznej, CC0, CC BY i CC BY-SA | program jest publiczny; bez NC, ND i niejasnych licencji |
 | Autorów i licencję widać dopiero po odpowiedzi | licencje wymagają podpisu, a przed odpowiedzią podpis zdradzałby rozwiązanie |
 | Nagrania to osobne pliki WAV (IMA ADPCM), wczytywane przy graniu | program nie uruchamia się wolniej, a pliki mieszczą się w limicie Cloudflare |
@@ -74,6 +77,8 @@ Stałe zasady są w `CLAUDE.md`. Dodatkowo:
 - Robić dokładnie i dużo testować.
 - Po każdym skończonym punkcie: wpis w planie, commit na bieżącej gałęzi i wersja
   lokalna na porcie 8080. Nie wysyłać na GitHub i nie wdrażać.
+- STOP od użytkownika nie przerywa punktu: trzeba go dokończyć, sprawdzić i zapisać
+  w commicie.
 - Po każdym punkcie uaktualnić ten plik, żeby można było bezpiecznie otworzyć nową
   sesję.
 - Pierwszy wiersz ostatniego commita widać na dole programu, więc tytuł ma być
@@ -88,7 +93,7 @@ Stałe zasady są w `CLAUDE.md`. Dodatkowo:
 |---|---|
 | zasady pracy | `CLAUDE.md` (aktualny; `../.github/copilot-instructions.md` ma mniej) |
 | punkty, kolejność, wymagania i egzamin CEA | `Plan rozwoju.md` |
-| narzędzia do testów, podglądu, celowych błędów, nagrań i kontroli planu | `narzedzia` |
+| narzędzia do testów, podglądu, celowych błędów, nagrań, kontroli planu i STOP | `narzedzia` |
 | nagrania oraz ich źródła, licencje i miejsca cięcia | `KSweb/wwwroot/nagrania`, opis w `zrodla.txt` |
 | spis nagrań w programie | `Core/Models/Knowledge/VoiceRecordings.cs`; ma się zgadzać z `zrodla.txt` |
 | wersja do obejrzenia | <http://localhost:8080> z `KSweb/publish-debug` |
