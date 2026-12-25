@@ -32,6 +32,7 @@ public sealed class EarExerciseTests
         ["Ile razy?"] = random => new HowManyExercise(random),
         [Playing] = random => new PerformanceExercise(random),
         [Works] = random => new WorkExercise(random),
+        ["Głosy i zespoły"] = random => new VoicesExercise(random),
         ["Tańce narodowe"] = random => new DancesExercise(random)
     };
 
@@ -103,8 +104,8 @@ public sealed class EarExerciseTests
             Assert.True(tone.Seconds > 0);
             Assert.InRange(tone.Gain, 0.01, 1);
 
-            // Klawiatura fortepianu
-            Assert.InRange(tone.MidiKey, 21, 108);
+            // Klawiatura fortepianu; nagranie nie ma jednej wysokości
+            Assert.True(tone.Clip is not null || tone.MidiKey is >= 21 and <= 108);
         });
     }
 

@@ -28,6 +28,7 @@ internal sealed partial class Program
         ReviewStorage.Write = KSweb.BrowserStorage.Write;
         FileExchange.Save = KSweb.BrowserFiles.Save;
         FileExchange.Open = KSweb.BrowserFiles.Open;
+        SoundClips.Fetch = name => FetchClipAsync(new Uri(args[0]), name);
 
         await BuildAvaloniaApp()
             .WithInterFont()
@@ -35,6 +36,12 @@ internal sealed partial class Program
 
         // args[0] to adres strony (main.js). Bank jest duży, więc wczytujemy go już po starcie.
         await LoadSoundFontAsync(new Uri(args[0]));
+    }
+
+    private static async Task<byte[]> FetchClipAsync(Uri baseAddress, string name)
+    {
+        using var client = new HttpClient();
+        return await client.GetByteArrayAsync(new Uri(baseAddress, $"nagrania/{name}.wav"));
     }
 
     private static async Task LoadSoundFontAsync(Uri baseAddress)

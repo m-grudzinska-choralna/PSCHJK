@@ -20,6 +20,8 @@ public sealed class DancesExercise : EarExercise
         _deck = new EarDeck(Random);
     }
 
+    public override bool HasFixedTempo => true;
+
     public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => level.Number < FromClass
         ? Array.Empty<EarTopic>()
         : Dance.All.Select(dance => new EarTopic(dance.Name, dance.Name, dance.Features)).ToList();

@@ -10,7 +10,7 @@ public sealed record MusicFact(string Name, int FromClass, FactGroup Group, stri
     /// <summary>Przykłady, po których też trzeba poznać pojęcie, np. „staccato” przy artykulacji.</summary>
     public IReadOnlyList<string> Examples { get; init; } = Array.Empty<string>();
 
-    /// <summary>Co zagrać po odpowiedzi: temat i odpowiedź z ćwiczenia <see cref="WorkExercise"/> albo taniec; null, gdy nie ma przykładu.</summary>
+    /// <summary>Co zagrać po odpowiedzi: temat i odpowiedź z ćwiczenia <see cref="WorkExercise"/>, taniec albo nagranie; null, gdy nie ma przykładu.</summary>
     public (string Topic, string Answer)? Sound { get; init; }
 }
 

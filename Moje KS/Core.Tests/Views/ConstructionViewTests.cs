@@ -309,7 +309,7 @@ public sealed class ConstructionViewTests : ScreenTests
         await Settle();
         Assert.Equal("Dyktanda", GetHeading());
         Assert.Equal(new[] { "Zapisz, co słyszysz", "Rozpoznaj ze słuchu", "Porównaj i policz" }, GetGroups());
-        Assert.Equal(30, GetTiles().Count());
+        Assert.Equal(31, GetTiles().Count());
         Assert.Equal(new[] { "Dyktanda" }, GetActiveMenu());
         AssertTextsFit(Exercise);
 

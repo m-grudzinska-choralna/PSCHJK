@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using KsztalcenieSluchu.Models;
 
 namespace KsztalcenieSluchu.Tests;
@@ -9,6 +10,9 @@ internal static class Recordings
 {
     /// <summary>Pobrany przed pierwszym testem.</summary>
     public static byte[] Bank { get; set; } = Array.Empty<byte>();
+
+    /// <summary>Pobiera plik ze strony programu, np. „nagrania/alt-1.wav”.</summary>
+    public static Func<string, Task<byte[]>> Download { get; set; } = _ => throw new InvalidOperationException();
 
     public static void Load()
     {

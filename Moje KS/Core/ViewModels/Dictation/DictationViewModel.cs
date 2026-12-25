@@ -400,6 +400,8 @@ public partial class DictationViewModel : ViewModelBase
         OnPropertyChanged(nameof(NextButtonText));
         OnPropertyChanged(nameof(IsSheetShown));
         OnPropertyChanged(nameof(IsSheetWide));
+        OnPropertyChanged(nameof(Source));
+        OnPropertyChanged(nameof(HasSource));
         OnPropertyChanged(nameof(HasOwnPlayback));
         OnPropertyChanged(nameof(IsPaletteVisible));
         OnPropertyChanged(nameof(ArePatternMetresVisible));
@@ -510,9 +512,20 @@ public partial class DictationViewModel : ViewModelBase
         }
     }
 
+    private const string RecordingFailed = "Nie udało się wczytać nagrania. Sprawdź internet i naciśnij „Posłuchaj” jeszcze raz.";
+
+    // Napis, który zastąpiła wiadomość o niewczytanym nagraniu
+    private string? _hiddenMessage;
+
     private async Task Play(IReadOnlyList<NoteSound.ScoreTone> score)
     {
         StopPlayback();
+        if (_hiddenMessage is { } hidden)
+        {
+            Message = Message == RecordingFailed ? hidden : Message;
+            _hiddenMessage = null;
+        }
+
         LastScore = score;
         var playback = new CancellationTokenSource();
         _playback = playback;
@@ -524,6 +537,15 @@ public partial class DictationViewModel : ViewModelBase
         catch (OperationCanceledException)
         {
             // Przerwane przez StopPlayback
+        }
+        catch (SoundClipException) when (_playback != playback)
+        {
+            // Uczeń słucha już czegoś innego
+        }
+        catch (SoundClipException)
+        {
+            _hiddenMessage = Message;
+            Message = RecordingFailed;
         }
         finally
         {

@@ -44,6 +44,9 @@ public abstract class TopicExercise
     /// <summary>Bez nagrań instrumentów pytanie nie miałoby sensu.</summary>
     public virtual bool NeedsRecordings => false;
 
+    /// <summary>Tempo jest częścią zagadki albo brzmią nagrania, więc nie można grać wolniej.</summary>
+    public virtual bool HasFixedTempo => NeedsRecordings;
+
     /// <summary>Liczba pytań w serii.</summary>
     public virtual int SeriesLength => 10;
 

@@ -55,6 +55,9 @@ public sealed record EarQuestion(
 
     /// <summary>Zapis nutowy pokazywany po odpowiedzi.</summary>
     public IReadOnlyList<SheetRow>? Solution { get; init; }
+
+    /// <summary>Nagranie, które słychać w pytaniu. Podpis pojawia się po odpowiedzi, bo by ją zdradzał.</summary>
+    public Recording? Source { get; init; }
 }
 
 /// <summary>Ćwiczenie, w którym uczeń słucha albo patrzy na nuty i wybiera jedną z odpowiedzi.</summary>

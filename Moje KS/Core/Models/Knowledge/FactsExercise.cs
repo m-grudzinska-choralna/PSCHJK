@@ -44,6 +44,9 @@ public abstract class FactsExercise : ReadingExercise
     /// <summary>Przykład, który słychać po odpowiedzi.</summary>
     protected virtual IReadOnlyList<NoteSound.ScoreTone> GetScore(MusicFact fact) => Array.Empty<NoteSound.ScoreTone>();
 
+    /// <summary>Nagranie, które słychać po odpowiedzi zamiast przykładu ułożonego przez program.</summary>
+    protected virtual Recording? DrawRecording(MusicFact fact) => null;
+
     public override bool HasClef => false;
 
     public override int MinTopics => 1;
@@ -98,6 +101,7 @@ public abstract class FactsExercise : ReadingExercise
         var shown = ChooseOthers(request, fact).Take(AnswerCount - 1).Append(fact).OrderBy(_ => Random.Next()).ToList();
         var answers = shown.Select(item => ToAnswer(item, question)).ToList();
         var explanation = example is null ? Explain(fact) : $"{ToSentence(example)}: {fact.Name}, czyli {fact.Meaning}.";
+        var recording = DrawRecording(fact);
         return new EarQuestion(
             question switch
             {
@@ -105,8 +109,9 @@ public abstract class FactsExercise : ReadingExercise
                 AskExample => GetExampleQuestion(fact, example!),
                 _ => GetNameQuestion(fact)
             },
-            answers, answers.First(answer => answer.Code == fact.Name), GetScore(fact), explanation)
+            answers, answers.First(answer => answer.Code == fact.Name), recording?.CreateScore() ?? GetScore(fact), explanation)
         {
+            Source = recording,
             Asked = fact.Name, Word = (question == AskName ? fact.Meaning : example ?? fact.Name, $"{fact.Name} – {example ?? fact.Meaning}")
         };
     }

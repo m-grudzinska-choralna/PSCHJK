@@ -79,6 +79,8 @@ public sealed class PerformanceExercise : EarExercise
 
     public override int MinTopics => 1;
 
+    public override bool HasFixedTempo => true;
+
     public override IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting) => Features
         .Where(feature => feature.FromClass <= level.Number)
         .Select(feature => new EarTopic(feature.Code, feature.Title, feature.Description))

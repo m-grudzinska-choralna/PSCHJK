@@ -56,6 +56,7 @@ public partial class DictationViewModel
         DictationKind.Signs => new SignsExercise(),
         DictationKind.Terms => new TermsExercise(),
         DictationKind.Dances => new DancesExercise(),
+        DictationKind.Voices => new VoicesExercise(),
         DictationKind.Works => new WorkExercise(),
         DictationKind.WorkElements => new WorkElementsExercise(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
@@ -217,6 +218,11 @@ public partial class DictationViewModel
 
     /// <summary>Karty stoją pod nutami, a nie obok.</summary>
     public bool IsSheetWide => _question?.IsWide == true;
+
+    /// <summary>Nagranie, które brzmiało w pytaniu; null przed odpowiedzią i wtedy, gdy gra sam program.</summary>
+    public Recording? Source => IsFinished ? _question?.Source : null;
+
+    public bool HasSource => Source is not null;
 
     private EarRequest CreateRequest(IReadOnlyList<string> topics) =>
         new(ExerciseLevel, topics, SelectedSetting?.Code, SelectedTonality?.Value, IsBass);

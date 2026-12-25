@@ -36,7 +36,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
 | 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zostało | średni | 4 |
 | 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
-| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | 23b i 23c zrobione | duży | 3 i 6 |
+| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | 23a, 23b i 23c zrobione | duży | 3 i 6 |
 | 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zostało | średni | 5 |
 | 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | zrobione | | |
 
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 3. Wiedza o muzyce** | | |
-| [23a. Głosy i zespoły](#23-wiedza-o-muzyce) | średni | Potrzebuje nagrań głosów. Do tego czasu trzeba je zdobyć. |
 | [23d. Epoki i kompozytorzy](#23-wiedza-o-muzyce) | średni | Na początek wystarczą pytania bez nagrań. Fragmenty utworów można dołożyć później. |
 | **Etap 4. Próbny test i zestawy** | | |
 | [19. Próbny test CEA](#19-próbny-test-cea) | średni | Ma już zadania do obu części testu, a do czerwca zostaje czas na ćwiczenie. |
@@ -105,7 +104,6 @@ Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etap
 
 | Do punktu | Co będzie potrzebne |
 |---|---|
-| 23a | nagrania głosów solowych, zobacz „Skąd wziąć nagrania” w [punkcie 23](#23-wiedza-o-muzyce); podział instrumentów na grupy, którego uczy szkoła |
 | 23d | kompozytorzy i utwory, których uczy szkoła; patron szkoły |
 | 19 | arkusz testu CEA z poprzednich lat, jeśli szkoła go ma |
 | 22 | dwa albo trzy dyktanda wyeksportowane z MuseScore jako MusicXML |
@@ -274,8 +272,7 @@ i perkusyjne.
 Góry dzieli strunowe na smyczkowe, szarpane i uderzane, a dęte na drewniane,
 blaszane i miechowe. W zbiorze zadań z Konina są aerofony, chordofony, idiofony,
 membranofony i elektrofony. W „Moje KS” fortepian, klawesyn, organy i akordeon są
-razem, jako klawiszowe. Jeśli szkoła uczy innego podziału, grupy warto zmienić
-przy punkcie 23a.
+razem, jako klawiszowe. Jeśli szkoła uczy innego podziału, grupy warto zmienić.
 
 Wymagania: podstawa, s. 218 (rozpoznawanie instrumentów ze słuchu).
 
@@ -584,7 +581,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2377 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 2487 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
   w przeglądarce”. Trwają około kwadransa. Szybciej jest otworzyć stronę testów
@@ -596,14 +593,15 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy ćwiczeń 1–8, 10, 14, 15, 23b, 23c i 25 też sprawdzono: wykryły wszystkie
-  błędy wprowadzone do kodu celowo (323). Do kilku z nich trzeba było dopisać
-  test.
+- Testy ćwiczeń 1–8, 10, 14, 15, 23a, 23b, 23c i 25 też sprawdzono: wykryły
+  wszystkie błędy wprowadzone do kodu celowo (360). Do kilku z nich trzeba było
+  dopisać test.
 
 ### Co warto jeszcze sprawdzić
 
 - Brzmienie sprawdzono pomiarami, a nie słuchem. Najlepiej samemu posłuchać
-  kadencji i instrumentów.
+  kadencji, instrumentów oraz głosów i zespołów. Fragmenty nagrań też wybrano
+  bez słuchania, z wykresów dźwięku.
 - Pozycji „Testy w przeglądarce” nie sprawdzono kliknięciem w VS Code. Te same
   polecenia działały w terminalu.
 
@@ -805,12 +803,8 @@ program nie umie zapisać.
 ### 23. Wiedza o muzyce
 
 Klasy 4–6, nakład duży. W teście CEA to osobna część: w 2025 r. miała 6 zadań
-z 14. Punkt ma pięć części. Zostały trzy, a 23b i 23c są
-gotowe.
+z 14. Punkt ma pięć części. Zostały dwie: 23d i 23e.
 
-- **23a. Głosy i zespoły** (klasa 4, nakład średni): sopran, mezzosopran, alt,
-  tenor, baryton i bas; kwartet smyczkowy, kwintet dęty, kwintet fortepianowy,
-  orkiestra, chór. To rozszerzenie ćwiczenia „Jaki to instrument?”.
 - **23d. Epoki i kompozytorzy** (klasa 6, nakład średni): od średniowiecza do XXI
   wieku, przyporządkowanie utworu i kompozytora do epoki, także kompozytorzy
   polscy. Najpierw pytania bez dźwięku, potem fragmenty utworów.
@@ -819,6 +813,24 @@ gotowe.
 
 Zawody muzyczne, festiwale i patron szkoły to pytania bez dźwięku. Można je dodać
 jako karty w „Nauce z sową”.
+
+**23a. Głosy i zespoły (zrobione).** To nowe ćwiczenie w „Dyktandach”, w grupie
+„Rozpoznaj ze słuchu”, od klasy 4. Uczeń słucha nagrania prawdziwych wykonawców
+i wskazuje, kto śpiewa albo gra.
+
+- **Głosy:** sopran, mezzosopran, alt, tenor, baryton, bas. Nuta przy każdym
+  śpiewaku na karcie przypomina, czy głos jest wysoki, średni czy niski.
+- **Zespoły:** kwartet smyczkowy, kwintet dęty, trio fortepianowe, orkiestra,
+  chór.
+- Nagrań jest 33, po trzy na każdy głos i zespół. Trwają od 12 do 16 sekund
+  i wczytują się dopiero wtedy, gdy mają zabrzmieć. Do słuchania potrzebny jest
+  internet.
+- Po odpowiedzi widać utwór, wykonawców, licencję i odnośnik do źródła. Pełna
+  lista jest w pliku `KSweb/wwwroot/nagrania/zrodla.txt`.
+- Głosy i zespoły są też w „Elementach i formach” i w „Nauce z sową”.
+- Kwintet fortepianowy jest tylko jako pojęcie, bez dźwięku. Nie udało się
+  znaleźć nagrania z pewną darmową licencją, więc w ćwiczeniu zastępuje go trio
+  fortepianowe.
 
 **23b. Elementy dzieła, faktura i formy (zrobione).** Są dwa nowe ćwiczenia, oba
 od klasy 4.
@@ -838,8 +850,8 @@ Po odpowiedzi można posłuchać osobno każdej części, np. refrenu i kupletó
 albo poprzednika i następnika.
 
 **Elementy i formy** jest w „Teorii”, w grupie „Wiedza o muzyce”, i w „Nauce
-z sową”. Ma 30 pojęć: elementy dzieła, faktury, formy, a od klasy 6 także
-gatunki, np. fugę, suitę i symfonię.
+z sową”. Ma 42 pojęcia: elementy dzieła, faktury, głosy, zespoły, formy, a od
+klasy 6 także gatunki, np. fugę, suitę i symfonię.
 
 - Pytania są trzy: co to jest, jak to się nazywa i do którego elementu coś
   należy, np. staccato albo synkopa.
@@ -861,31 +873,30 @@ krakowiak, kujawiak, mazur, oberek albo polonez.
 rozpoznawanie metrum, trybu i progresji.
 
 **Brzmienia.** Ustalenie z 24 grudnia 2026 r.: brzmienia, których brakuje,
-zostaną dołożone.
+zostaną dołożone. Ustalenie z 25 grudnia: tylko z darmowymi licencjami.
 
 | Potrzebne | Stan |
 |---|---|
-| zespoły instrumentalne i chór | program złoży je z banku brzmień, który już ma |
 | altówka, flet piccolo, rożek angielski, cymbały, dudy | są w banku; trzeba je podłączyć i posłuchać, czy brzmią wystarczająco dobrze |
-| głosy solowe: sopran, mezzosopran, alt, tenor, baryton, bas | trzeba dołożyć |
+| głosy solowe, zespoły i chór | dołożone jako nagrania |
 | burczybas, diabelskie skrzypce, ligawka, lira korbowa | trzeba dołożyć |
 | fragmenty utworów z różnych epok | trzeba dołożyć nagrania albo nuty, które program sam zagra |
 
-**Skąd wziąć nagrania.** Muszą mieć licencję, która pozwala użyć ich na stronie.
-Licencji poniższych źródeł jeszcze nie potwierdzono.
+**Skąd wziąć nagrania.** Tylko z darmową licencją, która pozwala użyć ich na
+stronie: domena publiczna, CC0, CC BY albo CC BY-SA. Zakaz użycia komercyjnego
+(NC), zakaz przeróbek (ND) i niejasna licencja wykluczają nagranie.
 
-- **Głosy solowe:** zbiór [VocalSet](https://doi.org/10.5281/zenodo.1193957), czyli
-  około 10 godzin śpiewu 20 zawodowych śpiewaków. Są w nim sopran, mezzosopran,
-  kontratenor, tenor, baryton, bas-baryton i bas, a nie ma altu. Według
-  [zestawienia zbiorów nagrań](https://arxiv.org/abs/2402.13071) licencja to
-  CC BY 4.0, czyli wystarczy podać autorów. Głosy można też nagrać w szkole, za
-  zgodą wykonawców.
+- **Głosy i zespoły (użyte w 23a):**
+  [Wikimedia Commons](https://commons.wikimedia.org/), stare płyty
+  z [Biblioteki Kongresu USA](https://www.loc.gov/collections/national-jukebox/)
+  i [kolekcja Musopen](https://archive.org/details/MusopenCollectionAsFlac).
+- **Utwory z różnych epok:** kolekcja Musopen jest w domenie publicznej. Ma
+  między innymi symfonie Beethovena, Brahmsa i Mozarta oraz utwory Griega,
+  Smetany i Czajkowskiego.
 - **Instrumenty ludowe:**
   [katalog polskich instrumentów ludowych](http://ludowe.instrumenty.edu.pl/)
   z nagraniami, między innymi burczybasa i ligawki. O zgodę trzeba zapytać
   instytut, który go prowadzi.
-- **Utwory z różnych epok:** [Musopen](https://musopen.org/) i Wikimedia Commons.
-  Licencję trzeba sprawdzić przy każdym nagraniu osobno.
 
 Jeden plik może mieć najwyżej 25 MiB. Żeby program nie uruchamiał się wolniej,
 nagrania powinny wczytywać się dopiero po wejściu do ćwiczenia.
@@ -951,7 +962,7 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 **Część słuchowa**
 
 - zapisywanie kadencji (punkt 24);
-- głosy, zespoły, instrumenty ludowe i epoki (23).
+- instrumenty ludowe i epoki (23).
 
 **Teoria i zapis**
 
@@ -1016,7 +1027,8 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | improwizacja głosem | – | na piśmie (13) |
 
 Z wiedzy o muzyce (s. 217–219) program ma instrumenty, dynamikę, artykulację,
-agogikę, elementy dzieła, faktury, formy i tańce narodowe. Reszta to punkt 23.
+agogikę, elementy dzieła, faktury, formy, tańce narodowe, głosy i zespoły. Reszta
+to punkt 23.
 
 ### Przykładowe zadania
 
@@ -1047,7 +1059,7 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Koło kwintowe, gama równoległa i jednoimienna | Konin | brak, punkt 9 |
 | Postaw kreski taktowe i pogrupuj wartości | Konin | brak, punkt 11 |
 | Dopisz następnik | Konin | brak, punkt 13 |
-| Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | forma, faktura, taniec i tempo: „Faktura i forma”, „Elementy i formy”, „Tańce narodowe”, „Jak to zagrano?”; brak reszty, punkt 23 |
+| Określ formę, głos, zespół, fakturę, epokę, taniec, tempo | Konin | „Faktura i forma”, „Głosy i zespoły”, „Tańce narodowe”, „Jak to zagrano?”, „Elementy i formy”; brak epok, punkt 23 |
 
 ## O czym pamiętać
 

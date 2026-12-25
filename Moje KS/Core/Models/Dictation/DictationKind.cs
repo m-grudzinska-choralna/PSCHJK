@@ -46,7 +46,8 @@ public enum DictationKind
     Terms,
     Works,
     WorkElements,
-    Dances
+    Dances,
+    Voices
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -132,6 +133,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.Degrees, "Stopnie gamy", "Wskaż, który stopień gamy słyszysz", 1, StudyArea.Scales, DictationMode.Series),
         new(DictationKind.MelodyFeatures, "Cechy melodii", "W górę czy w dół? Na dwa czy na trzy? Dur czy moll?", 1, StudyArea.Melody, DictationMode.Series),
         new(DictationKind.Instruments, "Jaki to instrument?", "Posłuchaj i zgadnij, co gra", 1, StudyArea.Music, DictationMode.Series),
+        new(DictationKind.Voices, "Głosy i zespoły", "Sopran czy alt? Kwartet czy orkiestra?", 4, StudyArea.Music, DictationMode.Series),
         new(DictationKind.Performance, "Jak to zagrano?", "Głośno czy cicho, szybko czy wolno, legato czy staccato?", 1, StudyArea.Music, DictationMode.Series),
         new(DictationKind.IntervalChain, "Łańcuszek interwałów", "Zapisz kolejne interwały melodii", 2, StudyArea.Intervals, DictationMode.Chain),
         new(DictationKind.IntervalSearch, "Znajdź interwał", "Wskaż podany interwał w nutach", 2, StudyArea.Intervals, DictationMode.Search),

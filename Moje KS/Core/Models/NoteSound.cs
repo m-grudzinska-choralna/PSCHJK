@@ -161,7 +161,13 @@ public static class NoteSound
 
     /// <param name="Start">Początek dźwięku w sekundach od początku nagrania.</param>
     /// <param name="Timbre">Null oznacza barwę wybraną w ustawieniach.</param>
-    public readonly record struct ScoreTone(double Start, int MidiKey, double Seconds, double Gain = 1, NoteTimbre? Timbre = null);
+    public readonly record struct ScoreTone(double Start, int MidiKey, double Seconds, double Gain = 1, NoteTimbre? Timbre = null)
+    {
+        /// <summary>Nagranie z <see cref="SoundClips"/>, które brzmi zamiast nuty.</summary>
+        public string? Clip { get; init; }
+
+        public static ScoreTone CreateClip(string name, double seconds) => new(0, 0, seconds) { Clip = name };
+    }
 
     // W dyktandzie te same dźwięki brzmią wiele razy, a ich składanie w przeglądarce trwa
     private const int MaxRenderedTones = 150;
@@ -180,7 +186,7 @@ public static class NoteSound
         }
 
         // Wspólna część bez położenia w czasie, żeby jednakowe dźwięki składać raz
-        var sounds = sorted.Select(tone => new Tone(tone.MidiKey, tone.Timbre ?? Timbre, tone.Seconds)).ToList();
+        var sounds = sorted.Select(tone => new Tone(tone.MidiKey, tone.Timbre ?? Timbre, tone.Seconds) { Clip = tone.Clip }).ToList();
         var sampled = CanSample(sounds);
         if (RenderedTones.Count > MaxRenderedTones)
         {
@@ -190,6 +196,12 @@ public static class NoteSound
         var samples = new List<short[]>();
         foreach (var sound in sounds)
         {
+            if (sound.Clip is { } clip)
+            {
+                samples.Add(Prepare(await SoundClips.GetAsync(clip, cancellation), sampled));
+                continue;
+            }
+
             var key = (sound, Volume, sampled);
             if (!RenderedTones.TryGetValue(key, out var rendered))
             {
@@ -285,7 +297,10 @@ public static class NoteSound
     }
 
     /// <param name="Advance">Po ilu sekundach zaczyna się następny dźwięk; null oznacza, że dopiero po wybrzmieniu tego.</param>
-    private readonly record struct Tone(int MidiKey, NoteTimbre Timbre, double Seconds, double? Advance = null, double Gain = 1);
+    private readonly record struct Tone(int MidiKey, NoteTimbre Timbre, double Seconds, double? Advance = null, double Gain = 1)
+    {
+        public string? Clip { get; init; }
+    }
 
     private static void PlayTones(IReadOnlyList<Tone> tones)
     {
@@ -307,7 +322,21 @@ public static class NoteSound
     }
 
     // Próbki i synteza mają różną częstotliwość próbkowania, więc nie mogą się mieszać w jednym nagraniu
-    private static bool CanSample(IReadOnlyList<Tone> tones) => tones.All(tone => SampledInstruments.CanRender(tone.Timbre));
+    private static bool CanSample(IReadOnlyList<Tone> tones) =>
+        tones.All(tone => tone.Clip is not null || SampledInstruments.CanRender(tone.Timbre));
+
+    // Nagrania w plikach mają pełną głośność, tak samo jak wyrównane próbki instrumentów. Synteza ma dwa razy mniej próbek
+    private static short[] Prepare(short[] clip, bool sampled)
+    {
+        var step = sampled ? 1 : SampledInstruments.SampleRate / SampleRate;
+        var samples = new short[clip.Length / step];
+        for (var index = 0; index < samples.Length; index++)
+        {
+            samples[index] = (short)(clip[index * step] * Volume);
+        }
+
+        return samples;
+    }
 
     private static int SampleRateOf(bool sampled) => sampled ? SampledInstruments.SampleRate : SampleRate;
 

@@ -404,13 +404,17 @@ public sealed class WorksTests
         ["symfonia"] = "wieloczęściowy utwór na orkiestrę", ["koncert"] = "utwór na solistę z orkiestrą", ["opera"] = "przedstawienie, w którym aktorzy śpiewają",
         ["balet"] = "przedstawienie, w którym artyści tańczą", ["pieśń"] = "utwór na głos z fortepianem",
         ["krakowiak"] = "szybki taniec na dwa, z synkopami", ["kujawiak"] = "wolny i śpiewny taniec na trzy", ["mazur"] = "szybki taniec z akcentem na słabej mierze",
-        ["oberek"] = "najszybszy taniec, wirowy, na trzy", ["polonez"] = "uroczysty taniec w umiarkowanym tempie"
+        ["oberek"] = "najszybszy taniec, wirowy, na trzy", ["polonez"] = "uroczysty taniec w umiarkowanym tempie",
+        ["sopran"] = "wysoki głos żeński", ["mezzosopran"] = "średni głos żeński", ["alt"] = "niski głos żeński", ["tenor"] = "wysoki głos męski",
+        ["baryton"] = "średni głos męski", ["bas"] = "niski głos męski", ["kwartet smyczkowy"] = "dwoje skrzypiec, altówka i wiolonczela",
+        ["kwintet dęty"] = "flet, obój, klarnet, fagot i waltornia", ["trio fortepianowe"] = "fortepian, skrzypce i wiolonczela",
+        ["kwintet fortepianowy"] = "fortepian i kwartet smyczkowy", ["orkiestra symfoniczna"] = "smyczki, instrumenty dęte i perkusja", ["chór"] = "zespół śpiewaków"
     };
 
     [Theory]
-    [InlineData(4, 12, "elementy dzieła, faktura")]
-    [InlineData(5, 26, "elementy dzieła, faktura, formy, tańce polskie")]
-    [InlineData(6, 35, "elementy dzieła, faktura, formy, tańce polskie, gatunki")]
+    [InlineData(4, 24, "elementy dzieła, faktura, głosy, zespoły")]
+    [InlineData(5, 38, "elementy dzieła, faktura, głosy, zespoły, formy, tańce polskie")]
+    [InlineData(6, 47, "elementy dzieła, faktura, głosy, zespoły, formy, tańce polskie, gatunki")]
     public void Questions_about_the_words(int classNumber, int count, string topics)
     {
         Assert.Equal(topics, string.Join(", ", Ask.GetTopics(new WorkElementsExercise(), classNumber).Select(topic => topic.Title)));
@@ -505,7 +509,7 @@ public sealed class WorksTests
     public void Textures_and_forms_are_heard_after_the_answer()
     {
         var questions = Ask.Questions(new WorkElementsExercise(new Random(5)), 6, 200);
-        var heard = questions.Where(question => question.Score.Count > 0 && GetGroup(question.Correct.Code) != "tańce polskie").Select(question => question.Correct.Code).Distinct().Order();
+        var heard = questions.Where(question => question.Score.Count > 0 && GetGroup(question.Correct.Code) is not ("tańce polskie" or "głosy" or "zespoły")).Select(question => question.Correct.Code).Distinct().Order();
         Assert.Equal(
             new[]
             {

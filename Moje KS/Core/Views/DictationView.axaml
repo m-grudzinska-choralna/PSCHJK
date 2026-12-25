@@ -458,6 +458,13 @@
                 <Setter Property="FixedSpacing" Value="10" />
             </Style>
         </Style>
+        <!-- W wąskim oknie najdłuższe wyjaśnienie razem z końcem serii mieści się w dymku, więc nie przesuwa kart -->
+        <Style Selector="Grid.knowledge.narrow Border.message">
+            <Setter Property="Padding" Value="14,3" />
+        </Style>
+        <Style Selector="Grid.knowledge.narrow Border.message TextBlock.comment">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
         <Style Selector="Grid.knowledge.narrow">
             <Style Selector="^ Button.answer">
                 <Setter Property="Padding" Value="4,2" />
@@ -662,6 +669,12 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                    </DockPanel>
+
+                    <!-- Kto śpiewa albo gra w nagraniu, i odnośnik do licencji -->
+                    <DockPanel x:Name="Source" IsVisible="{Binding HasSource}" Margin="6,2,0,0" HorizontalAlignment="Left">
+                        <HyperlinkButton DockPanel.Dock="Right" Content="Źródło i licencja" NavigateUri="{Binding Source.Address}" FontSize="13" Padding="0" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Source.Caption}" FontSize="13" Foreground="#5B6B85" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </DockPanel>
 
                     <!-- Rozwiązanie krótkiego zadania stoi obok zapisu ucznia, a długiego pod nim -->

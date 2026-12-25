@@ -84,5 +84,13 @@ internal static class Program
         }
 
         KsztalcenieSluchu.Tests.Recordings.Bank = bank.ToArray();
+        KsztalcenieSluchu.Tests.Recordings.Download = name => DownloadAsync(address, name);
+        KsztalcenieSluchu.Models.SoundClips.Fetch = name => DownloadAsync(address, $"nagrania/{name}.wav");
+    }
+
+    private static async Task<byte[]> DownloadAsync(Uri address, string name)
+    {
+        using var client = new HttpClient();
+        return await client.GetByteArrayAsync(new Uri(address, name));
     }
 }

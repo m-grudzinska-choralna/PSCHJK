@@ -180,15 +180,19 @@ public sealed class KnowledgeViewTests : ScreenTests
     {
         Open(kind, setting);
         var longest = Ask.Questions((ReadingExercise)DictationViewModel.CreateExercise(kind), 6, 300, setting)
-            .OrderByDescending(question => question.Text.Length + question.Explanation.Length).Take(20).ToList();
+            .DistinctBy(question => (question.Text, question.Explanation))
+            .OrderByDescending(question => question.Text.Length + question.Explanation.Length).Take(60).ToList();
+        // Po odpowiedzi obok wiadomości dochodzi wynik i zostaje na nią mniej miejsca, a najdłuższa jest na końcu serii
         await InEveryWindow(() =>
         {
             var bubble = Exercise.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("message"));
             foreach (var question in longest)
             {
+                Screen.Details = "Przykład 1 z 10";
                 SetMessage(bubble, question.Text, string.Empty);
                 var place = Answers.TranslatePoint(default, Exercise);
-                SetMessage(bubble, question.Text, $"Brawo! {question.Explanation}");
+                Screen.Details = "Przykład 10 z 10 · dobrze: 10 z 10";
+                SetMessage(bubble, question.Text, $"Brawo! {question.Explanation} Koniec serii: 10 z 10. Gwiazdki: +3.");
                 Assert.True(Answers.TranslatePoint(default, Exercise) == place, $"Karty przesunęły się przez: {question.Text} {question.Explanation}");
             }
 

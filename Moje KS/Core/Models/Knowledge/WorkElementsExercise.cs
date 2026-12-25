@@ -3,14 +3,19 @@ using System.Collections.Generic;
 
 namespace KsztalcenieSluchu.Models;
 
-/// <summary>Elementy dzieła muzycznego, faktura, formy i gatunki jako pojęcia. Podstawa programowa, wiedza o muzyce, s. 217–219.</summary>
+/// <summary>Elementy dzieła muzycznego, faktura, formy, wykonawcy i gatunki jako pojęcia. Podstawa programowa, wiedza o muzyce, s. 217–219.</summary>
 public sealed class WorkElementsExercise : FactsExercise
 {
     // Przykład z ćwiczenia „Tańce narodowe”
     private const string Dance = "dance";
 
+    // Nagranie z ćwiczenia „Głosy i zespoły”
+    private const string Voice = "voice";
+
     private static readonly FactGroup Elements = new("elements", "elementy dzieła", "Melodyka, rytmika, harmonika i inne");
     private static readonly FactGroup Texture = new("texture", "faktura", "Ile jest głosów i co je łączy");
+    private static readonly FactGroup Voices = new("voices", "głosy", "Sopran, alt, tenor, bas i dwa pośrednie");
+    private static readonly FactGroup Ensembles = new("ensembles", "zespoły", "Kwartet, kwintet, orkiestra, chór");
     private static readonly FactGroup Forms = new("forms", "formy", "Z jakich części składa się utwór");
     private static readonly FactGroup Dances = new("dances", "tańce polskie", "Krakowiak, kujawiak, mazur, oberek i polonez");
     private static readonly FactGroup Genres = new("genres", "gatunki", "Fuga, suita, symfonia, koncert, opera");
@@ -31,6 +36,20 @@ public sealed class WorkElementsExercise : FactsExercise
         new("faktura polifoniczna", 4, Texture, "kilka samodzielnych melodii naraz", "polifonia") { Sound = ("texture", "poly") },
         new("akompaniament", 4, Texture, "towarzyszenie dla głównej melodii", "homofonia"),
         new("imitacja", 5, Texture, "powtarzanie melodii jednego głosu przez drugi", "polifonia") { Sound = ("texture", "poly") },
+
+        new("sopran", 4, Voices, "wysoki głos żeński", "sopran") { Sound = (Voice, "sopran") },
+        new("mezzosopran", 4, Voices, "średni głos żeński", "mezzosopran") { Sound = (Voice, "mezzosopran") },
+        new("alt", 4, Voices, "niski głos żeński", "alt") { Sound = (Voice, "alt") },
+        new("tenor", 4, Voices, "wysoki głos męski", "tenor") { Sound = (Voice, "tenor") },
+        new("baryton", 4, Voices, "średni głos męski", "baryton") { Sound = (Voice, "baryton") },
+        new("bas", 4, Voices, "niski głos męski", "bas") { Sound = (Voice, "bas") },
+
+        new("kwartet smyczkowy", 4, Ensembles, "dwoje skrzypiec, altówka i wiolonczela", "kwartet") { Sound = (Voice, "kwartet smyczkowy") },
+        new("kwintet dęty", 4, Ensembles, "flet, obój, klarnet, fagot i waltornia", "kwintet dęty") { Sound = (Voice, "kwintet dęty") },
+        new("trio fortepianowe", 4, Ensembles, "fortepian, skrzypce i wiolonczela", "trio") { Sound = (Voice, "trio fortepianowe") },
+        new("kwintet fortepianowy", 4, Ensembles, "fortepian i kwartet smyczkowy", "kwintet fortepianowy"),
+        new("orkiestra symfoniczna", 4, Ensembles, "smyczki, instrumenty dęte i perkusja", "orkiestra") { Sound = (Voice, "orkiestra") },
+        new("chór", 4, Ensembles, "zespół śpiewaków", "chór") { Sound = (Voice, "chór") },
 
         new("forma AB", 5, Forms, "dwie części, każda inna", "ab") { Sound = ("form", "ab") },
         new("forma ABA", 5, Forms, "trzy części, ostatnia jak pierwsza", "aba") { Sound = ("form", "aba") },
@@ -60,11 +79,13 @@ public sealed class WorkElementsExercise : FactsExercise
 
     private readonly WorkExercise _sounds;
     private readonly DancesExercise _dances;
+    private readonly VoicesExercise _voices;
 
     public WorkElementsExercise(Random? random = null) : base(Facts, random)
     {
         _sounds = new WorkExercise(Random);
         _dances = new DancesExercise(Random);
+        _voices = new VoicesExercise(Random);
     }
 
     protected override IReadOnlyList<NoteSound.ScoreTone> GetScore(MusicFact fact) =>
@@ -74,6 +95,8 @@ public sealed class WorkElementsExercise : FactsExercise
             (Dance, var name) => _dances.CreateScore(name),
             var (topic, answer) => _sounds.CreateScore(topic, answer)
         };
+
+    protected override Recording? DrawRecording(MusicFact fact) => fact.Sound is (Voice, var name) ? _voices.Draw(name) : null;
 
     public override ReviewKind Review => ReviewKind.WorkElements;
 

@@ -1,0 +1,236 @@
+Źródła i licencje nagrań w ćwiczeniu „Głosy i zespoły”
+
+Nagrania pochodzą z Wikimedia Commons, z kolekcji Musopen i ze zbiorów Biblioteki Kongresu USA (National Jukebox).
+Program odtwarza z nich krótkie fragmenty: jeden kanał, z wyrównaną głośnością i wyciszeniem na początku i na końcu.
+Fragmenty nagrań z licencją CC BY-SA są udostępnione na tej samej licencji.
+
+sopran-1.wav
+Utwór: Georg Friedrich Händel, „Rejoice greatly” z oratorium „Mesjasz”
+Wykonanie: Cristina Piccardi (sopran), Advent Chamber Orchestra
+Licencja: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Handel_-_Messiah_-_Rejoice_Greatly.ogg
+Fragment: od 30,9 s do 47,0 s
+
+sopran-2.wav
+Utwór: Franz Schubert, „Pasterz na skale”
+Wykonanie: Montserrat Alavedra (sopran), William McColl (klarnet), Joseph Levine (fortepian)
+Licencja: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Franz_Schubert_-_Der_Hirt_auf_dem_Felsen.ogg
+Fragment: od 98,7 s do 113,2 s
+
+sopran-3.wav
+Utwór: Antonín Dvořák, „Pieśń do księżyca” z opery „Rusałka”
+Wykonanie: Emmy Destinn (sopran, 1915)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Emmy_Destinn_-_Antonin_Dvorak_-_Rusalka_-_Song_to_the_Moon_(restored).ogg
+Fragment: od 88,7 s do 100,8 s
+
+mezzosopran-1.wav
+Utwór: Robert Schumann, „Seit ich ihn gesehen” z cyklu „Miłość i życie kobiety”
+Wykonanie: Callista Huffman (mezzosopran), Giorgi Latsabidze (fortepian)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Giorgi_Latsabidze_Schumann_Frauenliebe_und_Leben_1.ogg
+Fragment: od 28,2 s do 40,5 s
+
+mezzosopran-2.wav
+Utwór: Robert Schumann, „Du Ring an meinem Finger” z cyklu „Miłość i życie kobiety”
+Wykonanie: Callista Huffman (mezzosopran), Giorgi Latsabidze (fortepian)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Giorgi_Latsabidze_Schumann_Frauenliebe_und_Leben_4.ogg
+Fragment: od 2,1 s do 17,8 s
+
+mezzosopran-3.wav
+Utwór: Robert Schumann, „Seit ich ihn gesehen” z cyklu „Miłość i życie kobiety”
+Wykonanie: Callista Huffman (mezzosopran), Giorgi Latsabidze (fortepian)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Giorgi_Latsabidze_Schumann_Frauenliebe_und_Leben_1.ogg
+Fragment: od 81,8 s do 95,2 s
+
+alt-1.wav
+Utwór: Christoph Willibald Gluck, aria z opery „Orfeusz i Eurydyka”
+Wykonanie: Ernestine Schumann-Heink (alt, 1907)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Gluck_-_Schumann_-_Heink_-_Che_faro_senza_Euridice_(In_German)_(1907).ogg
+Fragment: od 18,2 s do 33,5 s
+
+alt-2.wav
+Utwór: Johannes Brahms, „Kołysanka”
+Wykonanie: Ernestine Schumann-Heink (alt, 1915)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Brahms_-_Schumann-Heink_-_Wiegenlied_(Berceuse)_(1915).ogg
+Fragment: od 8,2 s do 22,7 s
+
+alt-3.wav
+Utwór: „Go down, Moses”, pieśń spirituals
+Wykonanie: Marian Anderson (alt, 1924)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Go_down_Moses-Victor_19370-Marian_Anderson.mp3
+Fragment: od 13,4 s do 27,1 s
+
+tenor-1.wav
+Utwór: Giuseppe Verdi, „La donna è mobile” z opery „Rigoletto”
+Wykonanie: Enrico Caruso (tenor, 1908)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/loc-jukebox-126158-la-donna-mobile
+Fragment: od 10,8 s do 24,8 s
+
+tenor-2.wav
+Utwór: Gaetano Donizetti, „Una furtiva lagrima” z opery „Napój miłosny”
+Wykonanie: Enrico Caruso (tenor, 1911)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/loc-jukebox-296220-una-furtiva-lagrima
+Fragment: od 56,5 s do 71,1 s
+
+tenor-3.wav
+Utwór: Ruggiero Leoncavallo, „Vesti la giubba” z opery „Pajace”
+Wykonanie: Enrico Caruso (tenor, 1904)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/loc-jukebox-119158-vesti-la-giubba
+Fragment: od 99,5 s do 113,9 s
+
+baryton-1.wav
+Utwór: Gioacchino Rossini, aria Figara z opery „Cyrulik sewilski”
+Wykonanie: Titta Ruffo (baryton, 1920)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/loc-jukebox-188720-largo-al-factotum
+Fragment: od 5,6 s do 19,9 s
+
+baryton-2.wav
+Utwór: Georges Bizet, pieśń torreadora z opery „Carmen”
+Wykonanie: Pasquale Amato (baryton, 1911)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/loc-jukebox-131050-canzone-del-toreador
+Fragment: od 62,1 s do 77,2 s
+
+baryton-3.wav
+Utwór: Giuseppe Verdi, „Eri tu” z opery „Bal maskowy”
+Wykonanie: Giuseppe de Luca (baryton, 1917)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/loc-jukebox-188029-eri-tu
+Fragment: od 26,4 s do 41,2 s
+
+bas-1.wav
+Utwór: Ambroise Thomas, aria tamburmajora z opery „Kaid”
+Wykonanie: Pol Plançon (bas, 1907)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/loc-jukebox-122394-air-du-tambour-major
+Fragment: od 9,5 s do 22,6 s
+
+bas-2.wav
+Utwór: Wolfgang Amadeus Mozart, „O Isis i Ozyrysie” z opery „Czarodziejski flet”
+Wykonanie: Marcel Journet (bas, 1912)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/loc-jukebox-131360-qui-isis
+Fragment: od 12,8 s do 27,9 s
+
+bas-3.wav
+Utwór: Wolfgang Amadeus Mozart, „W tych świętych halach” z opery „Czarodziejski flet”
+Wykonanie: Pol Plançon (bas, 1905)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/loc-jukebox-121345-qui-sdegno-non-s-accende
+Fragment: od 7,3 s do 21,6 s
+
+kwartet-1.wav
+Utwór: Antonín Dvořák, Kwartet smyczkowy „Amerykański”, cz. 1
+Wykonanie: Kwartet z kolekcji Musopen (2012)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/MusopenCollectionAsFlac
+Fragment: od 4,3 s do 18,8 s
+
+kwartet-2.wav
+Utwór: Joseph Haydn, Kwartet smyczkowy „Skowronkowy”, cz. 1
+Wykonanie: Kwartet z kolekcji Musopen (2012)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/MusopenCollectionAsFlac
+Fragment: od 10,8 s do 26,5 s
+
+kwartet-3.wav
+Utwór: Wolfgang Amadeus Mozart, Kwartet smyczkowy d-moll KV 421, cz. 1
+Wykonanie: Kwartet z kolekcji Musopen (2012)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/MusopenCollectionAsFlac
+Fragment: od 1,3 s do 16,6 s
+
+kwintet-1.wav
+Utwór: Anton Reicha, Kwintet dęty Es-dur op. 88 nr 2, cz. 1
+Wykonanie: Soni Ventorum Wind Quintet
+Licencja: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Anton_Reicha_-_Wind_Quintet_Op._88_No._2_in_E-flat_major_-_1._Lento_-_Allegro_Moderato.ogg
+Fragment: od 33,2 s do 48,6 s
+
+kwintet-2.wav
+Utwór: August Klughardt, Kwintet dęty C-dur op. 79, cz. 1
+Wykonanie: Soni Ventorum Wind Quintet
+Licencja: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+Źródło: https://commons.wikimedia.org/wiki/File:August_Klughardt_-_Wind_Quintet_op._79_in_C_major_-_1._Allegro_non_troppo.ogg
+Fragment: od 42,0 s do 56,3 s
+
+kwintet-3.wav
+Utwór: Franz Danzi, Kwintet dęty e-moll op. 67 nr 2, cz. 1
+Wykonanie: Soni Ventorum Wind Quintet
+Licencja: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Franz_Danzi_-_Wind_Quintet_Op._67_No._2_in_E_minor_-_1._Allegro_vivo.ogg
+Fragment: od 1,2 s do 15,6 s
+
+trio-1.wav
+Utwór: Felix Mendelssohn, Trio fortepianowe d-moll op. 49, cz. 1
+Wykonanie: Yu-Ping Tsai (skrzypce), Elisabeth Chang (wiolonczela), Jiahao Han (fortepian)
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Tsai,_Chang,_%26_Han_-_Mendelssohn%27s_Piano_Trio_No._1_in_D_minor,_Op._49_-_I._Molto_allegro_agitato.ogg
+Fragment: od 42,1 s do 57,0 s
+
+trio-2.wav
+Utwór: Felix Mendelssohn, Trio fortepianowe d-moll op. 49, cz. 3
+Wykonanie: Yu-Ping Tsai (skrzypce), Elisabeth Chang (wiolonczela), Jiahao Han (fortepian)
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Tsai,_Chang,_%26_Han_-_Mendelssohn%27s_Piano_Trio_No._1_in_D_minor,_Op._49_-_III._Scherzo_leggiero_e_vivace.ogg
+Fragment: od 8,5 s do 22,6 s
+
+trio-3.wav
+Utwór: Felix Mendelssohn, Trio fortepianowe d-moll op. 49, cz. 4
+Wykonanie: Yu-Ping Tsai (skrzypce), Elisabeth Chang (wiolonczela), Jiahao Han (fortepian)
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Tsai,_Chang,_%26_Han_-_Mendelssohn%27s_Piano_Trio_No._1_in_D_minor,_Op._49_-_IV._Finale_allegro_assai_appassionato.ogg
+Fragment: od 29,6 s do 43,8 s
+
+orkiestra-1.wav
+Utwór: Bedřich Smetana, „Wełtawa”
+Wykonanie: Orkiestra z kolekcji Musopen (2012)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/MusopenCollectionAsFlac
+Fragment: od 61,6 s do 76,6 s
+
+orkiestra-2.wav
+Utwór: Wolfgang Amadeus Mozart, Symfonia g-moll KV 550, cz. 1
+Wykonanie: Orkiestra z kolekcji Musopen (2012)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/MusopenCollectionAsFlac
+Fragment: od 31,6 s do 47,4 s
+
+orkiestra-3.wav
+Utwór: Edvard Grieg, „W grocie Króla Gór” z suity „Peer Gynt”
+Wykonanie: Orkiestra z kolekcji Musopen (2012)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://archive.org/details/MusopenCollectionAsFlac
+Fragment: od 99,2 s do 113,6 s
+
+chor-1.wav
+Utwór: Claude Debussy, „Yver, vous n'estes qu'un villain”
+Wykonanie: University of Iowa University Choir, dyr. David Puderbaugh
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:U_of_Iowa_University_Choir-_Debussy_-_Trois_Chansons-_Yver,_vous_n%27este_qu%27un_villain!.ogg
+Fragment: od 64,3 s do 79,2 s
+
+chor-2.wav
+Utwór: Tomás Luis de Victoria, „O vos omnes”
+Wykonanie: The Tudor Consort
+Licencja: CC BY 2.5, https://creativecommons.org/licenses/by/2.5/
+Źródło: https://commons.wikimedia.org/wiki/File:Tomas_Luis_de_Victoria_O_vos_omnes_(The_Tudor_Consort).ogg
+Fragment: od 1,0 s do 16,7 s
+
+chor-3.wav
+Utwór: Josef Rheinberger, „Abendlied”
+Wykonanie: Chór Trinity Church w Bostonie
+Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Rheinberger_-_Bleib_bei_uns.ogg
+Fragment: od 0,8 s do 15,7 s
