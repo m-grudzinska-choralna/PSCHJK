@@ -670,6 +670,15 @@
                                 <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsEighthRestSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/pauza_osemkowa.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                                 <ToggleButton Width="30" Height="30" Padding="0" IsChecked="{Binding IsSixteenthRestSelected, Mode=TwoWay}"><Image Source="avares://KsztalcenieSluchu.Core/Assets/pauza_szesnastkowa.png" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" /></ToggleButton>
                             </StackPanel>
+                            <TextBlock Text="Inne znaki" FontSize="16" FontWeight="Bold" Margin="4,2,0,0" />
+                            <ItemsControl x:Name="SignGroups" ItemsSource="{Binding SignGroups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SignGroupToggle">
+                                        <CheckBox Content="{Binding Group.Title}" IsChecked="{Binding IsSelected, Mode=TwoWay}" ToolTip.Tip="{Binding Group.Description}"
+                                                  FontSize="16" MinHeight="28" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
 
                         <StackPanel IsVisible="{Binding !IsSymbolExercise}" Spacing="11">
@@ -940,6 +949,8 @@
                                                       IsVisible="{Binding Review.IsStaffQuestion}" />
                                 <controls:KeyboardCanvas MinHeight="190" HeaderHeight="56" FromNumber="{Binding Review.KeyboardFrom}" ToNumber="{Binding Review.KeyboardTo}"
                                                          Note="{Binding Review.KeyNote}" IsVisible="{Binding Review.IsKeyQuestion}" />
+                                <TextBlock x:Name="ReviewWord" Text="{Binding Review.Word}" FontSize="44" FontWeight="Bold" Foreground="#123F7D" TextWrapping="Wrap"
+                                           TextAlignment="Center" VerticalAlignment="Center" />
                                 <controls:SymbolCanvas MinHeight="0" Symbol="{Binding Review.Question.Symbol}" IsVisible="{Binding Review.IsSymbolQuestion}" />
                                 <Button Classes="go" Content="Ćwicz dalej" Command="{Binding Review.ContinueCommand}"
                                         IsVisible="{Binding Review.IsFinished}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -957,7 +968,10 @@
                                             <Button Classes="tile" Classes.right="{Binding IsHighlighted}" Classes.mistake="{Binding IsMistake}" HorizontalContentAlignment="Stretch"
                                                     Classes.faded="{Binding IsFaded}" Command="{Binding SelectCommand}">
                                                 <Panel>
-                                                    <Viewbox StretchDirection="DownOnly">
+                                                    <Viewbox Stretch="Uniform" IsVisible="{Binding HasSheet}">
+                                                        <controls:SheetCanvas Rows="{Binding Answer.Sheet}" FixedSpacing="9" IsHitTestVisible="False" />
+                                                    </Viewbox>
+                                                    <Viewbox StretchDirection="DownOnly" IsVisible="{Binding !HasSheet}">
                                                         <StackPanel VerticalAlignment="Center">
                                                             <StackPanel HorizontalAlignment="Center">
                                                                 <ItemsControl ItemsSource="{Binding TitleLines}">

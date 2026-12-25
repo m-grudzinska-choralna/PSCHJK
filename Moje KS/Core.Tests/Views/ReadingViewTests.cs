@@ -59,7 +59,7 @@ public sealed class ReadingViewTests : ScreenTests
 
     public static TheoryData<DictationKind> Kinds => new(AllKinds);
 
-    private static IEnumerable<DictationKind> AllKinds => DictationKindInfo.All.Where(info => info.Mode == DictationMode.Reading).Select(info => info.Kind);
+    private static IEnumerable<DictationKind> AllKinds => DictationKindInfo.All.Where(info => info.Group == ExerciseGroup.Reading).Select(info => info.Kind);
 
     private void Open(DictationKind kind, string? setting = null)
     {

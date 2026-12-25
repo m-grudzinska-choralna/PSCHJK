@@ -21,7 +21,7 @@ public sealed class StudyExerciseTests
             "WriteNotes", "WriteScale", "BuildInterval", "KeyChords", "BuildChord", "ResolvedIntervals",
             "ReadChords", "ReadKeys", "ReadFunctions", "ReadScales", "Nauka|Chords", "Nauka|Functions", "Nauka|Tonalities", "Nauka|Scales",
             "TrueOrFalse", "WhichNotation", "SoundOrder", "SameOrDifferent", "HowMany",
-            "RhythmPattern"
+            "RhythmPattern", "Performance", "Signs", "Terms", "Nauka|Signs", "Nauka|Terms"
         };
         Assert.Empty(codes.Except(StudyExercise.All.Select(exercise => exercise.Code)));
         Assert.Equal(StudyExercise.All.Count, StudyExercise.All.DistinctBy(exercise => exercise.Code).Count());

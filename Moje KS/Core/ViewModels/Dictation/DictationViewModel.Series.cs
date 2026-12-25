@@ -52,6 +52,9 @@ public partial class DictationViewModel
         DictationKind.SoundOrder => new SoundOrderExercise(),
         DictationKind.SameOrDifferent => new SameOrDifferentExercise(),
         DictationKind.HowMany => new HowManyExercise(),
+        DictationKind.Performance => new PerformanceExercise(),
+        DictationKind.Signs => new SignsExercise(),
+        DictationKind.Terms => new TermsExercise(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 

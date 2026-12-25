@@ -36,6 +36,11 @@ public sealed record SheetBarsRow(Tonality Tonality, IReadOnlyList<SheetBar> Bar
     public bool ReservesTriplets { get; init; }
 }
 
+/// <summary>Krótki przykład nutowy, w którym widać jeden znak.</summary>
+/// <param name="Code">Kod z <see cref="MusicSign"/>.</param>
+/// <param name="Caption">Podpis pod przykładem; pusty przed odpowiedzią.</param>
+public sealed record SheetSignRow(string Code, string Caption = "") : SheetRow;
+
 /// <summary>Akordy w całych nutach na dwóch pięcioliniach: bas w kluczu basowym, a wyższe głosy w wiolinowym.</summary>
 public sealed record SheetChordsRow(Tonality Tonality, IReadOnlyList<SheetChord> Chords) : SheetRow;
 

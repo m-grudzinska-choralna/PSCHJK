@@ -39,15 +39,15 @@ public abstract class ReadingExercise : EarExercise
         Func<EarQuestion> create)
     {
         // Ten sam znak albo akord wygląda w drugim kluczu inaczej, więc uczy się go osobno
-        var clef = request.Bass ? "basowy" : "wiolinowy";
+        var clef = !HasClef ? string.Empty : request.Bass ? "basowy|" : "wiolinowy|";
         return new ReviewCard(
-            $"{ReviewDeck.GetKeyPrefix(Review)}{clef}|{code}", level, () => ReviewQuestion.Create(create()), _ => Describe(answer),
+            $"{ReviewDeck.GetKeyPrefix(Review)}{clef}{code}", level, () => ReviewQuestion.Create(create()), _ => Describe(answer),
             () => similar.Select(Create), () => spare.Select(Create));
 
         static Func<NoteNameMode, ReviewAnswer> Create(EarAnswer answer) => _ => Describe(answer);
     }
 
-    private static ReviewAnswer Describe(EarAnswer answer) => new(answer.Title, answer.Description) { Name = answer.Name };
+    private static ReviewAnswer Describe(EarAnswer answer) => new(answer.Title, answer.Description) { Name = answer.Name, Sheet = answer.Sheet };
 
     // ---- Zapis ----
 

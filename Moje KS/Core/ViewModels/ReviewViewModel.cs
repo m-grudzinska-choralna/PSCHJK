@@ -23,10 +23,17 @@ public partial class ReviewChoice : ObservableObject
     public ReviewAnswer Answer { get; }
     public bool IsCorrect { get; }
 
-    /// <summary>Nazwy z dwóch słów (np. „pauza ósemkowa”) zajmują dwa wiersze, żeby zmieścić się na kafelku. Symbol „dur 6” zostaje w jednym.</summary>
-    public IReadOnlyList<string> TitleLines => Answer.Title.Split(' ', 2) is [_, { } second] lines && char.IsLetter(second[0])
-        ? lines
+    /// <summary>
+    /// Nazwy z dwóch słów (np. „pauza ósemkowa”) zajmują dwa wiersze, a dłuższe opisy trzy, żeby zmieścić się na kafelku. Symbol „dur 6”
+    /// zostaje w jednym.
+    /// </summary>
+    public IReadOnlyList<string> TitleLines => Answer.Title.Length > LongTitle ? TextLines.Wrap(Answer.Title, 3)
+        : Answer.Title.Split(' ', 2) is [_, { } second] && char.IsLetter(second[0]) ? TextLines.Wrap(Answer.Title, 2)
         : new[] { Answer.Title };
+
+    private const int LongTitle = 22;
+
+    public bool HasSheet => Answer.Sheet is not null;
 
     public bool HasSubtitle => Answer.Subtitle.Length > 0;
     public bool HasFirstLowLine => Answer.LowLines >= 1;
@@ -120,7 +127,7 @@ public partial class ReviewViewModel : ViewModelBase
     private IReadOnlyList<ReviewChoice> _choices = Array.Empty<ReviewChoice>();
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SheetRows))]
+    [NotifyPropertyChangedFor(nameof(SheetRows), nameof(Word))]
     private bool _isAnswered;
 
     [ObservableProperty]
@@ -135,13 +142,15 @@ public partial class ReviewViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
-        nameof(IsStaffQuestion), nameof(IsKeyQuestion), nameof(IsSymbolQuestion), nameof(IsSheetQuestion), nameof(KeyNote), nameof(SheetRows))]
+        nameof(IsStaffQuestion), nameof(IsKeyQuestion), nameof(IsSymbolQuestion), nameof(IsSheetQuestion), nameof(KeyNote), nameof(SheetRows),
+        nameof(Word))]
     private ReviewQuestion? _question;
 
     public bool IsStaffQuestion => Question is not null && _kind is ReviewKind.Notes or ReviewKind.Intervals;
     public bool IsKeyQuestion => Question is not null && _kind == ReviewKind.Keys;
     public bool IsSymbolQuestion => Question is not null && _kind == ReviewKind.Symbols;
     public bool IsSheetQuestion => Question?.Sheet is not null;
+    public string? Word => IsAnswered ? Question?.Word?.Solved : Question?.Word?.Asked;
     public MusicNote? KeyNote => Question?.Notes.FirstOrDefault();
 
     /// <summary>Zapis z ćwiczenia, a po odpowiedzi ten sam z zaznaczonym rozwiązaniem.</summary>
@@ -323,7 +332,7 @@ public partial class ReviewViewModel : ViewModelBase
         else
         {
             Mood = MascotMood.Comforting;
-            Message = $"{Comforts[_random.Next(Comforts.Length)]} To jest {Describe(correct)}.";
+            Message = $"{Comforts[_random.Next(Comforts.Length)]} {Explain(correct)}";
         }
 
         Save();
@@ -336,6 +345,11 @@ public partial class ReviewViewModel : ViewModelBase
     }
 
     // Np. „moll 6 (molowy, I przewrót)”
+    // Opis znaku albo słowa nie jest nazwą, więc po „To jest” nie byłby zdaniem
+    private string Explain(ReviewAnswer correct) => _kind is ReviewKind.Signs or ReviewKind.Terms && Question?.Explanation is { } explanation
+        ? explanation
+        : $"To jest {Describe(correct)}.";
+
     private string Describe(ReviewAnswer answer) => answer.Name is null ? GetName(answer)
         : answer.Subtitle.Length == 0 ? answer.Title
         : $"{answer.Title} ({answer.Subtitle})";

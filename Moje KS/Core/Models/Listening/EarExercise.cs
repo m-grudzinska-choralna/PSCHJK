@@ -47,6 +47,9 @@ public sealed record EarQuestion(
     /// <summary>Zapis nutowy, na który uczeń patrzy przed odpowiedzią. Potem w tym samym miejscu staje <see cref="Solution"/>.</summary>
     public IReadOnlyList<SheetRow>? Sheet { get; init; }
 
+    /// <summary>W pytaniu o słowo: ono samo, a po odpowiedzi razem ze znaczeniem. W „Nauce z sową” stoi w miejscu nut.</summary>
+    public (string Asked, string Solved)? Word { get; init; }
+
     /// <summary>Zapis jest długi, więc karty stoją pod nim, a nie obok. Nuty na samych kartach są wtedy mniejsze.</summary>
     public bool IsWide { get; init; }
 

@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using KsztalcenieSluchu.Models;
 
@@ -35,6 +36,16 @@ public sealed class SymbolCanvas : Control
 
         if (Symbol is not { } symbol)
         {
+            return;
+        }
+
+        if (symbol.Sign is { } sign)
+        {
+            // Ten sam przykład co w ćwiczeniu „Znaki w nutach”, na środku
+            var staff = new SignStaff(new SheetSignRow(sign.Code));
+            var unit = Math.Min(Bounds.Height / SignStaff.Height, Bounds.Width / (SignStaff.Width + 2));
+            staff.Draw(
+                context, (Bounds.Width - SignStaff.Width * unit) / 2, (Bounds.Height - SignStaff.Height * unit) / 2, unit, TextElement.GetFontFamily(this));
             return;
         }
 

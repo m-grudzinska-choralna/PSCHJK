@@ -171,6 +171,11 @@ public partial class DictationCard : ObservableObject
     public int Index { get; init; }
 
     public string Title { get; init; } = string.Empty;
+    /// <summary>Opis znaku albo słowa jest często za długi na jeden wiersz.</summary>
+    public IReadOnlyList<string> TitleLines => Title.Length > LongTitle ? TextLines.Wrap(Title, 2) : new[] { Title };
+
+    private const int LongTitle = 24;
+
     public string Description { get; init; } = string.Empty;
     public bool HasDescription => Description.Length > 0;
     public EarAnswer? Answer { get; init; }

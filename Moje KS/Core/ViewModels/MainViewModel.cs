@@ -52,6 +52,7 @@ public partial class MainViewModel : ViewModelBase
         Dictation = new DictationViewModel(Review, Study, results);
         Dictation.Started += OnLessonStarted;
         Dictation.PropertyChanged += OnLessonPropertyChanged;
+        SignGroups = SignGroup.All.Select(group => new SignGroupToggle(group, CreateNewSymbolQuestion)).ToList();
         _session = new ExerciseSession(exerciseModes);
         _noteRange = new NoteRangeSettings();
         Notes = new ObservableCollection<string>(NoteRangeSettings.Notes);
@@ -243,6 +244,11 @@ public partial class MainViewModel : ViewModelBase
     private readonly HashSet<string> _chromaticSigns = new(StringComparer.Ordinal) { "none" };
     private readonly HashSet<string> _rhythmicValues = new(StringComparer.Ordinal) { "cala_nuta" };
     private readonly HashSet<string> _rests = new(StringComparer.Ordinal) { "calonutowa" };
+
+    /// <summary>Rodzaje znaków do rozpoznawania symboli. Na początku żaden nie jest wybrany.</summary>
+    public IReadOnlyList<SignGroupToggle> SignGroups { get; }
+
+    private IReadOnlyCollection<SignGroup> SelectedSignGroups => SignGroups.Where(toggle => toggle.IsSelected).Select(toggle => toggle.Group).ToList();
 
     [ObservableProperty]
     private bool _isIntroVisible = true;
@@ -993,11 +999,11 @@ public partial class MainViewModel : ViewModelBase
     {
         if (IsReviewVisible)
         {
-            Review.Reset(ReviewKind.Symbols, ReviewDeck.ForSymbols(SymbolQuestionGenerator.CreateSymbols(_rhythmicValues, _rests, _chromaticSigns)), _noteRange);
+            Review.Reset(ReviewKind.Symbols, ReviewDeck.ForSymbols(SymbolQuestionGenerator.CreateSymbols(_rhythmicValues, _rests, _chromaticSigns, SelectedSignGroups)), _noteRange);
             return;
         }
 
-        _symbolGenerator.Reset(_rhythmicValues, _rests, _chromaticSigns, ShowSequential);
+        _symbolGenerator.Reset(_rhythmicValues, _rests, _chromaticSigns, SelectedSignGroups, ShowSequential);
         ShowSymbolQuestion();
     }
 

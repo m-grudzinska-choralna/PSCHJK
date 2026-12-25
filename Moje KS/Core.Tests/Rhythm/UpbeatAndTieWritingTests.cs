@@ -388,6 +388,34 @@ public sealed class UpbeatAndTieViewTests : ScreenTests
         Assert.True(work.Offset.Y < 20, $"{work.Offset.Y}");
     }
 
+    // Na zajętym komputerze przewijanie wyprzedza rysowanie
+    [Fact]
+    public void Bar_is_found_before_it_is_drawn()
+    {
+        var melody = Ask.Class(5);
+        var generator = new DictationGenerator(new Random(3));
+        SheetRow Create(int bars) => EarSheet.CreateRow(
+            Tonality.All[0], Score.GetMetre("4/4"), bass: false,
+            generator.Create(new DictationRequest(DictationKind.Melody, melody, Tonality.All[0], Score.GetMetre("4/4"), bars, Bass: false, IsRhythmOnly: false)).Bars);
+        var sheet = new SheetCanvas { FixedSpacing = 11, Rows = Number(Create(2)) };
+        Arrange();
+        Assert.NotNull(sheet.FindBarArea(1));
+        Assert.Null(sheet.FindBarArea(7));
+
+        sheet.Rows = Number(Create(8));
+        Arrange();
+        Assert.True(sheet.FindBarArea(7)!.Value.Top > sheet.FindBarArea(0)!.Value.Bottom - 30);
+
+        void Arrange()
+        {
+            sheet.Measure(new Size(670, double.PositiveInfinity));
+            sheet.Arrange(new Rect(sheet.DesiredSize));
+        }
+
+        static IReadOnlyList<SheetRow> Number(SheetRow row) =>
+            new SheetRow[] { (SheetBarsRow)row with { Bars = ((SheetBarsRow)row).Bars.Select((bar, index) => bar with { Index = index }).ToList() } };
+    }
+
     [Fact]
     public async Task Key_T_draws_and_removes_a_tie()
     {

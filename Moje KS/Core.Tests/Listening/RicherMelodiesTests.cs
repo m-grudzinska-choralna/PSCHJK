@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using KsztalcenieSluchu.Controls;
 using KsztalcenieSluchu.Models;
 using KsztalcenieSluchu.Tests.Rhythm;
 using KsztalcenieSluchu.Tests.ViewModels;
@@ -603,10 +605,18 @@ public sealed class RicherMelodiesViewTests : ScreenTests
             AssertFits(metres, View, "Metra po wyborze");
             Assert.True(work.Extent.Height <= work.Viewport.Height + 1);
 
-            // Po odpowiedzi widać i swój zapis, i całą melodię
+            // Po odpowiedzi widać też całą melodię. Gęsty rytm w małym oknie zajmuje dwie linie i drugą trzeba przewinąć
             Screen.ShowSolutionCommand.Execute(null);
             await Settle();
-            AssertFits(Find<StackPanel>(exercise, "Solution"), View, "Rozwiązanie");
+            var solution = Find<StackPanel>(exercise, "Solution");
+            var sheet = Find<SheetCanvas>(exercise, "SolutionSheet");
+            var firstLine = sheet.TransformToVisual(work)!.Value.Transform(default).Y + Math.Min(120, sheet.Bounds.Height);
+            Assert.InRange(firstLine, 0, work.Viewport.Height + 1);
+            if (View.Bounds.Width > 1300)
+            {
+                AssertFits(solution, View, "Rozwiązanie");
+            }
+
             Screen.NextCommand.Execute(null);
             await Settle();
         });

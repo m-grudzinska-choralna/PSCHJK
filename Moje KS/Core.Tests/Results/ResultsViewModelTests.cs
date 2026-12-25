@@ -56,12 +56,12 @@ public sealed class ResultsViewModelTests : IDisposable
     }
 
     [Theory]
-    [InlineData(1, 18)]
-    [InlineData(2, 33)]
-    [InlineData(3, 38)]
-    [InlineData(4, 42)]
-    [InlineData(5, 45)]
-    [InlineData(6, 45)]
+    [InlineData(1, 21)]
+    [InlineData(2, 36)]
+    [InlineData(3, 43)]
+    [InlineData(4, 47)]
+    [InlineData(5, 50)]
+    [InlineData(6, 50)]
     public void New_pupil_sees_exercises_of_the_class(int classNumber, int count)
     {
         Open(classNumber);
@@ -85,7 +85,7 @@ public sealed class ResultsViewModelTests : IDisposable
         Add(DictationKind.Cadences, 3, 4);
         Add(DictationKind.Gaps, 5, 5, isRhythmOnly: true);
         Open(1);
-        Assert.Equal(20, Rows.Count());
+        Assert.Equal(23, Rows.Count());
         Assert.Equal("3 z 4", GetRow("Kadencje").Score);
         Assert.Equal("5 z 5", GetRow("Uzupełnianka (sam rytm)").Score);
         Assert.Equal("Rytm", _screen.Areas.Single(area => area.Rows.Contains(GetRow("Uzupełnianka (sam rytm)"))).Title);

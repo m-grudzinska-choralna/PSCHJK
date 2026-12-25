@@ -119,6 +119,9 @@ public abstract class ScreenTests : IDisposable
         foreach (var text in texts)
         {
             Assert.True(text.TextLayout.Width <= text.Bounds.Width + 1, $"Ucięty napis „{text.Text}”");
+
+            // Źle wyśrodkowany wiersz zaczyna się za daleko, więc nie widać jego końca
+            Assert.True(text.TextLayout.TextLines.All(line => line.Start + line.Width <= text.Bounds.Width + 1), $"Przesunięty napis „{text.Text}”");
             if (text.FindAncestorOfType<Button>() is { } button)
             {
                 AssertFits(text, button, $"„{text.Text}”");

@@ -169,7 +169,8 @@ public partial class DictationViewModel
     {
         if (IsSoundEnabled)
         {
-            _ = Play(EarScore.Join(pause: 0.3, parts));
+            // Nie każdy znak da się usłyszeć
+            _ = Play(EarScore.Join(pause: 0.3, parts.Where(part => part.Count > 0).ToArray()));
         }
     }
 

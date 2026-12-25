@@ -82,7 +82,7 @@ public partial class DictationViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(
         nameof(IsWriting), nameof(IsPuzzle), nameof(IsChoice), nameof(IsSeries), nameof(IsSearch), nameof(IsChain), nameof(IsConstruction),
-        nameof(IsReading), nameof(IsOrder), nameof(IsComparing), nameof(IsTheory), nameof(HasTopics), nameof(TopicsTitle),
+        nameof(IsReading), nameof(IsOrder), nameof(IsComparing), nameof(IsKnowledge), nameof(IsTheory), nameof(HasTopics), nameof(TopicsTitle),
         nameof(IsMelodyShown), nameof(IsScored), nameof(HasCheckButton), nameof(HasRemoveButton), nameof(RemoveButtonText),
         nameof(IsMaterialVisible), nameof(IsTonalityVisible), nameof(IsTonicVisible), nameof(IsMetreVisible), nameof(IsBarCountVisible),
         nameof(IsFirstNoteVisible), nameof(IsRhythmAsMelodyVisible), nameof(IsVoiceVisible), nameof(IsSongVisible), nameof(IsSlowerVisible),
@@ -105,6 +105,7 @@ public partial class DictationViewModel : ViewModelBase
 
     /// <summary>Porównywanie i liczenie: na kartach albo obok nich mogą być nuty.</summary>
     public bool IsComparing => Kind.Group == ExerciseGroup.Comparing;
+    public bool IsKnowledge => Kind.Group == ExerciseGroup.Knowledge;
 
     /// <summary>Ćwiczenie z działu „Teoria”: uczeń pisze albo czyta nuty, a dźwięk tylko pomaga.</summary>
     public bool IsTheory => IsConstruction || IsReading;
@@ -446,7 +447,7 @@ public partial class DictationViewModel : ViewModelBase
     private IReadOnlyList<NoteSound.ScoreTone>? GetRecognitionScore() => Kind.Mode switch
     {
         DictationMode.Series or DictationMode.Order => _question?.Score,
-        DictationMode.Reading => IsFinished ? _question?.Score : null,
+        DictationMode.Reading => IsFinished && _question?.Score is { Count: > 0 } score ? score : null,
         DictationMode.Search when _search is { } search =>
             EarScore.CreateBars(search.Melody.Bars, search.Melody.Metre, ExerciseLevel.DefaultTempo + 12),
         DictationMode.Chain when _chain is { } chain => CreateChainScore(chain.Notes),

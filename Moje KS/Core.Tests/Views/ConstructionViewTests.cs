@@ -294,12 +294,13 @@ public sealed class ConstructionViewTests : ScreenTests
     {
         await Show(1400, 900);
         Assert.Equal("Teoria", GetHeading());
-        Assert.Equal(new[] { "Zbuduj i zapisz", "Rozpoznaj w zapisie" }, GetGroups());
+        Assert.Equal(new[] { "Zbuduj i zapisz", "Rozpoznaj w zapisie", "Wiedza o muzyce" }, GetGroups());
         Assert.Equal(
             new[]
             {
                 "Zapisz nuty", "Zapisz gamę", "Zbuduj interwał", "Akordy w tonacji", "Zbuduj trójdźwięk", "Rozwiąż interwał",
-                "Trójdźwięki w zapisie", "Jaka to tonacja?", "Funkcje w zapisie", "Gamy w zapisie"
+                "Trójdźwięki w zapisie", "Jaka to tonacja?", "Funkcje w zapisie", "Gamy w zapisie",
+                "Znaki w nutach", "Włoskie określenia"
             }, GetTiles());
         Assert.Equal(new[] { "Teoria" }, GetActiveMenu());
         AssertTextsFit(Exercise);
@@ -308,7 +309,7 @@ public sealed class ConstructionViewTests : ScreenTests
         await Settle();
         Assert.Equal("Dyktanda", GetHeading());
         Assert.Equal(new[] { "Zapisz, co słyszysz", "Rozpoznaj ze słuchu", "Porównaj i policz" }, GetGroups());
-        Assert.Equal(27, GetTiles().Count());
+        Assert.Equal(28, GetTiles().Count());
         Assert.Equal(new[] { "Dyktanda" }, GetActiveMenu());
         AssertTextsFit(Exercise);
 

@@ -432,6 +432,49 @@
         <Style Selector="Grid.theory.narrow Button.answer TextBlock.description">
             <Setter Property="FontSize" Value="12" />
         </Style>
+        <!-- Wiedza o muzyce: długie opisy łamią się na dwa wiersze, a karty ze znakami mieszczą się w jednym albo dwóch rzędach -->
+        <Style Selector="Grid.knowledge">
+            <Style Selector="^ Button.answer">
+                <Setter Property="Padding" Value="10,2" />
+            </Style>
+            <Style Selector="^ Button.answer TextBlock.title">
+                <Setter Property="FontSize" Value="19" />
+            </Style>
+            <Style Selector="^ controls|SheetCanvas.question">
+                <Setter Property="FixedSpacing" Value="16" />
+            </Style>
+            <Style Selector="^ Button.answer controls|SheetCanvas">
+                <Setter Property="FixedSpacing" Value="11" />
+            </Style>
+        </Style>
+        <Style Selector="Grid.knowledge Button.answer.notes, Grid.knowledge.narrow Button.answer.notes">
+            <Setter Property="Padding" Value="2,0" />
+        </Style>
+        <Style Selector="Grid.knowledge.low">
+            <Style Selector="^ controls|SheetCanvas.question">
+                <Setter Property="FixedSpacing" Value="14" />
+            </Style>
+            <Style Selector="^ Button.answer controls|SheetCanvas">
+                <Setter Property="FixedSpacing" Value="10" />
+            </Style>
+        </Style>
+        <Style Selector="Grid.knowledge.narrow">
+            <Style Selector="^ Button.answer">
+                <Setter Property="Padding" Value="4,2" />
+            </Style>
+            <Style Selector="^ Button.answer TextBlock.title">
+                <Setter Property="FontSize" Value="17" />
+            </Style>
+            <Style Selector="^ controls|SheetCanvas.question">
+                <Setter Property="FixedSpacing" Value="9.5" />
+            </Style>
+            <Style Selector="^ Button.answer controls|SheetCanvas">
+                <Setter Property="FixedSpacing" Value="9.5" />
+            </Style>
+        </Style>
+        <Style Selector="Grid.knowledge.low.narrow Button.answer controls|SheetCanvas">
+            <Setter Property="FixedSpacing" Value="7.5" />
+        </Style>
     </UserControl.Styles>
 
     <Panel>
@@ -457,7 +500,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" Classes.comparing="{Binding IsComparing}"
+        <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" Classes.knowledge="{Binding IsKnowledge}" Classes.comparing="{Binding IsComparing}"
               IsVisible="{Binding IsExercise}"
               RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
             <Grid ColumnDefinitions="Auto,*,Auto">
@@ -595,7 +638,13 @@
                                         <Panel>
                                             <StackPanel IsVisible="{Binding !HasRows}">
                                                 <controls:EarPicture Picture="{Binding Answer.Picture}" IsVisible="{Binding HasPicture}" />
-                                                <TextBlock Classes="title" Text="{Binding Title}" />
+                                                <ItemsControl ItemsSource="{Binding TitleLines}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Classes="title" Text="{Binding}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
                                                 <TextBlock Classes="description" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" IsVisible="{Binding HasRows}">

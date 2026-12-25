@@ -40,7 +40,10 @@ public enum DictationKind
     SoundOrder,
     SameOrDifferent,
     HowMany,
-    RhythmPattern
+    RhythmPattern,
+    Performance,
+    Signs,
+    Terms
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -82,7 +85,7 @@ public sealed record ExerciseSection(string Title, string Description)
 
     public static ExerciseSection Dictations { get; } = new("Dyktanda", $"Wybierz klasę w opcjach i rodzaj ćwiczenia. {LaterCards}");
 
-    public static ExerciseSection Theory { get; } = new("Teoria", $"Wybierz klasę w opcjach i ćwiczenie. Piszesz i czytasz nuty, a posłuchać możesz potem. {LaterCards}");
+    public static ExerciseSection Theory { get; } = new("Teoria", $"Wybierz klasę w opcjach i ćwiczenie. Piszesz, czytasz nuty i poznajesz znaki, a posłuchać możesz potem. {LaterCards}");
 
     public static IReadOnlyList<ExerciseSection> All { get; } = new[] { Dictations, Theory };
 }
@@ -95,6 +98,7 @@ public sealed record ExerciseGroup(string Title, ExerciseSection Section)
     public static ExerciseGroup Comparing { get; } = new("Porównaj i policz", ExerciseSection.Dictations);
     public static ExerciseGroup Building { get; } = new("Zbuduj i zapisz", ExerciseSection.Theory);
     public static ExerciseGroup Reading { get; } = new("Rozpoznaj w zapisie", ExerciseSection.Theory);
+    public static ExerciseGroup Knowledge { get; } = new("Wiedza o muzyce", ExerciseSection.Theory);
 }
 
 /// <summary>
@@ -125,6 +129,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.Degrees, "Stopnie gamy", "Wskaż, który stopień gamy słyszysz", 1, StudyArea.Scales, DictationMode.Series),
         new(DictationKind.MelodyFeatures, "Cechy melodii", "W górę czy w dół? Na dwa czy na trzy? Dur czy moll?", 1, StudyArea.Melody, DictationMode.Series),
         new(DictationKind.Instruments, "Jaki to instrument?", "Posłuchaj i zgadnij, co gra", 1, StudyArea.Music, DictationMode.Series),
+        new(DictationKind.Performance, "Jak to zagrano?", "Głośno czy cicho, szybko czy wolno, legato czy staccato?", 1, StudyArea.Music, DictationMode.Series),
         new(DictationKind.IntervalChain, "Łańcuszek interwałów", "Zapisz kolejne interwały melodii", 2, StudyArea.Intervals, DictationMode.Chain),
         new(DictationKind.IntervalSearch, "Znajdź interwał", "Wskaż podany interwał w nutach", 2, StudyArea.Intervals, DictationMode.Search),
         new(DictationKind.Scales, "Gamy", "Rozpoznaj dur i odmiany moll", 3, StudyArea.Scales, DictationMode.Series),
@@ -145,7 +150,9 @@ public sealed record DictationKindInfo(
         new(DictationKind.ReadChords, "Trójdźwięki w zapisie", "Nazwij akord, który widzisz", 1, StudyArea.Chords, DictationMode.Reading),
         new(DictationKind.ReadKeys, "Jaka to tonacja?", "Po znakach przy kluczu albo po melodii", 2, StudyArea.Scales, DictationMode.Reading),
         new(DictationKind.ReadFunctions, "Funkcje w zapisie", "Triada, D7 i trójdźwięki na stopniach", 2, StudyArea.Chords, DictationMode.Reading),
-        new(DictationKind.ReadScales, "Gamy w zapisie", "Dur czy moll i jaka odmiana?", 3, StudyArea.Scales, DictationMode.Reading)
+        new(DictationKind.ReadScales, "Gamy w zapisie", "Dur czy moll i jaka odmiana?", 3, StudyArea.Scales, DictationMode.Reading),
+        new(DictationKind.Signs, "Znaki w nutach", "Jak się nazywają i co oznaczają?", 1, StudyArea.Notes, DictationMode.Reading),
+        new(DictationKind.Terms, "Włoskie określenia", "Allegro, dolce, a tempo: co to znaczy?", 3, StudyArea.Music, DictationMode.Reading)
     };
 
     /// <summary>Melodia albo rytm do zapisania, ułożenia lub wskazania.</summary>
@@ -154,6 +161,7 @@ public sealed record DictationKindInfo(
     public ExerciseGroup Group => Mode switch
     {
         DictationMode.Construction => ExerciseGroup.Building,
+        DictationMode.Reading when Kind is DictationKind.Signs or DictationKind.Terms => ExerciseGroup.Knowledge,
         DictationMode.Reading => ExerciseGroup.Reading,
         _ when Area == StudyArea.Comparing => ExerciseGroup.Comparing,
         _ => IsDictation ? ExerciseGroup.Writing : ExerciseGroup.Listening

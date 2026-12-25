@@ -49,7 +49,7 @@ public static class SampledInstruments
     }
 
     /// <summary>Numer programu General MIDI; null oznacza barwę zawsze syntetyczną („Czysty ton”).</summary>
-    private static int? ProgramOf(NoteTimbre timbre) => timbre switch
+    internal static int? ProgramOf(NoteTimbre timbre) => timbre switch
     {
         NoteTimbre.Piano => 0,
         NoteTimbre.Harpsichord => 6,
@@ -75,6 +75,8 @@ public static class SampledInstruments
         NoteTimbre.Tuba => 58,
         NoteTimbre.Bassoon => 70,
         NoteTimbre.SnareDrum => 0,
+        NoteTimbre.Pizzicato => 45,
+        NoteTimbre.Tremolo => 44,
         _ => null
     };
 

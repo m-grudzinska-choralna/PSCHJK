@@ -162,7 +162,7 @@ public sealed class DictationViewTests : ScreenTests
         var expected = new Dictionary<string, string>
         {
             ["Interwały"] = "od klasy 1", ["Trójdźwięki"] = "od klasy 1", ["Stopnie gamy"] = "od klasy 1", ["Cechy melodii"] = "od klasy 1",
-            ["Jaki to instrument?"] = "od klasy 1", ["Łańcuszek interwałów"] = "od klasy 2", ["Znajdź interwał"] = "od klasy 2", ["Gamy"] = "od klasy 3",
+            ["Jaki to instrument?"] = "od klasy 1", ["Jak to zagrano?"] = "od klasy 1", ["Łańcuszek interwałów"] = "od klasy 2", ["Znajdź interwał"] = "od klasy 2", ["Gamy"] = "od klasy 3",
             ["Funkcje harmoniczne"] = "od klasy 4", ["Początek i koniec"] = "od klasy 4", ["Kadencje"] = "od klasy 5"
         };
         Assert.Equal(expected, tiles.ToDictionary(item => item.Tile.Info.Title, item => item.Tile.Info.ClassText));

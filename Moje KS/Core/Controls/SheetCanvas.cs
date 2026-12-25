@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using KsztalcenieSluchu.Models;
 
 namespace KsztalcenieSluchu.Controls;
@@ -98,6 +99,9 @@ public sealed class SheetCanvas : Control
     // Takty i miejsca, do których można wpisywać nuty. Top to wysokość górnej linii, a Center środek miejsca na nutę
     private readonly List<(int Index, Rect Area, double Top, bool Bass, bool IsRhythmOnly, double? Center)> _barAreas = new();
     private (double X, double Line, double Top)? _hoveredPlace;
+
+    // Dla tych nut i tej szerokości są policzone miejsca taktów
+    private (IReadOnlyList<SheetRow>? Rows, double Width) _drawn;
 
     private const double SelectionMargin = 0.35;
     private static readonly IBrush HoverBrush = new SolidColorBrush(Color.Parse("#DCE8FA"));
@@ -202,10 +206,18 @@ public sealed class SheetCanvas : Control
         SetHoveredPlace(null);
     }
 
-    /// <summary>Miejsce narysowanego taktu razem z jego numerem; null, gdy nie ma go na arkuszu.</summary>
+    /// <summary>Miejsce taktu razem z jego numerem; null, gdy nie ma go na arkuszu.</summary>
     public Rect? FindBarArea(int index)
     {
         const double number = 20;
+        if (_drawn != (Rows, Bounds.Width))
+        {
+            // Na zajętym komputerze ekran odświeża się później, a stare miejsca nie pasują do nowych nut
+            using var picture = new RenderTargetBitmap(new PixelSize(1, 1));
+            using var context = picture.CreateDrawingContext();
+            Render(context);
+        }
+
         foreach (var bar in _barAreas.Where(bar => bar.Index == index))
         {
             var top = Math.Max(0, bar.Area.Y - number);
@@ -477,6 +489,7 @@ public sealed class SheetCanvas : Control
         base.Render(context);
         _noteAreas.Clear();
         _barAreas.Clear();
+        _drawn = (Rows, Bounds.Width);
         if (SelectNoteCommand is not null || PlaceNoteCommand is not null)
         {
             // Bez tła mysz trafiałaby tylko w narysowane kreski
@@ -591,6 +604,15 @@ public sealed class SheetCanvas : Control
                     top += slotStaff.Height;
                     break;
 
+                case SheetSignRow sign:
+                    if (context is not null)
+                    {
+                        new SignStaff(sign).Draw(context, SideMargin, top * spacing, spacing, TextElement.GetFontFamily(this));
+                    }
+
+                    top += SignStaff.Height;
+                    break;
+
                 case SheetBarsRow bars:
                     var gapAbove = extent.GapAboveFirst;
                     IEnumerable<StaffLayout> staves = lines[index];
@@ -627,6 +649,7 @@ public sealed class SheetCanvas : Control
         .Select(line => line.End)
         .Concat(rows.OfType<SheetChordsRow>().Select(row => new GrandStaff(row).Width))
         .Concat(rows.OfType<SheetSlotsRow>().Select(row => new SlotStaff(row).Width))
+        .Concat(rows.OfType<SheetSignRow>().Select(_ => SignStaff.Width))
         .ToList();
 
     private double FitToViewport(IReadOnlyList<SheetRow> rows, double width, double spacing)
@@ -650,6 +673,11 @@ public sealed class SheetCanvas : Control
         if (rows.Any(row => row is SheetChordsRow))
         {
             return GrandStaff.Height;
+        }
+
+        if (rows.Any(row => row is SheetSignRow))
+        {
+            return SignStaff.Height;
         }
 
         if (rows.Any(row => row is SheetSlotsRow))

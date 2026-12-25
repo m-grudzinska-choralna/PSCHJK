@@ -14,7 +14,9 @@ public enum ReviewKind
     Chords,
     Scales,
     Tonalities,
-    Functions
+    Functions,
+    Signs,
+    Terms
 }
 
 /// <summary>Podpis kafelka z odpowiedzią.</summary>
@@ -23,6 +25,9 @@ public sealed record ReviewAnswer(string Title, string Subtitle = "", int LowLin
 {
     /// <summary>Nazwa w wynikach; null, gdy wynika z podpisu kafelka.</summary>
     public string? Name { get; init; }
+
+    /// <summary>Rysunek na kafelku zamiast podpisu.</summary>
+    public IReadOnlyList<SheetRow>? Sheet { get; init; }
 }
 
 /// <summary>To, co uczeń widzi w pytaniu: nuty na pięciolinii, klawisz, symbol albo zapis z ćwiczenia.</summary>
@@ -36,8 +41,17 @@ public sealed record ReviewQuestion(IReadOnlyList<MusicNote> Notes, MusicSymbol?
     /// <summary>Zapis pokazywany po odpowiedzi w miejscu <see cref="Sheet"/>.</summary>
     public IReadOnlyList<SheetRow>? Solution { get; private init; }
 
+    /// <summary>Słowo, o które chodzi, a po odpowiedzi razem ze znaczeniem.</summary>
+    public (string Asked, string Solved)? Word { get; private init; }
+
+    /// <summary>Pełne zdanie z rozwiązaniem.</summary>
+    public string? Explanation { get; private init; }
+
     public static ReviewQuestion Create(EarQuestion question) =>
-        new(Array.Empty<MusicNote>()) { Text = question.Text, Sheet = question.Sheet, Solution = question.Solution };
+        new(Array.Empty<MusicNote>()) 
+        {
+            Text = question.Text, Sheet = question.Sheet, Solution = question.Solution, Word = question.Word, Explanation = question.Explanation
+        };
 }
 
 /// <param name="Key">Stały klucz, pod którym zapisują się postępy.</param>
@@ -81,7 +95,9 @@ public static class ReviewDeck
         ReviewKind.Chords => "akord|",
         ReviewKind.Scales => "gama|",
         ReviewKind.Tonalities => "tonacja|",
-        _ => "funkcja|"
+        ReviewKind.Functions => "funkcja|",
+        ReviewKind.Signs => "znak|",
+        _ => "slowo|"
     };
 
     public static IReadOnlyList<ReviewCard> ForNotes(NoteRangeSettings settings)

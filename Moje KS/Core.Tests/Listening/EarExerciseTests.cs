@@ -12,6 +12,7 @@ namespace KsztalcenieSluchu.Tests.Listening;
 public sealed class EarExerciseTests
 {
     private const string Features = "Cechy melodii";
+    private const string Playing = "Jak to zagrano?";
 
     private static readonly Dictionary<string, Func<Random, EarExercise>> Exercises = new()
     {
@@ -27,7 +28,8 @@ public sealed class EarExerciseTests
         ["Prawda czy fałsz?"] = random => new TrueOrFalseExercise(random),
         ["Który zapis?"] = random => new WhichNotationExercise(random),
         ["Takie same czy różne?"] = random => new SameOrDifferentExercise(random),
-        ["Ile razy?"] = random => new HowManyExercise(random)
+        ["Ile razy?"] = random => new HowManyExercise(random),
+        [Playing] = random => new PerformanceExercise(random)
     };
 
     /// <summary>Każde ćwiczenie we wszystkich klasach, dla których jest przeznaczone.</summary>
@@ -49,6 +51,8 @@ public sealed class EarExerciseTests
 
         return cases;
     }
+
+    private static bool IsListOfQuestions(string name) => name is Features or Playing;
 
     private static EarExercise Create(string name) => Exercises[name](new Random(1));
 
@@ -109,9 +113,9 @@ public sealed class EarExerciseTests
         var exercise = Create(name);
         var topics = GetAllTopics(exercise, classNumber);
 
-        // W cechach melodii pozycją listy jest samo pytanie, a w pozostałych ćwiczeniach odpowiedź
+        // W cechach melodii i w sposobie grania pozycją listy jest samo pytanie, a w pozostałych ćwiczeniach odpowiedź
         var asked = Ask.Questions(exercise, classNumber, rounds * topics.Count, topics: topics)
-            .Select(question => name == Features ? question.Text : question.Correct.Code)
+            .Select(question => IsListOfQuestions(name) ? question.Text + question.Answers[0].Code : question.Correct.Code)
             .ToList();
         Assert.Equal(Enumerable.Repeat(rounds, topics.Count), asked.GroupBy(topic => topic).Select(group => group.Count()));
         Assert.DoesNotContain(asked.Zip(asked.Skip(1)), pair => pair.First == pair.Second);
@@ -123,9 +127,9 @@ public sealed class EarExerciseTests
     {
         var exercise = Create(name);
         var available = Ask.GetTopics(exercise, classNumber);
-        var selected = name == Features ? available.Take(1).ToList() : new List<EarTopic> { available[0], available[^1] };
+        var selected = IsListOfQuestions(name) ? available.Take(1).ToList() : new List<EarTopic> { available[0], available[^1] };
         var questions = Ask.Questions(exercise, classNumber, 8, topics: selected.Select(topic => topic.Title).ToList());
-        if (name == Features)
+        if (IsListOfQuestions(name))
         {
             Assert.Single(questions.Select(question => question.Text).Distinct());
             return;

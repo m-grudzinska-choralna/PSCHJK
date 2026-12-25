@@ -18,6 +18,10 @@ public sealed class ReadingTests
     public static TheoryData<DictationKind> Kinds =>
         new(DictationKindInfo.All.Where(info => info.Mode == DictationMode.Reading).Select(info => info.Kind));
 
+    /// <summary>Tylko ćwiczenia, w których każde pytanie to zapis nutowy.</summary>
+    public static TheoryData<DictationKind> NoteKinds =>
+        new(DictationKindInfo.All.Where(info => info.Group == ExerciseGroup.Reading).Select(info => info.Kind));
+
     // ---- Seria ----
 
     [Theory]
@@ -47,7 +51,7 @@ public sealed class ReadingTests
     }
 
     [Theory]
-    [MemberData(nameof(Kinds))]
+    [MemberData(nameof(NoteKinds))]
     public void Notes_are_visible_from_the_beginning_and_the_solution_replaces_them(DictationKind kind)
     {
         var student = new Student(6, kind);
@@ -71,7 +75,7 @@ public sealed class ReadingTests
 
     // Inaczej wystarczyłoby posłuchać
     [Theory]
-    [MemberData(nameof(Kinds))]
+    [MemberData(nameof(NoteKinds))]
     public void Sound_is_available_after_the_answer(DictationKind kind)
     {
         var student = new Student(6, kind);
@@ -129,6 +133,8 @@ public sealed class ReadingTests
         DictationKind.ReadChords => "akord|",
         DictationKind.ReadKeys => "tonacja|",
         DictationKind.ReadFunctions => "funkcja|",
+        DictationKind.Signs => "znak|",
+        DictationKind.Terms => "slowo|",
         _ => "gama|"
     };
 
@@ -144,9 +150,11 @@ public sealed class ReadingTests
         for (var number = 0; number < 12; number++)
         {
             var review = main.Review;
-            Assert.True(review.IsSheetQuestion);
+            // W miejscu nut może też stać słowo
+            Assert.True(review.IsSheetQuestion ^ review.Word is not null);
+            Assert.Equal(review.Question!.Word?.Asked, review.Word);
             Assert.False(review.IsStaffQuestion || review.IsKeyQuestion || review.IsSymbolQuestion);
-            Assert.Same(review.Question!.Sheet, review.SheetRows);
+            Assert.Same(review.Question.Sheet, review.SheetRows);
             Assert.Equal(review.Question.Text, review.Message);
             Assert.InRange(review.Choices.Count, 3, 4);
             var isRight = number % 3 != 0;
@@ -154,7 +162,12 @@ public sealed class ReadingTests
             var correct = review.Choices.Single(choice => choice.IsCorrect).Answer;
             chosen.SelectCommand.Execute(null);
             Assert.Same(review.Question.Solution, review.SheetRows);
-            if (!isRight)
+            Assert.Equal(review.Question.Word?.Solved, review.Word);
+            if (!isRight && kind is (DictationKind.Signs or DictationKind.Terms))
+            {
+                Assert.EndsWith($" {review.Question.Explanation}", review.Message);
+            }
+            else if (!isRight)
             {
                 Assert.EndsWith(
                     $" To jest {(correct.Subtitle.Length == 0 ? correct.Title : $"{correct.Title} ({correct.Subtitle})")}.", review.Message);
@@ -258,19 +271,28 @@ public sealed class ReadingTests
             if (isReview)
             {
                 Assert.Equal(exercise.Review, main.Dictation.ReviewKind);
-                Assert.True(main.Review.IsSheetQuestion);
+                Assert.True(main.Review.IsSheetQuestion ^ main.Review.Word is not null);
             }
         }
 
         main.Dictation.ShowGalleryCommand.Execute(null);
     }
 
-    // Dawne podpisy kafelków: słowa w dwóch wierszach, a symbol akordu w jednym
+    // Słowa w dwóch wierszach, a symbol akordu w jednym. Opis znaku ma najwyżej trzy
     [Theory]
     [InlineData("pauza ósemkowa", 2)]
     [InlineData("moll harmoniczna", 2)]
     [InlineData("moll 6/4", 1)]
     [InlineData("D7", 1)]
-    public void Long_names_take_two_lines(string title, int lines) =>
+    [InlineData("łączy dwie nuty w jeden dźwięk", 3)]
+    [InlineData("graj krótko, odrywaj dźwięki", 3)]
+    public void Long_names_take_more_lines(string title, int lines) =>
         Assert.Equal(lines, new ReviewChoice(new ReviewAnswer(title), isCorrect: true, _ => { }).TitleLines.Count);
+
+    [Theory]
+    [InlineData("da capo al fine", "da capo/al fine")]
+    [InlineData("pauza ósemkowa", "pauza/ósemkowa")]
+    [InlineData("łączy dwie nuty w jeden dźwięk", "łączy dwie/nuty w jeden/dźwięk")]
+    public void Lines_are_evenly_long(string title, string lines) =>
+        Assert.Equal(lines, string.Join("/", new ReviewChoice(new ReviewAnswer(title), isCorrect: true, _ => { }).TitleLines));
 }

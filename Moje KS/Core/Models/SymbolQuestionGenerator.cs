@@ -44,9 +44,10 @@ public sealed class SymbolQuestionGenerator
         IReadOnlyCollection<string> rhythmicValues,
         IReadOnlyCollection<string> rests,
         IReadOnlyCollection<string> chromaticSigns,
+        IReadOnlyCollection<SignGroup> signGroups,
         bool sequential)
     {
-        var symbols = CreateSymbols(rhythmicValues, rests, chromaticSigns);
+        var symbols = CreateSymbols(rhythmicValues, rests, chromaticSigns, signGroups);
         if (symbols.Count == 0)
         {
             _navigator = null;
@@ -66,12 +67,14 @@ public sealed class SymbolQuestionGenerator
     public static IReadOnlyList<MusicSymbol> AllSymbols { get; } = CreateSymbols(
         RhythmicValues.Select(item => item.Value).ToList(),
         Rests.Select(item => item.Value).ToList(),
-        ChromaticSigns.Select(item => item.Value).ToList());
+        ChromaticSigns.Select(item => item.Value).ToList(),
+        SignGroup.All);
 
     internal static List<MusicSymbol> CreateSymbols(
         IReadOnlyCollection<string> rhythmicValues,
         IReadOnlyCollection<string> rests,
-        IReadOnlyCollection<string> chromaticSigns)
+        IReadOnlyCollection<string> chromaticSigns,
+        IReadOnlyCollection<SignGroup> signGroups)
     {
         var symbols = new List<MusicSymbol>();
         foreach (var (value, name) in RhythmicValues.Where(item => rhythmicValues.Contains(item.Value)))
@@ -89,6 +92,9 @@ public sealed class SymbolQuestionGenerator
 
         symbols.AddRange(Rests.Where(item => rests.Contains(item.Value)).Select(item => item.Symbol));
         symbols.AddRange(ChromaticSigns.Where(item => chromaticSigns.Contains(item.Value)).Select(item => item.Symbol));
+        symbols.AddRange(MusicSign.All
+            .Where(sign => signGroups.Contains(sign.Group) && ChromaticSigns.All(item => item.Symbol.Name != sign.Name))
+            .Select(sign => new MusicSymbol($"znak-{sign.Code}", sign.Name) { Sign = sign }));
         return symbols;
     }
 }

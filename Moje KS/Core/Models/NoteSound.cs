@@ -38,7 +38,11 @@ public enum NoteTimbre
     Accordion,
     Marimba,
     Timpani,
-    SnareDrum
+    SnareDrum,
+
+    // Skrzypce szarpane i smyczek szybko w tę i z powrotem
+    Pizzicato,
+    Tremolo
 }
 
 public sealed record TimbreOption(string Label, NoteTimbre Timbre)

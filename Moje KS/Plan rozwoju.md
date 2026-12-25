@@ -23,7 +23,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 7 | [Zbuduj na pięciolinii](#7-zbuduj-na-pięciolinii) | 1–6 | zrobione | | |
 | 8 | [Trójdźwięki, gamy i tonacje z zapisu](#8-trójdźwięki-gamy-i-tonacje-z-zapisu) | 1–6 | zrobione | | |
 | 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zostało | średni | 5 |
-| 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zostało | średni | 3 |
+| 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zrobione | | |
 | 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zostało | średni | 5 |
 | 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | 5 |
 | 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zostało | średni | 5 |
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 3. Wiedza o muzyce** | | |
-| [10. Znaki i określenia](#10-znaki-i-określenia) | średni | Uczy nazw temp, dynamiki i artykulacji, o które pyta 23b. |
 | [23b. Elementy dzieła, faktura i formy](#23-wiedza-o-muzyce) | duży | W zbiorze z Konina ma najwięcej zadań z wiedzy o muzyce. Nie potrzebuje nagrań. |
 | [23c. Tańce narodowe](#23-wiedza-o-muzyce) | średni | Też bez nagrań: taniec poznaje się po rytmie, metrum i tempie. |
 | [23a. Głosy i zespoły](#23-wiedza-o-muzyce) | średni | Potrzebuje nagrań głosów. Do tego czasu trzeba je zdobyć. |
@@ -352,6 +351,47 @@ Jak to działa:
   ćwiczenia. Pytania wracają po 1, 3, 7, 14, 30, 60 i 120 dniach.
 - Każde ćwiczenie działa w kluczu wiolinowym i basowym.
 
+### 10. Znaki i określenia
+
+Klasy 1–6.
+
+**Znaki w nutach** to nowe ćwiczenie w „Teorii”, w grupie „Wiedza o muzyce”, od
+klasy 1. Są w nim 33 znaki: klucze i znaki chromatyczne, powtórki i zakończenia,
+przedłużanie nut, artykulacja, dynamika i skróty pisowni.
+
+- Pytania są trzy: jak nazywa się ten znak, co oznacza i gdzie jest podany znak.
+  W opcjach można zostawić tylko jedno z nich.
+- Każdy znak widać w krótkim przykładzie nutowym, na niebiesko. Po odpowiedzi
+  przykład słychać, np. dwa razy ten sam fragment przy znaku repetycji. Tylko
+  segno i coda nie mają dźwięku.
+
+**Włoskie określenia** to drugie nowe ćwiczenie w tej grupie, od klasy 3. Ma 56
+słów: dynamikę, artykulację, tempo i jego zmiany, wyraz oraz małe słowa, np.
+„poco” i „molto”.
+
+- Program pyta o znaczenie, o włoskie słowo i o skrót, a także o to, które tempo
+  jest najszybsze albo które określenie najgłośniejsze.
+- Po odpowiedzi słychać melodię zagraną tak, jak każe słowo. Określenia wyrazu
+  nie mają przykładu.
+
+**Jak to zagrano?** to nowe ćwiczenie w „Dyktandach”, od klasy 1. Uczeń
+rozpoznaje ze słuchu:
+
+- **od klasy 1**: głośniej czy ciszej, szybciej czy wolniej;
+- **od klasy 3**: legato czy staccato, crescendo, diminuendo czy bez zmian;
+- **od klasy 4**: accelerando, ritardando czy równe tempo; tempo wolne,
+  umiarkowane czy szybkie.
+
+Znaki i określenia są też w „Nauce z sową”, w obie strony: od znaku do nazwy
+i od nazwy do znaku. W „Rozpoznawaniu symboli” doszło 29 znaków do wyboru
+w opcjach, w części „Inne znaki”.
+
+**Rysunki znaków** pochodzą z kroju Bravura (licencja SIL Open Font). Jej tekst
+jest w pliku `Core/Assets/Licencja znaków muzycznych.txt`.
+
+**Wymagania:** podstawa, s. 212 (notacja muzyczna) i s. 213 (skróty pisowni),
+a w wiedzy o muzyce s. 218 (dynamika, artykulacja, agogika).
+
 ### 14. Triola, przedtakt i łuk
 
 Klasy 3–6: przedtakt i łuk od klasy 3, triola od klasy 4.
@@ -546,7 +586,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2096 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 2283 testy, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Uruchamia się je w VS Code: na liście obok F5 trzeba wybrać „Testy
   w przeglądarce”. Trwają około kwadransa. Szybciej jest otworzyć stronę testów
@@ -558,8 +598,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy ćwiczeń 1–8, 14, 15 i 25 też sprawdzono: wykryły wszystkie 184 błędów
-  wprowadzone do kodu celowo. Do kilku z nich trzeba było dopisać test.
+- Testy ćwiczeń 1–8, 10, 14, 15 i 25 też sprawdzono: wykryły wszystkie błędy
+  wprowadzone do kodu celowo (239). Do kilku z nich trzeba było dopisać test.
 
 ### Co warto jeszcze sprawdzić
 
@@ -596,31 +636,6 @@ Materiał według klas:
 **Wymagania:** podstawa, s. 213: „wyjaśnia pokrewieństwo tonacji (równoległość,
 równoimienność, pokrewieństwo kwintowe)”. W zbiorze z Konina jest zadanie
 z podpisywaniem gam równoległych i znaków przykluczowych.
-
-### 10. Znaki i określenia
-
-Klasy 1–6, nakład średni.
-
-Więcej kart w „Rozpoznawaniu symboli” i w „Nauce z sową”, w dwie strony: od znaku
-do nazwy i od nazwy do znaku. Dynamikę, artykulację i tempo można też usłyszeć.
-
-Materiał według klas:
-
-- **1**: klucz wiolinowy i basowy, krzyżyk, bemol, kasownik, znak repetycji;
-- **2**: pierwsza i druga volta, fermata, łuk;
-- **3**: dynamika od pp do ff, crescendo i diminuendo, legato i staccato,
-  najczęstsze tempa;
-- **4**: przenośniki oktawowe, tempa wolne, średnie i szybkie, przyspieszenie,
-  zwolnienie i powrót do tempa;
-- **5–6**: dwie kropki przy nucie, określenia wyrazowe, skróty pisowni.
-
-**Program ma już:** 14 symboli: pięć wartości nut, pięć pauz, krzyżyk, bemol,
-podwójny krzyżyk i podwójny bemol. Pełne nazwy z oktawą są w „Rozpoznawaniu nut”.
-
-**Trzeba dodać:** rysunki nowych znaków, opisy określeń i przykłady dźwiękowe.
-
-**Wymagania:** podstawa, s. 212 (notacja muzyczna) i s. 213 (skróty pisowni),
-a w wiedzy o muzyce s. 218 (dynamika, artykulacja, agogika).
 
 ### 11. Porządek w takcie
 
@@ -912,7 +927,6 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 **Teoria i zapis**
 
 - pokrewieństwo tonacji (9);
-- kasownik, łuk, przenośniki oktawowe, znaki zakończenia, skróty pisowni (10);
 - kreski taktowe i grupowanie (11);
 - transpozycja i progresja w zapisie (12);
 - dopisywanie następnika (13).
@@ -939,7 +953,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | Wymaganie | Co jest w programie | Czego brakuje |
 |---|---|---|
 | **Wiedza, s. 212–213** | | |
-| klucze, nuty, pauzy, znaki | „Rozpoznawanie” nut, symboli i klawiszy | pozostałe znaki (10) |
+| klucze, nuty, pauzy, znaki | „Rozpoznawanie” nut, symboli i klawiszy, „Znaki w nutach” | – |
 | interwały | „Rozpoznawanie interwałów”, „Zbuduj interwał” | – |
 | trójdźwięki i D7 | „Zbuduj trójdźwięk”, „Akordy w tonacji”, „Trójdźwięki w zapisie” | – |
 | skale do 3 znaków | podgląd w „Materiałach”, „Zapisz gamę”, „Gamy w zapisie”, „Jaka to tonacja?” | – |
@@ -960,7 +974,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | **Zapisywanie, s. 213** | | |
 | dźwięki, interwały, trójdźwięki, D7, skale, triada | dyktanda i wszystkie ćwiczenia „Zbuduj i zapisz” | – |
 | grupowanie wartości | – | 11 |
-| przedtakt, skróty pisowni | przedtakt w dyktandach | skróty pisowni (10) |
+| przedtakt, skróty pisowni | przedtakt w dyktandach, „Znaki w nutach” | – |
 | **Czytanie nut, s. 213–214** | | |
 | śpiew a vista, transponowanie głosem | – | 18 |
 | wykonywanie rytmów | – | 17 |
