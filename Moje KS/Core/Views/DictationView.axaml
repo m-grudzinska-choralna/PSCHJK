@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:KsztalcenieSluchu.ViewModels"
              xmlns:controls="using:KsztalcenieSluchu.Controls"
+             xmlns:views="using:KsztalcenieSluchu.Views"
              x:Class="KsztalcenieSluchu.Views.DictationView"
              x:DataType="vm:DictationViewModel">
     <UserControl.Resources>
@@ -487,7 +488,11 @@
     <Panel>
         <ScrollViewer IsVisible="{Binding IsGallery}" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="8">
-                <TextBlock Text="{Binding Section.Title}" FontSize="28" FontWeight="Bold" Foreground="#102A50" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Section.Title}" FontSize="28" FontWeight="Bold" Foreground="#102A50" />
+                    <Button x:Name="ExamButton" Grid.Column="1" Classes="action play" Margin="8,0" Command="{Binding OpenExamCommand}" IsVisible="{Binding IsExamOffered}"
+                            Content="{Binding Exam.BannerText}" ToolTip.Tip="14 zadań na czas, tak jak na prawdziwym teście w klasie 6" />
+                </Grid>
                 <TextBlock Text="{Binding Section.Description}" FontSize="16" Foreground="#263B59" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Groups}">
                     <ItemsControl.ItemsPanel>
@@ -521,7 +526,11 @@
                 </Border>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                     <Button Classes="action" Content="Inne ćwiczenie" Command="{Binding ShowGalleryCommand}" Margin="0" HorizontalAlignment="Right"
-                            Padding="14,6" />
+                            Padding="14,6" IsVisible="{Binding !IsExam}" />
+                    <Button x:Name="StopExam" Classes="action" Content="{Binding Exam.StopText}" Command="{Binding Exam.StopCommand}" Margin="0" HorizontalAlignment="Right"
+                            Padding="14,6" IsVisible="{Binding IsExamRunning}" />
+                    <Button Classes="action" Content="Wyniki testu" Command="{Binding Exam.ShowResultCommand}" Margin="0" HorizontalAlignment="Right"
+                            Padding="14,6" IsVisible="{Binding IsExamReview}" />
                     <TextBlock Classes="kind" Text="{Binding Kind.Title}" FontSize="14" FontWeight="Bold" Foreground="#102A50" HorizontalAlignment="Right" Margin="0,3,4,0" />
                     <TextBlock Text="{Binding Details}" FontSize="13" Foreground="#5B6B85" HorizontalAlignment="Right" Margin="0,0,4,0" />
                 </StackPanel>
@@ -529,7 +538,7 @@
 
             <WrapPanel Grid.Row="1" Classes="listen">
                 <Button Classes="action play" Content="{Binding PlayButtonText}" Command="{Binding TogglePlaybackCommand}" MinWidth="130"
-                        HorizontalContentAlignment="Center" ToolTip.Tip="Spacja" />
+                        HorizontalContentAlignment="Center" ToolTip.Tip="Spacja" IsVisible="{Binding IsPlayVisible}" />
                 <ItemsControl ItemsSource="{Binding Fragments}" Classes.short="{Binding IsChain}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -641,6 +650,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:DictationCard">
                                     <Button Classes="card answer" Classes.picture="{Binding HasPicture}" Classes.notes="{Binding HasRows}" Classes.right="{Binding IsRight}"
+                                            Classes.selected="{Binding IsChosen}"
                                             Classes.mistake="{Binding IsMistake}" Classes.faded="{Binding IsFaded}" Command="{Binding SelectCommand}">
                                         <Panel>
                                             <StackPanel IsVisible="{Binding !HasRows}">
@@ -826,10 +836,14 @@
             <WrapPanel Grid.Row="5" Classes="decide">
                 <Button Classes="action go" Content="Sprawdź" Command="{Binding CheckCommand}" IsVisible="{Binding HasCheckButton}" ToolTip.Tip="Enter" />
                 <Button Classes="action" Content="{Binding RemoveButtonText}" Command="{Binding RemoveCommand}" IsVisible="{Binding HasRemoveButton}" ToolTip.Tip="Backspace" />
-                <Button Classes="action" Content="Wyczyść" Command="{Binding ClearCommand}" IsVisible="{Binding HasCheckButton}" />
+                <Button Classes="action" Content="Wyczyść" Command="{Binding ClearCommand}" IsVisible="{Binding HasClearButton}" />
                 <Button Classes="action" Content="Pokaż rozwiązanie" Command="{Binding ShowSolutionCommand}" IsVisible="{Binding HasCheckButton}" />
-                <Button Classes="action" Classes.go="{Binding IsFinished}" Content="{Binding NextButtonText}" Command="{Binding NextCommand}" />
+                <Button Classes="action" Classes.go="{Binding IsNextReady}" Content="{Binding NextButtonText}" Command="{Binding NextCommand}" />
             </WrapPanel>
         </Grid>
+
+        <Panel IsVisible="{Binding IsExamPage}">
+            <views:ExamView DataContext="{Binding Exam}" />
+        </Panel>
     </Panel>
 </UserControl>

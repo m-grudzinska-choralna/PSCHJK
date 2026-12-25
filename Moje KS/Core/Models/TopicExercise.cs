@@ -27,6 +27,45 @@ public abstract class TopicExercise
 
     protected Random Random { get; }
 
+    /// <summary>Ćwiczenie podanego rodzaju. Z tym samym losowaniem układa te same pytania.</summary>
+    public static TopicExercise Create(DictationKind kind, Random? random = null) => kind switch
+    {
+        DictationKind.Intervals => new HarmonyExercise(isChords: false, random),
+        DictationKind.Chords => new HarmonyExercise(isChords: true, random),
+        DictationKind.Scales => new ScaleExercise(random),
+        DictationKind.Degrees => new DegreeExercise(random),
+        DictationKind.Functions => new FunctionExercise(random),
+        DictationKind.Cadences => new CadenceExercise(random),
+        DictationKind.MelodyFeatures => new MelodyFeatureExercise(random),
+        DictationKind.MelodyEnds => new MelodyEndsExercise(random),
+        DictationKind.Instruments => new InstrumentExercise(random),
+        DictationKind.WriteNotes => new WriteNotesExercise(random),
+        DictationKind.WriteScale => new WriteScaleExercise(random),
+        DictationKind.BuildInterval => new BuildIntervalExercise(random),
+        DictationKind.KeyChords => new KeyChordsExercise(random),
+        DictationKind.BuildChord => new BuildChordExercise(random),
+        DictationKind.ResolvedIntervals => new ResolvedIntervalsExercise(random),
+        DictationKind.ReadChords => new ReadChordsExercise(random),
+        DictationKind.ReadKeys => new ReadKeysExercise(random),
+        DictationKind.ReadFunctions => new ReadFunctionsExercise(random),
+        DictationKind.ReadScales => new ReadScalesExercise(random),
+        DictationKind.TrueOrFalse => new TrueOrFalseExercise(random),
+        DictationKind.WhichNotation => new WhichNotationExercise(random),
+        DictationKind.SoundOrder => new SoundOrderExercise(random),
+        DictationKind.SameOrDifferent => new SameOrDifferentExercise(random),
+        DictationKind.HowMany => new HowManyExercise(random),
+        DictationKind.Performance => new PerformanceExercise(random),
+        DictationKind.Signs => new SignsExercise(random),
+        DictationKind.Terms => new TermsExercise(random),
+        DictationKind.Dances => new DancesExercise(random),
+        DictationKind.Voices => new VoicesExercise(random),
+        DictationKind.EpochSounds => new EpochSoundsExercise(random),
+        DictationKind.Epochs => new EpochsExercise(random),
+        DictationKind.Works => new WorkExercise(random),
+        DictationKind.WorkElements => new WorkElementsExercise(random),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
+
     /// <summary>To, o co można pytać. Zależy też od ustawienia, bo np. gamy granej tylko w górę nie da się rozpoznać jako melodycznej.</summary>
     public abstract IReadOnlyList<EarTopic> GetTopics(StudyLevel level, string? setting);
 

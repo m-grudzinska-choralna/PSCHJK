@@ -197,6 +197,10 @@ public partial class DictationCard : ObservableObject
     [ObservableProperty]
     private bool _isFaded;
 
+    /// <summary>Wybrana w próbnym teście, zanim wiadomo, czy dobrze.</summary>
+    [ObservableProperty]
+    private bool _isChosen;
+
     [RelayCommand]
     private void Select() => _select(this);
 }

@@ -226,7 +226,7 @@ public partial class MainView : UserControl
     private static bool HandleDictationKey(DictationViewModel dictation, KeyEventArgs e)
     {
         var isShift = e.KeyModifiers == KeyModifiers.Shift;
-        if (dictation.IsGallery || (e.KeyModifiers != KeyModifiers.None && !isShift)
+        if (!dictation.IsExercise || (e.KeyModifiers != KeyModifiers.None && !isShift)
             || (e.Source as Visual)?.FindAncestorOfType<ComboBoxItem>(includeSelf: true) is not null
             || (e.Source as Visual)?.FindAncestorOfType<ComboBox>(includeSelf: true) is not null)
         {

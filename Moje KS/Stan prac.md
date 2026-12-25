@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 23d.
+Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 19.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -15,9 +15,9 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 2. Gdzie jesteśmy
 
-- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–8, 10, 14, 15, 16, 20,
-  23a, 23b, 23c, 23d i 25.
-- Następny w kolejce: **19. Próbny test CEA**. Żaden punkt nie jest zaczęty ani
+- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–8, 10, 14, 15, 16, 19,
+  20, 23a, 23b, 23c, 23d i 25.
+- Następny w kolejce: **21. Zestawy dla uczniów**. Żaden punkt nie jest zaczęty ani
   przerwany w połowie.
 - Następna sesja ma robić wszystkie punkty z kolejki po kolei, aż do STOP. Polecenie
   na początek: „Kontynuuj pracę z planu”.
@@ -42,6 +42,13 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Pytania „Kto tworzył w baroku?” nie ma w „Nauce z sową” | raz dobry byłby Bach, a raz Vivaldi, więc nie da się tego zapamiętać |
 | Trio fortepianowe zamiast kwintetu fortepianowego w ćwiczeniu ze słuchu | brak nagrania kwintetu z pewną licencją; kwintet został jako pojęcie |
 | W tańcach, dynamice i nagraniach nie ma „Wolniej” | wolniejsze granie zmieniałoby odpowiedź albo jest niemożliwe |
+| Próbny test: 14 zadań, 45 minut, 50 punktów, układ własny | prawdziwy test miał 8 + 6 zadań; 60 minut obejmuje rozdanie i zebranie arkuszy; oficjalnych arkuszy nie ma |
+| Przykład brzmi 2 razy, kolejność 5, dyktanda 6 razy | tak było w testach z Odolanowa i Skawiny |
+| W teście do słuchania nie ma powrotu, a do teorii jest | na prawdziwym teście nagranie idzie do przodu, a kartkę ma się przed sobą |
+| Próbny test zawsze z całej klasy 6, z domyślnymi opcjami | wyniki kolejnych testów dają się porównać |
+| Pominięte przykłady testu nie idą do „Co już umiem” | uczeń mógł nie zdążyć, a nie pomylić się |
+| Zaczętego testu nie zapisuje się w przeglądarce | po odświeżeniu czas i odsłuchy dałoby się obejść; zasady o tym uprzedzają |
+| Po „Nowy test” najpierw są zasady | inaczej 45 minut ruszyłoby bez uprzedzenia |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -115,17 +122,21 @@ publiczna, od klasycyzmu do późnego romantyzmu),
 
 ## 7. Otwarte problemy i rzeczy niesprawdzone
 
+- Nie sprawdzono z uczniem, czy 45 minut wystarcza na próbny test. Czas jest
+  w `ExamPlan.DefaultMinutes`.
+- Do próbnego testu trzeba dołożyć zadania z punktów 24, 9, 11, 13 i 12, gdy będą
+  gotowe (`ExamPlan.Create`).
 - **Brzmienia nikt jeszcze nie ocenił słuchem.** Fragmenty nagrań wybrano
   z wykresów dźwięku. Stare płyty z lat 1904–1924 szumią.
 - **Program sprawdzono tylko w przeglądarkach Chrome i Edge na Windowsie.**
   Firefoksa ani Safari na iPadzie i iPhonie nie sprawdzano, a tam dźwięk może
   działać inaczej.
-- Wersji z punktami 23a i 23d nie wdrożono jeszcze na Cloudflare.
+- Wersji z punktami 19, 23a i 23d nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.
 - Od użytkownika przydadzą się: lista kompozytorów i utworów oraz patron szkoły (23d),
-  arkusz CEA (19), dwa albo trzy pliki z MuseScore (22), sprzęt uczniów w domu (18b).
+  arkusz CEA (do porównania z 19), dwa albo trzy pliki z MuseScore (22), sprzęt uczniów w domu (18b).
   Bez nich można zacząć, zobacz `Materiał do punktów.md`.
 - Pozostałe drobne sprawy są w planie, w częściach „Co warto jeszcze sprawdzić”
   i „O czym pamiętać”.

@@ -8,48 +8,20 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 19. Próbny test CEA
-
-Test trwa 60 minut razem z czynnościami organizacyjnymi. W roku 2024/25 miał
-8 zadań z kształcenia słuchu i 6 z audycji muzycznych.
-
-**Ile razy gra się przykład:**
-
-| Zadanie | Odolanów | Skawina | Konin |
-|---|---|---|---|
-| interwały | 5 po 2 razy | 5 po 1 raz | kolejność czterech: 2 razy; wskaż właściwy: 1 raz |
-| trójdźwięki i D7 | 5 po 2 razy, D7 3 po 2 razy | 5 po 2 razy | 1 raz |
-| gamy | 3 po 2 razy | 5 po 1 raz | 2 razy |
-| łańcuszek interwałów | | | 7 razy |
-| interwał początkowy i końcowy | 2 razy | | 2 razy |
-| uzupełnianie i korekta zapisu | 6 razy | | 4 razy |
-| dyktando | | 6 razy | melodia z funkcjami: 6 razy |
-| kolejność motywów rytmicznych | 5 razy | | |
-| zgodność z zapisem: prawda czy fałsz | 2 razy | | wybór zapisu rytmu: 2 razy |
-
-**Zadania z wiedzy o muzyce w zbiorze z Konina:**
-
-- przyporządkuj terminy do form: refren i kuplety – rondo, temat i kontrapunkt –
-  fuga, temat i przetworzenie – forma sonatowa;
-- przyporządkuj faktury do utworów: chorał gregoriański, pieśń i rondo, fuga
-  i inwencja;
-- przyporządkuj określenia: melodyka ornamentalna, kantylenowa i deklamacyjna;
-  rytmika swobodna i synkopowana; harmonika atonalna, modalna i funkcyjna;
-- rozpoznaj instrument i jego grupę, zespół, głos, tempo, taniec, artykulację
-  (arpeggio, pizzicato, tremolo, glissando), epokę („Jaka to epoka?”);
-- budowa okresowa czy ewolucyjna, np. „Wlazł kotek na płotek”.
-
-Sposoby pytania w zbiorze: uzupełnianie, przyporządkowywanie, dopasowywanie,
-wykluczanie, porządkowanie, korygowanie, dopisywanie, określanie, budowanie. Program
-nie ma jeszcze przyporządkowywania par i wykluczania.
-
-**W kodzie:** każde ćwiczenie przyjmuje w konstruktorze `Random?`, więc zestaw da się
-ułożyć z jednego numeru. Wyniki zapisuje się jak w punkcie 20 (`StudyResults`).
-Propozycja: od razu zrobić z zestawu osobną klasę, bo ten sam zestaw zadań
-z podsumowaniem będzie potrzebny w punkcie 21.
-
 ## 21. Zestawy dla uczniów
 
+- Zestaw z numeru jest gotowy z punktu 19 (`Core/Models/Exam`): `ExamTask` to
+  ćwiczenie, liczba przykładów, punkty i odsłuchy, `ExamPlan` lista zadań,
+  a `ExamSession(plan, numer, zakres)` układa przykłady i liczy punkty. Ten sam numer
+  daje te same przykłady, a zadania nie wpływają na siebie nawzajem.
+- `ExamSession` bierze tematy zaznaczone domyślnie, domyślne ustawienie, klucz
+  wiolinowy i dyktanda po cztery takty. Do zestawów nauczyciela trzeba dodać wybór.
+- `ExamSession` nie obsługuje `NoMaterialException`. W klasie 6 nie jest potrzebna,
+  a przy własnym zakresie nauczyciela będzie.
+- Uczeń rozwiązuje test na ekranie zwykłych ćwiczeń (`DictationViewModel.Exam.cs`).
+  Zestaw może działać tak samo, bez zegara i z podpowiedziami albo bez nich.
+- Sposoby pytania ze zbioru z Konina, których program nie ma: przyporządkowywanie par
+  i wykluczanie.
 - Link musi mieć: kod ćwiczenia (`StudyExercise.Code`), klasę albo własny zakres
   (`OwnLevel`, zapis JSON), liczbę przykładów, numer losowania i wersję losowania.
 - Propozycja: dane umieścić po `#`, bo tej części adresu przeglądarka nie wysyła na

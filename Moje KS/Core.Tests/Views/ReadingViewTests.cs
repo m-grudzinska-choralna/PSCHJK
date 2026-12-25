@@ -46,7 +46,7 @@ public sealed class ReadingViewTests : ScreenTests
             var cases = new TheoryData<DictationKind, string?>();
             foreach (var kind in AllKinds)
             {
-                var settings = DictationViewModel.CreateExercise(kind).GetSetting(Ask.Class(6))?.Items.Select(item => (string?)item.Name) ?? new string?[] { null };
+                var settings = TopicExercise.Create(kind).GetSetting(Ask.Class(6))?.Items.Select(item => (string?)item.Name) ?? new string?[] { null };
                 foreach (var setting in settings.Where(item => item != "znakach albo melodii"))
                 {
                     cases.Add(kind, setting);
@@ -153,7 +153,7 @@ public sealed class ReadingViewTests : ScreenTests
     public async Task Longest_explanations_do_not_move_the_notes(DictationKind kind, string? setting)
     {
         Open(kind, setting);
-        var longest = Ask.Questions((ReadingExercise)DictationViewModel.CreateExercise(kind), 6, 150, setting)
+        var longest = Ask.Questions((ReadingExercise)TopicExercise.Create(kind), 6, 150, setting)
             .OrderByDescending(question => question.Text.Length + question.Explanation.Length).Take(25).ToList();
         await InEveryWindow(() =>
         {

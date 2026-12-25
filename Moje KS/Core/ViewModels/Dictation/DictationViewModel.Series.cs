@@ -26,44 +26,6 @@ public partial class DictationViewModel
 
     private int SeriesLength => _exercise?.SeriesLength ?? 10;
 
-    internal static TopicExercise CreateExercise(DictationKind kind) => kind switch
-    {
-        DictationKind.Intervals => new HarmonyExercise(isChords: false),
-        DictationKind.Chords => new HarmonyExercise(isChords: true),
-        DictationKind.Scales => new ScaleExercise(),
-        DictationKind.Degrees => new DegreeExercise(),
-        DictationKind.Functions => new FunctionExercise(),
-        DictationKind.Cadences => new CadenceExercise(),
-        DictationKind.MelodyFeatures => new MelodyFeatureExercise(),
-        DictationKind.MelodyEnds => new MelodyEndsExercise(),
-        DictationKind.Instruments => new InstrumentExercise(),
-        DictationKind.WriteNotes => new WriteNotesExercise(),
-        DictationKind.WriteScale => new WriteScaleExercise(),
-        DictationKind.BuildInterval => new BuildIntervalExercise(),
-        DictationKind.KeyChords => new KeyChordsExercise(),
-        DictationKind.BuildChord => new BuildChordExercise(),
-        DictationKind.ResolvedIntervals => new ResolvedIntervalsExercise(),
-        DictationKind.ReadChords => new ReadChordsExercise(),
-        DictationKind.ReadKeys => new ReadKeysExercise(),
-        DictationKind.ReadFunctions => new ReadFunctionsExercise(),
-        DictationKind.ReadScales => new ReadScalesExercise(),
-        DictationKind.TrueOrFalse => new TrueOrFalseExercise(),
-        DictationKind.WhichNotation => new WhichNotationExercise(),
-        DictationKind.SoundOrder => new SoundOrderExercise(),
-        DictationKind.SameOrDifferent => new SameOrDifferentExercise(),
-        DictationKind.HowMany => new HowManyExercise(),
-        DictationKind.Performance => new PerformanceExercise(),
-        DictationKind.Signs => new SignsExercise(),
-        DictationKind.Terms => new TermsExercise(),
-        DictationKind.Dances => new DancesExercise(),
-        DictationKind.Voices => new VoicesExercise(),
-        DictationKind.EpochSounds => new EpochSoundsExercise(),
-        DictationKind.Epochs => new EpochsExercise(),
-        DictationKind.Works => new WorkExercise(),
-        DictationKind.WorkElements => new WorkElementsExercise(),
-        _ => throw new ArgumentOutOfRangeException(nameof(kind))
-    };
-
     private void StartSeries()
     {
         _questionNumber = 0;
@@ -171,6 +133,8 @@ public partial class DictationViewModel
         {
             StartNew();
         }
+
+        Exam.OnRecordingsLoaded();
     }
 
     private void ShowSeries()
@@ -231,7 +195,12 @@ public partial class DictationViewModel
 
     private void CreateQuestion(IReadOnlyList<string> topics)
     {
-        var question = ((EarExercise)_exercise!).Create(CreateRequest(topics));
+        ShowQuestion(((EarExercise)_exercise!).Create(CreateRequest(topics)));
+        Fragments = CreateFragments(_question!.Parts);
+    }
+
+    private void ShowQuestion(EarQuestion question)
+    {
         _question = question;
         _checks = 0;
         Rows = question.Sheet;
@@ -243,7 +212,6 @@ public partial class DictationViewModel
             Description = answer.Description,
             Rows = answer.Sheet
         }).ToList();
-        Fragments = CreateFragments(question.Parts);
         Message = question.Text;
     }
 
@@ -252,6 +220,12 @@ public partial class DictationViewModel
 
     private void SelectAnswer(DictationCard card)
     {
+        if (IsExamRunning)
+        {
+            ChooseInExam(card);
+            return;
+        }
+
         if (IsFinished || _question is not { } question)
         {
             return;
@@ -264,14 +238,22 @@ public partial class DictationViewModel
         }
 
         var isCorrect = card.Answer == question.Correct;
-        foreach (var other in Choices)
+        Record(CreateAnswer(question.Asked, isCorrect ? null : card.Answer));
+        ShowRightCard(question, card.Answer);
+        FinishQuestion(isCorrect, question.Explanation);
+    }
+
+    /// <summary>Pokazuje dobrą kartę, pomyłkę i wszystko, co pytanie odsłania po odpowiedzi.</summary>
+    /// <param name="chosen">Karta ucznia; null, gdy żadnej nie wybrał.</param>
+    private void ShowRightCard(EarQuestion question, EarAnswer? chosen)
+    {
+        foreach (var card in Choices)
         {
-            other.IsRight = other.Answer == question.Correct;
-            other.IsMistake = other == card && !isCorrect;
-            other.IsFaded = !other.IsRight && other != card;
+            card.IsRight = card.Answer == question.Correct;
+            card.IsMistake = !card.IsRight && card.Answer == chosen;
+            card.IsFaded = !card.IsRight && !card.IsMistake;
         }
 
-        Record(CreateAnswer(question.Asked, isCorrect ? null : card.Answer));
         ShowCaptions();
         if (question.Sheet is null)
         {
@@ -283,7 +265,6 @@ public partial class DictationViewModel
         }
 
         Fragments = CreateFragments(question.Parts.Concat(question.SolutionParts));
-        FinishQuestion(isCorrect, question.Explanation);
     }
 
     /// <param name="mistake">Karta wskazana zamiast dobrej; null, gdy odpowiedź jest dobra.</param>

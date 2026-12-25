@@ -148,7 +148,7 @@ public partial class DictationViewModel
     /// <summary>W dwugłosie klucz basowy dotyczy tylko głosu dolnego.</summary>
     public string BassText => IsVoiceVisible ? "Dolny głos w kluczu basowym" : "Klucz basowy";
 
-    private bool IsCurrentRhythmOnly => Kind.Kind is DictationKind.Rhythm or DictationKind.RhythmPattern || (IsMaterialVisible && IsRhythmOnly);
+    private bool IsCurrentRhythmOnly => Kind.Kind is DictationKind.Rhythm or DictationKind.RhythmPattern || (IsMaterialVisible && IsRhythmOnly && !IsExam);
 
     /// <summary>Listy zależne od klasy. Wybór wraca do losowania i domyślnej liczby taktów.</summary>
     private void ApplyLevel()
@@ -165,7 +165,7 @@ public partial class DictationViewModel
     private void PrepareKind()
     {
         var level = SelectedLevel;
-        _exercise = IsSeries || IsConstruction ? CreateExercise(Kind.Kind) : null;
+        _exercise = IsSeries || IsConstruction ? TopicExercise.Create(Kind.Kind) : null;
         PrepareTopics();
 
         // Najpierw puste wybory, żeby lista po zamianie pozycji nie została bez zaznaczenia
@@ -267,6 +267,7 @@ public partial class DictationViewModel
     private void OnLevelChanged()
     {
         OnPropertyChanged(nameof(SelectedLevel));
+        OnPropertyChanged(nameof(IsExamOffered));
         _isLoading = true;
         ApplyLevel();
         _isLoading = false;

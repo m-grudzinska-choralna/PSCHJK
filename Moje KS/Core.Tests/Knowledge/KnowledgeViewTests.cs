@@ -51,7 +51,7 @@ public sealed class KnowledgeViewTests : ScreenTests
             var cases = new TheoryData<DictationKind, string?>();
             foreach (var kind in AllKinds)
             {
-                var settings = DictationViewModel.CreateExercise(kind).GetSetting(Ask.Class(6))?.Items.Select(item => (string?)item.Name) ?? new string?[] { null };
+                var settings = TopicExercise.Create(kind).GetSetting(Ask.Class(6))?.Items.Select(item => (string?)item.Name) ?? new string?[] { null };
                 foreach (var setting in settings)
                 {
                     cases.Add(kind, setting);
@@ -179,7 +179,7 @@ public sealed class KnowledgeViewTests : ScreenTests
     public async Task Longest_explanations_do_not_move_the_cards(DictationKind kind, string? setting)
     {
         Open(kind, setting);
-        var longest = Ask.Questions((ReadingExercise)DictationViewModel.CreateExercise(kind), 6, 300, setting)
+        var longest = Ask.Questions((ReadingExercise)TopicExercise.Create(kind), 6, 300, setting)
             .DistinctBy(question => (question.Text, question.Explanation))
             .OrderByDescending(question => question.Text.Length + question.Explanation.Length).Take(60).ToList();
         // Po odpowiedzi obok wiadomości dochodzi wynik i zostaje na nią mniej miejsca, a najdłuższa jest na końcu serii
@@ -231,7 +231,7 @@ public sealed class KnowledgeViewTests : ScreenTests
         Main.IsReview = true;
         var (scroll, sheet, tiles) = (Find<ScrollViewer>(View, "ReviewScroll"), Find<SheetCanvas>(View, "ReviewSheet"), Find<Grid>(View, "ReviewTiles"));
         var word = Find<TextBlock>(View, "ReviewWord");
-        var exercise = (ReadingExercise)DictationViewModel.CreateExercise(kind);
+        var exercise = (ReadingExercise)TopicExercise.Create(kind);
         var all = exercise.CreateCards(Ask.CreateRequest(exercise, 6, setting: null, topics: null, tonality: null, bass: false));
         var cards = all.OrderByDescending(card => card.CreateChoices(4, NoteNameMode.Full, new Random(1)).Max(choice => choice.Title.Length)).Take(12)
             .Concat(all.Where(card => card.Answer(NoteNameMode.Full).Sheet is not null).Take(3)).ToList();

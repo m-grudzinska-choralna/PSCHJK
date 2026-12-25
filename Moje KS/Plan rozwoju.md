@@ -32,7 +32,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zrobione | | |
 | 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zostało | duży | 6 |
 | 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | zostało | mały albo duży | 6 |
-| 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zostało | średni | 4 |
+| 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zrobione | | |
 | 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
 | 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zostało | średni | 4 |
 | 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
@@ -64,8 +64,7 @@ to zawsze „Próbny test CEA”.
 
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
-| **Etap 4. Próbny test i zestawy** | | |
-| [19. Próbny test CEA](#19-próbny-test-cea) | średni | Ma już zadania do obu części testu, a do czerwca zostaje czas na ćwiczenie. |
+| **Etap 4. Zestawy** | | |
 | [21. Zestawy dla uczniów](#21-zestawy-dla-uczniów) | średni | Łączy zakres z 16, wyniki z 20 i układanie zestawu z 19. |
 | **Etap 5. Reszta materiału do testu** | | |
 | [24. Zapisywanie kadencji](#24-zapisywanie-kadencji) | średni | Rozwija wpisywanie akordów z 7, tym razem na dwóch pięcioliniach. |
@@ -80,9 +79,9 @@ to zawsze „Próbny test CEA”.
 | [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
-Próbny test (19) powinien być gotowy najpóźniej w połowie kwietnia 2027 r., żeby
-został czas na ćwiczenie. Zadania z punktów 1–8 wystarczą, żeby go zacząć,
-a każdy następny punkt dołoży do testu swoje.
+Próbny test (19) jest gotowy. Punkty 24, 9, 11, 13 i 12 mają dołożyć do niego
+swoje zadania. Najlepiej zrobić je do połowy kwietnia 2027 r., żeby został czas
+na ćwiczenie.
 
 ### Kiedy punkt jest gotowy
 
@@ -119,7 +118,7 @@ Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etap
 | Do punktu | Co będzie potrzebne |
 |---|---|
 | 23d (zrobione) | kompozytorzy i utwory, których uczy szkoła, i patron szkoły: do porównania z listą w programie |
-| 19 | arkusz testu CEA z poprzednich lat, jeśli szkoła go ma |
+| 19 (zrobione) | arkusz testu CEA z poprzednich lat, jeśli szkoła go ma: do porównania układu, punktów i liczby odtworzeń |
 | 22 | dwa albo trzy dyktanda wyeksportowane z MuseScore jako MusicXML |
 | 23e | nagrania burczybasa, diabelskich skrzypiec, ligawki i liry korbowej |
 | 18b | informacja, na jakim sprzęcie uczniowie ćwiczą w domu i czy mają mikrofon |
@@ -516,6 +515,46 @@ do czytania w obu kluczach.
 Zakresy są tylko w przeglądarce, w której powstały. Przekazywanie ich uczniom to
 punkt 21.
 
+### 19. Próbny test CEA
+
+Klasa 6. Przycisk „Próbny test CEA” jest nad ćwiczeniami, w „Dyktandach”
+i w „Teorii”. Na ekranie z zasadami uczeń zaczyna, gdy jest gotowy.
+
+Test ma 14 zadań, 50 punktów i trwa 45 minut:
+
+| Zadania | Co w nich jest | Punkty |
+|---|---|---|
+| 1–3 | interwały, trójdźwięki, gamy | 5, 5 i 3 |
+| 4 | kadencje, funkcje, początek i koniec albo cechy melodii | 3 |
+| 5 | porównanie z zapisem albo kolejność | 3 |
+| 6 | uzupełnianka albo dyktando melodyczno-rytmiczne | 4 |
+| 7 | znajdź błędy | 4 |
+| 8 i 9 | instrumenty albo głosy; formy, tańce albo epoki ze słuchu | 3 i 3 |
+| 10 | zbuduj interwał, trójdźwięk, akordy, gamę albo rozwiązanie | 6 |
+| 11 | trójdźwięki, gamy, funkcje albo tonacje w zapisie | 3 |
+| 12–14 | określenia albo znaki; elementy i formy; epoki | 2, 3 i 3 |
+
+- Każdy przykład ze słuchu brzmi dwa razy, kolejność pięć razy, a dyktanda sześć
+  razy. Do poprzednich nie można wrócić. Do zadań z teorii można.
+- W czasie testu nie widać, co jest dobrze. Z lewej strony są zegar i lista zadań
+  z kropkami: pełna kropka to przykład z odpowiedzią.
+- Program ostrzega raz, gdy uczeń pomija przykład, zostawia niedokończony zapis
+  albo kończy test z pustymi zadaniami.
+- Na końcu są punkty za każde zadanie, porównanie z poprzednim testem i gwiazdki.
+  „Zobacz” pokazuje własne odpowiedzi z rozwiązaniami i pozwala słuchać bez
+  ograniczeń, a „Ćwicz” otwiera ćwiczenie.
+- Za odpowiedź dobrą tylko w części jest część punktów.
+- Odpowiedzi trafiają też do „Co już umiem”. Pominięte przykłady nie, bo nic nie
+  mówią o tym, co uczeń umie.
+- Zadania są zawsze z całej klasy 6, nawet gdy wybrana jest inna klasa.
+- Odświeżenie albo zamknięcie strony kasuje zaczęty test.
+
+Układ jest własny, bo oficjalnych arkuszy nie udało się zdobyć. Liczby odtworzeń
+są z testów w Odolanowie i Skawinie oraz ze zbioru z Konina.
+
+Na pierwszej liście był tu także egzamin do szkoły II stopnia. Odpadł, bo program
+ma dotyczyć tylko szkoły I stopnia.
+
 ### 20. Co już umiem
 
 Klasy 1–6. Przycisk „Co już umiem” jest w nagłówku programu.
@@ -595,7 +634,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 2573 testy, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 2631 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -606,8 +645,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy ćwiczeń 1–8, 10, 14, 15, 23a–23d i 25 też sprawdzono: wykryły
-  wszystkie błędy wprowadzone do kodu celowo (395). Do kilku z nich trzeba było
+- Testy ćwiczeń 1–8, 10, 14, 15, 19, 23a–23d i 25 też sprawdzono: wykryły
+  wszystkie błędy wprowadzone do kodu celowo (449). Do kilku z nich trzeba było
   dopisać test.
 
 ### Co warto jeszcze sprawdzić
@@ -621,7 +660,7 @@ Jak to działa:
 ## Zostało
 
 Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
-co trzeba dodać. Punkty 19, 21 i 22 nie wynikają wprost z podstawy: pomagają
+co trzeba dodać. Punkty 21 i 22 nie wynikają wprost z podstawy: pomagają
 w nauce i w pracy nauczyciela. Dokładniejsze wymagania, przykładowe zadania
 i tropy nagrań są w pliku `Materiał do punktów.md`.
 
@@ -757,26 +796,6 @@ wysokości śpiewanego dźwięku.
 **Wymagania:** podstawa, s. 213–214 (śpiew a vista i transponowanie głosem).
 Pisemny test CEA tego nie sprawdza.
 
-### 19. Próbny test CEA
-
-Klasa 6, nakład średni. Po punktach 7 i 8.
-
-Zestaw zadań na czas, ułożony jak prawdziwy test. W części słuchowej każdy
-przykład gra określoną liczbę razy i nie można go cofnąć. Potem jest część
-teoretyczna. Zadania są za każdym razem inne. Na końcu uczeń widzi wynik każdego
-działu i może od razu przejść do ćwiczenia, które poszło najsłabiej.
-
-**Program ma już:** dyktanda, zadania słuchowe z punktów 1–6 i zadania z teorii
-z punktów 7 i 8.
-
-**Trzeba dodać:** zegar, ograniczoną liczbę odtworzeń, arkusz odpowiedzi
-i podsumowanie. Każdy następny punkt (9–15 i 23–25) dodaje kolejny rodzaj zadań.
-
-**Przyda się:** arkusz CEA z poprzednich lat, jeśli szkoła go ma.
-
-Na pierwszej liście był tu także egzamin do szkoły II stopnia. Odpadł, bo program
-ma dotyczyć tylko szkoły I stopnia.
-
 ### 21. Zestawy dla uczniów
 
 Klasy 1–6, nakład średni. Po punktach 16, 19 i 20.
@@ -792,8 +811,8 @@ przekazuje nauczycielowi.
 - Wynik jest kodem, bo automatyczne zbieranie wymagałoby serwera z danymi dzieci.
 - Do domu tylko od klasy 4, zobacz [prace domowe](#o-czym-pamiętać).
 
-**Program ma już:** losowanie, które z tego samego numeru daje te same przykłady.
-Korzystają z niego testy.
+**Program ma już:** z punktu 19 zestaw zadań, który z tego samego numeru daje te
+same przykłady, liczy punkty i pokazuje rozwiązania.
 
 **Trzeba dodać:** ekran nauczyciela, linki, klucz i odczytywanie kodów. W linku
 musi być też wersja losowania. Po jego zmianie ten sam numer dałby inne przykłady

@@ -63,6 +63,34 @@ public sealed class StudyResultsTests : IDisposable
         Assert.Equal(3, Load(Day).Get(Rhythm).Count);
     }
 
+    [Fact]
+    public void Exam_results_come_back_after_restart()
+    {
+        Load(Day).AddExam(31, 50);
+        Load(Day.AddDays(7)).AddExam(44, 50);
+        Assert.Equal(
+            new[] { (Day, 31, 50), (Day.AddDays(7), 44, 50) }, Load(Day.AddDays(8)).Exams.Select(exam => (exam.Day, exam.Points, exam.MaxPoints)));
+
+        // Stara wersja programu zapisywała wyniki bez testów
+        _storage.Saved[StudyResults.Key] = """{"Exercises":{}}""";
+        Assert.Empty(StudyResults.Load().Exams);
+        _storage.Saved[StudyResults.Key] = """{"Exercises":{},"Exams":[{"Day":"2026-12-24","Points":51,"MaxPoints":50}]}""";
+        Assert.Empty(StudyResults.Load().Exams);
+        Assert.True(_storage.Saved.ContainsKey(DamagedKey));
+    }
+
+    [Fact]
+    public void Exam_results_are_in_the_file()
+    {
+        var results = Load(Day);
+        results.AddExam(31, 50);
+        var other = Load(Day.AddDays(1));
+        other.AddExam(2, 50);
+        other.Replace(ResultsFile.Parse(ResultsFile.Create(results, new ReviewProgress()))!.Results);
+        Assert.Equal((Day, 31, 50), Assert.Single(other.Exams.Select(exam => (exam.Day, exam.Points, exam.MaxPoints))));
+        Assert.Single(StudyResults.Load().Exams);
+    }
+
     // Np. dyktando, w którym jedyna nuta była podana
     [Fact]
     public void Dictation_with_nothing_to_write_is_not_counted()

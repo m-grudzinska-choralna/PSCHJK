@@ -42,7 +42,7 @@ public sealed class ComparingViewTests : ScreenTests
             var cases = new TheoryData<DictationKind, string>();
             foreach (var kind in DictationKindInfo.All.Where(info => info.Group == ExerciseGroup.Comparing).Select(info => info.Kind))
             {
-                foreach (var item in DictationViewModel.CreateExercise(kind).GetSetting(Ask.Class(6))!.Items)
+                foreach (var item in TopicExercise.Create(kind).GetSetting(Ask.Class(6))!.Items)
                 {
                     cases.Add(kind, item.Name);
                 }
@@ -130,7 +130,7 @@ public sealed class ComparingViewTests : ScreenTests
     public async Task Longest_explanations_do_not_move_the_cards(DictationKind kind, string setting)
     {
         Open(kind, setting);
-        var longest = Ask.Questions((EarExercise)DictationViewModel.CreateExercise(kind), 6, 150, setting)
+        var longest = Ask.Questions((EarExercise)TopicExercise.Create(kind), 6, 150, setting)
             .OrderByDescending(question => question.Explanation.Length).Take(15).ToList();
         await InEveryWindow(() =>
         {

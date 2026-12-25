@@ -307,7 +307,11 @@
             <Border Grid.Column="0" Margin="0,0,14,0" Background="#FBFCFF" BorderBrush="#DFE9F7" BorderThickness="1"
                     CornerRadius="22" Padding="18" BoxShadow="0 5 14 0 #304B78">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Spacing="11" Margin="0,0,14,0">
+                    <Panel Margin="0,0,14,0">
+                    <Panel IsVisible="{Binding IsExamSheetVisible}">
+                        <views:ExamSheetView DataContext="{Binding Dictation.Exam}" />
+                    </Panel>
+                    <StackPanel Spacing="11" IsVisible="{Binding !IsExamSheetVisible}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Border Width="38" Height="38" CornerRadius="19" Background="#E5EFFD">
                                 <Path Width="22" Height="22" Fill="#164D90" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -750,6 +754,7 @@
                         <TextBlock Text="" FontSize="25" Foreground="#438FE4"
                                    HorizontalAlignment="Right" Margin="0,0,6,0" />
                     </StackPanel>
+                    </Panel>
                 </ScrollViewer>
             </Border>
 

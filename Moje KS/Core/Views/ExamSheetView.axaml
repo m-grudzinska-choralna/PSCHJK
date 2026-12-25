@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KsztalcenieSluchu.ViewModels"
+             x:Class="KsztalcenieSluchu.Views.ExamSheetView"
+             x:DataType="vm:ExamViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="MaxWidth" Value="2000" />
+        </Style>
+        <Style Selector="TextBlock.time">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#102A50" />
+        </Style>
+        <Style Selector="TextBlock.time.short">
+            <Setter Property="Foreground" Value="#B3261E" />
+        </Style>
+        <!-- Zadanie, do którego nie można teraz przejść, wygląda tak samo, tylko nie reaguje na mysz -->
+        <Style Selector="Button.task">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="Button.task /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#263B59" />
+        </Style>
+        <Style Selector="Button.task:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E5EFFD" />
+        </Style>
+        <Style Selector="Button.task:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#263B59" />
+        </Style>
+        <Style Selector="Button.task.current /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FFF4D1" />
+            <Setter Property="Foreground" Value="#102A50" />
+        </Style>
+        <Style Selector="Ellipse.dot">
+            <Setter Property="Width" Value="9" />
+            <Setter Property="Height" Value="9" />
+            <Setter Property="Margin" Value="3,0,0,0" />
+            <Setter Property="Fill" Value="Transparent" />
+            <Setter Property="Stroke" Value="#6E8FB8" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+        </Style>
+        <Style Selector="Ellipse.dot.answered">
+            <Setter Property="Fill" Value="#1257A8" />
+            <Setter Property="Stroke" Value="#1257A8" />
+        </Style>
+        <Style Selector="Ellipse.dot.right">
+            <Setter Property="Fill" Value="#35A853" />
+            <Setter Property="Stroke" Value="#1F7A3D" />
+        </Style>
+        <Style Selector="Ellipse.dot.partial">
+            <Setter Property="Fill" Value="#F0B429" />
+            <Setter Property="Stroke" Value="#8A4B00" />
+        </Style>
+        <Style Selector="Ellipse.dot.wrong">
+            <Setter Property="Fill" Value="#FFD6D6" />
+            <Setter Property="Stroke" Value="#D32F2F" />
+        </Style>
+        <Style Selector="Ellipse.dot.current">
+            <Setter Property="Width" Value="11" />
+            <Setter Property="Height" Value="11" />
+            <Setter Property="StrokeThickness" Value="2.5" />
+            <Setter Property="Stroke" Value="#D9480F" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="6">
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsRunning}" ToolTip.Tip="Tyle czasu zostało do końca testu">
+            <Path Width="24" Height="24" Stretch="Uniform" Stroke="#164D90" StrokeThickness="2" StrokeLineCap="Round" VerticalAlignment="Center"
+                  Data="M 12,2 A 10,10 0 1 0 12.01,2 M 12,6 L 12,12 L 16,14" />
+            <TextBlock Classes="time" Classes.short="{Binding IsTimeShort}" Text="{Binding TimeText}" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Text="Rozwiązania" FontSize="18" FontWeight="Bold" Foreground="#102A50" IsVisible="{Binding IsFinished}" />
+        <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ExamRow">
+                    <Button Classes="task" Classes.current="{Binding IsCurrent}" Command="{Binding OpenCommand}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Dots}" VerticalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ExamDot">
+                                        <Ellipse Classes="dot" Classes.answered="{Binding IsAnswered}" Classes.right="{Binding IsRight}" Classes.partial="{Binding IsPartial}"
+                                                 Classes.wrong="{Binding IsWrong}" Classes.current="{Binding IsCurrent}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Kliknij zadanie, żeby do niego wrócić." IsVisible="{Binding CanRevisit}" FontSize="12" Foreground="#5A6B85" TextWrapping="Wrap" Margin="7,0" />
+    </StackPanel>
+</UserControl>

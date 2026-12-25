@@ -45,6 +45,14 @@ public sealed class StudyAnswer
         new() { Asked = asked, Given = given.Length == 0 || given == asked ? null : given, Total = 1 };
 }
 
+/// <summary>Wynik całego próbnego testu CEA.</summary>
+public sealed class ExamResult
+{
+    public DateOnly Day { get; set; }
+    public int Points { get; set; }
+    public int MaxPoints { get; set; }
+}
+
 /// <summary>Ostatnie odpowiedzi ucznia w każdym ćwiczeniu, zapisywane między uruchomieniami.</summary>
 public sealed class StudyResults
 {
@@ -55,6 +63,9 @@ public sealed class StudyResults
 
     /// <summary>Kod ćwiczenia i odpowiedzi od najstarszej.</summary>
     public Dictionary<string, List<StudyAnswer>> Exercises { get; set; } = new();
+
+    /// <summary>Wyniki próbnych testów CEA od najstarszego.</summary>
+    public List<ExamResult> Exams { get; set; } = new();
 
     // Z „init” generator JSON ustawiałby tu null przy każdym wczytaniu
     [JsonIgnore]
@@ -68,7 +79,8 @@ public sealed class StudyResults
 
     [JsonIgnore]
     public bool IsValid => Exercises is not null && Exercises.Values.All(answers =>
-        answers is not null && answers.All(answer => answer is { Total: > 0, Right: >= 0 } && answer.Right <= answer.Total));
+        answers is not null && answers.All(answer => answer is { Total: > 0, Right: >= 0 } && answer.Right <= answer.Total))
+        && Exams is not null && Exams.All(exam => exam is { MaxPoints: > 0, Points: >= 0 } && exam.Points <= exam.MaxPoints);
 
     [JsonIgnore]
     public int Count => Exercises.Values.Sum(answers => answers.Count);
@@ -101,10 +113,19 @@ public sealed class StudyResults
         Save();
     }
 
+    /// <summary>Dopisuje dzisiejszy wynik próbnego testu.</summary>
+    public void AddExam(int points, int maxPoints)
+    {
+        Exams.Add(new ExamResult { Day = Today(), Points = points, MaxPoints = maxPoints });
+        Exams.RemoveRange(0, Math.Max(0, Exams.Count - Limit));
+        Save();
+    }
+
     /// <summary>Zamienia wszystkie wyniki na podane, np. z pliku.</summary>
     public void Replace(StudyResults other)
     {
         Exercises = other.Exercises;
+        Exams = other.Exams;
         Save();
     }
 

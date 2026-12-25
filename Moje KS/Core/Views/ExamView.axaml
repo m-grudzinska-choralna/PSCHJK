@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KsztalcenieSluchu.ViewModels"
+             xmlns:controls="using:KsztalcenieSluchu.Controls"
+             x:Class="KsztalcenieSluchu.Views.ExamView"
+             x:DataType="vm:ExamViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/DialogStyles.axaml" />
+        <!-- Bez granicy szerokości TextBlock przy pierwszym pokazaniu rysuje tekst sprzed zmiany -->
+        <Style Selector="TextBlock">
+            <Setter Property="MaxWidth" Value="2000" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <!-- Zasady -->
+        <ScrollViewer x:Name="Intro" IsVisible="{Binding IsIntro}" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="14" MaxWidth="820" HorizontalAlignment="Left">
+                <Grid ColumnDefinitions="Auto,*">
+                    <controls:MascotCanvas Width="72" Height="72" Mood="Happy" />
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Próbny test CEA" FontSize="28" FontWeight="Bold" Foreground="#102A50" />
+                        <TextBlock Text="Kształcenie słuchu i wiedza o muzyce, klasa 6" FontSize="16" Foreground="#263B59" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Rules}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="Auto,*" Margin="4,0,0,8">
+                                <Ellipse Width="9" Height="9" Fill="#1257A8" VerticalAlignment="Top" Margin="0,8,12,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding}" FontSize="17" Foreground="#263B59" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding PreviousText}" IsVisible="{Binding HasPrevious}" FontSize="17" FontWeight="SemiBold" Foreground="#5A3D00" TextWrapping="Wrap" />
+                <TextBlock Text="Wczytuję brzmienia instrumentów. Zaraz zaczniemy!" IsVisible="{Binding IsLoading}" FontSize="16" Foreground="#8A4B00" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Classes="action play" Content="Zaczynam" FontSize="18" Command="{Binding StartCommand}" />
+                    <Button Classes="action" Content="Wróć do ćwiczeń" FontSize="18" Command="{Binding CloseCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Wynik -->
+        <Grid x:Name="Result" IsVisible="{Binding IsFinished}" RowDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="Auto,*">
+                <controls:MascotCanvas Width="60" Height="60" Mood="{Binding Mood}" />
+                <Border Grid.Column="1" Margin="10,0,0,0" Background="#F1F6FF" BorderBrush="#C7DDFB" BorderThickness="2" CornerRadius="16"
+                        Padding="14,7" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Text="{Binding ResultText}" FontSize="17" FontWeight="SemiBold" Foreground="#102A50" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding AdviceText}" FontSize="15" Foreground="#263B59" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <ScrollViewer Grid.Row="1" Margin="0,8" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="Tasks" ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <controls:ColumnsPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ExamRow">
+                            <Border Background="White" BorderBrush="#DFE9F7" BorderThickness="1" CornerRadius="14" Padding="12,6">
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <StackPanel VerticalAlignment="Center" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="#102A50" TextWrapping="Wrap" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Score}" FontSize="15" FontWeight="Bold" Foreground="#102A50" Margin="8,0,0,0" />
+                                        </Grid>
+                                        <controls:ResultBar Height="8" Share="{Binding Share}" Mark="{Binding Mark}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="action small" Margin="12,0,0,0" Content="Zobacz" Command="{Binding OpenCommand}" VerticalAlignment="Center"
+                                            AutomationProperties.Name="{Binding Title}" ToolTip.Tip="Przykłady z tego zadania razem z rozwiązaniami" />
+                                    <Button Grid.Column="2" Classes="action small" Margin="6,0,0,0" Content="Ćwicz" Command="{Binding PractiseCommand}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <WrapPanel Grid.Row="2">
+                <Button Classes="action play" Margin="0,0,10,0" Content="Poćwicz najsłabsze" Command="{Binding PractiseWeakestCommand}" IsVisible="{Binding HasWeakest}" />
+                <Button Classes="action" Margin="0,0,10,0" Content="Nowy test" Command="{Binding RestartCommand}" />
+                <Button Classes="action" Margin="0" Content="Wróć do ćwiczeń" Command="{Binding CloseCommand}" />
+            </WrapPanel>
+        </Grid>
+    </Panel>
+</UserControl>

@@ -14,6 +14,7 @@ a nieaktualny usunąć.
 | `Models/Comparing` | „Porównaj i policz” |
 | `Models/Theory` | „Zbuduj i zapisz” i „Rozpoznaj w zapisie” |
 | `Models/Knowledge` | znaki, określenia, elementy i formy, tańce, głosy, epoki i spisy nagrań |
+| `Models/Exam` | próbny test CEA: układ zadań, przykłady z numeru zestawu, punkty |
 | `ViewModels/Dictation` | ekran każdego ćwiczenia, podzielony na pliki według sposobu odpowiadania |
 | `ViewModels` | okno główne, „Co już umiem”, „Nauka z sową”, własny zakres, edytor |
 | `Controls` | pięciolinie, klawiatura, rysunki na kartach, sowa |
@@ -58,6 +59,13 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 `theory`, `knowledge`, `comparing`, `low` i `narrow` decydują o wielkości kart
 i czcionek. Układanie kart w kolejności jest w `DictationViewModel.Order.cs`.
 
+**Próbny test** pokazuje przykłady na ekranie zwykłych ćwiczeń. `ExamViewModel` ma
+zegar, zasady i wyniki, a `DictationViewModel.Exam.cs` wstawia przykład na ekran.
+Dopóki trwa test, ekran nie może niczego zdradzać: przy nowym przycisku albo napisie
+w ćwiczeniu sprawdzić, co widać, gdy `IsExamRunning`. Materiał brać z `Level`, a nie
+z `SelectedLevel`, bo test jest zawsze z klasy 6. Nowe ćwiczenie przydatne na teście
+dopisać w `ExamPlan.Create`; `ExamPlanTests` pilnują liczby zadań i punktów.
+
 **Rysunki na kartach** mają pole 100 × 100 i składają się z `VectorPart` (`Filled`,
 `Line`, `Ellipse`). Gotowe instrumenty zmniejsza `Shrink` w `VoicePictures.cs`.
 
@@ -80,7 +88,7 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
    wartości jest kluczem zapisanych wyników ucznia, więc potem jej nie zmieniać.
    Ćwiczenie z grupy „Wiedza o muzyce” w „Teorii” dopisać też we właściwości
    `Group`, bo inaczej trafi do „Rozpoznaj w zapisie”.
-3. `DictationViewModel.Series.cs`: wpis w `CreateExercise`.
+3. `TopicExercise.cs`: wpis w `Create`.
 4. „Nauka z sową”: nowy rodzaj kart w `ReviewDeck.cs`, `StudyExercise.CreateReview`
    i `ReviewViewModel.cs`. Gdy pojęcia dochodzą do „Elementów i form”, nie trzeba.
 5. Rysunki na kartach: `Core/Controls`, dołączone w `EarPicture.cs`.
@@ -159,6 +167,9 @@ i bez żargonu.
   `narrow`, ustawiane w `DictationView.axaml.cs`) stoją na końcu `UserControl.Styles`.
 - Kontrolka zmieniona tuż przed ukryciem panelu nie mierzy się od nowa. Odświeżyć
   ją przy pokazaniu.
+- Powiązania z rzutowaniem typu, np. `$parent[Panel].((vm:MainViewModel)DataContext)`,
+  budują się, ale program po uruchomieniu pokazuje pustą stronę. Gdy kontrolka ma inny
+  `DataContext`, a widoczność zależy od starego, objąć ją panelem z `IsVisible`.
 - Ukryta pięciolinia ma szerokość 0 i skalę 0. Nie dzielić przez nią.
 - `DrawingGroup().Open()` nie działa. Do pomiaru wystarczy
   `RenderTargetBitmap` 1×1 i `CreateDrawingContext()`.
@@ -171,8 +182,10 @@ i bez żargonu.
 
 ## 5. Testy
 
-- Cały zestaw to 2573 testy, około 7–8 minut. Co trwa najdłużej:
+- Cały zestaw to 2631 testów, około 8–12 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`.
+- Testy samego modelu ekranu nie wykryją błędu w XAML. Po zmianie widoku uruchomić też
+  test, który go pokazuje (`ScreenTests`).
 - Filtr w `testy.py` to fragment nazwy klasy albo testu, a nie folder.
 - Własny program uruchamiający nie zna `params` w testach. xUnit w przeglądarce
   czyta tablice wyliczeń jako liczby, więc podawać listę. `[DisplayName("NN. …")]`
@@ -226,6 +239,7 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | po tym samym przewinięciu: „Porównaj i policz” | y = 692, 798 |
 | „Teoria”, rzędy | y = 380, 487; 635; 785 (czwarty w ostatnim: „Epoki i kompozytorzy”) |
 | „Nauka z sową” w opcjach ćwiczenia | 140,378 |
+| próbny test: przycisk nad ćwiczeniami, „Zaczynam”, zadanie k w arkuszu | 1280,224; 382,490; 130,205 + 22·k |
 | ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |
 | „Zbuduj i zapisz”: „Pokaż rozwiązanie”, „Dalej” | 755,831; 888,831 |
 

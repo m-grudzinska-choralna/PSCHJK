@@ -14,6 +14,13 @@ internal static class Writer
     public static BuildAnswer Write(BuildTask task, Func<int, IReadOnlyList<MusicNote>, IReadOnlyList<MusicNote>>? change = null)
     {
         var answer = new BuildAnswer(task);
+        Fill(answer, task, change);
+        return answer;
+    }
+
+    /// <summary>To samo w pustym zapisie, który już jest, np. w próbnym teście.</summary>
+    public static void Fill(BuildAnswer answer, BuildTask task, Func<int, IReadOnlyList<MusicNote>, IReadOnlyList<MusicNote>>? change = null)
+    {
         SetKey(answer, task.SolutionKey);
         for (var slot = 0; slot < task.Slots.Count; slot++)
         {
@@ -28,8 +35,6 @@ internal static class Writer
                 Put(answer, slot, note);
             }
         }
-
-        return answer;
     }
 
     /// <summary>Nuty, które w tym miejscu musi wpisać uczeń.</summary>

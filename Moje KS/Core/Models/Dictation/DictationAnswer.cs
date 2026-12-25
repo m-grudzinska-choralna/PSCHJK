@@ -39,6 +39,19 @@ public sealed class DictationAnswer
         _bars = bars.ToList();
     }
 
+    /// <summary>Zapis na początku dyktanda: pusty, z lukami albo z błędami.</summary>
+    /// <param name="giveFirstNote">Dotyczy tylko pustego zapisu.</param>
+    public static DictationAnswer Create(Dictation dictation, bool giveFirstNote, Random random) => dictation.Kind switch
+    {
+        DictationKind.Errors => CreateMistaken(dictation),
+        DictationKind.Gaps => CreateWithGaps(dictation, ChooseGaps(dictation.Bars.Count, random)),
+        _ => CreateEmpty(dictation, giveFirstNote)
+    };
+
+    // Na przemian podane i puste takty; w dwóch taktach pusty jest drugi
+    private static IReadOnlyCollection<int> ChooseGaps(int count, Random random) =>
+        Enumerable.Range(0, count / 2).Select(pair => pair * 2 + (pair == 0 ? 1 : random.Next(2))).ToHashSet();
+
     /// <summary>Puste takty, w razie potrzeby z podaną pierwszą nutą.</summary>
     public static DictationAnswer CreateEmpty(Dictation dictation, bool giveFirstNote)
     {
@@ -279,6 +292,28 @@ public sealed class DictationAnswer
         }
 
         return (correct, total);
+    }
+
+    /// <summary>Ile taktów zapisu do poprawienia ma błąd; 0 w innych dyktandach.</summary>
+    public static int CountMistakenBars(Dictation dictation) => dictation.Mistaken is null ? 0 : CreateMistaken(dictation).GetWrongBars().Count;
+
+    /// <summary>Wynik do zapamiętania: ile jest dobrze i jakie są błędy.</summary>
+    public StudyAnswer CreateResult()
+    {
+        var (correct, total) = Check();
+        var (rhythm, pitch, missed) = GetMistakes();
+        var isMixed = !_dictation.IsRhythmOnly && _dictation.Kind != DictationKind.Melody;
+
+        // W „Znajdź błędy” prawie wszystkie nuty są dobre od początku, więc liczą się poprawione takty
+        var mistaken = CountMistakenBars(_dictation);
+        return new StudyAnswer
+        {
+            Right = mistaken > 0 ? Math.Max(0, mistaken - GetWrongBars().Count) : correct,
+            Total = mistaken > 0 ? mistaken : total,
+            RhythmMistakes = isMixed ? rhythm : 0,
+            PitchMistakes = isMixed ? pitch : 0,
+            MissedRhythms = missed.Count > 0 ? missed.ToList() : null
+        };
     }
 
     /// <summary>

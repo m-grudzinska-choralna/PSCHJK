@@ -147,7 +147,7 @@ public sealed class ConstructionViewTests : ScreenTests
 
     private static IEnumerable<(string Message, string Comment)> GetTexts(DictationKind kind)
     {
-        foreach (var task in BuildTaskTests.CreateAll((BuildExercise)DictationViewModel.CreateExercise(kind), 6, bass: false))
+        foreach (var task in BuildTaskTests.CreateAll((BuildExercise)TopicExercise.Create(kind), 6, bass: false))
         {
             yield return (task.Text, task.Hint);
             yield return (task.Text, $"Brawo! {task.Explanation}");

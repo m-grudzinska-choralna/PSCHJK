@@ -43,8 +43,14 @@ public partial class DictationViewModel
 
     private void CreateTask(IReadOnlyList<string> topics)
     {
-        _task = ((BuildExercise)_exercise!).Create(CreateRequest(topics));
-        _work = new BuildAnswer(_task);
+        var task = ((BuildExercise)_exercise!).Create(CreateRequest(topics));
+        ShowTask(task, new BuildAnswer(task));
+    }
+
+    private void ShowTask(BuildTask task, BuildAnswer work)
+    {
+        _task = task;
+        _work = work;
         _checks = 0;
         _isEdited = false;
         Message = _task.Text;
@@ -82,6 +88,7 @@ public partial class DictationViewModel
         }
 
         ShowWork();
+        OnExamAnswered();
     }
 
     private void Edit(Action<BuildAnswer> edit) => Edit(work =>

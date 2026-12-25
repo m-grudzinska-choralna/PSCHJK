@@ -34,8 +34,9 @@ public partial class DictationViewModel
         Mood = MascotMood.Asking;
         Message = Choices.Any(card => card.Place is null)
             ? "Która karta jest następna?"
-            : "Gotowe? Kliknij „Sprawdź”. Kliknięta karta traci numer.";
+            : $"Gotowe? Kliknij „{CheckName}”. Kliknięta karta traci numer.";
         NotifyState();
+        RememberPlaces();
     }
 
     private void RemoveLastPlace()

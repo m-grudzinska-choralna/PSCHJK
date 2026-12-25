@@ -56,7 +56,7 @@ public partial class DictationViewModel
             item.IsSelected = item == option;
         }
 
-        StartWriting(_dictation);
+        StartWriting(_dictation, DictationAnswer.CreateEmpty(_dictation, giveFirstNote: false));
 
         // Zmiana metrum nie kasuje tego, co już jest zapisane
         foreach (var note in written.TakeWhile(note => _answer!.Add(note)))

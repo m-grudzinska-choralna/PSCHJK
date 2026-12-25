@@ -694,7 +694,7 @@ public partial class MainViewModel : ViewModelBase
     public bool IsRecognition => IsNoteNameExercise || IsSymbolExercise || IsIntervalExercise;
 
     /// <summary>„Naukę z sową” mają ćwiczenia z menu „Rozpoznawanie” i „Rozpoznaj w zapisie” w dziale „Teoria”.</summary>
-    public bool IsReviewAvailable => IsRecognition || (IsLesson && Dictation is { IsExercise: true, IsReading: true });
+    public bool IsReviewAvailable => IsRecognition || (IsLesson && Dictation is { IsExercise: true, IsReading: true, IsExam: false });
 
     public bool IsReviewVisible => IsReview && IsReviewAvailable;
 
@@ -702,6 +702,9 @@ public partial class MainViewModel : ViewModelBase
     public bool IsQuestionVisible => !IsReviewVisible;
 
     public bool IsLessonVisible => IsLesson && !IsReviewVisible;
+
+    /// <summary>Podczas próbnego testu w miejscu opcji jest arkusz odpowiedzi.</summary>
+    public bool IsExamSheetVisible => IsLesson && Dictation.IsExam;
 
     // Karty zależą od opcji ćwiczenia, tak samo jak jego pytania
     private void OnLessonStarted()
@@ -715,7 +718,7 @@ public partial class MainViewModel : ViewModelBase
 
     private void OnLessonPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs change)
     {
-        if (change.PropertyName is nameof(DictationViewModel.IsGallery) or nameof(DictationViewModel.Kind))
+        if (change.PropertyName is nameof(DictationViewModel.IsGallery) or nameof(DictationViewModel.Kind) or nameof(DictationViewModel.IsExam))
         {
             NotifyReviewVisibility();
         }
@@ -727,6 +730,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsReviewVisible));
         OnPropertyChanged(nameof(IsQuestionVisible));
         OnPropertyChanged(nameof(IsLessonVisible));
+        OnPropertyChanged(nameof(IsExamSheetVisible));
     }
 
     partial void OnIsReviewChanged(bool value)
