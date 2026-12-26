@@ -8,26 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 23e. Instrumenty ludowe
-
-Podstawa z 2026 r. (s. 218–219): „na podstawie przykładów słuchowych oraz materiałów
-wizualnych rozpoznaje polskie instrumentarium ludowe, w tym burczybas, cymbały,
-diabelskie skrzypce, dudy, ligawkę, lirę korbową”. Nie ma ich w podstawie z 2019 r.,
-która obowiązuje obecne klasy 5 i 6.
-
-| Instrument | Co znaleziono |
-|---|---|
-| cymbały | brzmienie „Dulcimer” w banku; nagranie „"Gypsy Rag" by Gypsy Countess Verona (1916).oga”, domena publiczna |
-| dudy | brzmienie „Bagpipes” w banku |
-| lira korbowa | „HurdySample.ogg”, domena publiczna, 36 s, słaby mikrofon i stuk klawiszy |
-| burczybas | „Friction drum in action.ogg”, CC BY-SA 4.0, 18 s; „Zambomba.ogg”, CC BY-SA 3.0, 21 s: podobny bęben hiszpański |
-| ligawka | nic; „Anica Drăgoi - A porcilor (Tulnic).ogg” to instrument rumuński |
-| diabelskie skrzypce | nic |
-
-„Nl-Doedelzak-article.ogg” to czytany artykuł, a nie muzyka. Propozycja, gdy nagrań nie
-będzie: dźwięk dla czterech instrumentów, a ligawka i diabelskie skrzypce na rysunkach
-i w pytaniach o budowę.
-
 ## 18b. Czytanie nut głosem, z mikrofonem
 
 - Ekran, melodie, tonacja i odliczanie są gotowe w „Zaśpiewaj z nut” (`SingingTask`,
@@ -46,7 +26,7 @@ i w pytaniach o budowę.
 | interwały w klasie 1 | 1, 3>, 3, 5 i 8, według programu nauczania; wymagania tej samej szkoły podają 1, 2>, 2, 5 i 8 |
 | D9, skale modalne, pentatonika, interwały złożone, podwójnie zwiększone | są w programie szkoły, ale nie w podstawie, więc pominięte |
 | moll melodyczna | nie ma jej w podstawie, ale jest w programach szkół; można ją odznaczyć |
-| instrumenty ludowe | tylko w podstawie z 2026 r. |
+| instrumenty ludowe | tylko w podstawie z 2026 r.; budowa i regiony według zpe.gov.pl, katalogu ludowe.instrumenty.edu.pl i opisów warsztatów na muzykatradycyjna.pl; długość trombity podają różnie, od 3,6 do 4 m, więc w programie jest „nawet na 4 metry” |
 | lata epok | umowne, według zpe.gov.pl: 500, 1450, 1600, 1750, 1820 i 1900; inne podręczniki podają np. 1430 albo 1827 |
 | Mikołaj z Radomia, Beethoven, Schubert, Grieg | z pogranicza epok; na kartach nie ma wtedy sąsiedniej epoki, bo też bywa uznawana |
 

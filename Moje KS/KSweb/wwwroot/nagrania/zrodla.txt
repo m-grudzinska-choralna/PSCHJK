@@ -1,4 +1,4 @@
-Źródła i licencje nagrań w ćwiczeniach „Głosy i zespoły”, „Jaka to epoka?” oraz „Epoki i kompozytorzy”
+Źródła i licencje nagrań w ćwiczeniach „Głosy i zespoły”, „Jaka to epoka?”, „Epoki i kompozytorzy” oraz „Instrumenty ludowe”
 
 Nagrania pochodzą z Wikimedia Commons, z kolekcji Musopen i ze zbiorów Biblioteki Kongresu USA (National Jukebox).
 Program odtwarza z nich krótkie fragmenty: jeden kanał, z wyrównaną głośnością i wyciszeniem na początku i na końcu.
@@ -360,3 +360,73 @@ Wykonanie: La Pianista (fortepian)
 Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
 Źródło: https://commons.wikimedia.org/wiki/File:3_Preludes_(Gershwin),_No._1.ogg
 Fragment: od 10,5 s do 25,6 s
+
+dudy-1.wav
+Utwór: Melodia góralska z Beskidów
+Wykonanie: Dudziarz na konkursie gry na instrumentach ludowych, nagranie: Silar, 2015
+Licencja: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Źródło: https://commons.wikimedia.org/wiki/File:02015_1370_(1)_Beskidischer_Oberl%C3%A4nder_spielt_auf_einer_Sackpfeife.webm
+Fragment: od 1,9 s do 16,0 s
+
+dudy-2.wav
+Utwór: Melodia góralska z Beskidów
+Wykonanie: Dudziarz na konkursie gry na instrumentach ludowych, nagranie: Silar, 2015
+Licencja: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Źródło: https://commons.wikimedia.org/wiki/File:02015_1370_(1)_Beskidischer_Oberl%C3%A4nder_spielt_auf_einer_Sackpfeife.webm
+Fragment: od 17,9 s do 32,5 s
+
+lira-1.wav
+Utwór: Melodia na lirę korbową
+Wykonanie: Fenevad (lira korbowa)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:HurdySample.ogg
+Fragment: od 1,5 s do 15,4 s
+
+lira-2.wav
+Utwór: Melodia na lirę korbową
+Wykonanie: Fenevad (lira korbowa)
+Licencja: Domena publiczna, https://creativecommons.org/publicdomain/mark/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:HurdySample.ogg
+Fragment: od 15,4 s do 31,0 s
+
+lira-3.wav
+Utwór: Kolęda na liry korbowe
+Wykonanie: Młode kolędniczki, nagranie: Janbies, 2015
+Licencja: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Źródło: https://commons.wikimedia.org/wiki/File:02015_young_girl_playing_the_hurdy-gurdy_Christmas_carolers.webm
+Fragment: od 4,9 s do 19,6 s
+
+cymbaly-1.wav
+Utwór: Melodia huculska
+Wykonanie: Natalia Kumlyk (cymbały), nagranie: Patryk Pawlaczyk i Mariusz Raniszewski, 2017
+Licencja: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Cymba%C5%82y_huculskie.webm
+Fragment: od 9,2 s do 22,0 s
+
+cymbaly-2.wav
+Utwór: Melodia huculska
+Wykonanie: Natalia Kumlyk (cymbały), nagranie: Patryk Pawlaczyk i Mariusz Raniszewski, 2017
+Licencja: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Cymba%C5%82y_huculskie.webm
+Fragment: od 22,0 s do 35,8 s
+
+burczybas-1.wav
+Utwór: Rytm na bębnie pocieranym z Austrii, podobnym do burczybasa
+Wykonanie: Nagranie: Asurnipal, 2018
+Licencja: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Friction_drum_in_action.ogg
+Fragment: od 2,6 s do 16,9 s
+
+burczybas-2.wav
+Utwór: Rytm na zambombie, hiszpańskim bębnie podobnym do burczybasa
+Wykonanie: Nagranie: Poniol, 2013
+Licencja: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+Źródło: https://commons.wikimedia.org/wiki/File:Zambomba.ogg
+Fragment: od 3,7 s do 16,7 s
+
+trombita-1.wav
+Utwór: Sygnał na trombitę
+Wykonanie: Nagranie: Basak, skansen w Chorzowie, 2024
+Licencja: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+Źródło: https://commons.wikimedia.org/wiki/File:20240806_Trembita_playing_at_Upper_Silesian_Egnographic_Park.webm
+Fragment: od 10,7 s do 14,0 s i od 15,9 s do 20,8 s, bez ciszy między nimi

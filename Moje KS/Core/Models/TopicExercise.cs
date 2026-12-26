@@ -60,6 +60,7 @@ public abstract class TopicExercise
         DictationKind.Terms => new TermsExercise(random),
         DictationKind.Dances => new DancesExercise(random),
         DictationKind.Voices => new VoicesExercise(random),
+        DictationKind.FolkInstruments => new FolkExercise(random),
         DictationKind.EpochSounds => new EpochSoundsExercise(random),
         DictationKind.Epochs => new EpochsExercise(random),
         DictationKind.Works => new WorkExercise(random),
@@ -91,6 +92,9 @@ public abstract class TopicExercise
 
     /// <summary>Tempo jest częścią zagadki albo brzmią nagrania, więc nie można grać wolniej.</summary>
     public virtual bool HasFixedTempo => NeedsRecordings;
+
+    /// <summary>Uczeń patrzy albo czyta, a dźwięk zdradziłby odpowiedź, więc posłuchać można dopiero po niej.</summary>
+    public virtual bool IsRead(string? setting) => false;
 
     /// <summary>Liczba pytań w serii.</summary>
     public virtual int SeriesLength => 10;

@@ -543,8 +543,8 @@ public partial class DictationViewModel : ViewModelBase
     /// <summary>To, co słychać w rozpoznawaniu i w zadaniach; null w dyktandach i wtedy, gdy nie ma jeszcze pytania.</summary>
     private IReadOnlyList<NoteSound.ScoreTone>? GetRecognitionScore() => Kind.Mode switch
     {
-        DictationMode.Series or DictationMode.Order => _question?.Score,
-        DictationMode.Reading => IsFinished && _question?.Score is { Count: > 0 } score ? score : null,
+        DictationMode.Series or DictationMode.Order when !IsHeardLater => _question?.Score,
+        DictationMode.Series or DictationMode.Reading => IsFinished && _question?.Score is { Count: > 0 } score ? score : null,
         DictationMode.Search when _search is { } search =>
             EarScore.CreateBars(search.Melody.Bars, search.Melody.Metre, ExerciseLevel.DefaultTempo + 12),
         DictationMode.Chain when _chain is { } chain => CreateChainScore(chain.Notes),

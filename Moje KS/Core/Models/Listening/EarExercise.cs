@@ -19,6 +19,9 @@ public record EarAnswer(string Code, string Title, string Description, string? P
     /// <summary>Nuty na karcie; null oznacza kartę bez nut.</summary>
     public IReadOnlyList<SheetRow>? Sheet { get; init; }
 
+    /// <summary>Napis na karcie po odpowiedzi; null, gdy się nie zmienia.</summary>
+    public string? SolvedTitle { get; init; }
+
     /// <summary>Te same nuty po odpowiedzi, już z podpisem.</summary>
     public IReadOnlyList<SheetRow>? Solution { get; init; }
 }
@@ -58,6 +61,9 @@ public sealed record EarQuestion(
 
     /// <summary>Nagranie, które słychać w pytaniu. Podpis pojawia się po odpowiedzi, bo by ją zdradzał.</summary>
     public Recording? Source { get; init; }
+
+    /// <summary>Dźwięk zdradziłby odpowiedź, więc słychać go dopiero po niej; zobacz <see cref="TopicExercise.IsRead"/>.</summary>
+    public bool IsRead { get; init; }
 
     /// <summary>Koło kwintowe, na które uczeń patrzy przed odpowiedzią. Potem w tym samym miejscu staje <see cref="SolvedCircle"/>.</summary>
     public CircleDiagram? Circle { get; init; }

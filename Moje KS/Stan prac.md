@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 22.
+Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 23e.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -16,8 +16,8 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 ## 2. Gdzie jesteśmy
 
 - Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–17, 18a, 19, 20,
-  21, 22, 23a, 23b, 23c, 23d, 24 i 25.
-- Następny w kolejce: **23e. Instrumenty ludowe**.
+  21–25, z całym punktem 23.
+- Następny w kolejce: **18b. Czytanie nut głosem, z mikrofonem**, ostatni punkt.
 - Polecenie na początek nowej sesji: „Kontynuuj pracę z planu”. Czy jakiś punkt jest
   zaczęty, pokaże `git status`.
 - Ostatnich commitów nie wysłano na GitHub. Robi to użytkownik.
@@ -97,6 +97,12 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Link dla uczniów ma w sobie całą melodię, a dyktando zostaje na liście ucznia | tak jak w zestawach: bez serwera, a uczeń wróci do niego bez linku |
 | Dyktando ponad 8 taktów odsłuchuje się po cztery takty, krótsze po dwa | osiem przycisków zabierało w niskim oknie miejsce na nuty |
 | Przy dyktandzie nauczyciela klasa ucznia niczego nie ogranicza | inaczej w klasie 1 zabrakłoby przycisku do nuty, którą wpisał nauczyciel |
+| Instrumenty ludowe są jednym ćwiczeniem z trzema sposobami: ze słuchu, z rysunku i z opisu | podstawa z 2026 r. wymaga rozpoznawania „na podstawie przykładów słuchowych oraz materiałów wizualnych” |
+| Burczybasa zastępują w nagraniach podobne bębny pocierane z Austrii i Hiszpanii | polskiego nagrania z pewną licencją nie ma; podpis mówi to wprost |
+| Ligawka i diabelskie skrzypce są tylko na rysunku i w opisie | nie ma nagrań z pewną licencją |
+| Do instrumentów z podstawy doszła trombita | bez niej z instrumentów dętych słychać byłoby tylko dudy, a nagranie jest w CC0 |
+| W pytaniu z rysunku i z opisu posłuchać można dopiero po odpowiedzi | dźwięk zdradzałby rozwiązanie; tak samo w zestawach dla uczniów |
+| Instrumentów ludowych nie ma w próbnym teście ani w „Nauce z sową” | obecne klasy 5 i 6 mają podstawę z 2019 r., bez tego tematu, a siedem nazw utrwala samo ćwiczenie |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -117,6 +123,10 @@ Gdzie źródła różnią się między sobą i co wybrano, jest na końcu pliku
 - Włoski zbiór ICBSA: nie było wiadomo, kto śpiewa.
 - Zbiór VocalSet: nie ma altu.
 - „Gregorian Chant” Kevina MacLeoda: utwór współczesny, a nie średniowieczny.
+- Burczybas, diabelskie skrzypce, lira i ligawka z zpe.gov.pl: dźwięki pochodzą z katalogu
+  ludowe.instrumenty.edu.pl, który wymaga zgody instytutu. Wpisane tam „CC BY 3.0” jest
+  niepewne, bo tak samo opisano np. nagranie Bobby’ego McFerrina.
+- „Anica Drăgoi - A porcilor (Tulnic).ogg”: to instrument rumuński, a nie ligawka.
 - „Prząśniczka.ogg” Moniuszki: bez wykonawców, chyba odtworzona przez komputer.
 
 **Pytania o utwory, które miałyby dwie dobre odpowiedzi:** „Mała suita” (Lutosławski
@@ -156,7 +166,7 @@ Stałe zasady są w `CLAUDE.md`. Dodatkowo:
 | nagrania i brzmienia | `narzedzia/szukaj_nagran.py`, `nagranie.py`, `bank.py` |
 | kontrola przed commitem, wersja na 8080, STOP | `narzedzia/sprawdz_zmiany.py`, `sprawdz_plan.py`, `opublikuj.py`, `stop.py` |
 | nagrania oraz ich źródła, licencje i miejsca cięcia | `KSweb/wwwroot/nagrania`, opis w `zrodla.txt` |
-| spis nagrań w programie | `VoiceRecordings.cs` i `EpochRecordings.cs` w `Core/Models/Knowledge`; mają się zgadzać z `zrodla.txt` |
+| spis nagrań w programie | `VoiceRecordings.cs`, `EpochRecordings.cs` i `FolkRecordings.cs` w `Core/Models/Knowledge`; mają się zgadzać z `zrodla.txt` |
 | wersja do obejrzenia | <http://localhost:8080> z `KSweb/publish-debug` |
 | wersja dla Cloudflare | `KSweb/publish`, tworzy ją `.vscode/publish-cloudflare.ps1` |
 
@@ -207,7 +217,9 @@ publiczna, od klasycyzmu do późnego romantyzmu),
   wczytać i porównać nuta po nucie. Czyta je `MusicXmlReader`.
 - Najdłuższe własne dyktando (16 taktów) pokazuje w oknie 1280×593 jedną pięciolinię naraz.
   Nuty przewijają się same do miejsca pisania.
-- Wersji z punktami 9, 11, 12, 13, 17, 18a, 19, 21, 22, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
+- Wersji z punktami 9, 11, 12, 13, 17, 18a, 19, 21, 22, 23a, 23d, 23e i 24 nie wdrożono jeszcze na Cloudflare.
+- Nie ma nagrań ligawki, diabelskich skrzypiec ani prawdziwego burczybasa. Najprościej
+  byłoby nagrać je samemu, np. na szkolnej wycieczce albo koncercie, za zgodą muzyka.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.

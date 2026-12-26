@@ -52,6 +52,7 @@ public sealed class WorksheetTests
         Works FEC3BE1B
         Dances F44875AD
         EpochSounds 6E93AAAE
+        FolkInstruments D2D3BC5F
         TrueOrFalse 48D7AA76
         WhichNotation 726EABFC
         SoundOrder ED844F44
@@ -100,7 +101,7 @@ public sealed class WorksheetTests
     public void Only_exercises_with_points_are_offered()
     {
         var kinds = WorksheetTask.Kinds.Select(info => info.Kind).ToList();
-        Assert.Equal(46, kinds.Count);
+        Assert.Equal(47, kinds.Count);
         foreach (var kind in new[]
         {
             DictationKind.Memory, DictationKind.Song, DictationKind.Puzzle, DictationKind.Choice, DictationKind.RhythmPattern, DictationKind.IntervalChain, DictationKind.IntervalSearch

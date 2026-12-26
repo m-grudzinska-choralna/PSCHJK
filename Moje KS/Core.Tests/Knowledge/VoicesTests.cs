@@ -132,7 +132,7 @@ public sealed class VoicesTests
         "Domena publiczna", "CC0", "CC BY 2.5", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0"
     };
 
-    private static IReadOnlyList<Recording> AllRecordings { get; } = VoiceRecordings.All.Concat(EpochRecordings.Added).ToList();
+    private static IReadOnlyList<Recording> AllRecordings { get; } = VoiceRecordings.All.Concat(EpochRecordings.Added).Concat(FolkRecordings.All).ToList();
 
     public static TheoryData<string> Names => new(AllRecordings.Select(recording => recording.Name));
 

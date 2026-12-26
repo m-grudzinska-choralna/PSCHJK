@@ -34,7 +34,8 @@ public sealed class EarExerciseTests
         [Works] = random => new WorkExercise(random),
         ["Głosy i zespoły"] = random => new VoicesExercise(random),
         ["Tańce narodowe"] = random => new DancesExercise(random),
-        ["Jaka to epoka?"] = random => new EpochSoundsExercise(random)
+        ["Jaka to epoka?"] = random => new EpochSoundsExercise(random),
+        ["Instrumenty ludowe"] = random => new FolkExercise(random)
     };
 
     /// <summary>Każde ćwiczenie we wszystkich klasach, dla których jest przeznaczone.</summary>
@@ -90,6 +91,7 @@ public sealed class EarExerciseTests
                     Assert.Equal(question.Answers.Count, question.Answers.Select(answer => answer.Title).Distinct().Count());
                     Assert.EndsWith("?", question.Text);
                     Assert.EndsWith(".", question.Explanation);
+                    Assert.True(question.IsRead || question.Score.Count > 0);
                     AssertPlayable(question.Score);
                     Assert.All(question.Parts.Concat(question.SolutionParts), part => AssertPlayable(part.Score));
                 });
@@ -99,7 +101,7 @@ public sealed class EarExerciseTests
 
     private static void AssertPlayable(IReadOnlyList<NoteSound.ScoreTone> score)
     {
-        Assert.Equal(0, score.Min(tone => tone.Start));
+        Assert.Equal(0, score.Select(tone => tone.Start).DefaultIfEmpty().Min());
         Assert.All(score, tone =>
         {
             Assert.True(tone.Seconds > 0);

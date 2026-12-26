@@ -144,6 +144,10 @@
         <Style Selector="Button.answer.picture">
             <Setter Property="MinWidth" Value="150" />
         </Style>
+        <!-- Najdłuższa nazwa pojawia się dopiero po odpowiedzi i nie może przesunąć kart -->
+        <Style Selector="Button.answer.named">
+            <Setter Property="MinWidth" Value="196" />
+        </Style>
         <Style Selector="Button.answer TextBlock.title">
             <Setter Property="FontSize" Value="20" />
             <Setter Property="FontWeight" Value="Bold" />
@@ -422,6 +426,9 @@
             </Style>
             <Style Selector="^ Button.answer.picture">
                 <Setter Property="MinWidth" Value="130" />
+            </Style>
+            <Style Selector="^ Button.answer.named">
+                <Setter Property="MinWidth" Value="178" />
             </Style>
             <Style Selector="^ Button.answer TextBlock.title">
                 <Setter Property="FontSize" Value="18" />
@@ -812,7 +819,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:DictationCard">
-                                    <Button Classes="card answer" Classes.picture="{Binding HasPicture}" Classes.notes="{Binding HasRows}" Classes.right="{Binding IsRight}"
+                                    <Button Classes="card answer" Classes.picture="{Binding HasPicture}" Classes.named="{Binding IsNamedLater}" Classes.notes="{Binding HasRows}" Classes.right="{Binding IsRight}"
                                             Classes.selected="{Binding IsChosen}"
                                             Classes.mistake="{Binding IsMistake}" Classes.faded="{Binding IsFaded}" Command="{Binding SelectCommand}">
                                         <Panel>

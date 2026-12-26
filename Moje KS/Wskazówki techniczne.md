@@ -42,6 +42,8 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 
 | Potrzeba | Część |
 |---|---|
+| pytanie, po którym dopiero można posłuchać, w ćwiczeniu ze słuchu | `TopicExercise.IsRead(ustawienie)` i `EarQuestion.IsRead`, wzór w `FolkExercise` |
+| nazwa na karcie dopiero po odpowiedzi | `EarAnswer.SolvedTitle`; miejsce na nią rezerwuje styl `Button.answer.named` |
 | pytania o pojęcia, nazwy i przykłady | `FactsExercise`, `MusicFact`, `FactGroup` |
 | pytania z gotowej listy, każde ze swoimi złymi odpowiedziami | `EpochsExercise` |
 | losowanie bez powtórek pod rząd | `EarDeck`, a „tak albo nie” `EarCoin` |
@@ -128,24 +130,24 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 6. Nowe brzmienie z banku: `NoteTimbre` i `NoteSound.Timbres`, numer programu
    w `SampledInstruments.ProgramOf`, potem `InstrumentExercise`
    i `InstrumentPictures`. Spis brzmień: `py narzedzia/bank.py fragment`.
-7. Nagrania: plik w `KSweb/wwwroot/nagrania`, wpis w `VoiceRecordings.cs` albo
+7. Nagrania: plik w `KSweb/wwwroot/nagrania`, wpis w `VoiceRecordings.cs`, `FolkRecordings.cs` albo
    `EpochRecordings.cs` i w `zrodla.txt`, zobacz część 7.
 8. Własne testy ćwiczenia oraz testy ze spisem albo liczbą ćwiczeń:
 
 | Test | Co zmienić |
 |---|---|
 | `StudyExerciseTests` | spis kodów |
-| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 23, 39, 46, 58, 66, 68) i nazwy działów |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 23, 39, 46, 58, 67, 69) i nazwy działów |
 | `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
 | `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
-| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 35) i nazwy grup |
+| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 36) i nazwy grup |
 | `ReadingTests` | początek nazw kart sowy w `GetPrefix`; czytanie nut bez kart pominąć w `OwlKinds`, a w `ReadingViewTests` w `Kinds` |
 | `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
 | `EarPictureTests` | ćwiczenia z rysunkami |
 | `OwnLevelExercisesTests` | nowy rodzaj zadania na ekranie (warunek z `Assignment: null`) i skąd bierze materiał w `CheckMaterial` |
 | `UpbeatAndTieTests` | dyktanda z przedtaktem i z łukami |
-| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 46) i wzorzec przykładów |
+| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 47) i wzorzec przykładów |
 
 ## 3. Błędy w ćwiczeniach, które już się zdarzyły
 
@@ -185,7 +187,9 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
   po ostatnim pytaniu serii, bo dochodzi „Koniec serii… Gwiazdki…”. Pod kartami jest jeszcze
   podpis nagrania. Test ma wstawiać najdłuższe teksty, a nie czekać, aż się wylosują.
 - Granice tekstów: nazwa w „Pytaj o” do ok. 14 znaków, nazwa w liście opcji do ok.
-  18, opis kafelka najwyżej dwa wiersze.
+  18, opis kafelka najwyżej dwa wiersze (pilnuje tego `Menu_opens_the_chosen_exercise`).
+- Rok w nawiasie, np. „(2013)”, potrafi złamać się w połowie. W podpisach nagrań pisać go
+  po przecinku.
 
 **Muzyka:**
 
@@ -266,7 +270,7 @@ i bez żargonu.
 
 ## 5. Testy
 
-- Cały zestaw to 3418 testów, około 14 minut. Co trwa najdłużej:
+- Cały zestaw to 3472 testy, około 14 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
   bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
 - `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,

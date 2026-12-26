@@ -58,7 +58,8 @@ public enum DictationKind
     WriteSequence,
     ReadSequences,
     Singing,
-    Tapping
+    Tapping,
+    FolkInstruments
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -169,6 +170,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.Works, "Faktura i forma", "Co się zmienia? Ile jest głosów? ABA czy rondo?", 4, StudyArea.Music, DictationMode.Series),
         new(DictationKind.Dances, "Tańce narodowe", "Krakowiak, kujawiak, mazur, oberek czy polonez?", 5, StudyArea.Music, DictationMode.Series),
         new(DictationKind.EpochSounds, "Jaka to epoka?", "Barok, klasycyzm czy romantyzm? Posłuchaj i zgadnij", 5, StudyArea.Music, DictationMode.Series),
+        new(DictationKind.FolkInstruments, "Instrumenty ludowe", "Dudy, cymbały czy burczybas?", 5, StudyArea.Music, DictationMode.Series),
         new(DictationKind.TrueOrFalse, "Prawda czy fałsz?", "Czy zabrzmiało to, co widzisz w nutach?", 2, StudyArea.Comparing, DictationMode.Series),
         new(DictationKind.WhichNotation, "Który zapis?", "Posłuchaj i wskaż właściwe nuty", 2, StudyArea.Comparing, DictationMode.Series),
         new(DictationKind.SoundOrder, "Jaka kolejność?", "Ponumeruj nuty tak, jak po sobie brzmią", 2, StudyArea.Comparing, DictationMode.Order),

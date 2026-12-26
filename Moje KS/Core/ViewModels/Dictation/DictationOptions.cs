@@ -170,7 +170,10 @@ public partial class DictationCard : ObservableObject
     /// <summary>Numer taktu albo wariantu dyktanda.</summary>
     public int Index { get; init; }
 
-    public string Title { get; init; } = string.Empty;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TitleLines))]
+    private string _title = string.Empty;
+
     /// <summary>Opis znaku albo słowa jest często za długi na jeden wiersz.</summary>
     public IReadOnlyList<string> TitleLines => Title.Length > LongTitle ? TextLines.Wrap(Title, 2) : new[] { Title };
 
@@ -180,6 +183,9 @@ public partial class DictationCard : ObservableObject
     public bool HasDescription => Description.Length > 0;
     public EarAnswer? Answer { get; init; }
     public bool HasPicture => Answer?.Picture is not null;
+
+    /// <summary>Po odpowiedzi na karcie stanie dłuższy napis, więc od początku jest na niego miejsce.</summary>
+    public bool IsNamedLater => Answer?.SolvedTitle is not null;
 
     /// <summary>Numer nadany karcie przy układaniu kolejności, liczony od 1.</summary>
     [ObservableProperty]

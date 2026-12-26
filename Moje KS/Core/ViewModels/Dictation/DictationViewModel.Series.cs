@@ -151,6 +151,9 @@ public partial class DictationViewModel
         Details = $"Przykład {_questionNumber} z {SeriesLength}" + (answered > 0 ? $" · dobrze: {_seriesCorrect} z {answered}" : string.Empty);
     }
 
+    /// <summary>Posłuchać można dopiero po odpowiedzi.</summary>
+    private bool IsHeardLater => IsReading || _question?.IsRead == true;
+
     /// <param name="explanation">Pełne zdanie z rozwiązaniem.</param>
     private void FinishQuestion(bool isCorrect, string explanation)
     {
@@ -161,11 +164,11 @@ public partial class DictationViewModel
         }
         else
         {
-            Comfort($"{explanation}{(IsReading ? string.Empty : " Posłuchaj jeszcze raz.")}{end}", stars);
+            Comfort($"{explanation}{(IsHeardLater ? string.Empty : " Posłuchaj jeszcze raz.")}{end}", stars);
         }
 
         // To, co uczeń czytał, od razu słychać
-        if (IsReading && _question is { } question)
+        if (IsHeardLater && _question is { } question)
         {
             PlayResult(NoteSound.CreateFeedback(isCorrect), question.Score);
         }
@@ -281,12 +284,13 @@ public partial class DictationViewModel
     private static StudyAnswer CreateAnswer(string asked, EarAnswer? mistake) =>
         mistake is null ? StudyAnswer.Create(asked, null) : StudyAnswer.CreateMistake(asked, mistake.Name);
 
-    /// <summary>Podpisuje nuty na kartach, gdy pytanie jest już skończone.</summary>
+    /// <summary>Podpisuje nuty i rysunki na kartach, gdy pytanie jest już skończone.</summary>
     private void ShowCaptions()
     {
         foreach (var card in Choices)
         {
             card.Rows = card.Answer?.Solution ?? card.Rows;
+            card.Title = card.Answer?.SolvedTitle ?? card.Title;
         }
     }
 

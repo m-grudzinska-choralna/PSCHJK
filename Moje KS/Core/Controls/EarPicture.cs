@@ -13,7 +13,7 @@ public sealed class EarPicture : Control
     public static readonly StyledProperty<string?> PictureProperty = AvaloniaProperty.Register<EarPicture, string?>(nameof(Picture));
 
     private static readonly Dictionary<string, Func<IEnumerable<VectorPart>>> Pictures =
-        InstrumentPictures.All.Concat(MelodyPictures.All).Concat(VoicePictures.All).Concat(EpochPictures.All).ToDictionary(item => item.Key, item => item.Value);
+        InstrumentPictures.All.Concat(MelodyPictures.All).Concat(VoicePictures.All).Concat(EpochPictures.All).Concat(FolkPictures.All).ToDictionary(item => item.Key, item => item.Value);
 
     // Kształty powstają przy pierwszym pokazaniu, bo wszystkie naraz opóźniałyby otwarcie ćwiczenia
     private static readonly Dictionary<string, IReadOnlyList<VectorPart>> Drawn = new();

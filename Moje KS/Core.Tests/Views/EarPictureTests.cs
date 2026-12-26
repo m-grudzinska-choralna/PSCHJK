@@ -17,7 +17,7 @@ public sealed class EarPictureTests
     private static IReadOnlyList<string> GetUsedPictures()
     {
         var pictures = new HashSet<string>();
-        foreach (var exercise in new EarExercise[] { new MelodyFeatureExercise(new Random(1)), new InstrumentExercise(new Random(1)), new VoicesExercise(new Random(1)), new EpochSoundsExercise(new Random(1)) })
+        foreach (var exercise in new EarExercise[] { new MelodyFeatureExercise(new Random(1)), new InstrumentExercise(new Random(1)), new VoicesExercise(new Random(1)), new EpochSoundsExercise(new Random(1)), new FolkExercise(new Random(1)) })
         {
             foreach (var classNumber in Enumerable.Range(1, 6).Where(number => Ask.GetTopics(exercise, number).Count > 0))
             {
@@ -27,7 +27,7 @@ public sealed class EarPictureTests
                     var topics = Ask.GetTopics(exercise, classNumber, setting).Select(topic => topic.Title).ToList();
                     pictures.UnionWith(Ask.Questions(exercise, classNumber, topics.Count, setting, topics)
                         .SelectMany(question => question.Answers)
-                        .Select(answer => answer.Picture!));
+                        .Select(answer => answer.Picture).OfType<string>());
                 }
             }
         }
@@ -42,7 +42,7 @@ public sealed class EarPictureTests
     public void Every_card_has_a_drawing()
     {
         var used = GetUsedPictures();
-        Assert.Equal(InstrumentPictures.All.Keys.Concat(MelodyPictures.All.Keys).Concat(VoicePictures.All.Keys).Concat(EpochPictures.All.Keys).Order(), used.Order());
+        Assert.Equal(InstrumentPictures.All.Keys.Concat(MelodyPictures.All.Keys).Concat(VoicePictures.All.Keys).Concat(EpochPictures.All.Keys).Concat(FolkPictures.All.Keys).Order(), used.Order());
         Assert.All(used, picture => Assert.InRange(CountPixels(picture), 400, Side * Side));
     }
 

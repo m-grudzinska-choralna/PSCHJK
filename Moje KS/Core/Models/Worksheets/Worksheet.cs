@@ -50,6 +50,7 @@ public sealed class WorksheetTask
             DictationMode.ChordWriting => (3, 6),
             DictationMode.Order => (3, 5),
             DictationMode.Reading => (1, 0),
+            DictationMode.Series when TopicExercise.Create(info.Kind).IsRead(Setting) => (1, 0),
             _ => (1, 2)
         };
         return new ExamTask(info.Kind, Count, points, plays == 0 || isLimited ? plays : ExamTask.Unlimited) { Topics = Topics, Setting = Setting };

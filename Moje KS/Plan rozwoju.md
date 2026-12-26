@@ -36,7 +36,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
 | 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zrobione | | |
 | 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zrobione | | |
-| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | 23a–23d zrobione | duży | 3 i 6 |
+| 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | zrobione | | |
 | 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zrobione | | |
 | 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | zrobione | | |
 
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 6. Poza pisemnym testem** | | |
-| [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
 Materiał do pisemnego testu CEA jest gotowy. Próbny test (19) ma już zadania
@@ -108,7 +107,7 @@ Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etap
 | 23d (zrobione) | kompozytorzy i utwory, których uczy szkoła, i patron szkoły: do porównania z listą w programie |
 | 19 (zrobione) | arkusz testu CEA z poprzednich lat, jeśli szkoła go ma: do porównania układu, punktów i liczby odtworzeń |
 | 22 (zrobione) | dwa albo trzy dyktanda wyeksportowane z MuseScore jako MusicXML: do sprawdzenia, czy wczytają się bez poprawek |
-| 23e | nagrania burczybasa, diabelskich skrzypiec, ligawki i liry korbowej |
+| 23e (zrobione) | nagrania polskiego burczybasa, diabelskich skrzypiec i ligawki, z pisemną zgodą autora: teraz burczybasa zastępują podobne bębny, a dwa ostatnie instrumenty nie mają dźwięku |
 | 18b | informacja, na jakim sprzęcie uczniowie ćwiczą w domu i czy mają mikrofon |
 
 ## Zrobione
@@ -770,158 +769,10 @@ Własnych dyktand nie ma w zestawach (21) ani w próbnym teście.
 według opisu formatu, zobacz [Co przygotować
 wcześniej](#co-przygotować-wcześniej).
 
-### 24. Zapisywanie kadencji
-
-Klasy 5–6. W „Dyktandach”, w części „Zapisz, co słyszysz”, jest ćwiczenie „Zapisz
-kadencję”. Uczeń słucha czterech akordów, a w opcji „Zapisuję” wybiera, co pisze:
-
-| Zapisuję | Co widać | Co robi uczeń |
-|---|---|---|
-| same funkcje | pierwszy akord z nutami i funkcją | podpisuje trzy akordy przyciskami T, S, D, D7 i TVI |
-| bas | pierwsza nuta i funkcja | dopisuje trzy nuty basu, oktawa dowolna |
-| najwyższy głos | pierwsza nuta i wszystkie funkcje | dopisuje trzy nuty |
-| brakujące akordy | funkcje i część akordów na dwóch pięcioliniach | dopisuje jeden akord (klasa 5) albo zwykle dwa (klasa 6) |
-
-- Klasa 5 ma kadencję małą, wielką i zawieszoną, a klasa 6 także plagalną
-  i zwodniczą. Jest dur i moll harmoniczny, z °T i °S.
-- Każda kadencja ma cztery akordy, więc ich liczba niczego nie zdradza.
-  Dominanta ma czasem septymę, ale tylko tuż przed toniką, która ją rozwiązuje.
-- Po pomyłce program mówi, w którym akordzie jest błąd i co ma w basie wybrana
-  funkcja. Dochodzą przyciski „Sam bas” albo „Sam górny głos”.
-- „Mój zapis” gra to, co wpisał uczeń, także akordy o podpisanych funkcjach. Na
-  końcu obok jest cała kadencja ze wszystkimi głosami.
-- Zadanie jest też w próbnym teście (sześć odsłuchów, punkt za każdy akord)
-  i w zestawach dla uczniów. Klucz do wydruku podaje funkcje i brakujące nuty.
-
-**Wymagania:** podstawa, s. 214: uczeń „zapisuje, uzupełnia i koryguje” także
-kadencje.
-
-### 25. Porównaj z zapisem
-
-Klasy 2–6. W „Dyktandach” powstała część „Porównaj i policz”.
-
-Ćwiczenia:
-
-- **Prawda czy fałsz?** Uczeń widzi interwał, trójdźwięk albo gamę i słucha.
-  Decyduje, czy zabrzmiało to, co w nutach. Po odpowiedzi obok pojawia się to,
-  co było słychać, a różnice są pomarańczowe.
-- **Który zapis?** Uczeń słucha i wskazuje właściwe nuty na jednej z czterech
-  kart. Potem może posłuchać każdej karty.
-- **Jaka kolejność?** Brzmią cztery interwały albo trójdźwięki, a uczeń numeruje
-  karty z nutami. Złe numery można poprawiać, ale do wyniku liczy się pierwsze
-  sprawdzenie. Seria ma pięć przykładów.
-- **Takie same czy różne?** Dwa trójdźwięki po sobie, od tej samej nuty albo od
-  innej.
-- **Ile razy?** Uczeń liczy, ile razy w melodii jest podany interwał albo ile
-  razy wśród akordów podany trójdźwięk. Rozwiązanie pokazuje te miejsca
-  w nutach.
-
-Jak to działa:
-
-- Materiał jest taki jak w zakresie klasy, a gamy dochodzą od klasy 3. W klasach
-  2 i 3 porównywane przykłady zaczynają się od tej samej nuty, a od klasy 4 mogą
-  zaczynać się od różnych. Gamy w „Który zapis?” są w różnych tonacjach.
-- Prawda i fałsz oraz „takie same” i „różne” trafiają się po równo, ale nie na
-  przemian.
-- Fałszywy przykład jest podobny do prawdziwego, np. tercja mała zamiast
-  wielkiej.
-- Każde ćwiczenie działa w kluczu wiolinowym i basowym.
-
-### Poprawki w starszych ćwiczeniach
-
-- „Która melodia?” z opcją „Sam rytm” potrafiła zawiesić program na wiele minut.
-  Proponowała też zapisy różniące się samą pauzą, których nie da się odróżnić
-  ze słuchu.
-- „Układanka” z opcją „Sam rytm” przy niektórych ustawieniach kończyła się
-  błędem, np. w klasie 3 w takcie 3/8.
-- „Interwały” i „Trójdźwięki” w klasach 1–3 mają w zapisie najwyżej jeden znak
-  chromatyczny.
-- Zniknęły oznaczenia cyklu czteroletniego.
-- Ćwiczenia mieszczą się także w małych oknach. Sprawdzono pięć rozmiarów, w tym
-  1024×700 i 1280×593.
-- „Rozpoznawanie nut”, „klawiszy” i „interwałów” ma materiał dla każdej z sześciu
-  klas. Wcześniej były tylko zakresy nut dla klas 1–4, których program nie
-  pamiętał.
-- W „Opcjach” wróciło koło zębate, a w oknie powitalnym napis „Uwaga!” i równy
-  podział wierszy.
-
-### Testy
-
-- Projekt `Core.Tests` ma 3418 testów, pogrupowane według punktów. Wszystkie
-  przechodzą.
-- Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 14 minut,
-  w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
-  w przeglądarce”, ale w jednym oknie trwa to dużo dłużej.
-- Polecenie `dotnet test` ich nie uruchamia. Testy działają w przeglądarce, bo
-  Smart App Control w Windows blokuje świeżo zbudowane biblioteki.
-- Testy znalazły kilka usterek, najwięcej w małym oknie: ucięte rozwiązanie
-  w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
-  uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
-  długim tekście. Wszystkie są poprawione.
-- Testy punktów 1–15, 17, 18a, 19, 21, 22, 23a–23d, 24 i 25 też sprawdzono:
-  wykryły wszystkie błędy wprowadzone do kodu celowo (943). Do kilku z nich
-  trzeba było dopisać test.
-
-### Co warto jeszcze sprawdzić
-
-- Brzmienie sprawdzono pomiarami, a nie słuchem. Najlepiej samemu posłuchać
-  kadencji, instrumentów, głosów i zespołów oraz nagrań z różnych epok. Fragmenty
-  nagrań też wybrano bez słuchania, z wykresów dźwięku.
-- Pozycji „Testy w przeglądarce” nie sprawdzono kliknięciem w VS Code. Te same
-  polecenia działały w terminalu.
-
-## Zostało
-
-Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
-co trzeba dodać. Dokładniejsze wymagania, przykładowe zadania
-i tropy nagrań są w pliku `Materiał do punktów.md`.
-
-### 18. Czytanie nut głosem
-
-Klasy 1–6. Punkt ma dwie niezależne części.
-
-#### 18a. Bez mikrofonu (zrobione)
-
-Kafelek „Zaśpiewaj z nut” w „Dyktandach”, w grupie „Śpiewaj i stukaj”.
-
-- Program gra tonację i dwa takty odliczania, a przez cały śpiew słychać puls.
-  Potem uczeń słucha wzoru, w całości albo fragmentami, i widzi nazwy nut.
-- Uczeń sam mówi, jak poszło: „Wszystko się zgadzało”, „Było kilka pomyłek” albo
-  „Jeszcze ćwiczę”. Liczy się pierwszy śpiew. Gwiazdka jest zawsze, żeby opłacało
-  się oceniać szczerze.
-- Od klasy 4 można też śpiewać z pamięci: nuty znikają na czas śpiewu. Drugi
-  wariant to śpiew w innej tonacji, o sekundę albo tercję wyżej lub niżej,
-  najwyżej cztery takty.
-- Przed śpiewem brzmi tonika, od klasy 4 triada, a od klasy 5 także D7
-  z rozwiązaniem.
-- Melodie mieszczą się w skali dziecięcego głosu. Rytmy i skoki są łatwiejsze niż
-  w dyktandach tej samej klasy, bo śpiewa się od razu, bez słuchania.
-- W „Co już umiem” jest osobny dział „Śpiewanie” z dopiskiem „własna ocena”, bo
-  program nie sprawdza śpiewu.
-
-#### 18b. Z mikrofonem (zostało)
-
-Nakład duży. Program słucha i pokazuje, które dźwięki były za nisko albo za
-wysoko. To najbardziej ryzykowny punkt na liście: głosy dzieci, hałas i różne
-mikrofony utrudniają ocenę. Nagranie powinno zostać na urządzeniu ucznia i nigdzie
-nie być wysyłane.
-
-**Program ma już:** cały ekran śpiewania z 18a: melodie, tonację i odliczanie.
-Z punktu 17 jest dźwięk, którego początek program zna dokładnie.
-
-**Trzeba dodać:** rozpoznawanie wysokości śpiewanego dźwięku i pokazanie wyniku
-przy nutach.
-
-**Wymagania:** podstawa, s. 213–214 (śpiew a vista i transponowanie głosem).
-Pisemny test CEA tego nie sprawdza.
-
 ### 23. Wiedza o muzyce
 
-Klasy 4–6, nakład duży. W teście CEA to osobna część: w 2025 r. miała 6 zadań
-z 14. Punkt ma pięć części. Została jedna:
-
-- **23e. Instrumenty ludowe** (klasa 5, nakład średni): burczybas, cymbały,
-  diabelskie skrzypce, dudy, ligawka, lira korbowa.
+Klasy 4–6. W teście CEA to osobna część: w 2025 r. miała 6 zadań z 14. Punkt ma
+pięć części i wszystkie są zrobione.
 
 Patron szkoły czeka na informację od szkoły. Można go dodać do „Epok
 i kompozytorów”.
@@ -1005,6 +856,25 @@ krótka wskazówka, po czym ją poznać.
 - Moniuszko i Wieniawski też nie mają nagrań. Nie udało się znaleźć takich
   z pewną licencją.
 
+**23e. Instrumenty ludowe (zrobione).** To nowe ćwiczenie w „Dyktandach”, w grupie
+„Rozpoznaj ze słuchu”, od klasy 5. W opcjach wybiera się, jak zgadywać:
+
+- **ze słuchu:** dudy, lira korbowa, cymbały, burczybas i trombita, razem
+  10 nagrań;
+- **z rysunku:** „Na którym rysunku jest ligawka?”. Nazwy pod rysunkami
+  pojawiają się po odpowiedzi;
+- **z opisu:** „Który to instrument: struny pociera koło obracane korbą?”.
+
+W dwóch ostatnich są też ligawka i diabelskie skrzypce, a po odpowiedzi brzmi
+nagranie, jeśli program je ma. Pod odpowiedzią jest zdanie o budowie i o tym,
+gdzie się na tym instrumencie gra.
+
+- Nagrania polskiego burczybasa z darmową licencją nie ma. Zastępują go dwa
+  podobne bębny pocierane, z Austrii i Hiszpanii, a podpis mówi o tym wprost.
+- Nagrań ligawki i diabelskich skrzypiec z pewną licencją też nie znaleziono.
+- Trombity podstawa nie wymienia. Jest dodana, żeby na nagraniach był instrument
+  dęty, którego da się posłuchać.
+
 **Program ma już:** 24 instrumenty w sześciu grupach, a w „Cechach melodii”
 rozpoznawanie metrum, trybu i progresji.
 
@@ -1013,9 +883,9 @@ zostaną dołożone. Ustalenie z 25 grudnia: tylko z darmowymi licencjami.
 
 | Potrzebne | Stan |
 |---|---|
-| altówka, flet piccolo, rożek angielski, cymbały, dudy | są w banku; trzeba je podłączyć i posłuchać, czy brzmią wystarczająco dobrze |
+| altówka, flet piccolo, rożek angielski | są w banku; trzeba je podłączyć i posłuchać, czy brzmią wystarczająco dobrze |
 | głosy solowe, zespoły i chór | dołożone jako nagrania |
-| burczybas, diabelskie skrzypce, ligawka, lira korbowa | trzeba dołożyć |
+| instrumenty ludowe | dołożone jako nagrania, bez ligawki i diabelskich skrzypiec |
 | fragmenty utworów z różnych epok | dołożone jako nagrania |
 
 **Skąd wziąć nagrania.** Tylko z darmową licencją, która pozwala użyć ich na
@@ -1048,6 +918,151 @@ w obu.
 
 **Wymagania:** podstawa, s. 217–219.
 
+### 24. Zapisywanie kadencji
+
+Klasy 5–6. W „Dyktandach”, w części „Zapisz, co słyszysz”, jest ćwiczenie „Zapisz
+kadencję”. Uczeń słucha czterech akordów, a w opcji „Zapisuję” wybiera, co pisze:
+
+| Zapisuję | Co widać | Co robi uczeń |
+|---|---|---|
+| same funkcje | pierwszy akord z nutami i funkcją | podpisuje trzy akordy przyciskami T, S, D, D7 i TVI |
+| bas | pierwsza nuta i funkcja | dopisuje trzy nuty basu, oktawa dowolna |
+| najwyższy głos | pierwsza nuta i wszystkie funkcje | dopisuje trzy nuty |
+| brakujące akordy | funkcje i część akordów na dwóch pięcioliniach | dopisuje jeden akord (klasa 5) albo zwykle dwa (klasa 6) |
+
+- Klasa 5 ma kadencję małą, wielką i zawieszoną, a klasa 6 także plagalną
+  i zwodniczą. Jest dur i moll harmoniczny, z °T i °S.
+- Każda kadencja ma cztery akordy, więc ich liczba niczego nie zdradza.
+  Dominanta ma czasem septymę, ale tylko tuż przed toniką, która ją rozwiązuje.
+- Po pomyłce program mówi, w którym akordzie jest błąd i co ma w basie wybrana
+  funkcja. Dochodzą przyciski „Sam bas” albo „Sam górny głos”.
+- „Mój zapis” gra to, co wpisał uczeń, także akordy o podpisanych funkcjach. Na
+  końcu obok jest cała kadencja ze wszystkimi głosami.
+- Zadanie jest też w próbnym teście (sześć odsłuchów, punkt za każdy akord)
+  i w zestawach dla uczniów. Klucz do wydruku podaje funkcje i brakujące nuty.
+
+**Wymagania:** podstawa, s. 214: uczeń „zapisuje, uzupełnia i koryguje” także
+kadencje.
+
+### 25. Porównaj z zapisem
+
+Klasy 2–6. W „Dyktandach” powstała część „Porównaj i policz”.
+
+Ćwiczenia:
+
+- **Prawda czy fałsz?** Uczeń widzi interwał, trójdźwięk albo gamę i słucha.
+  Decyduje, czy zabrzmiało to, co w nutach. Po odpowiedzi obok pojawia się to,
+  co było słychać, a różnice są pomarańczowe.
+- **Który zapis?** Uczeń słucha i wskazuje właściwe nuty na jednej z czterech
+  kart. Potem może posłuchać każdej karty.
+- **Jaka kolejność?** Brzmią cztery interwały albo trójdźwięki, a uczeń numeruje
+  karty z nutami. Złe numery można poprawiać, ale do wyniku liczy się pierwsze
+  sprawdzenie. Seria ma pięć przykładów.
+- **Takie same czy różne?** Dwa trójdźwięki po sobie, od tej samej nuty albo od
+  innej.
+- **Ile razy?** Uczeń liczy, ile razy w melodii jest podany interwał albo ile
+  razy wśród akordów podany trójdźwięk. Rozwiązanie pokazuje te miejsca
+  w nutach.
+
+Jak to działa:
+
+- Materiał jest taki jak w zakresie klasy, a gamy dochodzą od klasy 3. W klasach
+  2 i 3 porównywane przykłady zaczynają się od tej samej nuty, a od klasy 4 mogą
+  zaczynać się od różnych. Gamy w „Który zapis?” są w różnych tonacjach.
+- Prawda i fałsz oraz „takie same” i „różne” trafiają się po równo, ale nie na
+  przemian.
+- Fałszywy przykład jest podobny do prawdziwego, np. tercja mała zamiast
+  wielkiej.
+- Każde ćwiczenie działa w kluczu wiolinowym i basowym.
+
+### Poprawki w starszych ćwiczeniach
+
+- „Która melodia?” z opcją „Sam rytm” potrafiła zawiesić program na wiele minut.
+  Proponowała też zapisy różniące się samą pauzą, których nie da się odróżnić
+  ze słuchu.
+- „Układanka” z opcją „Sam rytm” przy niektórych ustawieniach kończyła się
+  błędem, np. w klasie 3 w takcie 3/8.
+- „Interwały” i „Trójdźwięki” w klasach 1–3 mają w zapisie najwyżej jeden znak
+  chromatyczny.
+- Zniknęły oznaczenia cyklu czteroletniego.
+- Ćwiczenia mieszczą się także w małych oknach. Sprawdzono pięć rozmiarów, w tym
+  1024×700 i 1280×593.
+- „Rozpoznawanie nut”, „klawiszy” i „interwałów” ma materiał dla każdej z sześciu
+  klas. Wcześniej były tylko zakresy nut dla klas 1–4, których program nie
+  pamiętał.
+- W „Opcjach” wróciło koło zębate, a w oknie powitalnym napis „Uwaga!” i równy
+  podział wierszy.
+
+### Testy
+
+- Projekt `Core.Tests` ma 3472 testy, pogrupowane według punktów. Wszystkie
+  przechodzą.
+- Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 14 minut,
+  w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
+  w przeglądarce”, ale w jednym oknie trwa to dużo dłużej.
+- Polecenie `dotnet test` ich nie uruchamia. Testy działają w przeglądarce, bo
+  Smart App Control w Windows blokuje świeżo zbudowane biblioteki.
+- Testy znalazły kilka usterek, najwięcej w małym oknie: ucięte rozwiązanie
+  w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
+  uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
+  długim tekście. Wszystkie są poprawione.
+- Testy punktów 1–15, 17, 18a, 19, 21–25 też sprawdzono:
+  wykryły wszystkie błędy wprowadzone do kodu celowo (985). Do kilku z nich
+  trzeba było dopisać test.
+
+### Co warto jeszcze sprawdzić
+
+- Brzmienie sprawdzono pomiarami, a nie słuchem. Najlepiej samemu posłuchać
+  kadencji, instrumentów, także ludowych, głosów i zespołów oraz nagrań z różnych
+  epok. Fragmenty nagrań też wybrano bez słuchania, z wykresów dźwięku.
+- Pozycji „Testy w przeglądarce” nie sprawdzono kliknięciem w VS Code. Te same
+  polecenia działały w terminalu.
+
+## Zostało
+
+Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
+co trzeba dodać. Dokładniejsze wymagania, przykładowe zadania
+i tropy nagrań są w pliku `Materiał do punktów.md`.
+
+### 18. Czytanie nut głosem
+
+Klasy 1–6. Punkt ma dwie niezależne części.
+
+#### 18a. Bez mikrofonu (zrobione)
+
+Kafelek „Zaśpiewaj z nut” w „Dyktandach”, w grupie „Śpiewaj i stukaj”.
+
+- Program gra tonację i dwa takty odliczania, a przez cały śpiew słychać puls.
+  Potem uczeń słucha wzoru, w całości albo fragmentami, i widzi nazwy nut.
+- Uczeń sam mówi, jak poszło: „Wszystko się zgadzało”, „Było kilka pomyłek” albo
+  „Jeszcze ćwiczę”. Liczy się pierwszy śpiew. Gwiazdka jest zawsze, żeby opłacało
+  się oceniać szczerze.
+- Od klasy 4 można też śpiewać z pamięci: nuty znikają na czas śpiewu. Drugi
+  wariant to śpiew w innej tonacji, o sekundę albo tercję wyżej lub niżej,
+  najwyżej cztery takty.
+- Przed śpiewem brzmi tonika, od klasy 4 triada, a od klasy 5 także D7
+  z rozwiązaniem.
+- Melodie mieszczą się w skali dziecięcego głosu. Rytmy i skoki są łatwiejsze niż
+  w dyktandach tej samej klasy, bo śpiewa się od razu, bez słuchania.
+- W „Co już umiem” jest osobny dział „Śpiewanie” z dopiskiem „własna ocena”, bo
+  program nie sprawdza śpiewu.
+
+#### 18b. Z mikrofonem (zostało)
+
+Nakład duży. Program słucha i pokazuje, które dźwięki były za nisko albo za
+wysoko. To najbardziej ryzykowny punkt na liście: głosy dzieci, hałas i różne
+mikrofony utrudniają ocenę. Nagranie powinno zostać na urządzeniu ucznia i nigdzie
+nie być wysyłane.
+
+**Program ma już:** cały ekran śpiewania z 18a: melodie, tonację i odliczanie.
+Z punktu 17 jest dźwięk, którego początek program zna dokładnie.
+
+**Trzeba dodać:** rozpoznawanie wysokości śpiewanego dźwięku i pokazanie wyniku
+przy nutach.
+
+**Wymagania:** podstawa, s. 213–214 (śpiew a vista i transponowanie głosem).
+Pisemny test CEA tego nie sprawdza.
+
 ## Egzamin CEA w klasie 6
 
 Wtorek, 8 czerwca 2027 r., godz. 16:30, 60 minut.
@@ -1071,14 +1086,7 @@ Wtorek, 8 czerwca 2027 r., godz. 16:30, 60 minut.
 
 ### Czego jeszcze brakuje
 
-Wcześniejsze podsumowanie wymieniało trzy braki w części słuchowej: głosy ludzkie,
-zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
-
-**Część słuchowa**
-
-- instrumenty ludowe (23e).
-
-W teorii i zapisie nie brakuje już żadnego tematu z podstawy.
+Do części słuchowej, teorii i zapisu nie brakuje już żadnego tematu z podstawy.
 
 Podstawa wymaga też śpiewania z nut (18a, jest) i wykonywania rytmów (17, jest),
 ale test pisemny tego nie sprawdza.
@@ -1137,7 +1145,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 
 Z wiedzy o muzyce (s. 217–219) program ma instrumenty, dynamikę, artykulację,
 agogikę, elementy dzieła, faktury, formy, tańce narodowe, głosy, zespoły, epoki,
-kompozytorów, zawody i wydarzenia. Brakuje instrumentów ludowych (23e).
+kompozytorów, zawody, wydarzenia i instrumenty ludowe.
 
 ### Przykładowe zadania
 
