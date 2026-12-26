@@ -589,6 +589,11 @@ public sealed class SheetCanvas : Control
                 continue;
             }
 
+            if (upper.IsRhythmOnly && lower.IsRhythmOnly)
+            {
+                (upper, lower) = AlignNotes(upper, lower);
+            }
+
             var widths = GetBarWidths(upper).Zip(GetBarWidths(lower), Math.Max).ToList();
             aligned[index] = Widen(upper);
             aligned[index + 1] = Widen(lower);
@@ -600,6 +605,63 @@ public sealed class SheetCanvas : Control
         }
 
         return aligned;
+    }
+
+    /// <summary>Gdzie stoją nuty kolejnych wierszy z taktami, w odstępach między liniami, gdyby wszystko mieściło się w jednej linii.</summary>
+    internal IReadOnlyList<IReadOnlyList<double>> NotePlaces => AlignVoices(Rows ?? Array.Empty<SheetRow>()).OfType<SheetBarsRow>()
+        .Select(row => (IReadOnlyList<double>)LayOut(row, ResolveSigns(row).ToList(), isFirstLine: true).Notes.Select(note => note.X).ToList())
+        .ToList();
+
+    // Dwa różne rytmy: nuta stoi tak daleko, żeby zmieściło się wszystko, co w obu głosach jest przed nią
+    private (SheetBarsRow Upper, SheetBarsRow Lower) AlignNotes(SheetBarsRow upper, SheetBarsRow lower)
+    {
+        var voices = new[] { upper, lower }.Select(row => (Row: row, Starts: GetNoteStarts(row))).ToList();
+        var bars = voices.Select(_ => new List<SheetBar>()).ToList();
+
+        // Późniejsza nuta jednego głosu stoi zawsze dalej niż wcześniejsza drugiego
+        const double step = 1;
+        for (var bar = 0; bar < Math.Min(upper.Bars.Count, lower.Bars.Count); bar++)
+        {
+            var places = new Dictionary<int, double>();
+            var last = -step;
+            var notes = voices.SelectMany((voice, index) =>
+            {
+                var time = 0;
+                return voice.Row.Bars[bar].Notes.Select((note, number) =>
+                {
+                    var start = time;
+                    time += note.Note.Duration;
+                    var width = number == 0 ? 0 : voice.Starts[bar][number] - voice.Starts[bar][number - 1];
+                    return (Voice: index, Time: start, Width: width, Note: note);
+                }).ToList();
+            }).OrderBy(note => note.Time).ToList();
+            var previous = new double[voices.Count];
+            foreach (var group in notes.GroupBy(note => note.Time))
+            {
+                last = Math.Max(last + step, group.Max(note => previous[note.Voice] + note.Width));
+                places[group.Key] = last;
+                foreach (var note in group)
+                {
+                    previous[note.Voice] = places[group.Key];
+                }
+            }
+
+            for (var voice = 0; voice < voices.Count; voice++)
+            {
+                bars[voice].Add(voices[voice].Row.Bars[bar] with
+                {
+                    Notes = notes.Where(note => note.Voice == voice).Select(note => note.Note with { Offset = places[note.Time] }).ToList()
+                });
+            }
+        }
+
+        return (upper with { Bars = bars[0] }, lower with { Bars = bars[1] });
+    }
+
+    private IReadOnlyList<IReadOnlyList<double>> GetNoteStarts(SheetBarsRow row)
+    {
+        var notes = new Queue<double>(LayOut(row, ResolveSigns(row).ToList(), isFirstLine: true).Notes.Select(note => note.X));
+        return row.Bars.Select(bar => (IReadOnlyList<double>)bar.Notes.Select(_ => notes.Dequeue()).ToList()).ToList();
     }
 
     private IEnumerable<double> GetBarWidths(SheetBarsRow row) =>
@@ -967,6 +1029,7 @@ public sealed class SheetCanvas : Control
         private readonly bool _isRhythmOnly;
         private readonly List<PlacedBar> _bars = new();
         private (SheetBar Source, double Start, bool IsBeginning)? _openBar;
+        private double _firstNote;
 
         public StaffLayoutBuilder(Tonality tonality, bool isRhythmOnly = false)
         {
@@ -1113,10 +1176,27 @@ public sealed class SheetCanvas : Control
         private void AddRest(SheetNote item)
         {
             AddPendingGap();
+            MoveToOffset(item);
             var width = item.IsBlank ? BlankWidth : StaffCanvas.GetSymbolWidth(StaffCanvas.GetRestSymbol(item.Note.RhythmicValue.Name));
             _notes.Add(new PlacedNote(item, _bass, "brak", _position, width) { StemUp = true, End = _position + width });
             _position += width;
             _pendingGap = GetGapAfter(item.Note.RhythmicValue);
+        }
+
+        // Dalszy ciąg taktu w następnej linii nie zaczyna się od jego pierwszej nuty
+        private void MoveToOffset(SheetNote item)
+        {
+            if (_openBar is not { IsBeginning: true } bar)
+            {
+                return;
+            }
+
+            if (ReferenceEquals(item, bar.Source.Notes[0]))
+            {
+                _firstNote = _position;
+            }
+
+            _position = Math.Max(_position, _firstNote + item.Offset);
         }
 
         private void CloseBar()
@@ -1192,6 +1272,7 @@ public sealed class SheetCanvas : Control
         private void AddRhythmicNote(SignedNote note, bool stemUp, bool isBeamed, Func<MusicNote, double> getCaptionWidth)
         {
             AddPendingGap();
+            MoveToOffset(note.Item);
             var music = note.Item.Note;
             var value = music.RhythmicValue;
             var symbolWidth = StaffCanvas.GetSymbolWidth(StaffCanvas.GetNoteSymbol(isBeamed ? StaffCanvas.NoteHead : value.Name, stemUp));

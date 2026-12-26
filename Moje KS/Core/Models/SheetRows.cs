@@ -163,6 +163,9 @@ public sealed record SheetNote(
     /// <summary>Miejsce za nutą, w którym uczeń stawia kreskę taktową albo zaczyna belkę. Tylko w taktach z metrum.</summary>
     public SheetGap? Gap { get; init; }
 
+    /// <summary>Najbliższe miejsce od pierwszej nuty taktu, w odstępach między liniami. Dzięki temu równoczesne nuty dwóch głosów stoją pod sobą.</summary>
+    public double Offset { get; init; }
+
     /// <summary>Zamiast nuty stoi ramka na wartość, której brakuje.</summary>
     public bool IsBlank { get; init; }
 }

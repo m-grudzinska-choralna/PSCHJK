@@ -36,7 +36,7 @@ public partial class DictationViewModel
     public bool IsSinging => Kind.Mode == DictationMode.Singing;
 
     /// <summary>Nuty znikają, gdy uczeń śpiewa z pamięci.</summary>
-    public bool AreNotesShown => _singing is not { IsFromMemory: true } || _singingStep != SingingStep.Singing;
+    public bool AreNotesShown => _tapTask is { } tap ? AreTapNotesShown(tap) : _singing is not { IsFromMemory: true } || _singingStep != SingingStep.Singing;
 
     public bool IsRatingVisible => _singing is not null && _singingStep == SingingStep.Comparing && !IsFinished;
 
@@ -53,7 +53,7 @@ public partial class DictationViewModel
     /// <summary>Po ocenie ważniejsze jest „Następne”.</summary>
     public bool IsSingingStepMain => !IsFinished;
 
-    public bool CanLookAgain => !AreNotesShown;
+    public bool CanLookAgain => _singing is not null && !AreNotesShown;
 
     private void StartSinging()
     {

@@ -24,6 +24,9 @@ internal sealed partial class Program
     {
         NoteSound.BrowserPlayer = KSweb.BrowserSound.PlayWav;
         NoteSound.BrowserStopper = KSweb.BrowserSound.Stop;
+        TapRecorder.Preparer = KSweb.BrowserTaps.Prepare;
+        TapRecorder.Player = KSweb.BrowserTaps.Record;
+        TapRecorder.Stopper = KSweb.BrowserTaps.Stop;
         ReviewStorage.Read = KSweb.BrowserStorage.Read;
         ReviewStorage.Write = KSweb.BrowserStorage.Write;
         WorksheetLink.PageAddress = args[0];

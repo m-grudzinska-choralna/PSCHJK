@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 18a.
+Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 17.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -15,9 +15,9 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 2. Gdzie jesteśmy
 
-- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–16, 18a, 19, 20,
+- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–17, 18a, 19, 20,
   21, 23a, 23b, 23c, 23d, 24 i 25.
-- Następny w kolejce: **17. Wystukiwanie rytmu**.
+- Następny w kolejce: **22. Własne dyktanda z MuseScore**.
 - Polecenie na początek nowej sesji: „Kontynuuj pracę z planu”. Czy jakiś punkt jest
   zaczęty, pokaże `git status`.
 - Ostatnich commitów nie wysłano na GitHub. Robi to użytkownik.
@@ -84,6 +84,13 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Śpiew w innej tonacji: od klasy 4, o sekundę albo tercję, najwyżej 4 takty | dalej nie starcza głosu, a dwa zapisy po 8 taktów nie mieszczą się na małym ekranie |
 | W śpiewaniu nie ma zmiany klucza w środku melodii | w dyktandach też jej nie ma; są osobno klucz wiolinowy i basowy |
 | Śpiewania nie ma w zestawach ani w próbnym teście | nauczyciel nie zobaczyłby, jak uczeń zaśpiewał, a test jest pisemny |
+| Wystukiwanie: takie samo opóźnienie wszystkich nut nie jest błędem, daje tylko radę | rytm jest wtedy dobry, a przyczyną bywają słuchawki bez kabla |
+| Uderzenie jest dobre do 0,12 s od nuty, a przy szybkich nutach do 35% odstępu | przy większej granicy dwie ósemki uszłyby za ósemkę z kropką i szesnastkę; przy mniejszej równo grające dziecko miałoby błędy |
+| Uderzenia podczas odliczania są pomijane | dzieci często stukają razem z odliczaniem |
+| Stukania nie słychać w chwili uderzenia, jest „Moje uderzenia” po ocenie | dźwięk z przeglądarki spóźniałby się i mylił |
+| Rytm ze słuchu, z pamięci i na dwie ręce jest łatwiejszy niż z nut | inaczej nie da się go zapamiętać ani skoordynować rąk; na dwie ręce bez trioli i przedtaktu |
+| Dwie ręce tylko w klasie 6, najwyżej 4 takty | tak mają wymagania szkoły; dwa długie rytmy nie mieszczą się na małym ekranie |
+| Wystukiwania nie ma w zestawach ani w próbnym teście | wynik zależy od sprzętu ucznia, a test jest pisemny |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -186,7 +193,10 @@ publiczna, od klasycyzmu do późnego romantyzmu),
   działać inaczej.
 - Nie sprawdzono z uczniem, czy skala melodii do śpiewania (od a do e²) i ich trudność są
   dobre dla każdej klasy. Granice są w `SingingTask`.
-- Wersji z punktami 9, 11, 12, 13, 18a, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
+- „Wystukaj rytm” sprawdzono tylko na tym komputerze: pomiar czasu zgadza się z zegarem do
+  0,2 ms. Nie próbowano słuchawek bez kabla, tabletu ani uczniów. Granice są w `TapCheck`,
+  a jeśli dzieciom będzie za trudno, zwiększyć `WidestTolerance`.
+- Wersji z punktami 9, 11, 12, 13, 17, 18a, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.

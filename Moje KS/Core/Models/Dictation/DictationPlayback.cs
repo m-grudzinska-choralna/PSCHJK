@@ -25,7 +25,7 @@ public static class DictationPlayback
         int upbeat = 0)
     {
         const int flatKey = 71;
-        var unit = 60 / tempo / RhythmicValue.Quarter;
+        var unit = GetUnit(tempo);
         var tones = new List<NoteSound.ScoreTone>();
         var start = countIn ? CountInBars * metre.Length - upbeat : 0;
         var end = start;
@@ -85,6 +85,22 @@ public static class DictationPlayback
             }
         }
     }
+
+    /// <summary>Dwa takty odliczania, a potem sam puls przez cały czas, w którym uczeń śpiewa albo stuka.</summary>
+    public static IReadOnlyList<NoteSound.ScoreTone> CreatePulse(Dictation dictation, double tempo)
+    {
+        var silence = dictation.Bars
+            .Select(bar => (IReadOnlyList<DictationNote>)bar.Select(note => note with { IsRest = true, IsTied = false }).ToList())
+            .ToList();
+        return Create(new[] { silence }, dictation.Metre, tempo, isFlat: false, countIn: true, hasPulse: true, dictation.Upbeat);
+    }
+
+    /// <summary>Sekundy od początku odliczania do pierwszej nuty.</summary>
+    public static double GetCountInSeconds(Dictation dictation, double tempo) =>
+        (CountInBars * dictation.Metre.Length - dictation.Upbeat) * GetUnit(tempo);
+
+    /// <summary>Sekundy, które trwa najkrótsza jednostka długości nut.</summary>
+    public static double GetUnit(double tempo) => 60 / tempo / RhythmicValue.Quarter;
 
     /// <summary>Utrwalenie tonacji: rozłożony trójdźwięk toniczny w górę i w dół, a potem cały akord.</summary>
     public static IReadOnlyList<NoteSound.ScoreTone> CreateTonic(Tonality tonality, bool bass)

@@ -30,7 +30,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zrobione | | |
 | 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zrobione | | |
 | 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zrobione | | |
-| 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zostało | duży | 6 |
+| 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zrobione | | |
 | 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | 18a zrobione | duży | 6 |
 | 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zrobione | | |
 | 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 6. Poza pisemnym testem** | | |
-| [17. Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | duży | Potrzebuje nowego sposobu odtwarzania dźwięku, który przyda się też w 18b. |
 | [22. Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | średni | Wczyta także triole, łuki i przedtakt. |
 | [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
@@ -616,6 +615,34 @@ do czytania w obu kluczach.
 Zakresy są tylko w przeglądarce, w której powstały. Uczniom
 przekazuje się je w zestawie z punktu 21.
 
+### 17. Wystukiwanie rytmu
+
+Klasy 1–6. Kafelek „Wystukaj rytm” w „Dyktandach”, w grupie „Śpiewaj i stukaj”.
+Program odlicza dwa takty i gra puls, a uczeń stuka klawiszem, myszą albo palcem.
+
+| Stukam | Klasy | Co robi uczeń |
+|---|---|---|
+| z nut | 1–6 | patrzy na rytm i od razu go stuka, 2–8 taktów |
+| ze słuchu | 1–6 | słucha wzoru i powtarza go; nuty widać na końcu |
+| z pamięci | 4–6 | uczy się rytmu, a nuty znikają, gdy zacznie stukać |
+| na dwie ręce | 6 | gra dwa rytmy naraz, każdą ręką inny |
+
+- Po stukaniu trafione nuty są zielone, a przy czerwonych widać znak: ← za
+  wcześnie, → za późno, × brak uderzenia. Program mówi też, czy uczeń ogólnie
+  przyspiesza albo zwalnia.
+- „Moje uderzenia” odtwarza to, co uczeń wystukał, razem z pulsem.
+- Liczy się pierwsza próba, a stukać można do skutku.
+- Kto wszystkie nuty gra o tyle samo za późno, ten gra rytm dobrze: może to być
+  wina słuchawek bez kabla. Do nich jest w opcjach „Dopasuj dźwięk”: uczeń stuka
+  razem z dziesięcioma uderzeniami, a program mierzy opóźnienie i je pamięta.
+- Bez nut i na dwie ręce rytmy są łatwiejsze niż w dyktandach tej samej klasy.
+
+**Ograniczenie:** uderzenie pokazuje tylko początek nuty. Długości nut i pauz
+program nie sprawdza.
+
+**Wymagania:** podstawa, s. 214 (realizacja jedno- i dwugłosowych rytmów, także
+a vista). Pisemny test CEA tego nie sprawdza.
+
 ### 19. Próbny test CEA
 
 Klasa 6. Przycisk „Próbny test CEA” jest nad ćwiczeniami, w „Dyktandach”
@@ -791,9 +818,9 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 3261 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 3335 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
-- Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
+- Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 14 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
   w przeglądarce”, ale w jednym oknie trwa to dużo dłużej.
 - Polecenie `dotnet test` ich nie uruchamia. Testy działają w przeglądarce, bo
@@ -802,8 +829,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy punktów 1–15, 18a, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
-  wszystkie błędy wprowadzone do kodu celowo (809). Do kilku z nich trzeba było
+- Testy punktów 1–15, 17, 18a, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
+  wszystkie błędy wprowadzone do kodu celowo (872). Do kilku z nich trzeba było
   dopisać test.
 
 ### Co warto jeszcze sprawdzić
@@ -821,34 +848,13 @@ co trzeba dodać. Punkt 22 nie wynika wprost z podstawy: pomaga
 w nauce i w pracy nauczyciela. Dokładniejsze wymagania, przykładowe zadania
 i tropy nagrań są w pliku `Materiał do punktów.md`.
 
-### 17. Wystukiwanie rytmu
-
-Klasy 1–6, nakład duży.
-
-Uczeń widzi rytm, słyszy odliczanie i wystukuje go klawiszem albo palcem. Program
-pokazuje pod nutami, które uderzenia były za wcześnie, a które za późno, i czy
-uczeń ogólnie przyspiesza, czy zwalnia. Drugi wariant to powtarzanie usłyszanego
-rytmu, a dla klasy 6 rytm na dwie ręce.
-
-**Program ma już:** losowanie rytmów według klas, odliczanie i puls.
-
-**Trzeba dodać:** dokładny pomiar czasu uderzeń, inny sposób odtwarzania dźwięku,
-bo dzisiejszy nie podaje dokładnie, kiedy dźwięk zabrzmiał, i ustawienie
-opóźnienia, np. dla słuchawek Bluetooth.
-
-**Ograniczenie:** uderzenie pokazuje tylko początek nuty. Długość nut i pauz
-można sprawdzić najwyżej po tym, jak długo klawisz jest wciśnięty.
-
-**Wymagania:** podstawa, s. 214 (realizacja jedno- i dwugłosowych rytmów, także
-a vista). Pisemny test CEA tego nie sprawdza.
-
 ### 18. Czytanie nut głosem
 
 Klasy 1–6. Punkt ma dwie niezależne części.
 
 #### 18a. Bez mikrofonu (zrobione)
 
-Kafelek „Zaśpiewaj z nut” w „Dyktandach”, w nowej grupie „Zaśpiewaj”.
+Kafelek „Zaśpiewaj z nut” w „Dyktandach”, w grupie „Śpiewaj i stukaj”.
 
 - Program gra tonację i dwa takty odliczania, a przez cały śpiew słychać puls.
   Potem uczeń słucha wzoru, w całości albo fragmentami, i widzi nazwy nut.
@@ -873,6 +879,7 @@ mikrofony utrudniają ocenę. Nagranie powinno zostać na urządzeniu ucznia i n
 nie być wysyłane.
 
 **Program ma już:** cały ekran śpiewania z 18a: melodie, tonację i odliczanie.
+Z punktu 17 jest dźwięk, którego początek program zna dokładnie.
 
 **Trzeba dodać:** rozpoznawanie wysokości śpiewanego dźwięku i pokazanie wyniku
 przy nutach.
@@ -1060,8 +1067,8 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 
 W teorii i zapisie nie brakuje już żadnego tematu z podstawy.
 
-Podstawa wymaga też śpiewania z nut (18a, jest) i wykonywania rytmów (17), ale
-test pisemny tego nie sprawdza.
+Podstawa wymaga też śpiewania z nut (18a, jest) i wykonywania rytmów (17, jest),
+ale test pisemny tego nie sprawdza.
 
 ### Moll melodyczna
 
@@ -1106,7 +1113,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | przedtakt, skróty pisowni | przedtakt w dyktandach, „Znaki w nutach” | – |
 | **Czytanie nut, s. 213–214** | | |
 | śpiew a vista, transponowanie głosem | „Zaśpiewaj z nut”, z własną oceną | 18b |
-| wykonywanie rytmów | – | 17 |
+| wykonywanie rytmów | „Wystukaj rytm” | – |
 | **Pamięć i wyobraźnia, s. 214** | | |
 | zapis, uzupełnianie i poprawianie melodii i rytmów | „Rytmiczne”, „Melodyczne”, „Melodyczno-rytmiczne”, „Uzupełnianka”, „Znajdź błędy”, „Powtarzany rytm” | – |
 | kadencje | rozpoznawanie w „Kadencjach”, zapis w „Zapisz kadencję” | |

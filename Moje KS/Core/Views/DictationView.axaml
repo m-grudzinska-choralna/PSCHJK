@@ -543,6 +543,25 @@
             <Setter Property="Padding" Value="10,5" />
             <Setter Property="Margin" Value="0,0,5,4" />
         </Style>
+        <Style Selector="Border.pad">
+            <Setter Property="Height" Value="96" />
+            <Setter Property="Margin" Value="0,0,8,10" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="Background" Value="#E5EFFD" />
+            <Setter Property="BorderBrush" Value="#9DC1F2" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Border.pad.active">
+            <Setter Property="Background" Value="#FFF1C9" />
+            <Setter Property="BorderBrush" Value="#F0B429" />
+        </Style>
+        <Style Selector="Border.pad.down">
+            <Setter Property="Background" Value="#FFC93C" />
+        </Style>
+        <Style Selector="Grid.low Border.pad">
+            <Setter Property="Height" Value="56" />
+            <Setter Property="Margin" Value="0,0,8,6" />
+        </Style>
         <Style Selector="controls|SheetCanvas.sung">
             <Setter Property="FixedSpacing" Value="16" />
         </Style>
@@ -644,7 +663,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Grid x:Name="Exercise" Classes.ear="{Binding IsCompact}" Classes.singing="{Binding IsSinging}" Classes.theory="{Binding IsTheory}" Classes.knowledge="{Binding IsKnowledge}" Classes.comparing="{Binding IsComparing}"
+        <Grid x:Name="Exercise" Classes.ear="{Binding IsCompact}" Classes.singing="{Binding IsPerforming}" Classes.theory="{Binding IsTheory}" Classes.knowledge="{Binding IsKnowledge}" Classes.comparing="{Binding IsComparing}"
               Classes.chords="{Binding IsChordWriting}" Classes.consequent="{Binding IsConsequent}" Classes.transposition="{Binding IsTransposition}" Classes.sequence="{Binding IsWrittenSequence}"
               IsVisible="{Binding IsExercise}"
               RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
@@ -672,7 +691,7 @@
                 </StackPanel>
             </Grid>
 
-            <WrapPanel Grid.Row="1" Classes="listen">
+            <WrapPanel Grid.Row="1" Classes="listen" IsEnabled="{Binding IsIdle}">
                 <Button Classes="action play" Content="{Binding PlayButtonText}" Command="{Binding TogglePlaybackCommand}" MinWidth="130"
                         HorizontalContentAlignment="Center" ToolTip.Tip="Spacja" IsVisible="{Binding IsPlayVisible}" />
                 <ItemsControl ItemsSource="{Binding Fragments}" Classes.short="{Binding IsChain}">
@@ -702,7 +721,7 @@
                     <!-- Miejsce na nazwy nut jest od początku, choć widać je dopiero po odsłuchaniu wzoru. Nie da się naraz śpiewać i przewijać,
                          więc mniejsze nuty są lepsze niż ucięte -->
                     <controls:SheetCanvas x:Name="Sung" Classes="sung" SmallestSpacing="5" Rows="{Binding Rows}" ShowNotes="{Binding AreNotesShown}" ShowNames="True"
-                                          IsVisible="{Binding IsSinging}" HorizontalAlignment="Left" />
+                                          IsVisible="{Binding IsPerforming}" HorizontalAlignment="Left" />
 
                     <controls:SheetCanvas x:Name="Bars" Classes="bars" Rows="{Binding Rows}" IsVisible="{Binding IsBars}" HorizontalAlignment="Left"
                                           SelectNoteCommand="{Binding SelectNoteCommand}" SelectGapCommand="{Binding ToggleGapCommand}" />
@@ -1027,6 +1046,16 @@
                 </StackPanel>
             </WrapPanel>
 
+            <!-- Duże pole, bo na tablecie stuka się palcami. Uderzenie w innym miejscu też się liczy -->
+            <UniformGrid x:Name="Pad" Grid.Row="4" Rows="1" IsVisible="{Binding IsTapping}">
+                <Border x:Name="LeftPad" Classes="pad" Classes.active="{Binding IsRecording}" Classes.down="{Binding IsLeftDown}" IsVisible="{Binding HasTwoHands}">
+                    <TextBlock Text="Lewa ręka (klawisz F)" FontSize="16" FontWeight="SemiBold" Foreground="#183B6A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <Border x:Name="RightPad" Classes="pad" Classes.active="{Binding IsRecording}" Classes.down="{Binding IsRightDown}">
+                    <TextBlock Text="{Binding RightPadText}" FontSize="16" FontWeight="SemiBold" Foreground="#183B6A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </UniformGrid>
+
             <WrapPanel Grid.Row="5" Classes="decide">
                 <Button Classes="action go" Content="Sprawdź" Command="{Binding CheckCommand}" IsVisible="{Binding HasCheckButton}" ToolTip.Tip="Enter" />
                 <Button Classes="action" Content="{Binding RemoveButtonText}" Command="{Binding RemoveCommand}" IsVisible="{Binding HasRemoveButton}" ToolTip.Tip="Backspace" />
@@ -1034,6 +1063,7 @@
                 <Button Classes="action" Content="{Binding SolutionButtonText}" Command="{Binding ShowSolutionCommand}" IsVisible="{Binding HasCheckButton}" />
                 <Button x:Name="SingingStep" Classes="action" Classes.go="{Binding IsSingingStepMain}" Content="{Binding SingingStepText}" Command="{Binding MoveSingingCommand}"
                         IsVisible="{Binding HasSingingStep}" />
+                <Button x:Name="TapStart" Classes="action" Classes.go="{Binding IsTapMain}" Content="{Binding TapText}" Command="{Binding TapCommand}" IsVisible="{Binding CanTap}" />
                 <Button Classes="action" Content="Pokaż nuty" Command="{Binding LookAgainCommand}" IsVisible="{Binding CanLookAgain}" />
                 <ItemsControl x:Name="Ratings" ItemsSource="{Binding Ratings}" IsVisible="{Binding IsRatingVisible}">
                     <ItemsControl.ItemsPanel>

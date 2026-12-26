@@ -103,23 +103,23 @@ public sealed class SingingTests
     [Fact]
     public void Rhythms_and_leaps_come_from_earlier_classes()
     {
-        Assert.Equal(new[] { 1, 2, 2, 2, 3, 4 }, StudyLevel.Classes.Select(level => SingingTask.Simplify(level).Number));
-        var advanced = SingingTask.Simplify(Ask.Class(6));
+        Assert.Equal(new[] { 1, 2, 2, 2, 3, 4 }, StudyLevel.Classes.Select(level => level.CreateEasier().Number));
+        var advanced = Ask.Class(6).CreateEasier();
         Assert.Contains(advanced.Rhythms, cell => cell.Code == "8 4 8");
         Assert.DoesNotContain(advanced.Rhythms, cell => cell.Code is "16 8 16" or "p16 16 8" or "8. 16 8");
 
         // Szesnastki dochodzą w klasie 3, a śpiewa się je od 5
-        Assert.DoesNotContain(SingingTask.Simplify(Ask.Class(4)).Rhythms, cell => cell.Code.Contains("16"));
-        Assert.Contains(SingingTask.Simplify(Ask.Class(5)).Rhythms, cell => cell.Code == "16 16 16 16");
+        Assert.DoesNotContain(Ask.Class(4).CreateEasier().Rhythms, cell => cell.Code.Contains("16"));
+        Assert.Contains(Ask.Class(5).CreateEasier().Rhythms, cell => cell.Code == "16 16 16 16");
         Assert.All(StudyLevel.Classes, level =>
         {
-            var easy = SingingTask.Simplify(level);
+            var easy = level.CreateEasier();
             Assert.Equal(level.Tonalities.OrderBy(tonality => tonality.Name), easy.Tonalities.OrderBy(tonality => tonality.Name));
             Assert.Equal(level.Metres, easy.Metres);
         });
 
         var own = Ask.Own(6, level => level.Rhythms = new List<string> { "16 8 16" });
-        Assert.Same(own, SingingTask.Simplify(own));
+        Assert.Same(own, own.CreateEasier());
     }
 
     [Fact]

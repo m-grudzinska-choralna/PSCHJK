@@ -134,6 +134,29 @@ public sealed class StudyLevel
         BassTo = BassNotes.To
     };
 
+    /// <summary>
+    /// Te same tonacje i metra, ale skoki i rytmy poznane dwie klasy wcześniej: do zadań, w których gra się albo śpiewa od razu lub z pamięci,
+    /// a nie po kilku odsłuchaniach. Własnego zakresu nie zmienia, bo wybrał go nauczyciel.
+    /// </summary>
+    internal StudyLevel CreateEasier()
+    {
+        const int simple = 2;
+        const int compound = 3;
+        const int earlier = 2;
+        if (IsOwn)
+        {
+            return this;
+        }
+
+        var own = ToOwn(Code, Name);
+        own.Class = Math.Max(Math.Min(simple, Number), Number - earlier);
+        own.Rhythms = Rhythms
+            .Where(cell => cell.FromClass <= Math.Max(cell.IsCompound ? compound : simple, Number - earlier))
+            .Select(cell => cell.Code)
+            .ToList();
+        return Create(own);
+    }
+
     /// <summary>W kluczu basowym melodia leży oktawę niżej, najwyżej do e razkreślnego.</summary>
     public (int From, int To) GetRange(bool bass) => bass ? (Range.From - 7, Math.Min(25, Range.To - 7)) : Range;
 

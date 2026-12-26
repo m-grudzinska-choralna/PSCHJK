@@ -8,15 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 17. Wystukiwanie rytmu
-
-- Od klasy 1. W klasie 6 dwa głosy, prawą i lewą ręką, oraz rytm z pamięci, 4–8 taktów.
-- `ks-sound.js` odtwarza jeden plik przez `Audio` i nie podaje dokładnego początku
-  dźwięku. Potrzebne jest Web Audio: czas z `AudioContext.currentTime` i opóźnienie
-  z `outputLatency`.
-- Chwilę naciśnięcia mierzyć w JavaScripcie, bo Avalonia obsługuje zdarzenie z różnym
-  opóźnieniem.
-
 ## 22. Własne dyktanda z MuseScore
 
 - `.musicxml` to tekst, a `.mxl` skompresowany plik, więc trzeba czytać bajty.
@@ -50,6 +41,8 @@ i w pytaniach o budowę.
 
 - Ekran, melodie, tonacja i odliczanie są gotowe w „Zaśpiewaj z nut” (`SingingTask`,
   `DictationViewModel.Singing.cs`). Puls gra przez cały śpiew, więc mikrofon usłyszy też jego.
+- Dźwięk przez Web Audio, z dokładną chwilą początku, jest w `KSweb/wwwroot/ks-tap.js`. Na nim
+  oprzeć mikrofon: ten sam `AudioContext` i ten sam zegar.
 - Mikrofon działa tylko przez https albo na localhost i wymaga zgody w przeglądarce.
 - Wysokość dźwięku wykrywać w JavaScripcie. Nagrania nigdzie nie wysyłać ani nie
   zapisywać.

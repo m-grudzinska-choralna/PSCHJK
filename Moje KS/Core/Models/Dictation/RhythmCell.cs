@@ -76,6 +76,13 @@ public sealed record RhythmCell(int FromClass, int Weight, bool IsCompound, stri
         }
     }
 
+    /// <summary>Co jest trudne w tym miejscu: nazwa grupy albo łuk; null, gdy to zwykła miara.</summary>
+    internal static string? GetName(IEnumerable<DictationNote> bar, Metre metre, DictationSound sound) => sound.Parts.Count > 1
+        ? DictationFeature.Tie.Name
+        : Split(bar, metre).FirstOrDefault(item => sound.Position >= item.Start && sound.Position < item.End).Cell is { IsBasic: false } cell
+            ? cell.Name
+            : null;
+
     public override string ToString() => Code;
 }
 
@@ -86,7 +93,7 @@ public sealed record DictationFeature(string Code, int FromClass, string Title, 
     /// <summary>Czy może się trafić w takim dyktandzie.</summary>
     public bool IsIn(DictationKind kind, bool isRhythmOnly) => (!isRhythmOnly || this == Upbeat || this == Tie) && kind switch
     {
-        DictationKind.Rhythm or DictationKind.MelodyRhythm or DictationKind.Memory => true,
+        DictationKind.Rhythm or DictationKind.MelodyRhythm or DictationKind.Memory or DictationKind.Tapping => true,
         // Same wysokości zapisuje się w równych wartościach
         DictationKind.Melody => this != Tie,
         // Śpiewa się od razu z nut, więc melodia ma być łatwa

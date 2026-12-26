@@ -120,6 +120,8 @@
                 <TextBlock Text="{Binding Tempo, StringFormat='Tempo: {0:F0} ćwierćnut na minutę'}" FontSize="14" Margin="4,0,0,0" />
                 <Slider Minimum="40" Maximum="120" TickFrequency="2" IsSnapToTickEnabled="True" Focusable="False" Margin="4,0"
                         Value="{Binding Tempo, Mode=TwoWay}" />
+                <Button Classes="link" Content="Dopasuj dźwięk" IsVisible="{Binding IsTapping}" Command="{Binding MatchSoundCommand}"
+                        ToolTip.Tip="Gdy słyszysz dźwięk z opóźnieniem, np. w słuchawkach bez kabla" />
                 <CheckBox Content="Odlicz dwa takty przed" IsVisible="{Binding IsPulseVisible}" IsChecked="{Binding HasCountIn, Mode=TwoWay}" />
                 <CheckBox Content="Stukaj puls" IsVisible="{Binding IsPulseVisible}" IsChecked="{Binding HasPulse, Mode=TwoWay}" />
                 <CheckBox IsVisible="{Binding IsRhythmAsMelodyVisible}" IsChecked="{Binding RhythmAsMelody, Mode=TwoWay}">

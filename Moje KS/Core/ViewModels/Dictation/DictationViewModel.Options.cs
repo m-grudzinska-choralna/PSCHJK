@@ -133,12 +133,12 @@ public partial class DictationViewModel
     public bool IsMetreVisible => IsScored && Kind.Kind is not (DictationKind.Song or DictationKind.RhythmPattern);
 
     /// <summary>Odliczanie i puls. W „Powtarzanym rytmie” zdradzałyby metrum, a przy śpiewaniu są zawsze przed wzorem.</summary>
-    public bool IsPulseVisible => IsScored && !IsPattern && !IsSinging;
+    public bool IsPulseVisible => IsScored && !IsPattern && !IsPerforming;
     public bool IsBarCountVisible => IsMetreVisible;
     public bool IsClefVisible => _exercise?.HasClef ?? !IsCurrentRhythmOnly;
     // Przy pytaniu o tempo wolniejsze granie zmieniałoby odpowiedź
     public bool IsSlowerVisible => !IsScored && (!IsTheory || IsChordWriting) && _exercise is not { HasFixedTempo: true };
-    public bool IsRhythmAsMelodyVisible => IsCurrentRhythmOnly && !IsPattern;
+    public bool IsRhythmAsMelodyVisible => IsCurrentRhythmOnly && !IsPattern && !IsTapping;
     public bool IsVoiceVisible => Kind.Kind == DictationKind.TwoVoices;
     public bool IsSongVisible => Kind.Kind == DictationKind.Song;
     public bool IsWrittenSoundVisible => IsWriting && !IsCurrentRhythmOnly;
@@ -149,7 +149,7 @@ public partial class DictationViewModel
     /// <summary>W dwugłosie klucz basowy dotyczy tylko głosu dolnego.</summary>
     public string BassText => IsVoiceVisible ? "Dolny głos w kluczu basowym" : "Klucz basowy";
 
-    private bool IsCurrentRhythmOnly => Kind.Kind is DictationKind.Rhythm or DictationKind.RhythmPattern || (IsMaterialVisible && IsRhythmOnly && !IsExam);
+    private bool IsCurrentRhythmOnly => Kind.Kind is DictationKind.Rhythm or DictationKind.RhythmPattern or DictationKind.Tapping || (IsMaterialVisible && IsRhythmOnly && !IsExam);
 
     /// <summary>Listy zależne od klasy. Wybór wraca do losowania i domyślnej liczby taktów.</summary>
     private void ApplyLevel()
@@ -215,21 +215,23 @@ public partial class DictationViewModel
     {
         // Układanka z dwóch taktów nie miałaby czego układać
         var lowest = Kind.Kind is DictationKind.Puzzle ? 4 : IsConsequent ? DictationGenerator.ShortestPeriod : 2;
-        var highest = IsSinging && SelectedSetting?.Code == SingingTask.InOtherKey ? SingingTask.LongestInOtherKey : 8;
+        var highest = IsSinging && SelectedSetting?.Code == SingingTask.InOtherKey ? SingingTask.LongestInOtherKey
+            : IsTapping ? TapTask.GetLongest(SelectedSetting?.Code)
+            : 8;
         SelectedBarCount = null;
         BarCounts = new[] { 2, 4, 8 }.Where(count => count >= lowest && count <= highest).ToList();
         SelectedBarCount = chosen is { } count && BarCounts.Contains(count) ? count
             : IsPattern ? PatternBars
             // W klasach 5 i 6 uczeń pisze sam cztery takty, tak jak w dyktandach
             : IsConsequent && SelectedLevel.Number >= 5 ? 2 * DictationGenerator.ShortestPeriod
-            : Math.Clamp(SelectedLevel.DefaultBars, lowest, highest);
+            : Math.Clamp(IsTapping ? TapTask.GetDefaultBars(SelectedSetting?.Code, SelectedLevel) : SelectedLevel.DefaultBars, lowest, highest);
     }
 
     /// <summary>Lista „Pytaj o” i dodatkowa opcja według klasy.</summary>
     private void PrepareTopics()
     {
         SelectedSetting = null;
-        Setting = IsSinging ? SingingTask.GetSetting(SelectedLevel) : _exercise?.GetSetting(ExerciseLevel);
+        Setting = IsSinging ? SingingTask.GetSetting(SelectedLevel) : IsTapping ? TapTask.GetSetting(SelectedLevel) : _exercise?.GetSetting(ExerciseLevel);
 
         // Opcja wybrana przez użytkownika wraca po zmianie klasy i po powrocie do ćwiczenia
         var chosen = _study.GetOption(ExerciseCode);
@@ -311,10 +313,10 @@ public partial class DictationViewModel
 
         _study.RememberOption(ExerciseCode, value.Code);
         CreateTopics();
-        if (IsSinging)
+        if (IsPerforming)
         {
             _isLoading = true;
-            PrepareBarCounts(SelectedBarCount);
+            PrepareBarCounts(IsTapping ? null : SelectedBarCount);
             _isLoading = false;
         }
 

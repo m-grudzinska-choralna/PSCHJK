@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using KsztalcenieSluchu.Controls;
+using KsztalcenieSluchu.Models;
 using KsztalcenieSluchu.ViewModels;
 
 namespace KsztalcenieSluchu.Views;
@@ -36,6 +37,25 @@ public partial class DictationView : UserControl
         BarValues.PropertyChanged += OnPartPropertyChanged;
         TaskSolution.PropertyChanged += OnSolutionPropertyChanged;
         Written.PropertyChanged += OnWrittenPropertyChanged;
+        ConnectPad(LeftPad, TapHand.Left);
+        ConnectPad(RightPad, TapHand.Right);
+    }
+
+    // Uderzenia mierzy przeglądarka, a tu pole tylko zmienia kolor
+    private void ConnectPad(Control pad, TapHand hand)
+    {
+        pad.PointerPressed += (_, _) => (DataContext as DictationViewModel)?.ShowTap(hand, isDown: true);
+        pad.PointerReleased += (_, _) => (DataContext as DictationViewModel)?.ShowTap(hand, isDown: false);
+        pad.PointerCaptureLost += (_, _) => (DataContext as DictationViewModel)?.ShowTap(hand, isDown: false);
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (DataContext is DictationViewModel screen)
+        {
+            screen.GetPadMiddle = () => TopLevel.GetTopLevel(this) is { } window && RightPad.TranslatePoint(default, window) is { } corner ? corner.X : 0;
+        }
     }
 
     private int _writtenBar;

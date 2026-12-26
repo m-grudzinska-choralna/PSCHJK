@@ -179,11 +179,27 @@ public static class NoteSound
     /// </summary>
     public static async Task PlayScoreAsync(IReadOnlyList<ScoreTone> score, CancellationToken cancellation)
     {
-        var sorted = score.OrderBy(tone => tone.Start).ToList();
-        if (sorted.Count == 0)
+        if (score.Count == 0)
         {
             return;
         }
+
+        var (samples, sampleRate) = await MixScoreAsync(score, cancellation);
+        PlayWav(ToWav(samples, sampleRate));
+        using var stopping = cancellation.Register(Stop);
+        await Task.Delay(TimeSpan.FromSeconds((double)samples.Length / sampleRate), cancellation);
+    }
+
+    /// <summary>WAV z tym, co gra <see cref="PlayScoreAsync"/>.</summary>
+    internal static async Task<byte[]> RenderScoreAsync(IReadOnlyList<ScoreTone> score, CancellationToken cancellation)
+    {
+        var (samples, sampleRate) = await MixScoreAsync(score, cancellation);
+        return ToWav(samples, sampleRate);
+    }
+
+    private static async Task<(short[] Samples, int SampleRate)> MixScoreAsync(IReadOnlyList<ScoreTone> score, CancellationToken cancellation)
+    {
+        var sorted = score.OrderBy(tone => tone.Start).ToList();
 
         // Wspólna część bez położenia w czasie, żeby jednakowe dźwięki składać raz
         var sounds = sorted.Select(tone => new Tone(tone.MidiKey, tone.Timbre ?? Timbre, tone.Seconds) { Clip = tone.Clip }).ToList();
@@ -222,10 +238,7 @@ public static class NoteSound
             })
             .ToList();
         var sampleRate = SampleRateOf(sampled);
-        var mixed = Mix(tones, samples, sampleRate);
-        PlayWav(ToWav(mixed, sampleRate));
-        using var stopping = cancellation.Register(Stop);
-        await Task.Delay(TimeSpan.FromSeconds((double)mixed.Length / sampleRate), cancellation);
+        return (Mix(tones, samples, sampleRate), sampleRate);
     }
 
     private static void Stop()

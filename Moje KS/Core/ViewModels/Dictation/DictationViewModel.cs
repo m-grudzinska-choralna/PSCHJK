@@ -90,7 +90,7 @@ public partial class DictationViewModel : ViewModelBase
         nameof(IsMelodyShown), nameof(IsScored), nameof(HasCheckButton), nameof(HasClearButton), nameof(HasRemoveButton), nameof(RemoveButtonText),
         nameof(IsMaterialVisible), nameof(IsTonalityVisible), nameof(IsTonicVisible), nameof(IsMetreVisible), nameof(IsBarCountVisible),
         nameof(IsFirstNoteVisible), nameof(IsRhythmAsMelodyVisible), nameof(IsVoiceVisible), nameof(IsSongVisible), nameof(IsSlowerVisible),
-        nameof(IsWrittenSoundVisible), nameof(IsPulseVisible), nameof(IsVariantVisible), nameof(IsPattern), nameof(IsConsequent), nameof(IsTransposition), nameof(IsWrittenSequence), nameof(IsSinging), nameof(IsSolmizationVisible), nameof(IsCompact), nameof(SolutionTitle), nameof(SolutionButtonText), nameof(BassText), nameof(PlayButtonText))]
+        nameof(IsWrittenSoundVisible), nameof(IsPulseVisible), nameof(IsVariantVisible), nameof(IsPattern), nameof(IsConsequent), nameof(IsTransposition), nameof(IsWrittenSequence), nameof(IsSinging), nameof(IsTapping), nameof(IsPerforming), nameof(IsSolmizationVisible), nameof(IsCompact), nameof(SolutionTitle), nameof(SolutionButtonText), nameof(BassText), nameof(PlayButtonText))]
     private DictationKindInfo _kind = DictationKindInfo.All[0];
 
     public bool IsPuzzle => Kind.Mode == DictationMode.Puzzle;
@@ -126,7 +126,7 @@ public partial class DictationViewModel : ViewModelBase
     public bool IsScored => Kind.IsDictation;
 
     /// <summary>W małym oknie przyciski i napisy maleją, a treść zaczyna się u góry.</summary>
-    public bool IsCompact => !Kind.IsDictation || IsSinging;
+    public bool IsCompact => !Kind.IsDictation || IsPerforming;
 
     /// <summary>Seria pytań albo zadań z wybranych pozycji listy „Pytaj o”.</summary>
     public bool HasTopics => IsSeries || IsSearch || IsConstruction || IsBars;
@@ -174,6 +174,7 @@ public partial class DictationViewModel : ViewModelBase
         : IsConstruction && !IsChordWriting && !IsFinished ? "▶  Mój zapis"
         : HasTopics ? "▶  Posłuchaj"
         : IsSinging ? _singingStep == SingingStep.Comparing ? "▶  Wzór" : "▶  Odliczanie"
+        : IsTapping ? _tapTask?.IsByEar == true ? "▶  Posłuchaj" : "▶  Wzór"
         : IsConsequent ? IsFinished ? "▶  Przykład" : "▶  Poprzednik"
         : "▶  Całość";
 
@@ -192,7 +193,7 @@ public partial class DictationViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(
         nameof(IsPaletteVisible), nameof(AreIntervalKeysVisible), nameof(IsTaskPaletteVisible), nameof(AreBarValuesVisible), nameof(IsEditing), nameof(HasOwnPlayback),
-        nameof(PlayButtonText), nameof(IsNextReady), nameof(IsRatingVisible), nameof(HasSingingStep), nameof(IsSingingStepMain))]
+        nameof(PlayButtonText), nameof(IsNextReady), nameof(IsRatingVisible), nameof(HasSingingStep), nameof(IsSingingStepMain), nameof(TapText), nameof(IsTapMain), nameof(AreNotesShown))]
     [NotifyCanExecuteChangedFor(nameof(CheckCommand), nameof(ShowSolutionCommand), nameof(RemoveCommand), nameof(ClearCommand))]
     private bool _isFinished;
 
@@ -306,6 +307,8 @@ public partial class DictationViewModel : ViewModelBase
         _barTask = null;
         _barWork = null;
         _singing = null;
+        _tapTask = null;
+        _tapCheck = null;
         _hasNames = false;
         _isRated = false;
         Circle = null;
@@ -348,6 +351,12 @@ public partial class DictationViewModel : ViewModelBase
         if (IsSinging)
         {
             StartSinging();
+            return;
+        }
+
+        if (IsTapping)
+        {
+            StartTapping();
             return;
         }
 
@@ -461,6 +470,9 @@ public partial class DictationViewModel : ViewModelBase
         OnPropertyChanged(nameof(PlayButtonText));
         OnPropertyChanged(nameof(AreNotesShown));
         OnPropertyChanged(nameof(CanLookAgain));
+        OnPropertyChanged(nameof(CanTap));
+        OnPropertyChanged(nameof(HasTwoHands));
+        OnPropertyChanged(nameof(RightPadText));
         OnPropertyChanged(nameof(IsRatingVisible));
         OnPropertyChanged(nameof(HasSingingStep));
         OnPropertyChanged(nameof(SingingStepText));
@@ -496,6 +508,10 @@ public partial class DictationViewModel : ViewModelBase
         else if (_singing is not null)
         {
             await PlaySinging();
+        }
+        else if (_tapTask is { } tapTask)
+        {
+            await Play(tapTask.CreateModel(Tempo));
         }
         else if (_pattern is { } melody)
         {
@@ -643,6 +659,7 @@ public partial class DictationViewModel : ViewModelBase
         var playback = _playback;
         _playback = null;
         IsPlaying = false;
+        StopRecording();
         playback?.Cancel();
     }
 
@@ -1546,6 +1563,10 @@ public partial class DictationViewModel : ViewModelBase
         else if (IsSinging)
         {
             MoveSinging();
+        }
+        else if (IsTapping)
+        {
+            TapCommand.Execute(null);
         }
         else if (HasCheckButton && CanCheck())
         {

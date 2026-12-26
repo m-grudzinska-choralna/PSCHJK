@@ -57,7 +57,8 @@ public enum DictationKind
     Transposition,
     WriteSequence,
     ReadSequences,
-    Singing
+    Singing,
+    Tapping
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -97,7 +98,10 @@ public enum DictationMode
     Order,
 
     /// <summary>Śpiewanie z nut: program podaje tonację i tempo, a uczeń sam ocenia się po porównaniu ze wzorem.</summary>
-    Singing
+    Singing,
+
+    /// <summary>Wystukiwanie rytmu: program odlicza i mierzy, kiedy uczeń uderza.</summary>
+    Tapping
 }
 
 /// <summary>Dział z ćwiczeniami: osobna pozycja w menu i ekran wyboru.</summary>
@@ -119,7 +123,7 @@ public sealed record ExerciseGroup(string Title, ExerciseSection Section)
     public static ExerciseGroup Writing { get; } = new("Zapisz, co słyszysz", ExerciseSection.Dictations);
     public static ExerciseGroup Listening { get; } = new("Rozpoznaj ze słuchu", ExerciseSection.Dictations);
     public static ExerciseGroup Comparing { get; } = new("Porównaj i policz", ExerciseSection.Dictations);
-    public static ExerciseGroup Performing { get; } = new("Zaśpiewaj", ExerciseSection.Dictations);
+    public static ExerciseGroup Performing { get; } = new("Śpiewaj i stukaj", ExerciseSection.Dictations);
     public static ExerciseGroup Building { get; } = new("Zbuduj i zapisz", ExerciseSection.Theory);
     public static ExerciseGroup Reading { get; } = new("Rozpoznaj w zapisie", ExerciseSection.Theory);
     public static ExerciseGroup Knowledge { get; } = new("Wiedza o muzyce", ExerciseSection.Theory);
@@ -171,6 +175,7 @@ public sealed record DictationKindInfo(
         new(DictationKind.SameOrDifferent, "Takie same czy różne?", "Porównaj dwa trójdźwięki", 2, StudyArea.Comparing, DictationMode.Series),
         new(DictationKind.HowMany, "Ile razy?", "Policz interwały w melodii albo akordy", 2, StudyArea.Comparing, DictationMode.Series),
         new(DictationKind.Singing, "Zaśpiewaj z nut", "Zaśpiewaj melodię, a potem porównaj ją ze wzorem", 1, StudyArea.Singing, DictationMode.Singing),
+        new(DictationKind.Tapping, "Wystukaj rytm", "Stukaj równo z pulsem i zobacz, jak poszło", 1, StudyArea.Rhythm, DictationMode.Tapping),
         new(DictationKind.WriteNotes, "Zapisz nuty", "Postaw na pięciolinii nuty o podanych nazwach", 1, StudyArea.Notes, DictationMode.Construction),
         new(DictationKind.WriteScale, "Zapisz gamę", "Durowa i odmiany molowej", 1, StudyArea.Scales, DictationMode.Construction),
         new(DictationKind.BuildInterval, "Zbuduj interwał", "Dopisz nutę, żeby powstał podany interwał", 2, StudyArea.Intervals, DictationMode.Construction),
@@ -193,14 +198,14 @@ public sealed record DictationKindInfo(
         new(DictationKind.Epochs, "Epoki i kompozytorzy", "Kto, kiedy i co skomponował?", 5, StudyArea.Music, DictationMode.Reading)
     };
 
-    /// <summary>Melodia albo rytm do zapisania, ułożenia, wskazania lub zaśpiewania.</summary>
-    public bool IsDictation => Mode is DictationMode.Writing or DictationMode.Puzzle or DictationMode.Choice or DictationMode.Singing;
+    /// <summary>Melodia albo rytm do zapisania, ułożenia, wskazania, zaśpiewania lub wystukania.</summary>
+    public bool IsDictation => Mode is DictationMode.Writing or DictationMode.Puzzle or DictationMode.Choice or DictationMode.Singing or DictationMode.Tapping;
 
     public ExerciseGroup Group => Mode switch
     {
         DictationMode.Construction or DictationMode.Bars => ExerciseGroup.Building,
         DictationMode.ChordWriting => ExerciseGroup.Writing,
-        DictationMode.Singing => ExerciseGroup.Performing,
+        DictationMode.Singing or DictationMode.Tapping => ExerciseGroup.Performing,
         // Zapisuje się tak jak dyktando, ale to, co się samemu ułoży
         _ when Kind == DictationKind.FinishMelody => ExerciseGroup.Building,
         DictationMode.Reading when Kind is DictationKind.Signs or DictationKind.Terms or DictationKind.WorkElements or DictationKind.Epochs

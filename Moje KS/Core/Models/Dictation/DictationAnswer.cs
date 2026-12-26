@@ -388,20 +388,13 @@ public sealed class DictationAnswer
             }
 
             rhythm += wrong.Count;
-            if (wrong.Count > 0 && GetName(wrong[0]) is { } name)
+            if (wrong.Count > 0 && RhythmCell.GetName(_dictation.Bars[bar.Key], _dictation.Metre, wrong[0]) is { } name)
             {
                 missed.Add(name);
             }
         }
 
         return (rhythm, pitch, missed);
-
-        string? GetName(DictationSound sound) => sound.Parts.Count > 1
-            ? DictationFeature.Tie.Name
-            : RhythmCell.Split(_dictation.Bars[sound.Bar], _dictation.Metre)
-                .FirstOrDefault(item => sound.Position >= item.Start && sound.Position < item.End).Cell is { IsBasic: false } cell
-                ? cell.Name
-                : null;
     }
 
     public bool IsCorrect => CheckConsequent()?.IsRight ?? (IsComplete && _dictation.IsSame(Notes));

@@ -56,7 +56,7 @@ internal sealed record SingingTask(Dictation Written, Dictation Sung, string Way
     {
         var (from, to) = request.Level.GetRange(bass: false);
         var octaves = request.Bass ? Octave : 0;
-        request = request with { Level = Simplify(request.Level), Range = (Math.Max(from, LowestNote) - octaves, Math.Min(to, HighestNote) - octaves) };
+        request = request with { Level = request.Level.CreateEasier(), Range = (Math.Max(from, LowestNote) - octaves, Math.Min(to, HighestNote) - octaves) };
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
         {
             var melody = generator.Create(request);
@@ -99,29 +99,6 @@ internal sealed record SingingTask(Dictation Written, Dictation Sung, string Way
 
         var step = numbers[^1] - numbers[^2];
         return DictationGenerator.GetDegree(melody.Tonality, numbers[^2]) == leading ? step == 1 : Math.Abs(step) <= fifth;
-    }
-
-    /// <summary>
-    /// Te same tonacje i metra, ale skoki i rytmy poznane dwie klasy wcześniej: śpiewa się od razu, a nie po kilku odsłuchaniach, więc
-    /// melodia ma być łatwa. Własnego zakresu nie zmienia, bo wybrał go nauczyciel.
-    /// </summary>
-    internal static StudyLevel Simplify(StudyLevel level)
-    {
-        const int simple = 2;
-        const int compound = 3;
-        const int earlier = 2;
-        if (level.IsOwn)
-        {
-            return level;
-        }
-
-        var own = level.ToOwn(level.Code, level.Name);
-        own.Class = Math.Max(Math.Min(simple, level.Number), level.Number - earlier);
-        own.Rhythms = level.Rhythms
-            .Where(cell => cell.FromClass <= Math.Max(cell.IsCompound ? compound : simple, level.Number - earlier))
-            .Select(cell => cell.Code)
-            .ToList();
-        return StudyLevel.Create(own);
     }
 
     // Nowej tonacji nie trzeba czytać z nut, więc własny zakres z jedną tonacją bierze ją spoza siebie
@@ -172,11 +149,7 @@ internal sealed record SingingTask(Dictation Written, Dictation Sung, string Way
     }
 
     /// <summary>Dwa takty odliczania, a potem puls przez całą melodię, żeby uczeń nie zgubił tempa.</summary>
-    public IReadOnlyList<NoteSound.ScoreTone> CreateCountIn(double tempo)
-    {
-        var silence = Sung.Bars.Select(bar => (IReadOnlyList<DictationNote>)bar.Select(note => note with { IsRest = true, IsTied = false }).ToList()).ToList();
-        return DictationPlayback.Create(new[] { silence }, Sung.Metre, tempo, isFlat: false, countIn: true, hasPulse: true, Sung.Upbeat);
-    }
+    public IReadOnlyList<NoteSound.ScoreTone> CreateCountIn(double tempo) => DictationPlayback.CreatePulse(Sung, tempo);
 
     // ---- Zapis ----
 

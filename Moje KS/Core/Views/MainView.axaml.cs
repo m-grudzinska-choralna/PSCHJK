@@ -175,6 +175,11 @@ public partial class MainView : UserControl
 
     private void OnKeyUp(object? sender, KeyEventArgs e)
     {
+        if (DataContext is MainViewModel { Dictation: { IsRecording: true } tapping })
+        {
+            tapping.ShowTap(GetHand(e.Key), isDown: false);
+        }
+
         if (e.Key == Key.Space && !HasDialog)
         {
             e.Handled = true;
@@ -227,9 +232,27 @@ public partial class MainView : UserControl
         }
     }
 
+    // Nazwy liter są takie same jak w przeglądarce, tylko bez „Key”
+    private static TapHand GetHand(Key key) => Tap.IsLeftKey($"Key{key}") ? TapHand.Left : TapHand.Right;
+
     /// <summary>Pisanie dyktanda z klawiatury, podobne do edytora nut. Zwraca false dla klawiszy bez znaczenia w dyktandzie.</summary>
     private static bool HandleDictationKey(DictationViewModel dictation, KeyEventArgs e)
     {
+        if (dictation.IsRecording)
+        {
+            // Także spacja i Enter nie mogą teraz niczego nacisnąć
+            if (e.Key == Key.Escape)
+            {
+                dictation.TapCommand.Execute(null);
+            }
+            else
+            {
+                dictation.ShowTap(GetHand(e.Key), isDown: true);
+            }
+
+            return true;
+        }
+
         var isShift = e.KeyModifiers == KeyModifiers.Shift;
         if (!dictation.IsExercise || (e.KeyModifiers != KeyModifiers.None && !isShift)
             || (e.Source as Visual)?.FindAncestorOfType<ComboBoxItem>(includeSelf: true) is not null

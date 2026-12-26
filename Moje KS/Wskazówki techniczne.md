@@ -59,6 +59,9 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | pisanie tego, co słychać, na jednej albo dwóch pięcioliniach, z podpisami | `BuildTask` z `Heard`, `Symbols` i `BuildSlot.Bass`, wzór w `WriteCadenceExercise` |
 | melodia do przepisania nad zapisem ucznia, metrum i wartości nut | `BuildTask` z `Pattern`, `Metre`, `Parts` i `BuildSlot.Duration`, wzór w `TranspositionExercise`; `NoteStack` rysuje najkrótszą ćwierćnutę, bez belek |
 | melodia w skali głosu, śpiew z odliczaniem i samoocena | `SingingTask`; ekran `DictationViewModel.Singing.cs` |
+| łatwiejszy zakres do grania i śpiewania od razu | `StudyLevel.CreateEasier()` |
+| stukanie: rytm, ocena uderzeń, pomiar, opóźnienie sprzętu | `TapTask`, `TapCheck`, `TapRecorder` (przeglądarka: `BrowserTaps.cs`, `ks-tap.js`), `TapCalibration`; ekran `DictationViewModel.Tapping.cs` |
+| dwa różne rytmy pod sobą | `SheetNote.Offset`, `SheetCanvas.AlignNotes` |
 | przeniesienie nut do innej tonacji | `KeyShift` |
 | motyw i jego przesunięcia | `MelodyMotif` i `SequenceAnswers` w `MelodySequence.cs` |
 | numery taktów nad melodią | `SheetBar.Number` |
@@ -124,10 +127,10 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | Test | Co zmienić |
 |---|---|
 | `StudyExerciseTests` | spis kodów |
-| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 22, 38, 45, 57, 65, 67) i nazwy działów |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 23, 39, 46, 58, 66, 68) i nazwy działów |
 | `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
 | `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
-| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 34) i nazwy grup |
+| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 35) i nazwy grup |
 | `ReadingTests` | początek nazw kart sowy w `GetPrefix`; czytanie nut bez kart pominąć w `OwlKinds`, a w `ReadingViewTests` w `Kinds` |
 | `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
@@ -159,6 +162,8 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
   stopni i jeden półton.
 - Zadanie ułożone poprawnie może być za łatwe: takty 3/8 rozdzielały same belki,
   a w belkach bywała jedna pomyłka. Test ma liczyć, ile jest do zrobienia.
+- Ocena, która wybacza stałe przesunięcie, może wybaczyć też błąd: „8. 16” zagrane zamiast „8 8”
+  wyglądało na równe i trochę spóźnione. Przesunięcie jest teraz medianą wszystkich uderzeń.
 - Zmieniony wariant („Znajdź błędy”, „Prawda czy fałsz?”) musi dać się usłyszeć.
   Porównywać brzmienie, a nie tylko zapis.
 
@@ -219,6 +224,8 @@ i bez żargonu.
   wczytaniu bywają puste, więc `set`. `WhenWritingDefault` gubi `false`.
 - Ostrzeżenia IL20xx przy budowaniu są nieszkodliwe.
 
+- Enter przy otwartej liście wyboru ją zatwierdza, a przy zaznaczonej otwiera. W podglądzie klikać
+  zielony przycisk.
 - Klasa siatki `Exercise` podłączona do właściwości zależnej od `Kind` działa tylko
   wtedy, gdy ta właściwość jest w `NotifyPropertyChangedFor` przy `_kind`. Inaczej styl
   po cichu się nie włącza.
@@ -251,7 +258,7 @@ i bez żargonu.
 
 ## 5. Testy
 
-- Cały zestaw to 3261 testów, około 13 minut. Co trwa najdłużej:
+- Cały zestaw to 3335 testów, około 14 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
   bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
 - `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,
@@ -259,6 +266,7 @@ i bez żargonu.
   Z `FindGap` tak samo, dlatego test czyta miejsca z `GapAreas`.
 - Testy samego modelu ekranu nie wykryją błędu w XAML. Po zmianie widoku uruchomić też
   test, który go pokazuje (`ScreenTests`).
+- Udawana przeglądarka, w której uczeń stuka w podanych chwilach: `Taps` w `Core.Tests`.
 - Filtr w `testy.py` to fragment nazwy klasy albo testu, a nie folder.
 - Własny program uruchamiający nie zna `params` w testach. xUnit w przeglądarce
   czyta tablice wyliczeń jako liczby, więc podawać listę. `[DisplayName("NN. …")]`
@@ -320,6 +328,7 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | „Porządek w takcie”: kreski taktowe, belki, brak nuty, brak pauzy | 83,427; 194,427; 83,461; 194,461 |
 | „Dokończ melodię”: kafelek; „Poprzednik”, „Pokaż przykład” | 1230,493; 385,304; 742,831 |
 | „Zaśpiewaj z nut” po `e.kolko(800, 700, 3000)`: kafelek; lista „Śpiewam”; zielony przycisk | 450,820; 141,427; 385,831 |
+| „Wystukaj rytm” po tym samym przewinięciu: kafelek; lista „Stukam” i jej pozycje; „Stukam” | 710,820; 141,427 i 100,490 / 520 / 550; 385,831 |
 | „Nauka z sową” w opcjach ćwiczenia | 140,409 |
 | próbny test: przycisk nad ćwiczeniami, „Zaczynam”, zadanie k w arkuszu | 1280,224; 382,490; 130,205 + 22·k |
 | ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |
@@ -374,6 +383,8 @@ program znajduje nagrania kompozytora.
 
 **Odtwarzanie:** `KSweb/wwwroot/ks-sound.js` gra jeden plik WAV naraz, a program sam
 układa w nim wszystkie głosy. Nie podaje dokładnej chwili, gdy dźwięk zabrzmi.
+Gdy ta chwila jest potrzebna, gra `ks-tap.js` przez Web Audio (`getOutputTimestamp`). Zdarzenia
+mierzyć w JavaScripcie, bo do programu docierają z różnym opóźnieniem.
 `SoundClips` pobiera nagranie dopiero przed graniem i trzyma cztery ostatnie.
 
 ## 8. Praca na tym komputerze
