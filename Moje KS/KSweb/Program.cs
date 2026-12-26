@@ -32,6 +32,7 @@ internal sealed partial class Program
         WorksheetLink.PageAddress = args[0];
         FileExchange.Save = KSweb.BrowserFiles.Save;
         FileExchange.Open = KSweb.BrowserFiles.Open;
+        FileExchange.OpenBytes = KSweb.BrowserFiles.OpenBytesAsync;
         SoundClips.Fetch = name => FetchClipAsync(new Uri(args[0]), name);
 
         await BuildAvaloniaApp()

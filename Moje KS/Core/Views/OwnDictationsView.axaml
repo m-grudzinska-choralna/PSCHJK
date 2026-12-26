@@ -1,0 +1,94 @@
+<views:DialogView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KsztalcenieSluchu.ViewModels"
+             xmlns:views="using:KsztalcenieSluchu.Views"
+             x:Class="KsztalcenieSluchu.Views.OwnDictationsView"
+             x:DataType="vm:OwnDictationsViewModel">
+    <views:DialogView.Styles>
+        <StyleInclude Source="/Views/DialogStyles.axaml" />
+        <!-- Bez granicy szerokości TextBlock przy pierwszym pokazaniu rysuje tekst sprzed zmiany -->
+        <Style Selector="TextBlock">
+            <Setter Property="MaxWidth" Value="2000" />
+        </Style>
+        <Style Selector="TextBlock.info">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#5B6B85" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Border.row">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#DFE9F7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="12,8,12,4" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </views:DialogView.Styles>
+
+    <Grid x:Name="Overlay" Background="#80102A50" IsVisible="{Binding IsOpen}" KeyboardNavigation.TabNavigation="Cycle">
+        <Border x:Name="Card" Focusable="True" MaxWidth="960" Margin="16,12" VerticalAlignment="Center" CornerRadius="22"
+                Background="#FBFCFF" TextElement.Foreground="#263B59" BoxShadow="0 8 30 0 #60102A50" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <StackPanel Margin="24,14,24,10" Spacing="4">
+                    <TextBlock Text="Własne dyktanda" FontSize="22" FontWeight="Bold" Foreground="#102A50" />
+                    <TextBlock Classes="info"
+                               Text="Ekran dla nauczyciela. Program zagra melodię z MuseScore i sprawdzi, co uczeń zapisał. W MuseScore wybierz „Plik”, „Eksportuj” i „MusicXML”, a potem wczytaj ten plik tutaj. Plik nigdzie nie jest wysyłany." />
+                    <TextBlock Text="Uwaga: ta przeglądarka nie zapisuje dyktand. Znikną po zamknięciu programu." IsVisible="{Binding IsSaveFailing}"
+                               FontSize="14" Foreground="#A33A00" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Border Grid.Row="1" BorderBrush="#DFE9F7" BorderThickness="0,1">
+                    <ScrollViewer x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="24,12" Spacing="10">
+                            <TextBlock Classes="info" FontSize="14" IsVisible="{Binding !HasRows}"
+                                       Text="Nadaje się melodia na jeden głos, najwyżej 16 taktów, w kluczu wiolinowym albo basowym. Sam rytm też, z pięciolinii dla perkusji. Tekst, dynamikę i łuki frazowe program pomija." />
+                            <ItemsControl x:Name="DictationList" ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:OwnDictationRow">
+                                        <Border Classes="row">
+                                            <StackPanel Spacing="6">
+                                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <TextBlock Classes="info" Text="{Binding Details}" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Classes="action small" Margin="12,0,6,0" Content="{Binding OtherKeyText}" Command="{Binding ChangeKeyCommand}"
+                                                            IsVisible="{Binding HasOtherKey}" VerticalAlignment="Center"
+                                                            ToolTip.Tip="MuseScore nie zawsze zapisuje, czy to dur, czy moll" />
+                                                    <Button Grid.Column="2" Classes="action small" Classes.danger="{Binding IsDeleting}" Content="{Binding DeleteText}"
+                                                            Command="{Binding DeleteCommand}" VerticalAlignment="Center" />
+                                                </Grid>
+                                                <ItemsControl ItemsSource="{Binding Buttons}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:OwnDictationButton">
+                                                            <Button Classes="action small" Margin="0,0,6,6" Content="{Binding Title}" Command="{Binding Command}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <StackPanel Grid.Row="2" Margin="24,10,24,14" Spacing="8">
+                    <TextBlock Text="{Binding Message}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
+                               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Text="{Binding Problems}" FontSize="14" Foreground="#A33A00" TextWrapping="Wrap" IsVisible="{Binding HasProblems}" />
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Button Classes="action main" Content="Wczytaj plik" Command="{Binding LoadCommand}" />
+                        <Button Grid.Column="2" Classes="action" Content="Zamknij" Command="{Binding CloseCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</views:DialogView>

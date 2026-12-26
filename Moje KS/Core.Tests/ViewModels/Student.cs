@@ -22,6 +22,9 @@ internal sealed class Student
         Open(kind);
     }
 
+    /// <summary>Uczeń przy ćwiczeniu, które ktoś już otworzył.</summary>
+    public Student(DictationViewModel screen) => Screen = screen;
+
     public ReviewViewModel Review { get; } = new();
     public StudyResults Results { get; } = new();
     public DictationViewModel Screen { get; }

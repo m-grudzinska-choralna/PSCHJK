@@ -35,7 +35,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zrobione | | |
 | 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
 | 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zrobione | | |
-| 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zostało | średni | 6 |
+| 22 | [Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | 1–6 | zrobione | | |
 | 23 | [Wiedza o muzyce](#23-wiedza-o-muzyce) | 4–6 | 23a–23d zrobione | duży | 3 i 6 |
 | 24 | [Zapisywanie kadencji](#24-zapisywanie-kadencji) | 5–6 | zrobione | | |
 | 25 | [Porównaj z zapisem](#25-porównaj-z-zapisem) | 2–6 | zrobione | | |
@@ -65,7 +65,6 @@ to zawsze „Próbny test CEA”.
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
 | **Etap 6. Poza pisemnym testem** | | |
-| [22. Własne dyktanda z MuseScore](#22-własne-dyktanda-z-musescore) | średni | Wczyta także triole, łuki i przedtakt. |
 | [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
@@ -108,7 +107,7 @@ Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etap
 |---|---|
 | 23d (zrobione) | kompozytorzy i utwory, których uczy szkoła, i patron szkoły: do porównania z listą w programie |
 | 19 (zrobione) | arkusz testu CEA z poprzednich lat, jeśli szkoła go ma: do porównania układu, punktów i liczby odtworzeń |
-| 22 | dwa albo trzy dyktanda wyeksportowane z MuseScore jako MusicXML |
+| 22 (zrobione) | dwa albo trzy dyktanda wyeksportowane z MuseScore jako MusicXML: do sprawdzenia, czy wczytają się bez poprawek |
 | 23e | nagrania burczybasa, diabelskich skrzypiec, ligawki i liry korbowej |
 | 18b | informacja, na jakim sprzęcie uczniowie ćwiczą w domu i czy mają mikrofon |
 
@@ -741,6 +740,36 @@ może też rozwiązać zestaw drugi raz w innej przeglądarce i podać lepszy ko
 Zestawy zastępują przygotowywanie nagrań i dokumentów w „Przebiegach rytmicznych”.
 Do domu są od klasy 4, zobacz [prace domowe](#o-czym-pamiętać).
 
+### 22. Własne dyktanda z MuseScore
+
+Klasy 1–6. „Własne dyktanda” w opcjach pod wyborem klasy to ekran nauczyciela.
+
+- W MuseScore wybiera się „Plik”, „Eksportuj” i „MusicXML”, a potem wczytuje ten
+  plik w programie. Czyta on pliki `.musicxml`, `.mxl` i `.xml`. Nigdzie ich nie
+  wysyła.
+- Z jednej melodii powstaje do siedmiu ćwiczeń: zapis całości, sam rytm,
+  dyktando pamięciowe, uzupełnianka, znajdź błędy, układanka i „Która melodia?”.
+- Nadaje się melodia na jeden głos, najwyżej 16 taktów, w kluczu wiolinowym albo
+  basowym: także z triolą, łukiem, przedtaktem i znakami. Pięciolinia dla
+  perkusji daje dyktando rytmiczne. Tempo jest z pliku.
+- Gdy plik ma coś, czego program nie umie zapisać, nauczyciel czyta, który to
+  takt i co w nim jest, np. „Takt 2: drugi głos. Dyktando musi być na jeden
+  głos”.
+- MuseScore zwykle nie zapisuje, czy to dur, czy moll. Program poznaje to po
+  ostatniej nucie, a przycisk „To jest a-moll” pozwala to poprawić.
+- W ćwiczeniu jest lista „Dyktando”, a „Następne” przechodzi do kolejnego
+  wczytanego. Uczniowie bez takich dyktand tej listy nie widzą.
+- „Kopiuj link dla uczniów” daje adres z całą melodią. Uczeń otwiera od razu to
+  ćwiczenie, a dyktando zostaje w jego przeglądarce.
+
+**Ograniczenia:** program nie wczytuje akordów, drugiego głosu, przednutek,
+powtórek, zmian metrum, tonacji ani klucza, duoli i nut z dwiema kropkami.
+Własnych dyktand nie ma w zestawach (21) ani w próbnym teście.
+
+**Niesprawdzone:** pliki z MuseScore użytkownika. Sprawdzono pliki ułożone
+według opisu formatu, zobacz [Co przygotować
+wcześniej](#co-przygotować-wcześniej).
+
 ### 24. Zapisywanie kadencji
 
 Klasy 5–6. W „Dyktandach”, w części „Zapisz, co słyszysz”, jest ćwiczenie „Zapisz
@@ -818,7 +847,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 3335 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 3418 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 14 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -829,9 +858,9 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy punktów 1–15, 17, 18a, 19, 21, 23a–23d, 24 i 25 też sprawdzono: wykryły
-  wszystkie błędy wprowadzone do kodu celowo (872). Do kilku z nich trzeba było
-  dopisać test.
+- Testy punktów 1–15, 17, 18a, 19, 21, 22, 23a–23d, 24 i 25 też sprawdzono:
+  wykryły wszystkie błędy wprowadzone do kodu celowo (943). Do kilku z nich
+  trzeba było dopisać test.
 
 ### Co warto jeszcze sprawdzić
 
@@ -844,8 +873,7 @@ Jak to działa:
 ## Zostało
 
 Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
-co trzeba dodać. Punkt 22 nie wynika wprost z podstawy: pomaga
-w nauce i w pracy nauczyciela. Dokładniejsze wymagania, przykładowe zadania
+co trzeba dodać. Dokładniejsze wymagania, przykładowe zadania
 i tropy nagrań są w pliku `Materiał do punktów.md`.
 
 ### 18. Czytanie nut głosem
@@ -886,21 +914,6 @@ przy nutach.
 
 **Wymagania:** podstawa, s. 213–214 (śpiew a vista i transponowanie głosem).
 Pisemny test CEA tego nie sprawdza.
-
-### 22. Własne dyktanda z MuseScore
-
-Klasy 1–6, zależnie od plików. Nakład średni.
-
-Nauczyciel eksportuje dyktando z MuseScore jako plik MusicXML i wczytuje je do
-programu. Program gra je i sprawdza odpowiedzi tak jak we własnych dyktandach:
-jako zapis całości, uzupełniankę, układankę albo szukanie błędów. Plik zostaje na
-komputerze nauczyciela.
-
-**Program ma już:** wszystkie te rodzaje dyktand, ale tylko z melodiami, które
-sam ułoży.
-
-**Trzeba dodać:** odczytywanie plików i jasny komunikat, gdy plik ma coś, czego
-program nie umie zapisać.
 
 ### 23. Wiedza o muzyce
 

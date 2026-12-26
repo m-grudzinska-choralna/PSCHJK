@@ -43,28 +43,29 @@ public static class WorksheetLink
     /// <summary>Linki z tego komputera nie otworzą się na innym.</summary>
     public static bool IsLocal => !Uri.TryCreate(PageAddress, UriKind.Absolute, out var address) || address.IsLoopback || address.IsFile;
 
-    public static string Create(Worksheet sheet, int pupil)
+    public static string Create(Worksheet sheet, int pupil) => CreateAddress(Marker, Serialize(sheet, pupil, sheet.Pupils));
+
+    /// <summary>Adres programu z danymi po znaku #.</summary>
+    internal static string CreateAddress(string marker, byte[] data)
     {
         var address = PageAddress ?? string.Empty;
         address = address.Split('#', '?')[0];
         using var packed = new MemoryStream();
         using (var deflate = new DeflateStream(packed, CompressionLevel.SmallestSize, leaveOpen: true))
         {
-            deflate.Write(Serialize(sheet, pupil, sheet.Pupils));
+            deflate.Write(data);
         }
 
-        return address + Marker + Convert.ToBase64String(packed.ToArray()).TrimEnd('=').Replace('+', '-').Replace('/', '_') + End;
+        return address + marker + Convert.ToBase64String(packed.ToArray()).TrimEnd('=').Replace('+', '-').Replace('/', '_') + End;
     }
 
     public static (WorksheetLinkState State, Worksheet? Sheet, int Pupil) Read(string? address)
     {
-        var start = address?.IndexOf(Marker, StringComparison.Ordinal) ?? -1;
-        if (start < 0)
+        if (FindContent(address, Marker) is not { } text)
         {
             return (WorksheetLinkState.None, null, 0);
         }
 
-        var text = address![(start + Marker.Length)..].Trim();
         if (Parse(text) is not { } data)
         {
             return (WorksheetLinkState.Damaged, null, 0);
@@ -90,6 +91,10 @@ public static class WorksheetLink
             ? (WorksheetLinkState.Ready, sheet, data.P)
             : (WorksheetLinkState.Damaged, null, 0);
     }
+
+    /// <summary>To, co jest w adresie po znaczniku; null, gdy go tam nie ma.</summary>
+    internal static string? FindContent(string? address, string marker) =>
+        address?.IndexOf(marker, StringComparison.Ordinal) is { } start and >= 0 ? address[(start + marker.Length)..].Trim() : null;
 
     /// <summary>Liczba zależna od całej treści zestawu. Kod z wynikiem pasuje tylko do zestawu, z którego jest.</summary>
     internal static uint GetFingerprint(Worksheet sheet) => Hash(Serialize(sheet, pupil: 0, pupils: 0));
@@ -123,6 +128,19 @@ public static class WorksheetLink
 
     private static LinkData? Parse(string text)
     {
+        try
+        {
+            return Unpack(text) is { } data ? JsonSerializer.Deserialize(data, WorksheetJsonContext.Default.LinkData) : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Dane z adresu; null, gdy są ucięte, uszkodzone albo za długie.</summary>
+    internal static byte[]? Unpack(string text)
+    {
         if (text.Length < 2 || text[^1] != End)
         {
             return null;
@@ -135,9 +153,9 @@ public static class WorksheetLink
             using var deflate = new DeflateStream(packed, CompressionMode.Decompress);
             var data = new byte[MaxLength];
             var length = deflate.ReadAtLeast(data, MaxLength, throwOnEndOfStream: false);
-            return length == MaxLength ? null : JsonSerializer.Deserialize(data.AsSpan(0, length), WorksheetJsonContext.Default.LinkData);
+            return length == MaxLength ? null : data[..length];
         }
-        catch (Exception error) when (error is FormatException or InvalidDataException or JsonException)
+        catch (Exception error) when (error is FormatException or InvalidDataException)
         {
             return null;
         }

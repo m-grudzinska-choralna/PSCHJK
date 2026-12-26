@@ -24,6 +24,20 @@
 
 	// Zwraca treść pliku albo null, gdy użytkownik żadnego nie wybrał.
 	function open(extensions) {
+		return choose(extensions, (file) => file.text());
+	}
+
+	// Nazwa pliku, a w drugim wierszu jego zawartość w Base64.
+	function openBytes(extensions) {
+		return choose(extensions, (file) => new Promise((resolve, reject) => {
+			const reader = new FileReader();
+			reader.onload = () => resolve(file.name + "\n" + reader.result.slice(reader.result.indexOf(",") + 1));
+			reader.onerror = () => reject(reader.error);
+			reader.readAsDataURL(file);
+		}));
+	}
+
+	function choose(extensions, read) {
 		return new Promise((resolve, reject) => {
 			const input = document.createElement("input");
 			input.type = "file";
@@ -36,12 +50,12 @@
 				} else if (file.size > maxSize) {
 					reject(new Error("Plik jest za duży."));
 				} else {
-					file.text().then(resolve, reject);
+					read(file).then(resolve, reject);
 				}
 			});
 			input.click();
 		});
 	}
 
-	globalThis.KsFiles = { save: save, open: open };
+	globalThis.KsFiles = { save: save, open: open, openBytes: openBytes };
 })();

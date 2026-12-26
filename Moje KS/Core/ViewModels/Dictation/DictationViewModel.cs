@@ -26,6 +26,7 @@ public partial class DictationViewModel : ViewModelBase
     private readonly ReviewViewModel _review;
     private readonly StudyViewModel _study;
     private readonly StudyResults _results;
+    private readonly OwnDictationBook _own;
     private Dictation? _dictation;
 
     /// <summary>Dyktando razem z rozwiązaniem. Ekran go nie pokazuje, ale testy muszą je znać.</summary>
@@ -45,8 +46,12 @@ public partial class DictationViewModel : ViewModelBase
     /// <param name="study">Zakres materiału wspólny z „Rozpoznawaniem”.</param>
     /// <param name="results">Wyniki do ekranu „Co już umiem”.</param>
     /// <param name="book">Zestawy od nauczyciela, które uczeń już rozwiązał.</param>
-    public DictationViewModel(ReviewViewModel review, StudyViewModel? study = null, StudyResults? results = null, WorksheetBook? book = null)
+    /// <param name="own">Dyktanda nauczyciela, wczytane z plików albo z linków.</param>
+    public DictationViewModel(
+        ReviewViewModel review, StudyViewModel? study = null, StudyResults? results = null, WorksheetBook? book = null, OwnDictationBook? own = null)
     {
+        _own = own ?? OwnDictationBook.Load();
+        _own.Changed += OnOwnChanged;
         _review = review;
         _study = study ?? new StudyViewModel();
         _results = results ?? new StudyResults();
@@ -278,12 +283,15 @@ public partial class DictationViewModel : ViewModelBase
         Open(info);
     }
 
-    private void Open(DictationKindInfo info)
+    private void Open(DictationKindInfo info) => Open(info, own: null);
+
+    private void Open(DictationKindInfo info, OwnDictation? own)
     {
         HideExam();
         _isLoading = true;
         Kind = info;
         PrepareKind();
+        PrepareOwn(own);
         _isLoading = false;
         IsGallery = false;
         StartNew();
@@ -365,11 +373,15 @@ public partial class DictationViewModel : ViewModelBase
         {
             dictation = _generator.Create(new DictationRequest(
                 Kind.Kind, SelectedLevel, SelectedTonality?.Value, SelectedMetre?.Value, SelectedBarCount ?? SelectedLevel.DefaultBars, IsBass,
-                IsCurrentRhythmOnly && !IsPattern, WritesUpper, SelectedSong?.Value, HasFeatures: true, IsVariantVisible ? SelectedVariant?.Value : null));
+                IsCurrentRhythmOnly && !IsPattern, WritesUpper, SelectedSong?.Value, HasFeatures: true, IsVariantVisible ? SelectedVariant?.Value : null)
+            {
+                Own = Own
+            });
         }
         catch (NoMaterialException)
         {
             ShowNoMaterial();
+            Message = IsOwn ? NoOwnMaterial : Message;
             return;
         }
 
@@ -404,6 +416,8 @@ public partial class DictationViewModel : ViewModelBase
     internal const string NoMaterial =
         "Z tego zakresu nie da się ułożyć takiego ćwiczenia. Dodaj materiał przyciskiem „Zmień ten zakres” albo wybierz inne opcje.";
 
+    internal const string NoOwnMaterial = "Z tej melodii nie da się ułożyć takiego ćwiczenia. Wybierz inne ćwiczenie albo dyktando.";
+
     /// <summary>Puste ćwiczenie z wyjaśnieniem: własny zakres ma za mało materiału, np. sam jeden rytm do układanki.</summary>
     private void ShowNoMaterial()
     {
@@ -435,7 +449,8 @@ public partial class DictationViewModel : ViewModelBase
             return;
         }
 
-        var length = count <= 3 ? 1 : 2;
+        // Dłuższe ma tylko nauczyciel. Osiem przycisków zabrałoby w niskim oknie miejsce na nuty
+        var length = count <= 3 ? 1 : count <= 8 ? 2 : 4;
         Fragments = Enumerable.Range(0, (count + length - 1) / length)
             .Select(index => (First: index * length, Count: Math.Min(length, count - index * length)))
             .Select(part => new DictationFragment(
@@ -701,7 +716,10 @@ public partial class DictationViewModel : ViewModelBase
     }
 
     /// <summary>Czy w tym dyktandzie mogą być takie nuty. Uczeń nie wie, czy są.</summary>
-    private bool Allows(DictationFeature feature) => Level.Features.Contains(feature) && feature.IsIn(Kind.Kind, IsCurrentRhythmOnly);
+    private bool Allows(DictationFeature feature) => Own is { } own
+        // Nauczyciel mógł użyć wszystkiego, bez względu na klasę
+        ? feature == DictationFeature.Tie ? own.HasTies || feature.IsIn(Kind.Kind, IsCurrentRhythmOnly) : !IsCurrentRhythmOnly
+        : Level.Features.Contains(feature) && feature.IsIn(Kind.Kind, IsCurrentRhythmOnly);
 
     private (int From, int To) GetPitchRange(Dictation dictation)
     {
@@ -1497,7 +1515,7 @@ public partial class DictationViewModel : ViewModelBase
         {
             ShowQuestion(play: true);
         }
-        else
+        else if (!MoveToNextOwn())
         {
             StartNew();
         }

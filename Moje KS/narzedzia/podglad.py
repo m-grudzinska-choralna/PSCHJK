@@ -96,6 +96,14 @@ class Ekran:
         time.sleep(18)
         self.klik(700, 509, 0.6)
 
+    def plik(self, x, y, sciezka, czekaj=1.5):
+        """Klika przycisk, który otwiera okno wyboru pliku, i podaje mu plik z dysku."""
+        self.b.send('Page.setInterceptFileChooserDialog', enabled=True)
+        self.b.events.pop('Page.fileChooserOpened', None)
+        self.klik(x, y, 1)
+        self.b.send('DOM.setFileInputFiles', files=[os.path.abspath(sciezka)], backendNodeId=self.b.events['Page.fileChooserOpened']['backendNodeId'])
+        time.sleep(czekaj)
+
     def zapisz(self, klucz, dane):
         """Pamięć programu w przeglądarce: moje-ks-zakres, moje-ks-wyniki, moje-ks-powtorki. Program czyta ją przy wczytaniu, więc potem `nowa()`."""
         self.js(f'localStorage.setItem({json.dumps(klucz)}, {json.dumps(json.dumps(dane, ensure_ascii=False))})')

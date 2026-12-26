@@ -26,6 +26,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly IntervalQuestionGenerator _intervalGenerator = new();
     private readonly SymbolQuestionGenerator _symbolGenerator = new();
     private readonly KeyQuestionGenerator _keyGenerator = new();
+    private readonly OwnDictationBook _own;
     private bool _isInitialized;
 
     public MainViewModel()
@@ -50,7 +51,11 @@ public partial class MainViewModel : ViewModelBase
         Results = new ResultsViewModel(results, Study, Review);
         Results.Practising += Practise;
         var book = WorksheetBook.Load();
-        Dictation = new DictationViewModel(Review, Study, results, book);
+        var own = OwnDictationBook.Load();
+        Dictation = new DictationViewModel(Review, Study, results, book, own);
+        OwnDictations = new OwnDictationsViewModel(own);
+        OwnDictations.Opening += PractiseOwn;
+        _own = own;
         Worksheets = new WorksheetsViewModel(Study, book, () => results.Today()) { KeyRequested = ShowKey };
         Dictation.Exam.KeyClosed += Worksheets.Reopen;
         Dictation.Started += OnLessonStarted;
@@ -108,6 +113,29 @@ public partial class MainViewModel : ViewModelBase
             WorksheetLinkState.Damaged => "Link do zestawu jest niepełny. Skopiuj go jeszcze raz, od początku do końca, albo poproś nauczyciela o nowy.",
             _ => string.Empty
         };
+
+        var (isLink, task) = OwnDictationLink.Read(WorksheetLink.PageAddress);
+        if (task is not null)
+        {
+            OpenOwn(task);
+        }
+        else if (isLink)
+        {
+            LinkMessage = "Link do dyktanda jest niepełny. Skopiuj go jeszcze raz, od początku do końca, albo poproś nauczyciela o nowy.";
+        }
+    }
+
+    /// <summary>Dyktando z linku zostaje też na liście, więc uczeń wróci do niego bez linku.</summary>
+    internal void OpenOwn(OwnDictationTask task)
+    {
+        _own.Add(task.Dictation);
+        PractiseOwn(task);
+    }
+
+    private void PractiseOwn(OwnDictationTask task)
+    {
+        SelectExercise(ExerciseSection.Dictations.Title);
+        Dictation.Practise(task);
     }
 
     private bool ShowKey(Worksheet sheet, int pupil)
@@ -135,6 +163,9 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Ekran nauczyciela „Zestawy dla uczniów”.</summary>
     public WorksheetsViewModel Worksheets { get; }
 
+    /// <summary>Ekran nauczyciela „Własne dyktanda”.</summary>
+    public OwnDictationsViewModel OwnDictations { get; }
+
     /// <summary>Klasa albo własny zakres, wspólny dla wszystkich ćwiczeń.</summary>
     public StudyViewModel Study { get; } = new();
 
@@ -142,7 +173,7 @@ public partial class MainViewModel : ViewModelBase
     public ResultsViewModel Results { get; }
 
     /// <summary>Otwarty jest ekran na wierzchu programu, więc klawisze nie mogą sterować ćwiczeniem pod spodem.</summary>
-    public bool HasDialog => Study.IsEditing || Results.IsOpen || Worksheets.IsOpen || HasLinkMessage;
+    public bool HasDialog => Study.IsEditing || Results.IsOpen || Worksheets.IsOpen || OwnDictations.IsOpen || HasLinkMessage;
 
     private void Practise(StudyExercise exercise)
     {

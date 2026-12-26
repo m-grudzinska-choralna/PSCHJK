@@ -11,4 +11,7 @@ public static class FileExchange
 
     /// <summary>Prosi o wybranie pliku tekstowego z podanymi rozszerzeniami, np. „.json”. Null, gdy żadnego nie wybrano.</summary>
     public static Func<string, Task<string?>>? Open { get; set; }
+
+    /// <summary>To samo dla pliku, który nie musi być tekstem: jego nazwa i zawartość.</summary>
+    public static Func<string, Task<(string Name, byte[] Data)?>>? OpenBytes { get; set; }
 }

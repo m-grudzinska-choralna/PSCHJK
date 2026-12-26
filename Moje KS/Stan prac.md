@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 17.
+Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 22.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -16,8 +16,8 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 ## 2. Gdzie jesteśmy
 
 - Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–17, 18a, 19, 20,
-  21, 23a, 23b, 23c, 23d, 24 i 25.
-- Następny w kolejce: **22. Własne dyktanda z MuseScore**.
+  21, 22, 23a, 23b, 23c, 23d, 24 i 25.
+- Następny w kolejce: **23e. Instrumenty ludowe**.
 - Polecenie na początek nowej sesji: „Kontynuuj pracę z planu”. Czy jakiś punkt jest
   zaczęty, pokaże `git status`.
 - Ostatnich commitów nie wysłano na GitHub. Robi to użytkownik.
@@ -91,6 +91,12 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Rytm ze słuchu, z pamięci i na dwie ręce jest łatwiejszy niż z nut | inaczej nie da się go zapamiętać ani skoordynować rąk; na dwie ręce bez trioli i przedtaktu |
 | Dwie ręce tylko w klasie 6, najwyżej 4 takty | tak mają wymagania szkoły; dwa długie rytmy nie mieszczą się na małym ekranie |
 | Wystukiwania nie ma w zestawach ani w próbnym teście | wynik zależy od sprzętu ucznia, a test jest pisemny |
+| Własne dyktanda są osobnym ekranem, a nie częścią zestawów (21) | uczeń ćwiczy je w zwykłych ćwiczeniach; w zestawach każdy uczeń ma inne przykłady, a tu melodia jest jedna |
+| Plik z czymś, czego program nie umie, nie wczytuje się wcale | uczeń nie mógłby zapisać takiej nuty, a po cichu zmieniona melodia byłaby gorsza niż jasny komunikat |
+| Dur albo moll poznaje się po ostatniej nucie, a nauczyciel może to zmienić | MuseScore zwykle nie zapisuje trybu |
+| Link dla uczniów ma w sobie całą melodię, a dyktando zostaje na liście ucznia | tak jak w zestawach: bez serwera, a uczeń wróci do niego bez linku |
+| Dyktando ponad 8 taktów odsłuchuje się po cztery takty, krótsze po dwa | osiem przycisków zabierało w niskim oknie miejsce na nuty |
+| Przy dyktandzie nauczyciela klasa ucznia niczego nie ogranicza | inaczej w klasie 1 zabrakłoby przycisku do nuty, którą wpisał nauczyciel |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -196,12 +202,17 @@ publiczna, od klasycyzmu do późnego romantyzmu),
 - „Wystukaj rytm” sprawdzono tylko na tym komputerze: pomiar czasu zgadza się z zegarem do
   0,2 ms. Nie próbowano słuchawek bez kabla, tabletu ani uczniów. Granice są w `TapCheck`,
   a jeśli dzieciom będzie za trudno, zwiększyć `WidestTolerance`.
-- Wersji z punktami 9, 11, 12, 13, 17, 18a, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
+- **Własnych dyktand nie sprawdzono na prawdziwych plikach z MuseScore**, tylko na ułożonych
+  według opisu formatu MusicXML 4.0 i zwyczajów MuseScore 4. Pierwszy plik od użytkownika
+  wczytać i porównać nuta po nucie. Czyta je `MusicXmlReader`.
+- Najdłuższe własne dyktando (16 taktów) pokazuje w oknie 1280×593 jedną pięciolinię naraz.
+  Nuty przewijają się same do miejsca pisania.
+- Wersji z punktami 9, 11, 12, 13, 17, 18a, 19, 21, 22, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.
 - Od użytkownika przydadzą się: lista kompozytorów i utworów oraz patron szkoły (23d),
-  arkusz CEA (do porównania z 19), dwa albo trzy pliki z MuseScore (22), sprzęt uczniów w domu (18b).
+  arkusz CEA (do porównania z 19), dwa albo trzy pliki z MuseScore (do sprawdzenia 22), sprzęt uczniów w domu (18b).
   Bez nich można zacząć, zobacz `Materiał do punktów.md`.
 - Pozostałe drobne sprawy są w planie, w częściach „Co warto jeszcze sprawdzić”
   i „O czym pamiętać”.

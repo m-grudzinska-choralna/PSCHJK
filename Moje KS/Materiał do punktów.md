@@ -8,15 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 22. Własne dyktanda z MuseScore
-
-- `.musicxml` to tekst, a `.mxl` skompresowany plik, więc trzeba czytać bajty.
-  `FileExchange.Open` oddaje teraz tylko tekst.
-- Czego program nie umie zapisać, sprawdzić od razu i napisać nauczycielowi zrozumiale:
-  który takt i co w nim jest.
-- **Od użytkownika potrzebne są 2–3 przykładowe pliki.** Bez nich da się zrobić testy na
-  plikach ułożonych samemu, ale nie wiadomo, co naprawdę zapisuje jego MuseScore.
-
 ## 23e. Instrumenty ludowe
 
 Podstawa z 2026 r. (s. 218–219): „na podstawie przykładów słuchowych oraz materiałów

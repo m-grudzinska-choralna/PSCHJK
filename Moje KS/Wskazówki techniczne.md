@@ -34,7 +34,7 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 - `StudyLevel` to klasa albo własny zakres nauczyciela (`OwnLevel`). Ćwiczenie bierze
   materiał stąd, a nie z numeru klasy, żeby działał własny zakres.
 - `StudyResults` zapisuje wyniki, a `ReviewProgress` powtórki. Klucze w pamięci
-  przeglądarki: `moje-ks-wyniki`, `moje-ks-powtorki`, `moje-ks-zakres`.
+  przeglądarki: `moje-ks-wyniki`, `moje-ks-powtorki`, `moje-ks-zakres`, `moje-ks-dyktanda`.
 - `KSweb/Program.cs` podłącza to, co zależy od przeglądarki: dźwięk, pamięć, pliki
   i wczytywanie nagrań. `Core` nie wie nic o JavaScripcie.
 
@@ -62,6 +62,9 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | łatwiejszy zakres do grania i śpiewania od razu | `StudyLevel.CreateEasier()` |
 | stukanie: rytm, ocena uderzeń, pomiar, opóźnienie sprzętu | `TapTask`, `TapCheck`, `TapRecorder` (przeglądarka: `BrowserTaps.cs`, `ks-tap.js`), `TapCalibration`; ekran `DictationViewModel.Tapping.cs` |
 | dwa różne rytmy pod sobą | `SheetNote.Offset`, `SheetCanvas.AlignNotes` |
+| gotowa melodia zamiast losowanej | `DictationRequest.Own` z `OwnDictation`; ekran `DictationViewModel.Own.cs` |
+| wczytanie nut z pliku MusicXML | `MusicXmlReader`; w testach pliki układa `MusicXml` |
+| wybór pliku, który nie jest tekstem | `FileExchange.OpenBytes` |
 | przeniesienie nut do innej tonacji | `KeyShift` |
 | motyw i jego przesunięcia | `MelodyMotif` i `SequenceAnswers` w `MelodySequence.cs` |
 | numery taktów nad melodią | `SheetBar.Number` |
@@ -84,6 +87,11 @@ dopisać w `ExamPlan.Create`; `ExamPlanTests` pilnują liczby zadań i punktów.
 a ekran nauczyciela to `WorksheetsViewModel` i `WorksheetsView`. Adres strony daje
 `WorksheetLink.PageAddress`, ustawiany w `KSweb/Program.cs`. Nowe ćwiczenie z trybem
 `Series`, `Order`, `Reading`, `Construction`, `ChordWriting` albo `Bars` trafia do zestawów samo.
+
+**Własne dyktanda** (`OwnDictation*`) mają osobny ekran nauczyciela `OwnDictationsView`,
+listę w przeglądarce (`OwnDictationBook`) i link `#dyktando=`. Pakowanie danych do adresu
+jest wspólne z zestawami (`WorksheetLink.CreateAddress`, `Unpack`). Które ćwiczenia pasują do
+melodii, mówi `OwnDictationTask.CanBe`. Nowy rodzaj dyktanda dopisać tam i w `Kinds`.
 
 **Wersja losowania.** Każda zmiana, po której ten sam numer daje inne przykłady,
 psuje rozesłane linki i klucze. Pilnuje tego `WorksheetTests.Changed_examples_need_a_new_version`: ma
@@ -258,7 +266,7 @@ i bez żargonu.
 
 ## 5. Testy
 
-- Cały zestaw to 3335 testów, około 14 minut. Co trwa najdłużej:
+- Cały zestaw to 3418 testów, około 14 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
   bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
 - `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,
@@ -278,7 +286,9 @@ i bez żargonu.
   dowodem. Zawieszenie się testów liczy się jako wykrycie, ale tylko przy wąskim
   filtrze: `mutacje.py` ma 420 s i jedno okno na błąd, więc szeroki filtr nie zdąży.
   Gdy zmiany nic nie wykrywa, bo niczego nie zmienia, ten kod jest zbędny i trzeba go usunąć.
-- Nie uruchamiać dwóch zestawów naraz: mają te same porty i foldery.
+- Nie uruchamiać dwóch zestawów naraz: mają te same porty i foldery. Z `mutacje.py` jest tak samo:
+  pierwszy wynik wypisuje dopiero po paru minutach, więc cisza nie znaczy, że się przerwało. Uruchamiać
+  z `py -u` jako zadanie w tle.
 - `sprawdz_zmiany.py | tail && git commit` robi commit także mimo problemów, bo liczy
   się wynik ostatniego polecenia. Pisać `if py … > plik; then git commit …; fi`.
 - W całym programie jest jeden przycisk „OK” (okno powitalne). Testy ekranu szukają
@@ -318,18 +328,19 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | menu po uruchomieniu | Dyktanda 349,143; Teoria 500,143 |
 | menu, gdy otwarte są Dyktanda albo Teoria | Dyktanda 319,143; Teoria 469,143 |
 | „Co już umiem” | 1290,85 |
-| opcje: klasa, własny zakres, zestawy dla uczniów, lista ustawienia | 141,292; 105,327; 110,358; 141,565 |
+| opcje: klasa, własny zakres, zestawy dla uczniów, własne dyktanda, lista ustawienia | 141,292; 105,327; 110,358; 99,389; 141,596 |
 | kolumny kafelków | x = 450, 710, 970, 1230 |
 | „Zapisz, co słyszysz”, rzędy | y = 361, 468, 574 |
 | po `e.kolko(800, 700, 900)`: „Rozpoznaj ze słuchu” | y = 331, 437, 543 |
 | po tym samym przewinięciu: „Porównaj i policz” | y = 692, 798 |
 | „Teoria”, rzędy | y = 387, 493, 599 („Transpozycja”, „Dopisz progresję”); 748, 828 („Progresja w zapisie”, przycięty dołem okna); dalej trzeba przewinąć |
 | „Porządek w takcie”: kafelek; „Pokaż rozwiązanie”, „Dalej” | 970,487; 632,829; 760,829 |
-| „Porządek w takcie”: kreski taktowe, belki, brak nuty, brak pauzy | 83,427; 194,427; 83,461; 194,461 |
+| „Porządek w takcie”: kreski taktowe, belki, brak nuty, brak pauzy | 83,458; 194,458; 83,492; 194,492 |
 | „Dokończ melodię”: kafelek; „Poprzednik”, „Pokaż przykład” | 1230,493; 385,304; 742,831 |
-| „Zaśpiewaj z nut” po `e.kolko(800, 700, 3000)`: kafelek; lista „Śpiewam”; zielony przycisk | 450,820; 141,427; 385,831 |
-| „Wystukaj rytm” po tym samym przewinięciu: kafelek; lista „Stukam” i jej pozycje; „Stukam” | 710,820; 141,427 i 100,490 / 520 / 550; 385,831 |
-| „Nauka z sową” w opcjach ćwiczenia | 140,409 |
+| „Zaśpiewaj z nut” po `e.kolko(800, 700, 3000)`: kafelek; lista „Śpiewam”; zielony przycisk | 450,820; 141,458; 385,831 |
+| „Wystukaj rytm” po tym samym przewinięciu: kafelek; lista „Stukam” i jej pozycje; „Stukam” | 710,820; 141,458 i 100,521 / 551 / 581; 385,831 |
+| „Nauka z sową” w opcjach ćwiczenia | 140,440 |
+| „Własne dyktanda”: „Wczytaj plik” na pustej liście; potem okno rośnie i przycisk schodzi niżej | 305,527 |
 | próbny test: przycisk nad ćwiczeniami, „Zaczynam”, zadanie k w arkuszu | 1280,224; 382,490; 130,205 + 22·k |
 | ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |
 | „Zbuduj i zapisz”: „Pokaż rozwiązanie”, „Dalej” | 755,831; 888,831 |
@@ -338,7 +349,7 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 Tekst w polu wpisywać po znaku (zdarzenie dispatchKeyEvent), bo insertText nie działa.
 Karty z odpowiedziami najłatwiej wybierać klawiszem: `e.klawisz('1')`.
 `e.zapisz('moje-ks-wyniki', …)` podstawia wyniki ucznia, a `e.zestaw({…})` otwiera
-link do zestawu.
+link do zestawu. `e.plik(x, y, ścieżka)` klika przycisk i podaje plik do okna wyboru.
 
 Nieszkodliwe wpisy w konsoli: favicon 404, `AbortError: The play() request was
 interrupted`, `blob: ERR_FILE_NOT_FOUND`. `WYJĄTEK JS: ManagedError` to zawsze

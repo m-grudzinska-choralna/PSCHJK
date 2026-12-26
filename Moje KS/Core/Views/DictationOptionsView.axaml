@@ -46,6 +46,23 @@
                 <RadioButton Content="Sam rytm" GroupName="DictationMaterial" IsChecked="{Binding IsRhythmOnly, Mode=TwoWay}" />
             </StackPanel>
 
+            <StackPanel IsVisible="{Binding IsOwnListVisible}" Spacing="6">
+                <TextBlock Classes="header" Text="Dyktando" />
+                <ComboBox x:Name="OwnList" ItemsSource="{Binding OwnDictations}" SelectedItem="{Binding SelectedOwn, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <StackPanel IsVisible="{Binding IsOwn}">
+                    <Button Classes="link" Content="{Binding OwnLinkText}" Command="{Binding CopyOwnLinkCommand}"
+                            ToolTip.Tip="Uczeń otworzy z niego to ćwiczenie z tą melodią" />
+                    <TextBlock Text="Ten program działa teraz tylko na tym komputerze, więc link nie otworzy się u uczniów." IsVisible="{Binding IsOwnLinkLocal}"
+                               FontSize="13" Foreground="#A33A00" TextWrapping="Wrap" Margin="4,0" />
+                </StackPanel>
+            </StackPanel>
+
             <StackPanel IsVisible="{Binding IsVoiceVisible}" Spacing="2">
                 <TextBlock Classes="header" Text="Dopisuję głos" />
                 <RadioButton Content="Górny" GroupName="DictationVoice" IsChecked="{Binding WritesUpper, Mode=TwoWay}" />

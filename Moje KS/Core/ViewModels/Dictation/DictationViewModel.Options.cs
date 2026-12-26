@@ -121,21 +121,21 @@ public partial class DictationViewModel
 
     public bool IsMaterialVisible => Kind.IsMelodyOrRhythm;
 
-    public bool IsTonalityVisible => IsScored ? !IsCurrentRhythmOnly : Tonalities.Count > 0;
+    public bool IsTonalityVisible => IsScored ? !IsCurrentRhythmOnly && !IsOwn : Tonalities.Count > 0;
 
     /// <summary>W rozpoznawaniu tonację podaje samo pytanie.</summary>
     public bool IsTonicVisible => IsScored && !IsCurrentRhythmOnly && IsPlayVisible;
 
-    public bool IsVariantVisible => Allows(DictationFeature.MinorVariants) && SelectedTonality?.Value?.IsMajor != true
+    public bool IsVariantVisible => !IsOwn && Allows(DictationFeature.MinorVariants) && SelectedTonality?.Value?.IsMajor != true
         && SelectedLevel.Tonalities.Any(tonality => !tonality.IsMajor);
 
     /// <summary>W „Powtarzanym rytmie” metrum trzeba rozpoznać.</summary>
-    public bool IsMetreVisible => IsScored && Kind.Kind is not (DictationKind.Song or DictationKind.RhythmPattern);
+    public bool IsMetreVisible => IsScored && !IsOwn && Kind.Kind is not (DictationKind.Song or DictationKind.RhythmPattern);
 
     /// <summary>Odliczanie i puls. W „Powtarzanym rytmie” zdradzałyby metrum, a przy śpiewaniu są zawsze przed wzorem.</summary>
     public bool IsPulseVisible => IsScored && !IsPattern && !IsPerforming;
     public bool IsBarCountVisible => IsMetreVisible;
-    public bool IsClefVisible => _exercise?.HasClef ?? !IsCurrentRhythmOnly;
+    public bool IsClefVisible => _exercise?.HasClef ?? (!IsCurrentRhythmOnly && !IsOwn);
     // Przy pytaniu o tempo wolniejsze granie zmieniałoby odpowiedź
     public bool IsSlowerVisible => !IsScored && (!IsTheory || IsChordWriting) && _exercise is not { HasFixedTempo: true };
     public bool IsRhythmAsMelodyVisible => IsCurrentRhythmOnly && !IsPattern && !IsTapping;
@@ -160,7 +160,9 @@ public partial class DictationViewModel
             tile.IsLater = tile.Info.FromClass > SelectedLevel.Number;
         }
 
+        var own = SelectedOwn?.Value;
         PrepareKind();
+        PrepareOwn(own);
     }
 
     private void PrepareKind()
@@ -271,6 +273,9 @@ public partial class DictationViewModel
         OnPropertyChanged(nameof(IsVariantVisible));
         OnPropertyChanged(nameof(IsTonicVisible));
         OnPropertyChanged(nameof(IsClefVisible));
+        OnPropertyChanged(nameof(IsMetreVisible));
+        OnPropertyChanged(nameof(IsBarCountVisible));
+        OnPropertyChanged(nameof(IsOwn));
         OnPropertyChanged(nameof(IsSlowerVisible));
         OnPropertyChanged(nameof(IsRhythmAsMelodyVisible));
         OnPropertyChanged(nameof(IsWrittenSoundVisible));
@@ -327,6 +332,10 @@ public partial class DictationViewModel
 
     partial void OnIsRhythmOnlyChanged(bool value)
     {
+        var loading = _isLoading;
+        _isLoading = true;
+        PrepareOwn(SelectedOwn?.Value);
+        _isLoading = loading;
         NotifyVisibility();
         StartNew();
     }

@@ -24,6 +24,9 @@ public sealed record DictationRequest(
 {
     /// <summary>Najniższa i najwyższa nuta; null oznacza zakres klasy.</summary>
     public (int From, int To)? Range { get; init; }
+
+    /// <summary>Gotowe dyktando nauczyciela, z którego powstaje ćwiczenie.</summary>
+    public OwnDictation? Own { get; init; }
 }
 
 /// <summary>Układa dyktanda: rytm z komórek poznanych w danej klasie, a melodię głównie krokami i dźwiękami triady, z końcem na tonice.</summary>
@@ -60,6 +63,11 @@ public sealed partial class DictationGenerator
     // Null, gdy z wylosowanej melodii nie da się zrobić układanki, błędów albo wariantów
     private Dictation? TryCreate(DictationRequest request, bool needsVariant)
     {
+        if (request.Own is { } own)
+        {
+            return Finish(own.CreateDictation(request.Kind, request.IsRhythmOnly), request);
+        }
+
         var level = request.Level;
         var tonality = request.Tonality ?? PickTonality(request);
         if (request.Kind == DictationKind.Song)
@@ -113,10 +121,16 @@ public sealed partial class DictationGenerator
             bars = MelodyAlterations.Replace(bars, index, note);
         }
 
-        var dictation = new Dictation(request.Kind, tonality, metre, request.Bass, request.IsRhythmOnly, bars) { Upbeat = upbeat, Variant = variant };
+        return Finish(new Dictation(request.Kind, tonality, metre, request.Bass, request.IsRhythmOnly, bars) { Upbeat = upbeat, Variant = variant }, request);
+    }
+
+    // Dodaje to, czego wymaga rodzaj ćwiczenia, np. zapis z błędami. Null, gdy się nie da
+    private Dictation? Finish(Dictation dictation, DictationRequest request)
+    {
+        var (bars, level) = (dictation.Bars, request.Level);
         return request.Kind switch
         {
-            DictationKind.Puzzle => bars.Select(bar => DictationNote.Describe(bar, request.IsRhythmOnly)).Distinct().Count() >= GetDistinctCount(request)
+            DictationKind.Puzzle => bars.Select(bar => DictationNote.Describe(bar, dictation.IsRhythmOnly)).Distinct().Count() >= GetDistinctCount(request)
                 ? dictation
                 : null,
             DictationKind.Errors => Math.Max(1, bars.Count / 2) is var changes && ChangeBars(dictation, level, changes, changes) is { } mistaken
@@ -302,7 +316,7 @@ public sealed partial class DictationGenerator
     }
 
     // Takie same takty układanki można zamienić miejscami, ale samych powtórzeń nie byłoby po co układać
-    private static int GetDistinctCount(DictationRequest request) => request.IsRhythmOnly ? Math.Min(3, request.BarCount) : request.BarCount;
+    private static int GetDistinctCount(DictationRequest request) => request.IsRhythmOnly || request.Own is not null ? Math.Min(3, request.BarCount) : request.BarCount;
 
     private static List<int> CreateEvenBar(int length, bool isLast)
     {
@@ -648,7 +662,9 @@ public sealed partial class DictationGenerator
 
         // Każdy takt próbujemy zmienić raz. Niektórych nie da się wcale (półnuta nie ma innego rytmu z jedną nutą),
         // a powtarzanie prób zatrzymywało program na długie minuty
-        foreach (var index in Shuffle(Enumerable.Range(0, bars.Count).ToList()))
+        // W przedtakcie jest zwykle jedna nuta, od której wszystko się liczy
+        var first = dictation.Upbeat > 0 ? 1 : 0;
+        foreach (var index in Shuffle(Enumerable.Range(first, bars.Count - first).ToList()))
         {
             if (changed < atMost && ChangeBar(dictation, level, index) is { } bar)
             {
@@ -695,7 +711,10 @@ public sealed partial class DictationGenerator
     private IReadOnlyList<DictationNote>? ChangePitch(Dictation dictation, StudyLevel level, int barIndex)
     {
         var bar = dictation.Bars[barIndex];
-        var (from, to) = level.GetRange(dictation.Bass);
+        // Dyktando nauczyciela może wychodzić poza zakres klasy
+        var numbers = dictation.Bars.SelectMany(item => item).Where(note => !note.IsRest).Select(note => note.Note.Number).ToList();
+        var range = level.GetRange(dictation.Bass);
+        var (from, to) = (Math.Min(range.From, numbers.Min()), Math.Max(range.To, numbers.Max()));
 
         // Pierwsza nuta dyktanda jest punktem oparcia, więc zostaje poprawna
         var indexes = Enumerable.Range(0, bar.Count).Where(index => !bar[index].IsRest && !(barIndex == 0 && index == 0)).ToList();
