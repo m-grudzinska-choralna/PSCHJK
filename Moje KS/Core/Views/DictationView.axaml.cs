@@ -108,6 +108,7 @@ public partial class DictationView : UserControl
         var task = Work.Bounds.Height - (TaskPalette.IsVisible ? 0 : TaskPalette.Bounds.Height + TaskPalette.Margin.Top);
         Staff.ViewportHeight = Math.Max(1, task);
         TaskSolutionSheet.ViewportHeight = Math.Max(1, task - TaskSolutionSheet.Margin.Top);
+        Sung.ViewportHeight = Math.Max(1, Work.Bounds.Height);
         Bars.ViewportHeight = Math.Max(
             1, Work.Bounds.Height - (BarValues.IsVisible || BarValues.ItemCount == 0 ? 0 : BarValues.Bounds.Height + BarValues.Margin.Top));
     }

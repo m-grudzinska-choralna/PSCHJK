@@ -264,10 +264,12 @@ internal static class KeyIntro
     };
 
     /// <summary>Triada T–S–D–T.</summary>
-    public static IReadOnlyList<NoteSound.ScoreTone> CreateTriad(Tonality tonality, Random random) => ChordProgression.CreateScore(
+    /// <param name="dominant">Dominanta może mieć septymę.</param>
+    public static IReadOnlyList<NoteSound.ScoreTone> CreateTriad(
+        Tonality tonality, Random random, HarmonicFunction dominant = HarmonicFunction.Dominant) => ChordProgression.CreateScore(
         ChordProgression.Create(
             tonality,
-            new[] { HarmonicFunction.Tonic, HarmonicFunction.Subdominant, HarmonicFunction.Dominant, HarmonicFunction.Tonic }, random),
+            new[] { HarmonicFunction.Tonic, HarmonicFunction.Subdominant, dominant, HarmonicFunction.Tonic }, random),
         step: 0.75, last: 1.2);
 
     private static IReadOnlyList<NoteSound.ScoreTone> CreateScale(Tonality tonality, bool bass)

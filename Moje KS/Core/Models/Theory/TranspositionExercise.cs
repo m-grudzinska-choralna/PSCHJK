@@ -58,9 +58,6 @@ public sealed class TranspositionExercise : BuildExercise
         .Select(way => new EarTopic(way.Code, way.Title, way.Description))
         .ToList();
 
-    /// <summary>Nowa tonacja i przesunięcie: stopnie i półtony, ujemne w dół.</summary>
-    private sealed record Shift(Tonality Target, int Steps, int Semitones);
-
     public override BuildTask Create(EarRequest request)
     {
         var code = DrawTopic(request.Topics);
@@ -86,47 +83,29 @@ public sealed class TranspositionExercise : BuildExercise
     // ---- Tonacje ----
 
     /// <param name="interval">Null oznacza transpozycję do podanej tonacji.</param>
-    private static IReadOnlyList<Shift> GetShifts(Tonality source, MusicInterval? interval, IReadOnlyList<Tonality> known, StudyLevel level)
+    private static IReadOnlyList<KeyShift> GetShifts(Tonality source, MusicInterval? interval, IReadOnlyList<Tonality> known, StudyLevel level)
     {
-        var tonic = GetTonic(source);
         if (interval is null)
         {
-            // Najkrótszą drogą, żeby obie melodie leżały blisko siebie
-            return known
-                .Where(target => target != source && target.IsMajor == source.IsMajor)
-                .Select(target => (Target: target, Tonic: GetTonic(target)))
-                .Select(item => (item.Target, Steps: GetNearest(item.Tonic.Number - tonic.Number), Semitones: item.Tonic.MidiKey - tonic.MidiKey))
-                .Select(item => new Shift(item.Target, item.Steps, GetSemitones(item.Semitones, item.Steps)))
-                .ToList();
+            return KeyShift.FindNearest(source, known);
         }
 
+        var tonic = KeyShift.GetTonic(source);
         var shifts = new[] { interval.Above(tonic), interval.Below(tonic) }
             .OfType<MusicNote>()
-            .Select(note => (Note: note, Target: Tonality.All.FirstOrDefault(key => key.IsMajor == source.IsMajor && GetTonic(key).LetterName == note.LetterName)))
+            .Select(note => (Note: note, Target: Tonality.All.FirstOrDefault(key => key.IsMajor == source.IsMajor && KeyShift.GetTonic(key).LetterName == note.LetterName)))
             .Where(item => item.Target is not null)
-            .Select(item => new Shift(item.Target!, item.Note.Number - tonic.Number, item.Note.MidiKey - tonic.MidiKey))
+            .Select(item => new KeyShift(item.Target!, item.Note.Number - tonic.Number, item.Note.MidiKey - tonic.MidiKey))
             .ToList();
         var easy = shifts
             .Where(shift => known.Contains(shift.Target) || (level.Number >= AdvancedClass && shift.Target.KeySignLetters.Count <= MaxTargetSigns))
             .ToList();
-        return easy.Count > 0 ? easy : level.IsOwn ? shifts : Array.Empty<Shift>();
-    }
-
-    private static MusicNote GetTonic(Tonality tonality) => tonality.CreateScale(ScaleVariant.Natural, bass: false)[0];
-
-    // Np. sześć stopni w górę to ta sama tonacja co jeden w dół
-    private static int GetNearest(int distance) => (distance + 2 * Octave + Octave / 2) % Octave - Octave / 2;
-
-    // Tonika leży w dowolnej oktawie, a półtonów ma być tyle, ile pasuje do liczby stopni. Oktawa to siedem stopni i dwanaście półtonów
-    private static int GetSemitones(int distance, int steps)
-    {
-        const int octave = 12;
-        return new[] { -2, -1, 0, 1, 2 }.Select(octaves => distance + octaves * octave).MinBy(semitones => Math.Abs(semitones * Octave - steps * octave));
+        return easy.Count > 0 ? easy : level.IsOwn ? shifts : Array.Empty<KeyShift>();
     }
 
     // ---- Melodia ----
 
-    private (Metre Metre, IReadOnlyList<(int Bar, DictationNote Note)> Notes) CreateMelody(EarRequest request, Tonality tonality, Shift shift)
+    private (Metre Metre, IReadOnlyList<(int Bar, DictationNote Note)> Notes) CreateMelody(EarRequest request, Tonality tonality, KeyShift shift)
     {
         var metres = DictationGenerator.GetMetres(DictationKind.Melody, request.Level).Where(metre => BarCounts.ContainsKey(metre.ToString())).ToList();
         var range = TheoryNotes.GetMelodyRange(request.Bass);
@@ -163,7 +142,7 @@ public sealed class TranspositionExercise : BuildExercise
     // ---- Zadanie ----
 
     private static BuildTask CreateTask(
-        EarRequest request, MusicInterval? interval, Tonality source, Shift shift, Metre metre, IReadOnlyList<(int Bar, DictationNote Note)> melody)
+        EarRequest request, MusicInterval? interval, Tonality source, KeyShift shift, Metre metre, IReadOnlyList<(int Bar, DictationNote Note)> melody)
     {
         var signs = GetSigns(request.Setting);
         var pattern = melody.Select(item => new MusicNote(item.Note.Note.Number, item.Note.Note.ChromaticSign)).ToList();
@@ -224,7 +203,7 @@ public sealed class TranspositionExercise : BuildExercise
     }
 
     private static string Explain(
-        BuildCheck check, MusicInterval? interval, Tonality source, Shift shift, BuildSigns signs, IReadOnlyList<MusicNote> pattern)
+        BuildCheck check, MusicInterval? interval, Tonality source, KeyShift shift, BuildSigns signs, IReadOnlyList<MusicNote> pattern)
     {
         if (!check.IsKeyRight)
         {

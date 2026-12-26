@@ -75,6 +75,7 @@ public partial class ResultsViewModel : ViewModelBase
         (StudyArea.Scales, "Gamy i tonacje"),
         (StudyArea.Rhythm, "Rytm"),
         (StudyArea.Melody, "Melodia"),
+        (StudyArea.Singing, "Śpiewanie"),
         (StudyArea.Comparing, "Porównywanie i liczenie"),
         (StudyArea.Music, "Wiedza o muzyce")
     };
@@ -170,6 +171,11 @@ public partial class ResultsViewModel : ViewModelBase
         }
 
         var parts = new List<string> { PolishText.Ago(day, today) };
+        if (exercise.Area == StudyArea.Singing)
+        {
+            parts.Add("własna ocena");
+        }
+
         if (summary.IsImproving)
         {
             parts.Add("coraz lepiej");

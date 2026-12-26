@@ -8,19 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 18a. Czytanie nut głosem, bez mikrofonu
-
-- Klasa 3: a vista łatwa melodia. Klasa 4: także klucz basowy i zmiana klucza.
-- Klasy 4–6: nauczyć się z zapisu 4–8 taktów i zaśpiewać bez nut. Propozycja: wariant,
-  w którym nuty znikają.
-- Przed śpiewaniem utrwalenie tonacji: trójdźwięk toniczny albo triada, od klasy 5 także
-  D7 z rozwiązaniem.
-- Śpiewa się nazwami literowymi, solmizacją albo na sylabie „la”.
-
-**W kodzie:** melodie z `DictationGenerator`, tonika i odliczanie z `DictationPlayback`.
-Samoocena nie jest wynikiem sprawdzonym przez program, więc w „Co już umiem” trzeba ją
-odróżnić.
-
 ## 17. Wystukiwanie rytmu
 
 - Od klasy 1. W klasie 6 dwa głosy, prawą i lewą ręką, oraz rytm z pamięci, 4–8 taktów.
@@ -61,6 +48,8 @@ i w pytaniach o budowę.
 
 ## 18b. Czytanie nut głosem, z mikrofonem
 
+- Ekran, melodie, tonacja i odliczanie są gotowe w „Zaśpiewaj z nut” (`SingingTask`,
+  `DictationViewModel.Singing.cs`). Puls gra przez cały śpiew, więc mikrofon usłyszy też jego.
 - Mikrofon działa tylko przez https albo na localhost i wymaga zgody w przeglądarce.
 - Wysokość dźwięku wykrywać w JavaScripcie. Nagrania nigdzie nie wysyłać ani nie
   zapisywać.

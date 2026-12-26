@@ -527,6 +527,25 @@
                 <Setter Property="FixedSpacing" Value="11" />
             </Style>
         </Style>
+        <!-- Zmiana polecenia nie przesuwa nut -->
+        <Style Selector="Grid.singing.narrow Border.message">
+            <Setter Property="MinHeight" Value="100" />
+        </Style>
+        <Style Selector="Grid.singing.narrow.low Border.message">
+            <Setter Property="MinHeight" Value="86" />
+        </Style>
+        <!-- Fragmenty i oceny mieszczą się w jednym rzędzie, żeby zostało miejsce na nuty -->
+        <Style Selector="Grid.singing.narrow Button.action">
+            <Setter Property="Padding" Value="10,9" />
+            <Setter Property="Margin" Value="0,0,5,6" />
+        </Style>
+        <Style Selector="Grid.singing.narrow.low Button.action">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Margin" Value="0,0,5,4" />
+        </Style>
+        <Style Selector="controls|SheetCanvas.sung">
+            <Setter Property="FixedSpacing" Value="16" />
+        </Style>
         <Style Selector="controls|SheetCanvas.bars">
             <Setter Property="FixedSpacing" Value="17" />
         </Style>
@@ -625,7 +644,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" Classes.knowledge="{Binding IsKnowledge}" Classes.comparing="{Binding IsComparing}"
+        <Grid x:Name="Exercise" Classes.ear="{Binding IsCompact}" Classes.singing="{Binding IsSinging}" Classes.theory="{Binding IsTheory}" Classes.knowledge="{Binding IsKnowledge}" Classes.comparing="{Binding IsComparing}"
               Classes.chords="{Binding IsChordWriting}" Classes.consequent="{Binding IsConsequent}" Classes.transposition="{Binding IsTransposition}" Classes.sequence="{Binding IsWrittenSequence}"
               IsVisible="{Binding IsExercise}"
               RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
@@ -679,6 +698,11 @@
                 <StackPanel Classes="work" Spacing="4">
                     <controls:SheetCanvas x:Name="Written" Classes="written" Rows="{Binding Rows}" IsVisible="{Binding IsWriting}" HorizontalAlignment="Left"
                                           SelectNoteCommand="{Binding SelectNoteCommand}" PlaceNoteCommand="{Binding PlaceNoteCommand}" />
+
+                    <!-- Miejsce na nazwy nut jest od początku, choć widać je dopiero po odsłuchaniu wzoru. Nie da się naraz śpiewać i przewijać,
+                         więc mniejsze nuty są lepsze niż ucięte -->
+                    <controls:SheetCanvas x:Name="Sung" Classes="sung" SmallestSpacing="5" Rows="{Binding Rows}" ShowNotes="{Binding AreNotesShown}" ShowNames="True"
+                                          IsVisible="{Binding IsSinging}" HorizontalAlignment="Left" />
 
                     <controls:SheetCanvas x:Name="Bars" Classes="bars" Rows="{Binding Rows}" IsVisible="{Binding IsBars}" HorizontalAlignment="Left"
                                           SelectNoteCommand="{Binding SelectNoteCommand}" SelectGapCommand="{Binding ToggleGapCommand}" />
@@ -1008,6 +1032,21 @@
                 <Button Classes="action" Content="{Binding RemoveButtonText}" Command="{Binding RemoveCommand}" IsVisible="{Binding HasRemoveButton}" ToolTip.Tip="Backspace" />
                 <Button Classes="action" Content="Wyczyść" Command="{Binding ClearCommand}" IsVisible="{Binding HasClearButton}" />
                 <Button Classes="action" Content="{Binding SolutionButtonText}" Command="{Binding ShowSolutionCommand}" IsVisible="{Binding HasCheckButton}" />
+                <Button x:Name="SingingStep" Classes="action" Classes.go="{Binding IsSingingStepMain}" Content="{Binding SingingStepText}" Command="{Binding MoveSingingCommand}"
+                        IsVisible="{Binding HasSingingStep}" />
+                <Button Classes="action" Content="Pokaż nuty" Command="{Binding LookAgainCommand}" IsVisible="{Binding CanLookAgain}" />
+                <ItemsControl x:Name="Ratings" ItemsSource="{Binding Ratings}" IsVisible="{Binding IsRatingVisible}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SingingRating">
+                            <Button Classes="action rating" Content="{Binding Text}" Command="{Binding SelectCommand}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <Button Classes="action" Classes.go="{Binding IsNextReady}" Content="{Binding NextButtonText}" Command="{Binding NextCommand}" />
             </WrapPanel>
         </Grid>

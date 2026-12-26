@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 12.
+Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 18a.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -15,9 +15,9 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 2. Gdzie jesteśmy
 
-- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–16, 19, 20,
+- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–16, 18a, 19, 20,
   21, 23a, 23b, 23c, 23d, 24 i 25.
-- Następny w kolejce: **18a. Czytanie nut głosem, bez mikrofonu**.
+- Następny w kolejce: **17. Wystukiwanie rytmu**.
 - Polecenie na początek nowej sesji: „Kontynuuj pracę z planu”. Czy jakiś punkt jest
   zaczęty, pokaże `git status`.
 - Ostatnich commitów nie wysłano na GitHub. Robi to użytkownik.
@@ -77,6 +77,13 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | „Dopisz progresję” jest bez ósemek | pięciolinia z miejscami na nuty nie rysuje belek |
 | Ćwiczenia z progresją nie mają kart w „Nauce z sową” | każda melodia jest inna, nie ma czego zapamiętać |
 | Wersja losowania zestawów zostaje 1, choć zmieniła się progresja w „Cechach melodii” | zestawów (21) nie wdrożono, więc żaden uczeń nie ma starego linku |
+| „Zaśpiewaj z nut” ma melodie łatwiejsze niż dyktanda: rytmy i skoki sprzed dwóch klas, bez łuków i dźwięków obcych | śpiewa się od razu, a nie po kilku odsłuchaniach; własnego zakresu nauczyciela program nie zmienia |
+| Samoocena jest w osobnym dziale „Śpiewanie”, z dopiskiem „własna ocena” | nie jest wynikiem sprawdzonym przez program |
+| Za śpiew jest zawsze jedna gwiazdka, a zapisuje się tylko pierwsza ocena melodii | inaczej nie opłacałoby się oceniać szczerze |
+| Puls słychać przez cały śpiew | bez niego uczeń śpiewający sam gubi tempo |
+| Śpiew w innej tonacji: od klasy 4, o sekundę albo tercję, najwyżej 4 takty | dalej nie starcza głosu, a dwa zapisy po 8 taktów nie mieszczą się na małym ekranie |
+| W śpiewaniu nie ma zmiany klucza w środku melodii | w dyktandach też jej nie ma; są osobno klucz wiolinowy i basowy |
+| Śpiewania nie ma w zestawach ani w próbnym teście | nauczyciel nie zobaczyłby, jak uczeń zaśpiewał, a test jest pisemny |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -177,7 +184,9 @@ publiczna, od klasycyzmu do późnego romantyzmu),
 - **Program sprawdzono tylko w przeglądarkach Chrome i Edge na Windowsie.**
   Firefoksa ani Safari na iPadzie i iPhonie nie sprawdzano, a tam dźwięk może
   działać inaczej.
-- Wersji z punktami 9, 11, 12, 13, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
+- Nie sprawdzono z uczniem, czy skala melodii do śpiewania (od a do e²) i ich trudność są
+  dobre dla każdej klasy. Granice są w `SingingTask`.
+- Wersji z punktami 9, 11, 12, 13, 18a, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.

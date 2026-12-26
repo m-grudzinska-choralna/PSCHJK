@@ -132,8 +132,8 @@ public partial class DictationViewModel
     /// <summary>W „Powtarzanym rytmie” metrum trzeba rozpoznać.</summary>
     public bool IsMetreVisible => IsScored && Kind.Kind is not (DictationKind.Song or DictationKind.RhythmPattern);
 
-    /// <summary>Odliczanie i puls. W „Powtarzanym rytmie” zdradzałyby metrum.</summary>
-    public bool IsPulseVisible => IsScored && !IsPattern;
+    /// <summary>Odliczanie i puls. W „Powtarzanym rytmie” zdradzałyby metrum, a przy śpiewaniu są zawsze przed wzorem.</summary>
+    public bool IsPulseVisible => IsScored && !IsPattern && !IsSinging;
     public bool IsBarCountVisible => IsMetreVisible;
     public bool IsClefVisible => _exercise?.HasClef ?? !IsCurrentRhythmOnly;
     // Przy pytaniu o tempo wolniejsze granie zmieniałoby odpowiedź
@@ -142,6 +142,7 @@ public partial class DictationViewModel
     public bool IsVoiceVisible => Kind.Kind == DictationKind.TwoVoices;
     public bool IsSongVisible => Kind.Kind == DictationKind.Song;
     public bool IsWrittenSoundVisible => IsWriting && !IsCurrentRhythmOnly;
+    public bool IsSolmizationVisible => IsWrittenSoundVisible || IsSinging;
     public bool IsFirstNoteVisible =>
         !IsCurrentRhythmOnly && IsWriting && Kind.Kind is not (DictationKind.Errors or DictationKind.Gaps or DictationKind.FinishMelody);
 
@@ -202,14 +203,7 @@ public partial class DictationViewModel
             .ToList();
         SelectedSong = Songs[0];
 
-        // Układanka z dwóch taktów nie miałaby czego układać
-        var lowest = Kind.Kind is DictationKind.Puzzle ? 4 : IsConsequent ? DictationGenerator.ShortestPeriod : 2;
-        SelectedBarCount = null;
-        BarCounts = new[] { 2, 4, 8 }.Where(count => count >= lowest).ToList();
-        SelectedBarCount = IsPattern ? PatternBars
-            // W klasach 5 i 6 uczeń pisze sam cztery takty, tak jak w dyktandach
-            : IsConsequent && level.Number >= 5 ? 2 * DictationGenerator.ShortestPeriod
-            : Math.Max(lowest, level.DefaultBars);
+        PrepareBarCounts(chosen: null);
 
         SelectedChainLength = null;
         ChainLengths = IntervalChainGenerator.Lengths;
@@ -217,11 +211,25 @@ public partial class DictationViewModel
         NotifyVisibility();
     }
 
+    private void PrepareBarCounts(int? chosen)
+    {
+        // Układanka z dwóch taktów nie miałaby czego układać
+        var lowest = Kind.Kind is DictationKind.Puzzle ? 4 : IsConsequent ? DictationGenerator.ShortestPeriod : 2;
+        var highest = IsSinging && SelectedSetting?.Code == SingingTask.InOtherKey ? SingingTask.LongestInOtherKey : 8;
+        SelectedBarCount = null;
+        BarCounts = new[] { 2, 4, 8 }.Where(count => count >= lowest && count <= highest).ToList();
+        SelectedBarCount = chosen is { } count && BarCounts.Contains(count) ? count
+            : IsPattern ? PatternBars
+            // W klasach 5 i 6 uczeń pisze sam cztery takty, tak jak w dyktandach
+            : IsConsequent && SelectedLevel.Number >= 5 ? 2 * DictationGenerator.ShortestPeriod
+            : Math.Clamp(SelectedLevel.DefaultBars, lowest, highest);
+    }
+
     /// <summary>Lista „Pytaj o” i dodatkowa opcja według klasy.</summary>
     private void PrepareTopics()
     {
         SelectedSetting = null;
-        Setting = _exercise?.GetSetting(ExerciseLevel);
+        Setting = IsSinging ? SingingTask.GetSetting(SelectedLevel) : _exercise?.GetSetting(ExerciseLevel);
 
         // Opcja wybrana przez użytkownika wraca po zmianie klasy i po powrocie do ćwiczenia
         var chosen = _study.GetOption(ExerciseCode);
@@ -264,6 +272,7 @@ public partial class DictationViewModel
         OnPropertyChanged(nameof(IsSlowerVisible));
         OnPropertyChanged(nameof(IsRhythmAsMelodyVisible));
         OnPropertyChanged(nameof(IsWrittenSoundVisible));
+        OnPropertyChanged(nameof(IsSolmizationVisible));
         OnPropertyChanged(nameof(IsFirstNoteVisible));
     }
 
@@ -302,6 +311,13 @@ public partial class DictationViewModel
 
         _study.RememberOption(ExerciseCode, value.Code);
         CreateTopics();
+        if (IsSinging)
+        {
+            _isLoading = true;
+            PrepareBarCounts(SelectedBarCount);
+            _isLoading = false;
+        }
+
         StartNew();
     }
 
@@ -319,7 +335,11 @@ public partial class DictationViewModel
 
     partial void OnWritesUpperChanged(bool value) => StartNew();
 
-    partial void OnUseSolmizationChanged(bool value) => CreatePitches();
+    partial void OnUseSolmizationChanged(bool value)
+    {
+        CreatePitches();
+        ShowSungNotes();
+    }
 
     private void RestartIfChosen(object? value)
     {

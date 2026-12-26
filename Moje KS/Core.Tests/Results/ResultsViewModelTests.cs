@@ -56,12 +56,12 @@ public sealed class ResultsViewModelTests : IDisposable
     }
 
     [Theory]
-    [InlineData(1, 21)]
-    [InlineData(2, 37)]
-    [InlineData(3, 44)]
-    [InlineData(4, 56)]
-    [InlineData(5, 64)]
-    [InlineData(6, 66)]
+    [InlineData(1, 22)]
+    [InlineData(2, 38)]
+    [InlineData(3, 45)]
+    [InlineData(4, 57)]
+    [InlineData(5, 65)]
+    [InlineData(6, 67)]
     public void New_pupil_sees_exercises_of_the_class(int classNumber, int count)
     {
         Open(classNumber);
@@ -72,7 +72,7 @@ public sealed class ResultsViewModelTests : IDisposable
             Rows.Select(row => row.Exercise).ToHashSet());
         Assert.All(Rows, row => Assert.Equal(("jeszcze bez wyniku", "", false, ResultMark.Unknown), (row.Details, row.Score, row.HasResult, row.Mark)));
         Assert.All(_screen.Areas, area => Assert.False(area.HasResult));
-        var areas = new[] { "Nuty i znaki", "Interwały", "Trójdźwięki i harmonia", "Gamy i tonacje", "Rytm", "Melodia", "Porównywanie i liczenie", "Wiedza o muzyce" };
+        var areas = new[] { "Nuty i znaki", "Interwały", "Trójdźwięki i harmonia", "Gamy i tonacje", "Rytm", "Melodia", "Śpiewanie", "Porównywanie i liczenie", "Wiedza o muzyce" };
         Assert.Equal(areas.Where(area => classNumber > 1 || area != "Porównywanie i liczenie"), _screen.Areas.Select(area => area.Title));
         Assert.Equal("Tu zobaczysz, co już umiesz. Wybierz ćwiczenie i zaczynamy!", _screen.Message);
         Assert.Null(_screen.Suggestion);
@@ -85,7 +85,7 @@ public sealed class ResultsViewModelTests : IDisposable
         Add(DictationKind.Cadences, 3, 4);
         Add(DictationKind.Gaps, 5, 5, isRhythmOnly: true);
         Open(1);
-        Assert.Equal(23, Rows.Count());
+        Assert.Equal(24, Rows.Count());
         Assert.Equal("3 z 4", GetRow("Kadencje").Score);
         Assert.Equal("5 z 5", GetRow("Uzupełnianka (sam rytm)").Score);
         Assert.Equal("Rytm", _screen.Areas.Single(area => area.Rows.Contains(GetRow("Uzupełnianka (sam rytm)"))).Title);

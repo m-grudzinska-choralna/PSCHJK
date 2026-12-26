@@ -89,6 +89,8 @@ public sealed record DictationFeature(string Code, int FromClass, string Title, 
         DictationKind.Rhythm or DictationKind.MelodyRhythm or DictationKind.Memory => true,
         // Same wysokości zapisuje się w równych wartościach
         DictationKind.Melody => this != Tie,
+        // Śpiewa się od razu z nut, więc melodia ma być łatwa
+        DictationKind.Singing => this == Upbeat || this == MinorVariants,
         _ => false
     };
 

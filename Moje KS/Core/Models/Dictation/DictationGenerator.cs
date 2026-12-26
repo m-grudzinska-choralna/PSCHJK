@@ -20,7 +20,11 @@ public sealed record DictationRequest(
     bool WritesUpper = true,
     DictationSong? Song = null,
     bool HasFeatures = false,
-    MinorVariant? Variant = null);
+    MinorVariant? Variant = null)
+{
+    /// <summary>Najniższa i najwyższa nuta; null oznacza zakres klasy.</summary>
+    public (int From, int To)? Range { get; init; }
+}
 
 /// <summary>Układa dyktanda: rytm z komórek poznanych w danej klasie, a melodię głównie krokami i dźwiękami triady, z końcem na tonice.</summary>
 public sealed partial class DictationGenerator
@@ -89,7 +93,7 @@ public sealed partial class DictationGenerator
         }
 
         var ties = DrawsFeature(request, DictationFeature.Tie) ? ChooseTies(rhythm, metre, level, upbeat) : NoTies;
-        var range = level.GetRange(request.Bass);
+        var range = request.Range ?? level.GetRange(request.Bass);
         var variant = !tonality.IsMajor && AllowsFeature(request, DictationFeature.MinorVariants) ? request.Variant ?? Pick(MinorVariant.All) : null;
         var bars = AddPitches(rhythm, tonality, metre, range, level.Number, request.Bass, upbeat, ties, variant);
         if (variant?.IsRecognizable(tonality, bars) == false)

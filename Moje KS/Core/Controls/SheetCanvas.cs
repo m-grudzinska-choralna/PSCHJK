@@ -157,6 +157,9 @@ public sealed class SheetCanvas : Control
         set => SetValue(ShowNotesProperty, value);
     }
 
+    /// <summary>Tyle najmniej może mieć odstęp między liniami, gdy nuty maleją, żeby zmieścić się w widocznej części.</summary>
+    public double SmallestSpacing { get; set; } = MinSpacingInViewport;
+
     public double ViewportHeight
     {
         get => GetValue(ViewportHeightProperty);
@@ -713,13 +716,13 @@ public sealed class SheetCanvas : Control
     private double FitToViewport(IReadOnlyList<SheetRow> rows, double width, double spacing)
     {
         const double step = 0.5;
-        spacing = Math.Min(spacing, Math.Max(MinSpacingInViewport, ViewportHeight / GetCompactHeight(rows)));
+        spacing = Math.Min(spacing, Math.Max(SmallestSpacing, ViewportHeight / GetCompactHeight(rows)));
 
         // Melodia albo gama podzielona na kilka linii maleje, aż będzie widać wszystkie
-        while (spacing > MinSpacingInViewport && rows.Any(row => row is SheetBarsRow { Metre: not null } or SheetBarsRow { Bars.Count: > 1 })
+        while (spacing > SmallestSpacing && rows.Any(row => row is SheetBarsRow { Metre: not null } or SheetBarsRow { Bars.Count: > 1 })
             && ProcessRows(null, width, spacing) * spacing > ViewportHeight)
         {
-            spacing = Math.Max(MinSpacingInViewport, spacing - step);
+            spacing = Math.Max(SmallestSpacing, spacing - step);
         }
 
         return spacing;

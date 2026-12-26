@@ -13,7 +13,10 @@ public enum StudyArea
     Rhythm,
     Melody,
     Music,
-    Comparing
+    Comparing,
+
+    /// <summary>Tu uczeń ocenia się sam.</summary>
+    Singing
 }
 
 /// <summary>Ćwiczenie, z którego program zapisuje wyniki.</summary>

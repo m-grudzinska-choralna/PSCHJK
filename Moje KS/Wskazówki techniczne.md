@@ -58,6 +58,8 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | pisanie na pięciolinii i sprawdzanie | `BuildAnswer`, `BuildSlot`; dyktanda `DictationAnswer` |
 | pisanie tego, co słychać, na jednej albo dwóch pięcioliniach, z podpisami | `BuildTask` z `Heard`, `Symbols` i `BuildSlot.Bass`, wzór w `WriteCadenceExercise` |
 | melodia do przepisania nad zapisem ucznia, metrum i wartości nut | `BuildTask` z `Pattern`, `Metre`, `Parts` i `BuildSlot.Duration`, wzór w `TranspositionExercise`; `NoteStack` rysuje najkrótszą ćwierćnutę, bez belek |
+| melodia w skali głosu, śpiew z odliczaniem i samoocena | `SingingTask`; ekran `DictationViewModel.Singing.cs` |
+| przeniesienie nut do innej tonacji | `KeyShift` |
 | motyw i jego przesunięcia | `MelodyMotif` i `SequenceAnswers` w `MelodySequence.cs` |
 | numery taktów nad melodią | `SheetBar.Number` |
 | nuty na ekranie | `SheetCanvas`, dwie pięciolinie `GrandStaff`, pola do wpisywania `SlotStaff` (dwie pięciolinie: `SheetSlotsRow.Staff`) |
@@ -65,7 +67,7 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | odmiana słów | `PolishText` |
 
 **Ekran ćwiczenia** to siatka `Exercise` w `DictationView.axaml`. Jej klasy `ear`,
-`theory`, `knowledge`, `comparing`, `chords`, `transposition`, `sequence`, `low` i `narrow` decydują o wielkości
+`theory`, `knowledge`, `comparing`, `chords`, `transposition`, `sequence`, `singing`, `low` i `narrow` decydują o wielkości
 kart, nut i czcionek. Układanie kart w kolejności jest w `DictationViewModel.Order.cs`.
 
 **Próbny test** pokazuje przykłady na ekranie zwykłych ćwiczeń. `ExamViewModel` ma
@@ -122,15 +124,16 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | Test | Co zmienić |
 |---|---|
 | `StudyExerciseTests` | spis kodów |
-| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 37, 44, 56, 64, 66) |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 22, 38, 45, 57, 65, 67) i nazwy działów |
 | `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
 | `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
-| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 33) |
+| `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 34) i nazwy grup |
 | `ReadingTests` | początek nazw kart sowy w `GetPrefix`; czytanie nut bez kart pominąć w `OwlKinds`, a w `ReadingViewTests` w `Kinds` |
 | `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
 | `EarPictureTests` | ćwiczenia z rysunkami |
 | `OwnLevelExercisesTests` | nowy rodzaj zadania na ekranie (warunek z `Assignment: null`) i skąd bierze materiał w `CheckMaterial` |
+| `UpbeatAndTieTests` | dyktanda z przedtaktem i z łukami |
 | `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 46) i wzorzec przykładów |
 
 ## 3. Błędy w ćwiczeniach, które już się zdarzyły
@@ -183,6 +186,9 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
   w obu kierunkach.
 - Dźwięki toniki, pulsu i odliczania są częścią zadania: przed dyktandem rytmicznym
   dwa takty odliczania jednym dźwiękiem (`DictationPlayback`).
+- Melodia w wąskiej skali (`DictationRequest.Range`) może nie mieć pod ręką obu tonik.
+  Dźwięk prowadzący opadał wtedy o septymę zamiast wejść na tonikę. `SingingTask` losuje
+  taką melodię jeszcze raz (`HasSmoothEnding`).
 
 **Polszczyzna:** wygenerowane zdania przeczytać wszystkie, a nie kilka przykładów.
 Błędne były np. „To jest łączy…” i „To jednogłosowa…”. Bez form zależnych od płci
@@ -229,6 +235,12 @@ i bez żargonu.
   Dlatego `DictationView` sam pamięta takt, w którym uczeń pisał (`_writtenBar`).
 - Nuty w dyktandach przewijają się same po każdej wpisanej nucie i po nowym pytaniu.
   Test widoku ma więc odczekać (`Settle`) po każdej nucie, a nie dopiero na końcu.
+- `SheetCanvas` zmniejsza nuty, żeby zmieściły się w `ViewportHeight`, ale tylko do odstępu
+  `SmallestSpacing` (8, w śpiewaniu 5). Poniżej tego zapis się przewija.
+- Tekst dymka i opis po prawej (`Details`) dzielą jeden rząd, więc długi opis, np.
+  „fis-moll harmoniczna · 3/4 · 8 taktów z przedtaktem”, zwęża dymek, a dodatkowy wiersz
+  tekstu zabiera miejsce nutom i je przesuwa. Zależy to od wylosowanej tonacji. Test ma
+  pokazać kilkadziesiąt zadań w oknie 1024×700, a nie jedno w każdym oknie.
 - Klasa `low` to niskie okno, a `narrow` wąskie. Okno 1024×700 jest tylko `narrow`,
   więc zmniejszenie dodane dla `low` tam nie działa.
 - Rzecz, która musi być duża, np. rysunek, w oknie 1280×593 nie zmieści się obok kart
@@ -239,7 +251,7 @@ i bez żargonu.
 
 ## 5. Testy
 
-- Cały zestaw to 3222 testy, około 13 minut. Co trwa najdłużej:
+- Cały zestaw to 3261 testów, około 13 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
   bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
 - `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,
@@ -307,6 +319,7 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | „Porządek w takcie”: kafelek; „Pokaż rozwiązanie”, „Dalej” | 970,487; 632,829; 760,829 |
 | „Porządek w takcie”: kreski taktowe, belki, brak nuty, brak pauzy | 83,427; 194,427; 83,461; 194,461 |
 | „Dokończ melodię”: kafelek; „Poprzednik”, „Pokaż przykład” | 1230,493; 385,304; 742,831 |
+| „Zaśpiewaj z nut” po `e.kolko(800, 700, 3000)`: kafelek; lista „Śpiewam”; zielony przycisk | 450,820; 141,427; 385,831 |
 | „Nauka z sową” w opcjach ćwiczenia | 140,409 |
 | próbny test: przycisk nad ćwiczeniami, „Zaczynam”, zadanie k w arkuszu | 1280,224; 382,490; 130,205 + 22·k |
 | ćwiczenie: „Posłuchaj”, „Dalej”, „Inne ćwiczenie” | 385,304; 358,831; 1294,223 |

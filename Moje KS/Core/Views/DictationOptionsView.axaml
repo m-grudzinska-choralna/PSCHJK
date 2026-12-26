@@ -128,7 +128,7 @@
                 <CheckBox IsVisible="{Binding IsWrittenSoundVisible}" IsChecked="{Binding PlaysWritten, Mode=TwoWay}">
                     <TextBlock Text="Graj nuty, które wpisuję" TextWrapping="Wrap" />
                 </CheckBox>
-                <CheckBox Content="Nazwy solmizacyjne" IsVisible="{Binding IsWrittenSoundVisible}" IsChecked="{Binding UseSolmization, Mode=TwoWay}" />
+                <CheckBox Content="Nazwy solmizacyjne" IsVisible="{Binding IsSolmizationVisible}" IsChecked="{Binding UseSolmization, Mode=TwoWay}" />
             </StackPanel>
         </StackPanel>
     </StackPanel>

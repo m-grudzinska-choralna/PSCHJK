@@ -14,7 +14,7 @@ public sealed class UpbeatAndTieTests
 {
     private const int Quarter = RhythmicValue.Quarter;
 
-    private static readonly DictationKind[] WithUpbeat = { DictationKind.Rhythm, DictationKind.Melody, DictationKind.MelodyRhythm, DictationKind.Memory };
+    private static readonly DictationKind[] WithUpbeat = { DictationKind.Rhythm, DictationKind.Melody, DictationKind.MelodyRhythm, DictationKind.Memory, DictationKind.Singing };
     private static readonly DictationKind[] WithTies = { DictationKind.Rhythm, DictationKind.MelodyRhythm, DictationKind.Memory };
 
     /// <summary>Po sześć dyktand na każde metrum klasy i na 2, 4 i 8 taktów.</summary>
