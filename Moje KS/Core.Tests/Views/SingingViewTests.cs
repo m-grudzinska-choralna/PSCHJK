@@ -17,6 +17,8 @@ namespace KsztalcenieSluchu.Tests.Views;
 [DisplayName("18a. Zaśpiewaj z nut: ekran")]
 public sealed class SingingViewTests : ScreenTests
 {
+    private readonly Microphone _browser = new();
+
     public SingingViewTests()
     {
         Main.SelectExerciseCommand.Execute("Dyktanda");
@@ -27,6 +29,7 @@ public sealed class SingingViewTests : ScreenTests
     public override void Dispose()
     {
         Screen.ShowGalleryCommand.Execute(null);
+        _browser.Dispose();
         base.Dispose();
     }
 
@@ -107,6 +110,80 @@ public sealed class SingingViewTests : ScreenTests
         }
 
         Assert.Single(places);
+    }
+
+    // Najwięcej znaków i najdłuższa rada naraz
+    [Theory]
+    [InlineData("z nut", 8)]
+    [InlineData("z pamięci", 8)]
+    [InlineData("w innej tonacji", 4)]
+    public async Task Marks_from_the_microphone_are_visible_in_every_window(string way, int bars)
+    {
+        Screen.SelectedSetting = Screen.Setting!.Items.Single(item => item.Name == way);
+        Screen.SelectedBarCount = bars;
+        await InEveryWindow(async () =>
+        {
+            var places = new HashSet<double>();
+            for (var index = 0; index < 5; index++)
+            {
+                Screen.NextCommand.Execute(null);
+                if (way == "z pamięci")
+                {
+                    Screen.MoveSingingCommand.Execute(null);
+                }
+
+                await Settle();
+                AssertVisible();
+                Assert.Contains("Śpiewam do mikrofonu", Buttons);
+                places.Add(Work.Bounds.Height);
+                _browser.Hear(Microphone.Sing(Screen.Singing!.CreateNotes(Screen.Tempo), (number, note) =>
+                    (number % 7) switch { 1 => note.Key - 2, 3 => note.Key + 2, 5 => null, _ => note.Key }));
+                await Screen.SingToMicrophoneCommand.ExecuteAsync(null);
+                await Settle();
+                Assert.True(Screen.IsRatingVisible);
+                AssertVisible();
+                Assert.DoesNotContain("Śpiewam do mikrofonu", Buttons);
+                places.Add(Work.Bounds.Height);
+            }
+
+            Assert.Single(places);
+        });
+    }
+
+    [Theory]
+    [InlineData("Przeglądarka nie ma zgody na mikrofon. Kliknij ikonę obok adresu strony i na niego pozwól.", "")]
+    [InlineData("Pozwól na mikrofon, a po dwóch taktach stukania śpiewaj!", "Najlepiej w słuchawkach. Program słucha tylko teraz i niczego nie zapisuje.")]
+    [InlineData("Zaczyna się od innego dźwięku. Posłuchaj wzoru i porównaj. Jak poszło?",
+        "Cała melodia jest za wysoko. Przed śpiewem kliknij „Pierwszy dźwięk”. ↑\u00A0śpiewaj\u00A0wyżej, ↓\u00A0śpiewaj\u00A0niżej, ×\u00A0nie\u00A0słychać.")]
+    public async Task Longest_advice_does_not_move_the_notes(string message, string comment)
+    {
+        await Show(1024, 700);
+        var bubble = Exercise.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("message"));
+        var height = Work.Bounds.Height;
+        SetMessage(bubble, message, comment);
+        Assert.Equal(height, Work.Bounds.Height, 1);
+    }
+
+    [Fact]
+    public async Task Only_escape_stops_the_singing()
+    {
+        await Show(1400, 900);
+        _browser.IsHeld = true;
+        await Settle();
+        Click(Find<Button>(Exercise, "Microphone"));
+        Assert.True(Screen.IsHearing);
+        await Settle();
+        Assert.False(Exercise.GetVisualDescendants().OfType<Button>().Single(button => button.Content is "▶  Odliczanie").IsEffectivelyEnabled);
+        Assert.Subset(Buttons.ToHashSet(), new[] { "Przerwij", "Posłuchaj wzoru", "Następne" }.ToHashSet());
+        Press(Key.Space);
+        Press(Key.Enter);
+        Press(Key.D2, Exercise);
+        Assert.Equal((true, false, false), (Screen.IsHearing, Screen.IsPlaying, Screen.IsRatingVisible));
+        Press(Key.Escape);
+        Assert.False(Screen.IsHearing);
+        Press(Key.Enter);
+        Screen.StopPlayback();
+        Assert.True(Screen.IsRatingVisible);
     }
 
     private void AssertVisible()

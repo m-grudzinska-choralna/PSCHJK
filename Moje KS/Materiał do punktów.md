@@ -8,16 +8,9 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 18b. Czytanie nut głosem, z mikrofonem
+## Punkty z kolejki
 
-- Ekran, melodie, tonacja i odliczanie są gotowe w „Zaśpiewaj z nut” (`SingingTask`,
-  `DictationViewModel.Singing.cs`). Puls gra przez cały śpiew, więc mikrofon usłyszy też jego.
-- Dźwięk przez Web Audio, z dokładną chwilą początku, jest w `KSweb/wwwroot/ks-tap.js`. Na nim
-  oprzeć mikrofon: ten sam `AudioContext` i ten sam zegar.
-- Mikrofon działa tylko przez https albo na localhost i wymaga zgody w przeglądarce.
-- Wysokość dźwięku wykrywać w JavaScripcie. Nagrania nigdzie nie wysyłać ani nie
-  zapisywać.
-- Potrzebne od użytkownika: na jakim sprzęcie uczniowie ćwiczą w domu.
+Kolejka jest pusta. Materiał do nowego punktu dopisać tutaj.
 
 ## Różnice między źródłami
 

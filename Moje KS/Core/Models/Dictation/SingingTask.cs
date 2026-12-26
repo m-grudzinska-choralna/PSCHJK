@@ -151,22 +151,51 @@ internal sealed record SingingTask(Dictation Written, Dictation Sung, string Way
     /// <summary>Dwa takty odliczania, a potem puls przez całą melodię, żeby uczeń nie zgubił tempa.</summary>
     public IReadOnlyList<NoteSound.ScoreTone> CreateCountIn(double tempo) => DictationPlayback.CreatePulse(Sung, tempo);
 
+    /// <summary>Dźwięki, które mikrofon ma usłyszeć. Kilka nut połączonych łukiem to jeden dźwięk.</summary>
+    public IReadOnlyList<SungNote> CreateNotes(double tempo) => GetSounds(Sung)
+        .Select(sound => new SungNote(
+            DictationPlayback.GetStart(Sung, sound, tempo), sound.Length * DictationPlayback.GetUnit(tempo), sound.Note.Note.MidiKey))
+        .ToList();
+
+    private static IEnumerable<DictationSound> GetSounds(Dictation melody) => DictationSound.Find(melody, melody.Bars).Where(sound => !sound.Note.IsRest);
+
+    /// <summary>Uczeń śpiewał dobrze, ale w tonacji z nut, a nie w tej, w której miał.</summary>
+    public bool IsWrittenKey(int shift)
+    {
+        const int octave = 12;
+        return IsInOtherKey && (GetFirst(Written).MidiKey - GetFirst(Sung).MidiKey - shift) % octave == 0;
+    }
+
     // ---- Zapis ----
 
     /// <param name="getName">Nazwa pod nutą; null oznacza nuty bez podpisów, ale z miejscem na nie.</param>
-    public static SheetBarsRow CreateRow(Dictation melody, Func<MusicNote, string>? getName)
+    /// <param name="check">To, co usłyszał mikrofon: kolor nut, a pod złą nutą strzałka albo krzyżyk zamiast nazwy.</param>
+    public static SheetBarsRow CreateRow(Dictation melody, Func<MusicNote, string>? getName, SungCheck? check = null)
     {
         // Pusty podpis zabrałby też miejsce na podpisy, a wtedy nuty przesuwałyby się po odsłuchaniu wzoru
         const string noName = " ";
         var row = DictationSheet.CreateRow(melody.Tonality, melody.Metre, melody.Bass, isRhythmOnly: false, melody.Bars, offset: 0, melody.Upbeat);
+        var marks = check is null
+            ? new Dictionary<(int Bar, int Index), SungMark>()
+            : GetSounds(melody).Zip(check.Marks).SelectMany(item => item.First.Parts.Select(part => (part, item.Second))).ToDictionary(item => item.part, item => item.Second);
         return row with
         {
-            Bars = row.Bars.Select(bar => bar with
+            Bars = row.Bars.Select((bar, barIndex) => bar with
             {
-                Notes = bar.Notes
-                    .Select(note => note with { Caption = getName is null || note.IsRest ? noName : getName(note.Note) })
-                    .ToList()
+                Notes = bar.Notes.Select((note, index) => marks.TryGetValue((barIndex, index), out var mark)
+                    ? note with { Caption = GetSymbol(mark) ?? GetName(note), Color = mark == SungMark.Good ? EarSheet.Right : EarSheet.Wrong }
+                    : note with { Caption = GetName(note) }).ToList()
             }).ToList()
+        };
+
+        string GetName(SheetNote note) => getName is null || note.IsRest ? noName : getName(note.Note);
+
+        static string? GetSymbol(SungMark mark) => mark switch
+        {
+            SungMark.Low => "↑",
+            SungMark.High => "↓",
+            SungMark.Missed => "×",
+            _ => null
         };
     }
 

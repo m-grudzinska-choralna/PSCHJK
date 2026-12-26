@@ -1070,6 +1070,8 @@
                 <Button Classes="action" Content="{Binding SolutionButtonText}" Command="{Binding ShowSolutionCommand}" IsVisible="{Binding HasCheckButton}" />
                 <Button x:Name="SingingStep" Classes="action" Classes.go="{Binding IsSingingStepMain}" Content="{Binding SingingStepText}" Command="{Binding MoveSingingCommand}"
                         IsVisible="{Binding HasSingingStep}" />
+                <Button x:Name="Microphone" Classes="action" Content="{Binding MicrophoneText}" Command="{Binding SingToMicrophoneCommand}" IsVisible="{Binding CanUseMicrophone}"
+                        ToolTip.Tip="Program posłucha i pokaże, które dźwięki były za niskie, a które za wysokie" />
                 <Button x:Name="TapStart" Classes="action" Classes.go="{Binding IsTapMain}" Content="{Binding TapText}" Command="{Binding TapCommand}" IsVisible="{Binding CanTap}" />
                 <Button Classes="action" Content="Pokaż nuty" Command="{Binding LookAgainCommand}" IsVisible="{Binding CanLookAgain}" />
                 <ItemsControl x:Name="Ratings" ItemsSource="{Binding Ratings}" IsVisible="{Binding IsRatingVisible}">

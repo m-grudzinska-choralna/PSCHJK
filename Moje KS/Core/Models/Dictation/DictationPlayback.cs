@@ -99,6 +99,14 @@ public static class DictationPlayback
     public static double GetCountInSeconds(Dictation dictation, double tempo) =>
         (CountInBars * dictation.Metre.Length - dictation.Upbeat) * GetUnit(tempo);
 
+    /// <summary>Jak długo trwa odliczanie i cała melodia.</summary>
+    public static double GetSeconds(Dictation dictation, double tempo) =>
+        GetCountInSeconds(dictation, tempo) + dictation.Bars.SelectMany(bar => bar).Sum(note => note.Duration) * GetUnit(tempo);
+
+    /// <summary>Sekundy od początku odliczania do początku dźwięku.</summary>
+    public static double GetStart(Dictation dictation, DictationSound sound, double tempo) =>
+        GetCountInSeconds(dictation, tempo) + (Enumerable.Range(0, sound.Bar).Sum(dictation.GetLength) + sound.Position) * GetUnit(tempo);
+
     /// <summary>Sekundy, które trwa najkrótsza jednostka długości nut.</summary>
     public static double GetUnit(double tempo) => 60 / tempo / RhythmicValue.Quarter;
 

@@ -31,7 +31,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zrobione | | |
 | 16 | [Własny zakres materiału](#16-własny-zakres-materiału) | 1–6 | zrobione | | |
 | 17 | [Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | 1–6 | zrobione | | |
-| 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | 18a zrobione | duży | 6 |
+| 18 | [Czytanie nut głosem](#18-czytanie-nut-głosem) | 1–6 | zrobione | | |
 | 19 | [Próbny test CEA](#19-próbny-test-cea) | 6 | zrobione | | |
 | 20 | [Co już umiem](#20-co-już-umiem) | 1–6 | zrobione | | |
 | 21 | [Zestawy dla uczniów](#21-zestawy-dla-uczniów) | 1–6 | zrobione | | |
@@ -58,17 +58,13 @@ Kolejność wynika z trzech zasad:
 2. Potem materiał do testu CEA, który odbędzie się 8 czerwca 2027 r.
 3. Na końcu to, czego pisemny test nie sprawdza, i punkty najbardziej ryzykowne.
 
-Następny jest zawsze pierwszy punkt w tabeli. Po zrobieniu znika z niej, a jego
-opis przechodzi do części „Zrobione”. Numery punktów się nie zmieniają: „zrób 19”
-to zawsze „Próbny test CEA”.
+**Kolejka jest pusta: wszystkie punkty z listy są zrobione.** Ich opisy są
+w części „Zrobione”. Numery punktów się nie zmieniają: „popraw 19” to zawsze
+„Próbny test CEA”.
 
-| Punkt | Nakład | Dlaczego w tym miejscu |
-|---|---|---|
-| **Etap 6. Poza pisemnym testem** | | |
-| [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
-
-Materiał do pisemnego testu CEA jest gotowy. Próbny test (19) ma już zadania
-z punktów 24, 9, 11, 13 i 12.
+Nowy punkt dopisać do przeglądu z następnym numerem, a tutaj do tabeli z kolumnami
+„Punkt”, „Nakład” i „Dlaczego w tym miejscu”. Następny jest zawsze pierwszy punkt
+w tabeli. Liczbę punktów poprawić też w `narzedzia/sprawdz_plan.py`.
 
 ### Kiedy punkt jest gotowy
 
@@ -108,7 +104,7 @@ Te rzeczy trzeba zdobyć poza programem. Wszystkie są potrzebne dopiero od etap
 | 19 (zrobione) | arkusz testu CEA z poprzednich lat, jeśli szkoła go ma: do porównania układu, punktów i liczby odtworzeń |
 | 22 (zrobione) | dwa albo trzy dyktanda wyeksportowane z MuseScore jako MusicXML: do sprawdzenia, czy wczytają się bez poprawek |
 | 23e (zrobione) | nagrania polskiego burczybasa, diabelskich skrzypiec i ligawki, z pisemną zgodą autora: teraz burczybasa zastępują podobne bębny, a dwa ostatnie instrumenty nie mają dźwięku |
-| 18b | informacja, na jakim sprzęcie uczniowie ćwiczą w domu i czy mają mikrofon |
+| 18b (zrobione) | próba z prawdziwym głosem dziecka i sprzętem, na którym uczniowie ćwiczą w domu |
 
 ## Zrobione
 
@@ -641,6 +637,47 @@ program nie sprawdza.
 **Wymagania:** podstawa, s. 214 (realizacja jedno- i dwugłosowych rytmów, także
 a vista). Pisemny test CEA tego nie sprawdza.
 
+### 18. Czytanie nut głosem
+
+Klasy 1–6. Punkt ma dwie części.
+
+#### 18a. Bez mikrofonu (zrobione)
+
+Kafelek „Zaśpiewaj z nut” w „Dyktandach”, w grupie „Śpiewaj i stukaj”.
+
+- Program gra tonację i dwa takty odliczania, a przez cały śpiew słychać puls.
+  Potem uczeń słucha wzoru, w całości albo fragmentami, i widzi nazwy nut.
+- Uczeń sam mówi, jak poszło: „Wszystko się zgadzało”, „Było kilka pomyłek” albo
+  „Jeszcze ćwiczę”. Liczy się pierwszy śpiew. Gwiazdka jest zawsze, żeby opłacało
+  się oceniać szczerze.
+- Od klasy 4 można też śpiewać z pamięci: nuty znikają na czas śpiewu. Drugi
+  wariant to śpiew w innej tonacji, o sekundę albo tercję wyżej lub niżej,
+  najwyżej cztery takty.
+- Przed śpiewem brzmi tonika, od klasy 4 triada, a od klasy 5 także D7
+  z rozwiązaniem.
+- Melodie mieszczą się w skali dziecięcego głosu. Rytmy i skoki są łatwiejsze niż
+  w dyktandach tej samej klasy, bo śpiewa się od razu, bez słuchania.
+- W „Co już umiem” jest osobny dział „Śpiewanie” z dopiskiem „własna ocena”, bo
+  zapisuje się tylko to, co powie uczeń.
+
+#### 18b. Z mikrofonem (zrobione)
+
+W „Zaśpiewaj z nut” jest przycisk „Śpiewam do mikrofonu”.
+
+- Program odlicza jak zwykle i słucha. Potem dobre nuty są zielone, a złe
+  czerwone. Zamiast nazwy złej nuty jest strzałka: ↑ „śpiewaj wyżej” albo
+  ↓ „śpiewaj niżej”, a × znaczy, że nuty nie było słychać.
+- Można śpiewać w dowolnej oktawie, trochę się spóźnić i trochę się wahać. Dźwięk
+  jest czysty, gdy różni się od nuty o niewiele więcej niż ćwierć tonu.
+- Kto zaczął od złego dźwięku, ale dalej śpiewał dobrze, dostaje jedną radę:
+  kliknąć przedtem „Pierwszy dźwięk”.
+- Działa też przy śpiewie z pamięci i w innej tonacji.
+- To tylko pomoc. Mikrofon może się pomylić, więc uczeń nadal ocenia się sam
+  i tylko ta ocena trafia do „Co już umiem”.
+- Śpiew zostaje w przeglądarce. Program go nie zapisuje i nigdzie nie wysyła,
+  a mikrofon wyłącza się zaraz po śpiewie.
+- Bez mikrofonu albo bez zgody na niego ćwiczenie działa tak jak w 18a.
+
 ### 19. Próbny test CEA
 
 Klasa 6. Przycisk „Próbny test CEA” jest nad ćwiczeniami, w „Dyktandach”
@@ -995,7 +1032,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 3472 testy, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 3516 testów, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 14 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -1006,8 +1043,8 @@ Jak to działa:
   w „Gamach”, niepotrzebne przewijanie „Łańcuszka interwałów”, a w „Teorii”
   uciętą gamę melodyczną, za wysokie karty i nuty, które przesuwały się przy
   długim tekście. Wszystkie są poprawione.
-- Testy punktów 1–15, 17, 18a, 19, 21–25 też sprawdzono:
-  wykryły wszystkie błędy wprowadzone do kodu celowo (985). Do kilku z nich
+- Testy punktów 1–15, 17–19 i 21–25 też sprawdzono:
+  wykryły wszystkie błędy wprowadzone do kodu celowo (1034). Do kilku z nich
   trzeba było dopisać test.
 
 ### Co warto jeszcze sprawdzić
@@ -1020,48 +1057,8 @@ Jak to działa:
 
 ## Zostało
 
-Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, i to,
-co trzeba dodać. Dokładniejsze wymagania, przykładowe zadania
-i tropy nagrań są w pliku `Materiał do punktów.md`.
-
-### 18. Czytanie nut głosem
-
-Klasy 1–6. Punkt ma dwie niezależne części.
-
-#### 18a. Bez mikrofonu (zrobione)
-
-Kafelek „Zaśpiewaj z nut” w „Dyktandach”, w grupie „Śpiewaj i stukaj”.
-
-- Program gra tonację i dwa takty odliczania, a przez cały śpiew słychać puls.
-  Potem uczeń słucha wzoru, w całości albo fragmentami, i widzi nazwy nut.
-- Uczeń sam mówi, jak poszło: „Wszystko się zgadzało”, „Było kilka pomyłek” albo
-  „Jeszcze ćwiczę”. Liczy się pierwszy śpiew. Gwiazdka jest zawsze, żeby opłacało
-  się oceniać szczerze.
-- Od klasy 4 można też śpiewać z pamięci: nuty znikają na czas śpiewu. Drugi
-  wariant to śpiew w innej tonacji, o sekundę albo tercję wyżej lub niżej,
-  najwyżej cztery takty.
-- Przed śpiewem brzmi tonika, od klasy 4 triada, a od klasy 5 także D7
-  z rozwiązaniem.
-- Melodie mieszczą się w skali dziecięcego głosu. Rytmy i skoki są łatwiejsze niż
-  w dyktandach tej samej klasy, bo śpiewa się od razu, bez słuchania.
-- W „Co już umiem” jest osobny dział „Śpiewanie” z dopiskiem „własna ocena”, bo
-  program nie sprawdza śpiewu.
-
-#### 18b. Z mikrofonem (zostało)
-
-Nakład duży. Program słucha i pokazuje, które dźwięki były za nisko albo za
-wysoko. To najbardziej ryzykowny punkt na liście: głosy dzieci, hałas i różne
-mikrofony utrudniają ocenę. Nagranie powinno zostać na urządzeniu ucznia i nigdzie
-nie być wysyłane.
-
-**Program ma już:** cały ekran śpiewania z 18a: melodie, tonację i odliczanie.
-Z punktu 17 jest dźwięk, którego początek program zna dokładnie.
-
-**Trzeba dodać:** rozpoznawanie wysokości śpiewanego dźwięku i pokazanie wyniku
-przy nutach.
-
-**Wymagania:** podstawa, s. 213–214 (śpiew a vista i transponowanie głosem).
-Pisemny test CEA tego nie sprawdza.
+Wszystkie punkty z listy są zrobione. Drobne braki i rzeczy do sprawdzenia są
+w `Stan prac.md`, w części „Otwarte problemy i rzeczy niesprawdzone”.
 
 ## Egzamin CEA w klasie 6
 
@@ -1133,7 +1130,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | grupowanie wartości | „Porządek w takcie” | – |
 | przedtakt, skróty pisowni | przedtakt w dyktandach, „Znaki w nutach” | – |
 | **Czytanie nut, s. 213–214** | | |
-| śpiew a vista, transponowanie głosem | „Zaśpiewaj z nut”, z własną oceną | 18b |
+| śpiew a vista, transponowanie głosem | „Zaśpiewaj z nut”, z mikrofonem albo z samą własną oceną | – |
 | wykonywanie rytmów | „Wystukaj rytm” | – |
 | **Pamięć i wyobraźnia, s. 214** | | |
 | zapis, uzupełnianie i poprawianie melodii i rytmów | „Rytmiczne”, „Melodyczne”, „Melodyczno-rytmiczne”, „Uzupełnianka”, „Znajdź błędy”, „Powtarzany rytm” | – |

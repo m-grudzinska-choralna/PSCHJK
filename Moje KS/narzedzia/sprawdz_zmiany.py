@@ -21,7 +21,7 @@ NOTATKI = ('Moje KS/Plan rozwoju.md', 'Moje KS/Stan prac.md')
 OPISY = ('CLAUDE.md', 'Stan prac.md', 'Wskazówki techniczne.md', 'Materiał do punktów.md')
 POMIJANE = {'bin', 'obj', 'publish', 'publish-debug', '.vs', 'AppBundle'}
 # Nazwy z Avalonii, przeglądarki i Claude Code, których program nie używa, a notatki o nich mówią
-OBCE = {'AudioContext', 'CronCreate', 'CronDelete', 'DrawingGroup', 'Grid'}
+OBCE = {'AudioContext', 'AudioWorklet', 'CronCreate', 'CronDelete', 'DrawingGroup', 'Grid'}
 
 
 def git(*polecenie):

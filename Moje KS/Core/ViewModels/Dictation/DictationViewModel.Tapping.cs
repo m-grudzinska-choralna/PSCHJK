@@ -36,7 +36,8 @@ public partial class DictationViewModel
     [NotifyPropertyChangedFor(nameof(AreNotesShown), nameof(TapText), nameof(IsTapMain), nameof(IsIdle))]
     private bool _isRecording;
 
-    public bool IsIdle => !IsRecording;
+    /// <summary>Teraz słucha program, a nie uczeń.</summary>
+    public bool IsIdle => !IsRecording && !IsHearing;
 
     /// <summary>Pole prawej ręki, a przy jednej ręce całe, jest właśnie naciśnięte.</summary>
     [ObservableProperty]
@@ -121,7 +122,7 @@ public partial class DictationViewModel
         var tempo = Tempo;
         ShowTapping();
         Message = "Dwa takty odliczania, a potem Ty!";
-        if (await RecordTaps(DictationPlayback.CreatePulse(task.Rhythm, tempo), task.GetSeconds(tempo) + tail) is { } taps)
+        if (await RecordTaps(DictationPlayback.CreatePulse(task.Rhythm, tempo), DictationPlayback.GetSeconds(task.Rhythm, tempo) + tail) is { } taps)
         {
             Judge(task, taps, tempo);
         }

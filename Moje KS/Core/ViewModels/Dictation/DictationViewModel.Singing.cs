@@ -77,10 +77,12 @@ public partial class DictationViewModel
         ShowSinging(_singing.IsFromMemory ? SingingStep.Learning : SingingStep.Singing);
     }
 
-    private void ShowSinging(SingingStep step)
+    /// <param name="check">To, co usłyszał mikrofon.</param>
+    private void ShowSinging(SingingStep step, SungCheck? check = null)
     {
         var task = _singing!;
         _singingStep = step;
+        _sungCheck = check;
         IsFinished = false;
         Mood = MascotMood.Asking;
         if (step == SingingStep.Comparing)
@@ -121,9 +123,9 @@ public partial class DictationViewModel
 
         // Schowane nuty nie mogą zostawić po sobie nazw
         System.Func<MusicNote, string>? getName = _hasNames && AreNotesShown ? GetSungName : null;
-        var written = SingingTask.CreateRow(task.Written, getName);
+        var written = SingingTask.CreateRow(task.Written, getName, _sungCheck);
         Rows = task.IsInOtherKey && _singingStep == SingingStep.Comparing
-            ? new SheetRow[] { written, SingingTask.CreateRow(task.Sung, getName) }
+            ? new SheetRow[] { written, SingingTask.CreateRow(task.Sung, getName, _sungCheck) }
             : new SheetRow[] { written };
     }
 

@@ -174,7 +174,9 @@ public sealed class ConstructionViewTests : ScreenTests
                 }
             }
 
-            return task.Explain(answer.Check());
+            // Gdy w rozwiązaniu są same bemole, dopisanie ich wszędzie jest dobrą odpowiedzią i nie ma czego wyjaśniać
+            var check = answer.Check();
+            return check.IsRight ? task.Explanation : task.Explain(check);
         }
     }
 

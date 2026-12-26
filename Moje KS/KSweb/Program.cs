@@ -27,6 +27,10 @@ internal sealed partial class Program
         TapRecorder.Preparer = KSweb.BrowserTaps.Prepare;
         TapRecorder.Player = KSweb.BrowserTaps.Record;
         TapRecorder.Stopper = KSweb.BrowserTaps.Stop;
+        VoiceRecorder.Checker = KSweb.BrowserMicrophone.IsAvailable;
+        VoiceRecorder.Preparer = KSweb.BrowserMicrophone.Prepare;
+        VoiceRecorder.Player = KSweb.BrowserMicrophone.Record;
+        VoiceRecorder.Stopper = KSweb.BrowserMicrophone.Stop;
         ReviewStorage.Read = KSweb.BrowserStorage.Read;
         ReviewStorage.Write = KSweb.BrowserStorage.Write;
         WorksheetLink.PageAddress = args[0];

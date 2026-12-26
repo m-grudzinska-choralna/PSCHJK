@@ -253,6 +253,17 @@ public partial class MainView : UserControl
             return true;
         }
 
+        if (dictation.IsHearing)
+        {
+            // Przypadkowy klawisz nie może przerwać śpiewu
+            if (e.Key == Key.Escape)
+            {
+                dictation.SingToMicrophoneCommand.Execute(null);
+            }
+
+            return true;
+        }
+
         var isShift = e.KeyModifiers == KeyModifiers.Shift;
         if (!dictation.IsExercise || (e.KeyModifiers != KeyModifiers.None && !isShift)
             || (e.Source as Visual)?.FindAncestorOfType<ComboBoxItem>(includeSelf: true) is not null

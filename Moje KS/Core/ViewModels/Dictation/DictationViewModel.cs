@@ -490,6 +490,7 @@ public partial class DictationViewModel : ViewModelBase
         OnPropertyChanged(nameof(RightPadText));
         OnPropertyChanged(nameof(IsRatingVisible));
         OnPropertyChanged(nameof(HasSingingStep));
+        OnPropertyChanged(nameof(CanUseMicrophone));
         OnPropertyChanged(nameof(SingingStepText));
         TogglePlaybackCommand.NotifyCanExecuteChanged();
         NextCommand.NotifyCanExecuteChanged();
@@ -673,7 +674,7 @@ public partial class DictationViewModel : ViewModelBase
     {
         var playback = _playback;
         _playback = null;
-        IsPlaying = false;
+        IsPlaying = IsHearing = false;
         StopRecording();
         playback?.Cancel();
     }

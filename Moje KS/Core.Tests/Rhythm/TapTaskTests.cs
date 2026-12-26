@@ -100,7 +100,7 @@ public sealed class TapTaskTests
     {
         var task = new TapTask(Score.CreateDictation(metre, text), TapTask.FromNotes);
         Assert.Equal(onsets.Split(' ').Select(time => double.Parse(time, System.Globalization.CultureInfo.InvariantCulture)), task.GetOnsets(tempo).Single().Select(time => Math.Round(time, 6)));
-        Assert.Equal(seconds, task.GetSeconds(tempo), 6);
+        Assert.Equal(seconds, DictationPlayback.GetSeconds(task.Rhythm, tempo), 6);
 
         // Wzór brzmi w tych samych chwilach
         Assert.Equal(task.GetOnsets(tempo)[0], task.CreateModel(tempo).Where(tone => tone.Timbre is null).Select(tone => tone.Start));

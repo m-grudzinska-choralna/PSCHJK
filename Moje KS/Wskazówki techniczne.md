@@ -63,6 +63,7 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | melodia w skali głosu, śpiew z odliczaniem i samoocena | `SingingTask`; ekran `DictationViewModel.Singing.cs` |
 | łatwiejszy zakres do grania i śpiewania od razu | `StudyLevel.CreateEasier()` |
 | stukanie: rytm, ocena uderzeń, pomiar, opóźnienie sprzętu | `TapTask`, `TapCheck`, `TapRecorder` (przeglądarka: `BrowserTaps.cs`, `ks-tap.js`), `TapCalibration`; ekran `DictationViewModel.Tapping.cs` |
+| śpiew do mikrofonu: pomiar wysokości, ocena | `VoiceRecorder` (przeglądarka: `BrowserMicrophone.cs`, `ks-mic.js`), `SungCheck`, `SingingTask.CreateNotes`; ekran `DictationViewModel.Microphone.cs` |
 | dwa różne rytmy pod sobą | `SheetNote.Offset`, `SheetCanvas.AlignNotes` |
 | gotowa melodia zamiast losowanej | `DictationRequest.Own` z `OwnDictation`; ekran `DictationViewModel.Own.cs` |
 | wczytanie nut z pliku MusicXML | `MusicXmlReader`; w testach pliki układa `MusicXml` |
@@ -270,7 +271,7 @@ i bez żargonu.
 
 ## 5. Testy
 
-- Cały zestaw to 3472 testy, około 14 minut. Co trwa najdłużej:
+- Cały zestaw to 3516 testów, około 14 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
   bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
 - `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,
@@ -278,7 +279,13 @@ i bez żargonu.
   Z `FindGap` tak samo, dlatego test czyta miejsca z `GapAreas`.
 - Testy samego modelu ekranu nie wykryją błędu w XAML. Po zmianie widoku uruchomić też
   test, który go pokazuje (`ScreenTests`).
-- Udawana przeglądarka, w której uczeń stuka w podanych chwilach: `Taps` w `Core.Tests`.
+- Udawana przeglądarka, w której uczeń stuka w podanych chwilach: `Taps` w `Core.Tests`,
+  a śpiewa do mikrofonu: `Microphone`.
+- `Student` ma wyłączony dźwięk, więc `LastScore` po odpowiedzi jest puste. Gdy test ma sprawdzić,
+  co wtedy brzmi, włączyć `IsSoundEnabled`. Celowy błąd wykryty przez test, który i bez niego nie
+  przechodzi, nic nie znaczy: najpierw test musi przejść.
+- Nowa właściwość ekranu, od której zależy widoczność przycisku, musi być w `NotifyState`. Test
+  samego modelu tego nie zauważy, bo czyta ją wprost.
 - Filtr w `testy.py` to fragment nazwy klasy albo testu, a nie folder.
 - Własny program uruchamiający nie zna `params` w testach. xUnit w przeglądarce
   czyta tablice wyliczeń jako liczby, więc podawać listę. `[DisplayName("NN. …")]`
@@ -286,6 +293,8 @@ i bez żargonu.
 - `GetView<T>()` dopiero po pokazaniu okna.
 - Test nie może zależeć od szczęśliwego losowania ani od krótkiego czasu. W sześciu
   oknach naraz 6 sekund to za mało, 8 wystarcza.
+- `BuildTask.Explain` wolno wywołać tylko po złej odpowiedzi. „Zła” odpowiedź w teście musi być zła przy
+  każdym losowaniu: bemole przy wszystkich nutach bywają dobre, bo są tonacje i melodie z samymi bemolami.
 - Celowy błąd znaleziony tylko przez niezwiązany albo niestabilny test nie jest
   dowodem. Zawieszenie się testów liczy się jako wykrycie, ale tylko przy wąskim
   filtrze: `mutacje.py` ma 420 s i jedno okno na błąd, więc szeroki filtr nie zdąży.
@@ -342,6 +351,7 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | „Porządek w takcie”: kreski taktowe, belki, brak nuty, brak pauzy | 83,458; 194,458; 83,492; 194,492 |
 | „Dokończ melodię”: kafelek; „Poprzednik”, „Pokaż przykład” | 1230,493; 385,304; 742,831 |
 | „Zaśpiewaj z nut” po `e.kolko(800, 700, 3000)`: kafelek; lista „Śpiewam”; zielony przycisk | 450,820; 141,458; 385,831 |
+| „Zaśpiewaj z nut”: „Śpiewam do mikrofonu”, a potem „Było kilka pomyłek”; „Śpiewam jeszcze raz” | 596,831; 638,831; 400,831 |
 | „Wystukaj rytm” po tym samym przewinięciu: kafelek; lista „Stukam” i jej pozycje; „Stukam” | 710,820; 141,458 i 100,521 / 551 / 581; 385,831 |
 | „Nauka z sową” w opcjach ćwiczenia | 140,440 |
 | „Własne dyktanda”: „Wczytaj plik” na pustej liście; potem okno rośnie i przycisk schodzi niżej | 305,527 |
@@ -354,6 +364,9 @@ Tekst w polu wpisywać po znaku (zdarzenie dispatchKeyEvent), bo insertText nie 
 Karty z odpowiedziami najłatwiej wybierać klawiszem: `e.klawisz('1')`.
 `e.zapisz('moje-ks-wyniki', …)` podstawia wyniki ucznia, a `e.zestaw({…})` otwiera
 link do zestawu. `e.plik(x, y, ścieżka)` klika przycisk i podaje plik do okna wyboru.
+
+Śpiew do mikrofonu udaje `narzedzia/mikrofon.py`: podstawia sztuczny głos z podanymi nutami
+i pomyłkami, w dowolnej oktawie, z szumem i pulsem. Prawdziwego mikrofonu Chrome bez ekranu nie ma.
 
 Nieszkodliwe wpisy w konsoli: favicon 404, `AbortError: The play() request was
 interrupted`, `blob: ERR_FILE_NOT_FOUND`. `WYJĄTEK JS: ManagedError` to zawsze
@@ -400,6 +413,8 @@ program znajduje nagrania kompozytora.
 układa w nim wszystkie głosy. Nie podaje dokładnej chwili, gdy dźwięk zabrzmi.
 Gdy ta chwila jest potrzebna, gra `ks-tap.js` przez Web Audio (`getOutputTimestamp`). Zdarzenia
 mierzyć w JavaScripcie, bo do programu docierają z różnym opóźnieniem.
+Tak samo działa `ks-mic.js`: gra puls, słucha mikrofonu przez `AudioWorklet` i sam liczy wysokość
+głosu, a program dostaje tylko liczby. Mikrofon działa przez https i na localhost.
 `SoundClips` pobiera nagranie dopiero przed graniem i trzyma cztery ostatnie.
 
 ## 8. Praca na tym komputerze

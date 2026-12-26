@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 23e.
+Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 18b. Lista punktów jest skończona.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -15,9 +15,8 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 2. Gdzie jesteśmy
 
-- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–17, 18a, 19, 20,
-  21–25, z całym punktem 23.
-- Następny w kolejce: **18b. Czytanie nut głosem, z mikrofonem**, ostatni punkt.
+- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: wszystkie punkty, 1–25.
+- Kolejka jest pusta. Nowe pomysły użytkownika dopisać do `Plan rozwoju.md`.
 - Polecenie na początek nowej sesji: „Kontynuuj pracę z planu”. Czy jakiś punkt jest
   zaczęty, pokaże `git status`.
 - Ostatnich commitów nie wysłano na GitHub. Robi to użytkownik.
@@ -84,6 +83,11 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Śpiew w innej tonacji: od klasy 4, o sekundę albo tercję, najwyżej 4 takty | dalej nie starcza głosu, a dwa zapisy po 8 taktów nie mieszczą się na małym ekranie |
 | W śpiewaniu nie ma zmiany klucza w środku melodii | w dyktandach też jej nie ma; są osobno klucz wiolinowy i basowy |
 | Śpiewania nie ma w zestawach ani w próbnym teście | nauczyciel nie zobaczyłby, jak uczeń zaśpiewał, a test jest pisemny |
+| Mikrofon w śpiewaniu tylko pomaga: zapisuje się ocena ucznia, a nie programu | hałas, cichy mikrofon albo puls z głośnika mogą zmylić program, a niesprawiedliwa ocena zniechęca |
+| Oktawa jest dowolna, a cała melodia o inny odstęp za nisko daje jedną radę, a nie same błędy | dzieci i dorośli mają różne głosy; kto zaczął od złego dźwięku, ale śpiewa równo, pomylił się tylko raz |
+| Czysty dźwięk to do 0,6 półtonu od nuty | głos dziecka się waha; prawie półton to już inny dźwięk |
+| Pod złą nutą jest strzałka zamiast nazwy | nazwa ze strzałką nie mieści się pod szybkimi nutami; nazwy widać po „Śpiewam jeszcze raz” |
+| Śpiewu nie da się potem posłuchać | program obiecuje, że niczego nie zapisuje |
 | Wystukiwanie: takie samo opóźnienie wszystkich nut nie jest błędem, daje tylko radę | rytm jest wtedy dobry, a przyczyną bywają słuchawki bez kabla |
 | Uderzenie jest dobre do 0,12 s od nuty, a przy szybkich nutach do 35% odstępu | przy większej granicy dwie ósemki uszłyby za ósemkę z kropką i szesnastkę; przy mniejszej równo grające dziecko miałoby błędy |
 | Uderzenia podczas odliczania są pomijane | dzieci często stukają razem z odliczaniem |
@@ -162,7 +166,7 @@ Stałe zasady są w `CLAUDE.md`. Dodatkowo:
 | Co | Gdzie |
 |---|---|
 | testy, postęp, celowe błędy | `narzedzia/testy.py`, `postep.py`, `mutacje.py` |
-| podgląd w przeglądarce | `narzedzia/podglad.py` |
+| podgląd w przeglądarce, sztuczny śpiew do mikrofonu | `narzedzia/podglad.py`, `mikrofon.py` |
 | nagrania i brzmienia | `narzedzia/szukaj_nagran.py`, `nagranie.py`, `bank.py` |
 | kontrola przed commitem, wersja na 8080, STOP | `narzedzia/sprawdz_zmiany.py`, `sprawdz_plan.py`, `opublikuj.py`, `stop.py` |
 | nagrania oraz ich źródła, licencje i miejsca cięcia | `KSweb/wwwroot/nagrania`, opis w `zrodla.txt` |
@@ -209,6 +213,13 @@ publiczna, od klasycyzmu do późnego romantyzmu),
   działać inaczej.
 - Nie sprawdzono z uczniem, czy skala melodii do śpiewania (od a do e²) i ich trudność są
   dobre dla każdej klasy. Granice są w `SingingTask`.
+- **Mikrofonu nie sprawdzono prawdziwym głosem, a tym bardziej głosem dziecka**, tylko sztucznym
+  śpiewem w Chrome na Windowsie: niskim i wysokim, z szumem, spóźnionym i z głośnym pulsem
+  w tle. Program znalazł wszystkie celowe pomyłki. Granice są w `SungCheck`: gdy dzieciom
+  będzie za trudno, zwiększyć `Tolerance`. Nie próbowano tabletu, telefonu ani Safari.
+- Bardzo niskiego głosu (poniżej 80 Hz, czyli około E wielkiego) program nie rozpozna.
+  Granice są w `ks-mic.js`. Samego liczenia wysokości nie sprawdzają testy z `Core.Tests`, więc po
+  zmianie tego pliku użyć `narzedzia/mikrofon.py`.
 - „Wystukaj rytm” sprawdzono tylko na tym komputerze: pomiar czasu zgadza się z zegarem do
   0,2 ms. Nie próbowano słuchawek bez kabla, tabletu ani uczniów. Granice są w `TapCheck`,
   a jeśli dzieciom będzie za trudno, zwiększyć `WidestTolerance`.
@@ -217,14 +228,13 @@ publiczna, od klasycyzmu do późnego romantyzmu),
   wczytać i porównać nuta po nucie. Czyta je `MusicXmlReader`.
 - Najdłuższe własne dyktando (16 taktów) pokazuje w oknie 1280×593 jedną pięciolinię naraz.
   Nuty przewijają się same do miejsca pisania.
-- Wersji z punktami 9, 11, 12, 13, 17, 18a, 19, 21, 22, 23a, 23d, 23e i 24 nie wdrożono jeszcze na Cloudflare.
+- Wersji z punktami 9, 11, 12, 13, 17, 18, 19, 21, 22, 23a, 23d, 23e i 24 nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrań ligawki, diabelskich skrzypiec ani prawdziwego burczybasa. Najprościej
   byłoby nagrać je samemu, np. na szkolnej wycieczce albo koncercie, za zgodą muzyka.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.
 - Od użytkownika przydadzą się: lista kompozytorów i utworów oraz patron szkoły (23d),
-  arkusz CEA (do porównania z 19), dwa albo trzy pliki z MuseScore (do sprawdzenia 22), sprzęt uczniów w domu (18b).
-  Bez nich można zacząć, zobacz `Materiał do punktów.md`.
+  arkusz CEA (do porównania z 19), dwa albo trzy pliki z MuseScore (do sprawdzenia 22) i próba mikrofonu z uczniem (18b).
 - Pozostałe drobne sprawy są w planie, w częściach „Co warto jeszcze sprawdzić”
   i „O czym pamiętać”.

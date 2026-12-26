@@ -124,21 +124,12 @@ internal sealed record TapTask(Dictation Rhythm, string Way)
     }
 
     /// <summary>Początki nut każdej ręki w sekundach od początku odliczania. Nuta przedłużona łukiem to jedno uderzenie.</summary>
-    public IReadOnlyList<IReadOnlyList<double>> GetOnsets(double tempo)
-    {
-        var start = DictationPlayback.GetCountInSeconds(Rhythm, tempo);
-        var unit = DictationPlayback.GetUnit(tempo);
-        return Voices.Select(bars => (IReadOnlyList<double>)GetSounds(bars).Select(sound => start + GetTime(sound) * unit).ToList()).ToList();
-    }
-
-    /// <summary>Jak długo trwa odliczanie i cały rytm.</summary>
-    public double GetSeconds(double tempo) =>
-        DictationPlayback.GetCountInSeconds(Rhythm, tempo) + Rhythm.Bars.SelectMany(bar => bar).Sum(note => note.Duration) * DictationPlayback.GetUnit(tempo);
+    public IReadOnlyList<IReadOnlyList<double>> GetOnsets(double tempo) => Voices
+        .Select(bars => (IReadOnlyList<double>)GetSounds(bars).Select(sound => DictationPlayback.GetStart(Rhythm, sound, tempo)).ToList())
+        .ToList();
 
     private IEnumerable<DictationSound> GetSounds(IReadOnlyList<IReadOnlyList<DictationNote>> bars) =>
         DictationSound.Find(Rhythm, bars).Where(sound => !sound.Note.IsRest);
-
-    private int GetTime(DictationSound sound) => Enumerable.Range(0, sound.Bar).Sum(Rhythm.GetLength) + sound.Position;
 
     // ---- Zapis ----
 
