@@ -12,6 +12,9 @@ internal static class TheoryNotes
     /// <summary>Najwyżej dwie linie dodane z każdej strony pięciolinii.</summary>
     public static (int From, int To) GetReadableRange(bool bass) => bass ? (9, 26) : (20, 37);
 
+    /// <summary>Zakres melodii, które uczeń zapisuje. Węższy, żeby melodia, zapis i rozwiązanie zmieściły się razem w niskim oknie.</summary>
+    public static (int From, int To) GetMelodyRange(bool bass) => bass ? (9, 23) : (21, 35);
+
     /// <summary>Kolejne wysokości z zakresu ze znakami. Bez znaku są częściej, tak jak w podręcznikach.</summary>
     private static IEnumerable<MusicNote> GetNotes(int from, int to) => Enumerable.Range(from, to - from + 1)
         .SelectMany(number => new[] { "none", "none", "sharp", "flat" }.Select(sign => new MusicNote(number, sign)));

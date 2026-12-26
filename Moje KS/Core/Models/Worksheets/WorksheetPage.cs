@@ -84,7 +84,7 @@ public static class WorksheetPage
     internal static string GetSolution(ExamExample example) => example switch
     {
         CardExample card => card.Question.Explanation,
-        BuildExample build => $"{build.Assignment.Text} {build.Assignment.Explanation}{GetHeardNotes(build.Assignment)}",
+        BuildExample build => $"{build.Assignment.Text} {build.Assignment.Explanation}{GetMelodies(build.Assignment)}{GetHeardNotes(build.Assignment)}",
         BarExample bars => $"{bars.Assignment.Text} {bars.Assignment.Describe()}.",
         WritingExample { Dictation: { ConsequentStart: > 0 } period } =>
             $"Poprzednik to takty 1–{period.ConsequentStart}, a dalej jest przykładowy następnik. {GetNotes(period)}",
@@ -103,6 +103,12 @@ public static class WorksheetPage
             .ToList();
         return chords.Count == 0 ? string.Empty : $" Nuty: {string.Join("; ", chords)}.";
     }
+
+    // W melodii polecenie nie wystarcza, żeby sprawdzić zapis z kartki
+    private static string GetMelodies(BuildTask task) => task.Metre is null ? string.Empty
+        : (task.Pattern is { } pattern ? $" Melodia: {Join(pattern.Notes)}." : string.Empty) + $" Zapis: {Join(task.Slots.Select(slot => slot.Notes[0]))}.";
+
+    private static string Join(IEnumerable<MusicNote> notes) => string.Join(", ", notes.Select(GetName));
 
     private static string GetName(MusicNote note) => NoteRangeSettings.ToDisplayName(NoteRangeSettings.Notes[note.Number], note.ChromaticSign);
 

@@ -41,8 +41,15 @@ public sealed class FinishMelodyViewTests : ScreenTests
     /// <summary>Wpisuje przyciskami przykładowy następnik.</summary>
     private async Task Write()
     {
-        foreach (var note in Screen.Dictation!.Bars.Skip(Screen.Dictation.ConsequentStart).SelectMany(bar => bar).ToList())
+        var notes = Screen.Dictation!.Bars.Skip(Screen.Dictation.ConsequentStart).SelectMany(bar => bar).ToList();
+        foreach (var note in notes)
         {
+            if (note == notes[^1])
+            {
+                // Po ostatniej nucie nie ma już taktu do pisania, a mimo to ma ją być widać
+                Work.Offset = default;
+            }
+
             Screen.Values.Single(value => value.Duration == note.Duration && value.IsRest == note.IsRest).SelectCommand.Execute(null);
             if (!note.IsRest)
             {

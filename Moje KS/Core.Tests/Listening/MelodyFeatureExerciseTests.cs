@@ -201,6 +201,8 @@ public sealed class MelodyFeatureExerciseTests
 
         // Trzy razy motyw, a potem tonika na zakończenie
         Assert.Equal(4, row.Bars.Count);
+        Assert.All(row.Bars, bar => Assert.Equal(row.Metre!.Length, bar.Notes.Sum(note => note.Note.Duration)));
+        Assert.DoesNotContain(Reader.GetNotes(row), note => note.Note.IsTriplet);
         var motif = row.Bars[0].Notes;
         for (var repeat = 1; repeat < 3; repeat++)
         {

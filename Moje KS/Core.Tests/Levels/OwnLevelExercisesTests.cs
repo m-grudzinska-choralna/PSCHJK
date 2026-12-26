@@ -194,7 +194,7 @@ public sealed class OwnLevelExercisesTests
             Assert.All(screen.Choices, card => Assert.Contains(level.Chords, chord => chord.Title == card.Title));
         }
 
-        if (screen.Kind.Kind is DictationKind.ReadKeys or DictationKind.ReadFunctions or DictationKind.ReadScales)
+        if (screen.Kind.Kind is DictationKind.ReadKeys or DictationKind.ReadFunctions or DictationKind.ReadScales or DictationKind.ReadSequences)
         {
             // Gdy zakres nie ma tonacji w potrzebnym trybie, zastępuje ją równoległa
             var key = screen.Rows![0] switch { SheetSlotsRow row => row.Tonality, SheetBarsRow row => row.Tonality, _ => null };
@@ -236,6 +236,10 @@ public sealed class OwnLevelExercisesTests
                 // Kwarta zwiększona w zakresie oznacza też kwintę zmniejszoną
                 Assert.Contains(level.Intervals, interval =>
                     task.Text.Contains($"({interval.Symbol})") || (interval.Symbol == "4<" && task.Text.Contains("(5>)")));
+                break;
+            case DictationKind.Transposition:
+                // Nowa tonacja może być spoza zakresu
+                Assert.Contains(level.Tonalities, tonality => tonality == task.Pattern!.Tonality);
                 break;
             case DictationKind.BuildChord:
                 Assert.Contains(TheoryChords.Identify(notes), level.Chords);

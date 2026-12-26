@@ -344,6 +344,45 @@
                 <Setter Property="FixedSpacing" Value="8" />
             </Style>
         </Style>
+        <!-- Transpozycja ma dwie pięciolinie jedna pod drugą, a rozwiązanie stoi pod nimi albo w niskim oknie obok nich -->
+        <Style Selector="Grid.transposition">
+            <Style Selector="^ controls|SheetCanvas.task">
+                <Setter Property="FixedSpacing" Value="17" />
+            </Style>
+            <Style Selector="^ controls|SheetCanvas.result">
+                <Setter Property="FixedSpacing" Value="12" />
+                <Setter Property="Margin" Value="0,18,0,0" />
+            </Style>
+        </Style>
+        <Style Selector="Grid.transposition.narrow">
+            <Style Selector="^ controls|SheetCanvas.task">
+                <Setter Property="FixedSpacing" Value="11" />
+            </Style>
+            <Style Selector="^ controls|SheetCanvas.result">
+                <Setter Property="FixedSpacing" Value="8" />
+            </Style>
+        </Style>
+        <Style Selector="Grid.transposition.low">
+            <Style Selector="^ controls|SheetCanvas.task">
+                <Setter Property="FixedSpacing" Value="10" />
+                <Setter Property="Margin" Value="0,0,12,0" />
+            </Style>
+            <Style Selector="^ controls|SheetCanvas.result">
+                <Setter Property="FixedSpacing" Value="8" />
+            </Style>
+        </Style>
+        <!-- Cztery takty progresji zajmują całą szerokość, więc w niskim oknie rozwiązanie mieści się pod mniejszym zapisem -->
+        <Style Selector="Grid.sequence controls|SheetCanvas.result">
+            <Setter Property="Margin" Value="0,18,0,0" />
+        </Style>
+        <Style Selector="Grid.sequence.low">
+            <Style Selector="^ controls|SheetCanvas.task">
+                <Setter Property="FixedSpacing" Value="11.5" />
+            </Style>
+            <Style Selector="^ controls|SheetCanvas.result">
+                <Setter Property="FixedSpacing" Value="8" />
+            </Style>
+        </Style>
         <!-- Pod dwoma rzędami kart z rysunkami mieści się jeszcze podpis nagrania, także po długim wyjaśnieniu -->
         <Style Selector="Grid.narrow Button.answer controls|EarPicture">
             <Setter Property="Width" Value="84" />
@@ -393,6 +432,11 @@
             <Style Selector="^ Button.answer controls|EarPicture">
                 <Setter Property="Width" Value="76" />
                 <Setter Property="Height" Value="76" />
+            </Style>
+            <!-- Nad kartami jest jeszcze zapis nutowy -->
+            <Style Selector="^.theory Button.answer controls|EarPicture">
+                <Setter Property="Width" Value="56" />
+                <Setter Property="Height" Value="56" />
             </Style>
             <Style Selector="^ Button.slot">
                 <Setter Property="Height" Value="40" />
@@ -491,7 +535,7 @@
         </Style>
         <!-- Cztery takty przykładowego następnika mieszczą się w małym oknie także wtedy, gdy zajmują kilka rzędów -->
         <Style Selector="Grid.consequent.low controls|SheetCanvas.solution, Grid.consequent.narrow controls|SheetCanvas.solution">
-            <Setter Property="FixedSpacing" Value="8.5" />
+            <Setter Property="FixedSpacing" Value="8" />
         </Style>
         <!-- Koło kwintowe w małym oknie jest mniejsze -->
         <Style Selector="controls|CircleCanvas.circle">
@@ -582,7 +626,7 @@
         </ScrollViewer>
 
         <Grid x:Name="Exercise" Classes.ear="{Binding !Kind.IsDictation}" Classes.theory="{Binding IsTheory}" Classes.knowledge="{Binding IsKnowledge}" Classes.comparing="{Binding IsComparing}"
-              Classes.chords="{Binding IsChordWriting}" Classes.consequent="{Binding IsConsequent}"
+              Classes.chords="{Binding IsChordWriting}" Classes.consequent="{Binding IsConsequent}" Classes.transposition="{Binding IsTransposition}" Classes.sequence="{Binding IsWrittenSequence}"
               IsVisible="{Binding IsExercise}"
               RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
             <!-- Koło kwintowe ma całą wysokość pod dymkiem, bo w małym oknie obok samych kart byłoby nieczytelne -->

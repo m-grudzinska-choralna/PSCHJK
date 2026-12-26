@@ -89,7 +89,7 @@ public partial class DictationViewModel : ViewModelBase
         nameof(IsMelodyShown), nameof(IsScored), nameof(HasCheckButton), nameof(HasClearButton), nameof(HasRemoveButton), nameof(RemoveButtonText),
         nameof(IsMaterialVisible), nameof(IsTonalityVisible), nameof(IsTonicVisible), nameof(IsMetreVisible), nameof(IsBarCountVisible),
         nameof(IsFirstNoteVisible), nameof(IsRhythmAsMelodyVisible), nameof(IsVoiceVisible), nameof(IsSongVisible), nameof(IsSlowerVisible),
-        nameof(IsWrittenSoundVisible), nameof(IsPulseVisible), nameof(IsVariantVisible), nameof(IsPattern), nameof(IsConsequent), nameof(SolutionTitle), nameof(SolutionButtonText), nameof(BassText), nameof(PlayButtonText))]
+        nameof(IsWrittenSoundVisible), nameof(IsPulseVisible), nameof(IsVariantVisible), nameof(IsPattern), nameof(IsConsequent), nameof(IsTransposition), nameof(IsWrittenSequence), nameof(SolutionTitle), nameof(SolutionButtonText), nameof(BassText), nameof(PlayButtonText))]
     private DictationKindInfo _kind = DictationKindInfo.All[0];
 
     public bool IsPuzzle => Kind.Mode == DictationMode.Puzzle;

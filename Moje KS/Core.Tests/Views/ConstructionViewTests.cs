@@ -84,6 +84,12 @@ public sealed class ConstructionViewTests : ScreenTests
                 await Settle();
                 AssertTextsFit(Exercise);
                 AssertFits(Find<Panel>(Exercise, "TaskSolution"), Work, "Rozwiązanie");
+                if (kind is DictationKind.Transposition or DictationKind.WriteSequence)
+                {
+                    // Melodię, zapis i rozwiązanie porównuje się bez przewijania
+                    Assert.True(Work.Extent.Height <= Work.Viewport.Height + 1, $"Nie mieści się: {Work.Extent.Height} w {Work.Viewport.Height}, okno {Exercise.Bounds}");
+                }
+
                 Screen.NextCommand.Execute(null);
                 await Settle();
                 Assert.Equal(0, Work.Offset.Y);
@@ -210,7 +216,9 @@ public sealed class ConstructionViewTests : ScreenTests
                 await Settle();
                 Draw();
                 var task = Screen.Assignment!;
-                var middle = Staff.Bounds.Height / 3;
+
+                // Melodia do przepisania stoi nad zapisem i nie można w nią klikać
+                var middle = Staff.Bounds.Height * (task.Pattern is null ? 1 : 2) / 3;
                 var columns = Enumerable.Range(0, (int)Staff.Bounds.Width / step)
                     .Select(index => (X: index * step, Staff.GetPlace(new Point(index * step, middle))?.BarIndex))
                     .Where(item => item.BarIndex is not null)
@@ -299,7 +307,8 @@ public sealed class ConstructionViewTests : ScreenTests
             new[]
             {
                 "Zapisz nuty", "Zapisz gamę", "Zbuduj interwał", "Akordy w tonacji", "Zbuduj trójdźwięk", "Rozwiąż interwał", "Porządek w takcie", "Dokończ melodię",
-                "Trójdźwięki w zapisie", "Jaka to tonacja?", "Funkcje w zapisie", "Gamy w zapisie",
+                "Transpozycja", "Dopisz progresję",
+                "Trójdźwięki w zapisie", "Jaka to tonacja?", "Funkcje w zapisie", "Gamy w zapisie", "Progresja w zapisie",
                 "Znaki w nutach", "Włoskie określenia", "Koło kwintowe", "Elementy i formy", "Epoki i kompozytorzy"
             }, GetTiles());
         Assert.Equal(new[] { "Teoria" }, GetActiveMenu());

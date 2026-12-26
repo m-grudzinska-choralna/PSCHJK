@@ -20,7 +20,9 @@ public sealed class BuildTaskTests
         (() => new BuildIntervalExercise(new Random(7)), 2),
         (() => new KeyChordsExercise(new Random(7)), 2),
         (() => new BuildChordExercise(new Random(7)), 3),
-        (() => new ResolvedIntervalsExercise(new Random(7)), 5)
+        (() => new ResolvedIntervalsExercise(new Random(7)), 5),
+        (() => new TranspositionExercise(new Random(7)), 4),
+        (() => new WriteSequenceExercise(new Random(7)), 6)
     };
 
     public static TheoryData<int, int, bool> Cases
@@ -170,7 +172,7 @@ public sealed class BuildTaskTests
             new[]
             {
                 (DictationKind.WriteNotes, 1), (DictationKind.WriteScale, 1), (DictationKind.BuildInterval, 2), (DictationKind.KeyChords, 2),
-                (DictationKind.BuildChord, 3), (DictationKind.ResolvedIntervals, 5)
+                (DictationKind.BuildChord, 3), (DictationKind.ResolvedIntervals, 5), (DictationKind.Transposition, 4), (DictationKind.WriteSequence, 6)
             },
             kinds.Select(info => (info.Kind, info.FromClass)));
         Assert.All(kinds, info => Assert.Equal((ExerciseSection.Theory, ExerciseGroup.Building), (info.Group.Section, info.Group)));
@@ -194,6 +196,7 @@ public sealed class BuildTaskTests
     [InlineData(3, 5, "triada, D7 i T")]
     [InlineData(3, 6, "triada, D7 i T, stopnie, (przewroty D7)")]
     [InlineData(5, 5, "4<, 5>, 2<, 7>, 4>, 5<")]
+    [InlineData(7, 6, "o sekundę, o tercję")]
     public void List_grows_with_the_class(int index, int classNumber, string expected)
     {
         var topics = Ask.GetTopics(Exercises[index].Create(), classNumber);
@@ -203,5 +206,5 @@ public sealed class BuildTaskTests
     // Tyle trwają serie: nut i gam pisze się w jednym zadaniu więcej niż w interwale
     [Fact]
     public void Series_are_shorter_when_a_task_is_longer() =>
-        Assert.Equal(new[] { 5, 5, 10, 5, 10, 5 }, Exercises.Select(item => item.Create().SeriesLength));
+        Assert.Equal(new[] { 5, 5, 10, 5, 10, 5, 5, 5 }, Exercises.Select(item => item.Create().SeriesLength));
 }

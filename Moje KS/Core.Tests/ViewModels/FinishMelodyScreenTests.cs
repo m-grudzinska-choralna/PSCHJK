@@ -28,11 +28,15 @@ public sealed class FinishMelodyScreenTests
 
     private void ChooseKey(string name) => Screen.SelectedTonality = Screen.Tonalities.Single(option => option.Name == name);
 
-    /// <summary>Kończy o stopień wyżej niż na tonice.</summary>
+    /// <summary>Kończy obok toniki: o stopień wyżej, a gdy to już najwyższy przycisk, o stopień niżej.</summary>
     private void WriteWrongEnding() => _student.Write((bar, notes) => bar < Screen.Dictation!.Bars.Count - 1 ? notes : notes
-        .Select((note, index) => index == notes.ToList().FindLastIndex(item => !item.IsRest)
-            ? DictationNote.Create(note.Note.Number + 1, DictationGenerator.GetKeySign(Screen.Dictation!.Tonality, note.Note.Number + 1), note.Duration)
-            : note).ToList());
+        .Select((note, index) => index == notes.ToList().FindLastIndex(item => !item.IsRest) ? Move(note) : note).ToList());
+
+    private DictationNote Move(DictationNote note)
+    {
+        var number = note.Note.Number + (Screen.Pitches.Any(pitch => pitch.Note.Number == note.Note.Number + 1) ? 1 : -1);
+        return DictationNote.Create(number, DictationGenerator.GetKeySign(Screen.Dictation!.Tonality, number), note.Duration);
+    }
 
     [Fact]
     public void Exercise_is_among_things_to_build()

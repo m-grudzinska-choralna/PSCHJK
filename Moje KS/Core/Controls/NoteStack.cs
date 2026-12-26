@@ -8,7 +8,7 @@ using KsztalcenieSluchu.Models;
 namespace KsztalcenieSluchu.Controls;
 
 /// <summary>
-/// Całe nuty stojące jedna nad drugą, ze znakami chromatycznymi. W sekundzie wyższa główka stoi z prawej strony, a znaki, które
+/// Nuty stojące jedna nad drugą, ze znakami chromatycznymi: całe, a pojedyncza także półnuta albo ćwierćnuta. W sekundzie wyższa główka stoi z prawej strony, a znaki, które
 /// zachodziłyby na siebie, w osobnych kolumnach. Położenia są w odstępach między liniami, liczone od środka głównej kolumny główek.
 /// </summary>
 internal sealed class NoteStack
@@ -16,6 +16,7 @@ internal sealed class NoteStack
     private const string WholeNote = "cala_nuta";
     private const double GapAfterSigns = 0.3;
     private const double GapBetweenSigns = 0.12;
+    private const double GapBeforeDot = 0.25;
 
     // Rysunek całej nuty ma po bokach puste marginesy
     private const double WholeNoteMargin = 0.25;
@@ -25,11 +26,19 @@ internal sealed class NoteStack
 
     private readonly List<Head> _heads = new();
     private readonly List<PlacedSign> _signs = new();
-    private readonly double _headWidth = StaffCanvas.GetSymbolWidth(WholeNote);
+    private readonly string _rhythm;
+    private readonly bool _isDotted;
+    private readonly double _headWidth;
 
     /// <param name="notes">Nuty od najniższej, każda ze znakiem do narysowania w nazwach KS2.</param>
-    public NoteStack(IReadOnlyList<(SheetNote Item, string Sign)> notes, bool bass)
+    /// <param name="duration">Wartość nuty.</param>
+    public NoteStack(IReadOnlyList<(SheetNote Item, string Sign)> notes, bool bass, int duration = RhythmicValue.Whole)
     {
+        var (value, isDotted, _) = RhythmicValue.FromDuration(duration)!.Value;
+        (_rhythm, _isDotted) = (value.Name, isDotted);
+        _headWidth = StaffCanvas.GetSymbolWidth(StaffCanvas.GetNoteSymbol(_rhythm, stemUp: true));
+        var headMargin = _rhythm == WholeNote ? WholeNoteMargin : 0;
+
         double GetLine(SheetNote item) => StaffCanvas.LineNumber(item.Note.Number, bass);
 
         var isPreviousMoved = false;
@@ -38,7 +47,7 @@ internal sealed class NoteStack
         {
             var line = GetLine(item);
             var isMoved = previous is { } lower && line - lower < 1 && !isPreviousMoved;
-            _heads.Add(new Head(item, line, -_headWidth / 2 + (isMoved ? _headWidth - 2 * WholeNoteMargin : 0)));
+            _heads.Add(new Head(item, line, -_headWidth / 2 + (isMoved ? _headWidth - 2 * headMargin : 0)));
             (previous, isPreviousMoved) = (line, isMoved);
         }
 
@@ -61,7 +70,7 @@ internal sealed class NoteStack
             column.Add((sign, line, item));
         }
 
-        var right = -_headWidth / 2 + WholeNoteMargin - GapAfterSigns;
+        var right = -_headWidth / 2 + headMargin - GapAfterSigns;
         foreach (var column in columns)
         {
             foreach (var (sign, line, item) in column)
@@ -109,7 +118,15 @@ internal sealed class NoteStack
 
         foreach (var head in _heads)
         {
-            StaffCanvas.DrawSymbol(context, WholeNote, X(head.Left), head.Line, spacing, toY, getBrush(head.Item));
+            var brush = getBrush(head.Item);
+            StaffCanvas.DrawSymbol(context, StaffCanvas.GetNoteSymbol(_rhythm, head.Line), X(head.Left), head.Line, spacing, toY, brush);
+            if (_isDotted)
+            {
+                // Kropka nuty leżącej na linii stoi w polu nad nią
+                var isOnLine = head.Line == Math.Floor(head.Line);
+                StaffCanvas.DrawDot(
+                    context, brush ?? Brushes.Black, X(head.Left + _headWidth + GapBeforeDot), toY(head.Line + (isOnLine ? 0.5 : 0)), spacing);
+            }
         }
     }
 

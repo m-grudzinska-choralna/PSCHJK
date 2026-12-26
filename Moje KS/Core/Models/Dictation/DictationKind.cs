@@ -53,7 +53,10 @@ public enum DictationKind
     WriteCadence,
     CircleOfFifths,
     BarOrder,
-    FinishMelody
+    FinishMelody,
+    Transposition,
+    WriteSequence,
+    ReadSequences
 }
 
 /// <summary>Sposób odpowiadania.</summary>
@@ -170,10 +173,13 @@ public sealed record DictationKindInfo(
         new(DictationKind.ResolvedIntervals, "Rozwiąż interwał", "Trytony i interwały charakterystyczne", 5, StudyArea.Intervals, DictationMode.Construction),
         new(DictationKind.BarOrder, "Porządek w takcie", "Kreski taktowe, belki i brakujące nuty", 2, StudyArea.Rhythm, DictationMode.Bars),
         new(DictationKind.FinishMelody, "Dokończ melodię", "Do poprzednika dopisz własny następnik", 4, StudyArea.Melody),
+        new(DictationKind.Transposition, "Transpozycja", "Przepisz melodię wyżej, niżej albo w innej tonacji", 4, StudyArea.Melody, DictationMode.Construction),
+        new(DictationKind.WriteSequence, "Dopisz progresję", "Zobacz, jak wędruje motyw, i pisz dalej", 6, StudyArea.Melody, DictationMode.Construction),
         new(DictationKind.ReadChords, "Trójdźwięki w zapisie", "Nazwij akord, który widzisz", 1, StudyArea.Chords, DictationMode.Reading),
         new(DictationKind.ReadKeys, "Jaka to tonacja?", "Po znakach przy kluczu albo po melodii", 2, StudyArea.Scales, DictationMode.Reading),
         new(DictationKind.ReadFunctions, "Funkcje w zapisie", "Triada, D7 i trójdźwięki na stopniach", 2, StudyArea.Chords, DictationMode.Reading),
         new(DictationKind.ReadScales, "Gamy w zapisie", "Dur czy moll i jaka odmiana?", 3, StudyArea.Scales, DictationMode.Reading),
+        new(DictationKind.ReadSequences, "Progresja w zapisie", "Dokąd i o ile przesuwa się motyw?", 6, StudyArea.Melody, DictationMode.Reading),
         new(DictationKind.Signs, "Znaki w nutach", "Jak się nazywają i co oznaczają?", 1, StudyArea.Notes, DictationMode.Reading),
         new(DictationKind.Terms, "Włoskie określenia", "Allegro, dolce, a tempo: co to znaczy?", 3, StudyArea.Music, DictationMode.Reading),
         new(DictationKind.CircleOfFifths, "Koło kwintowe", "Ile znaków ma tonacja i z którą jest spokrewniona?", 4, StudyArea.Scales, DictationMode.Reading),

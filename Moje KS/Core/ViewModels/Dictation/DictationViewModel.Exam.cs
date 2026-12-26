@@ -220,7 +220,7 @@ public partial class DictationViewModel
                 SolutionRows = example.Assignment.CreateSolution();
             }
 
-            Fragments = CreateFragments(example.Assignment.Aids);
+            Fragments = CreateFragments(example.Assignment.Parts.Concat(example.Assignment.Aids));
             Comment = Judge(example) + example.Assignment.Explanation;
             ShowWork();
         }

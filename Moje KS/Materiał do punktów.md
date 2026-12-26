@@ -8,40 +8,6 @@ skończeniu punktu usunąć jego część.
 Wszystko pochodzi ze źródeł wymienionych na końcu, sprawdzonych 25 grudnia 2026 r.
 Zdania zaczynające się od „Propozycja” to pomysły, jeszcze niesprawdzone w kodzie.
 
-## 12. Transpozycja i progresja
-
-| Klasa | Według wymagań i programu |
-|---|---|
-| 4 | pojęcie transpozycji, proste przykłady o podany interwał i do podanej tonacji |
-| 5 | zapis melodii o sekundę wielką i małą wyżej lub niżej |
-| 6 | o tercję wielką i małą wyżej lub niżej; progresja |
-
-**W kodzie:** `MusicInterval.Above` i `Below`, `MusicNote.Move`, pisanie z `BuildTask`,
-wskazywanie w nutach z „Znajdź interwał”, progresja z `MelodyFeatureExercise`.
-
-**Propozycja podziału, przemyślana na kodzie, ale nienapisana:** trzy kafelki w „Teorii”.
-
-- „Transpozycja” (od klasy 4, `BuildExercise`). Melodia z siedmiu nut stoi na górnej
-  pięciolinii, a uczeń pisze pod nią nuta pod nutą. „Ćwiczę”: do tonacji, oktawa i sekunda
-  wielka od klasy 4, sekunda mała od 5, tercje od 6. „Znaki tonacji” jak w „Zapisz gamę”:
-  w klasie 4 są przy kluczu, a od klasy 5 dopisuje je uczeń.
-- „Dopisz progresję” (klasa 6, `BuildExercise`): dwa ogniwa są podane, dwa pisze uczeń.
-  Tylko w dur, bo w moll trzeba by jeszcze wybrać odmianę gamy.
-- „Progresja w zapisie” (klasa 6, `EarExercise` w trybie `Reading`, bez kart sowy): co dzieje
-  się z motywem, o ile się przesuwa, ile razy wraca. Nie pytać o długość motywu: motyw
-  półtaktowy o sekundę to zarazem jednotaktowy o tercję, więc byłyby dwie odpowiedzi.
-- Melodia: `DictationGenerator` z rodzajem `Melody` (ćwierćnuty i dłuższa nuta na końcu),
-  2 takty 4/4, 4 takty 2/4 albo 3 takty 3/4. Nową nutę daje `MusicNote.Move`.
-- Tonacje najpierw z klasy. O sekundę małą od C-dur takich nie ma, więc potem do czterech
-  znaków. W klasie 4 bez podwyższonego VII stopnia.
-- Do dopisania w `BuildTask`: melodia wzorcowa z własną tonacją, metrum i fragment do
-  posłuchania od początku (`Aids` pojawiają się dopiero po pomyłce). `NoteStack` rysuje
-  tylko całe nuty, a gotowe są znaki `cwiercnuta_w_gore`, `polnuta_w_gore` i podobne.
-  Rozwiązanie bez wzoru, bo wspólny test zadań sprawdza jego tonację.
-- Dwie pięciolinie mieszczą się w małym oknie przy `VoiceRange` ok. 21–35 w kluczu
-  wiolinowym i 9–23 w basowym.
-- Przy okazji poprawić błąd w „Cechach melodii”, opisany w `Stan prac.md`, część 7.
-
 ## 18a. Czytanie nut głosem, bez mikrofonu
 
 - Klasa 3: a vista łatwa melodia. Klasa 4: także klucz basowy i zmiana klucza.

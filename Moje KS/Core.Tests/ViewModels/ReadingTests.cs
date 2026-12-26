@@ -22,6 +22,10 @@ public sealed class ReadingTests
     public static TheoryData<DictationKind> NoteKinds =>
         new(DictationKindInfo.All.Where(info => info.Group == ExerciseGroup.Reading).Select(info => info.Kind));
 
+    /// <summary>Ćwiczenia, do których są karty w „Nauce z sową”.</summary>
+    public static TheoryData<DictationKind> OwlKinds =>
+        new(DictationKindInfo.All.Where(info => info.Mode == DictationMode.Reading && info.Kind != DictationKind.ReadSequences).Select(info => info.Kind));
+
     // ---- Seria ----
 
     [Theory]
@@ -142,7 +146,7 @@ public sealed class ReadingTests
     };
 
     [Theory]
-    [MemberData(nameof(Kinds))]
+    [MemberData(nameof(OwlKinds))]
     public void Owl_asks_about_the_same_material(DictationKind kind)
     {
         var main = Open(kind);
@@ -240,6 +244,11 @@ public sealed class ReadingTests
         main.Dictation.Kinds.Single(tile => tile.Info.Kind == DictationKind.BuildInterval).SelectCommand.Execute(null);
         Assert.Equal((false, false, true), (main.IsReviewAvailable, main.IsReviewVisible, main.IsLessonVisible));
 
+        // Do progresji nie ma kart, choć to też czytanie nut
+        main.Dictation.ShowGalleryCommand.Execute(null);
+        main.Dictation.Kinds.Single(tile => tile.Info.Kind == DictationKind.ReadSequences).SelectCommand.Execute(null);
+        Assert.Equal((false, false, true), (main.IsReviewAvailable, main.IsReviewVisible, main.IsLessonVisible));
+
         main.Dictation.ShowGalleryCommand.Execute(null);
         main.Dictation.Kinds.Single(tile => tile.Info.Kind == DictationKind.ReadScales).SelectCommand.Execute(null);
         Assert.True(main.IsReviewVisible);
@@ -257,7 +266,7 @@ public sealed class ReadingTests
     }
 
     [Theory]
-    [MemberData(nameof(Kinds))]
+    [MemberData(nameof(OwlKinds))]
     public void Results_open_the_series_or_the_owl(DictationKind kind)
     {
         var main = new MainViewModel { IsSoundEnabled = false };

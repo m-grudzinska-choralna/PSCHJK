@@ -1299,11 +1299,6 @@ public sealed class SheetCanvas : Control
                 context.DrawRectangle(new SolidColorBrush(Color.Parse(background)), null, area, 6, 6);
             }
 
-            if (bar.Source.Index is not { } index)
-            {
-                continue;
-            }
-
             if (bar is { IsBeginning: true, Source.Number: { } barNumber })
             {
                 var number = new FormattedText(
@@ -1312,7 +1307,10 @@ public sealed class SheetCanvas : Control
                 context.DrawText(number, new Point(area.Left + 2, area.Top - number.Height));
             }
 
-            _barAreas.Add((index, area, top, bar.Source.Bass, layout.IsRhythmOnly, null));
+            if (bar.Source.Index is { } index)
+            {
+                _barAreas.Add((index, area, top, bar.Source.Bass, layout.IsRhythmOnly, null));
+            }
         }
     }
 

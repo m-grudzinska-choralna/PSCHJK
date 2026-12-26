@@ -288,49 +288,32 @@ public sealed class MelodyFeatureExercise : EarExercise
 
     // ---- Progresja ----
 
-    private static readonly EarAnswer Rising = new("rising", "progresja w górę", "motyw coraz wyżej", "progresja-gora");
-    private static readonly EarAnswer Falling = new("falling", "progresja w dół", "motyw coraz niżej", "progresja-dol");
-    private static readonly EarAnswer Repeated = new("repeated", "powtórzenie", "motyw bez zmian", "powtorzenie");
-
-    // Odległości od pierwszego dźwięku motywu w stopniach gamy i długości
-    private static readonly (string Metre, string[] Motifs)[] Motifs =
-    {
-        ("2/4", new[] { "0:8 1:8 2:8 0:8", "0:16 2:8 1:8", "0:8 2:8 1:16", "2:8 1:8 0:16", "0:16 1:8 2:8", "2:8 0:8 1:16", "0:8 1:8 2:16" }),
-        ("3/4", new[] { "0:16 1:16 2:16", "0:32 1:8 2:8", "2:16 1:16 0:16", "0:16 2:16 1:16", "0:8 1:8 2:16 0:16" })
-    };
-
     private EarQuestion CreateSequence(StudyLevel level)
     {
-        // Każde powtórzenie motywu ma swój kolor
-        var colors = new[] { "#1257A8", EarSheet.Accent, "#7B2CBF" };
-        var answers = new[] { Rising, Falling, Repeated };
-        var answer = DrawAnswer("sequence", answers);
+        const int count = 3;
+        var answer = DrawAnswer("sequence", SequenceAnswers.All);
+        var (isRising, isFalling) = (answer == SequenceAnswers.Rising, answer == SequenceAnswers.Falling);
         var tonality = PickMajor(level);
-        var (name, motifs) = Pick(Motifs);
-        var metre = Metre.All.First(item => item.ToString() == name);
-        var motif = Pick(motifs).Split(' ').Select(item => item.Split(':').Select(int.Parse).ToArray()).ToList();
-        var step = answer == Rising ? 1 : answer == Falling ? -1 : 0;
+
+        // Najpierw metrum, bo motywów na dwa jest więcej
+        var metre = Pick(MelodyMotif.All.Select(item => item.Metre).Distinct().ToList());
+        var motif = Pick(MelodyMotif.All.Where(item => item.Metre == metre).ToList());
 
         // W górę od toniki, w dół od dominanty, a powtarzanie od dowolnej z nich
-        var startDegree = answer == Rising ? 0 : answer == Falling ? 4 : Pick(new[] { 0, 2, 4 });
+        var startDegree = isRising ? 0 : isFalling ? 4 : Pick(new[] { 0, 2, 4 });
         var start = Enumerable.Range(23, 7).First(number => DictationGenerator.GetDegree(tonality, number) == startDegree);
-        var bars = Enumerable.Range(0, colors.Length)
-            .Select(repeat => (IReadOnlyList<DictationNote>)motif
-                .Select(item => DictationGenerator.CreateScaleNote(tonality, start + repeat * step + item[0], item[1])).ToList())
-            .ToList();
-        var last = bars[^1][^1].Note.Number;
-        var tonic = Enumerable.Range(18, 21).Where(number => DictationGenerator.GetDegree(tonality, number) == 0).MinBy(number => Math.Abs(number - last));
-        bars.Add(new[] { DictationGenerator.CreateScaleNote(tonality, tonic, metre.Length) });
+        var bars = motif.CreateSequence(tonality, start, isRising ? 1 : isFalling ? -1 : 0, count).ToList();
+        bars.Add(motif.CreateEnding(tonality, bars[^1][^1].Note.Number));
         return new EarQuestion(
-            "Co dzieje się z motywem?", answers, answer, EarScore.CreateBars(bars, metre, tempo: 100),
-            answer == Repeated ? "Motyw powtarza się na tej samej wysokości, więc to nie jest progresja."
-                : $"To {answer.Title}: motyw powtarza się za każdym razem o stopień {(answer == Rising ? "wyżej" : "niżej")}.")
+            "Co dzieje się z motywem?", SequenceAnswers.All, answer, EarScore.CreateBars(bars, metre, tempo: 100),
+            answer == SequenceAnswers.Repeated ? "Motyw powtarza się na tej samej wysokości, więc to nie jest progresja."
+                : $"To {answer.Title}: motyw powtarza się za każdym razem o stopień {(isRising ? "wyżej" : "niżej")}.")
         {
             Parts = new[] { new EarPart("Sam motyw", EarScore.CreateBars(bars.Take(1).ToList(), metre, tempo: 100)) },
             Solution = new SheetRow[]
             {
-                EarSheet.CreateRow(tonality, metre, bass: false, bars, (note, index) => index / motif.Count < colors.Length
-                    ? note with { Color = colors[index / motif.Count] }
+                EarSheet.CreateRow(tonality, metre, bass: false, bars, (note, index) => index / motif.Notes.Count < count
+                    ? note with { Color = SequenceAnswers.Colors[index / motif.Notes.Count] }
                     : note)
             }
         };

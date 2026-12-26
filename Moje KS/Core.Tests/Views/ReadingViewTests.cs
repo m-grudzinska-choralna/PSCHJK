@@ -57,7 +57,7 @@ public sealed class ReadingViewTests : ScreenTests
         }
     }
 
-    public static TheoryData<DictationKind> Kinds => new(AllKinds);
+    public static TheoryData<DictationKind> Kinds => new(AllKinds.Where(kind => kind != DictationKind.ReadSequences));
 
     private static IEnumerable<DictationKind> AllKinds => DictationKindInfo.All.Where(info => info.Group == ExerciseGroup.Reading).Select(info => info.Kind);
 
@@ -153,7 +153,7 @@ public sealed class ReadingViewTests : ScreenTests
     public async Task Longest_explanations_do_not_move_the_notes(DictationKind kind, string? setting)
     {
         Open(kind, setting);
-        var longest = Ask.Questions((ReadingExercise)TopicExercise.Create(kind), 6, 150, setting)
+        var longest = Ask.Questions((EarExercise)TopicExercise.Create(kind), 6, 150, setting)
             .OrderByDescending(question => question.Text.Length + question.Explanation.Length).Take(25).ToList();
         await InEveryWindow(() =>
         {

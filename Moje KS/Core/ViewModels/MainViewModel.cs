@@ -741,7 +741,7 @@ public partial class MainViewModel : ViewModelBase
     public bool IsRecognition => IsNoteNameExercise || IsSymbolExercise || IsIntervalExercise;
 
     /// <summary>„Naukę z sową” mają ćwiczenia z menu „Rozpoznawanie” i „Rozpoznaj w zapisie” w dziale „Teoria”.</summary>
-    public bool IsReviewAvailable => IsRecognition || (IsLesson && Dictation is { IsExercise: true, IsReading: true, IsExam: false });
+    public bool IsReviewAvailable => IsRecognition || (IsLesson && Dictation is { IsExercise: true, IsReading: true, ReviewKind: not null, IsExam: false });
 
     public bool IsReviewVisible => IsReview && IsReviewAvailable;
 

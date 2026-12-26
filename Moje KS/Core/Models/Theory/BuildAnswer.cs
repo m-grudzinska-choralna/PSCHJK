@@ -438,7 +438,8 @@ public sealed class BuildAnswer
                 CaptionColor = slot.Symbol is null || _symbols[index] is null ? null
                     : _symbolMarks[index] is { } isSymbolRight ? isSymbolRight ? EarSheet.Right : EarSheet.Wrong
                     : WrittenColor,
-                EndLine = slot.EndLine
+                EndLine = slot.EndLine,
+                Duration = slot.Duration
             };
         }).ToList();
         var keyColor = _keyMark is { } mark && mark.Key == Key ? mark.IsRight ? EarSheet.Right : EarSheet.Wrong

@@ -14,9 +14,11 @@ namespace KsztalcenieSluchu.Controls;
 internal sealed class SlotStaff
 {
     private const int StaffTopLine = 5;
+    private const int MiddleLine = 3;
     private const double GapBeforeClef = 0.6;
     private const double GapAfterClef = 0.3;
     private const double GapAfterKeySigns = 0.8;
+    private const double GapBeforeMetre = 0.4;
     private const double GapAtEnd = 0.8;
     private const double HeadReach = 0.6;
     private const double GapBeforeCaption = 0.2;
@@ -60,13 +62,25 @@ internal sealed class SlotStaff
             position += StaffCanvas.GetSymbolWidth(sign);
         }
 
-        position = GapAfterKeySigns + Math.Max(
+        position = Math.Max(
             position, keySigns + row.KeySignSpace * Math.Max(StaffCanvas.GetSymbolWidth("krzyzyk"), StaffCanvas.GetSymbolWidth("bemol")));
+        if (row.Metre is { } metre)
+        {
+            var (beats, unit) = ($"metrum_{metre.Beats}", $"metrum_{metre.Unit}");
+            var (beatsWidth, unitWidth) = (StaffCanvas.GetSymbolWidth(beats), StaffCanvas.GetSymbolWidth(unit));
+            var width = Math.Max(beatsWidth, unitWidth);
+            position += GapBeforeMetre;
+            _symbols.Add((beats, StaffTopLine, position + (width - beatsWidth) / 2, false));
+            _symbols.Add((unit, MiddleLine, position + (width - unitWidth) / 2, false));
+            position += width;
+        }
+
+        position += GapAfterKeySigns;
         var accidentals = new Ks2AccidentalState(row.Tonality.KeySignFor);
         foreach (var slot in row.Slots)
         {
             var notes = slot.Notes.Select(item => (item, accidentals.Resolve(item.Note.Number, item.Note.Ks2ChromaticSign))).ToList();
-            _slots.Add((slot, position, new NoteStack(notes, row.Bass)));
+            _slots.Add((slot, position, new NoteStack(notes, row.Bass, slot.Duration)));
             position += slot.Width;
             if (slot.EndLine != SheetBarLine.None)
             {
@@ -81,7 +95,7 @@ internal sealed class SlotStaff
     public double Width { get; }
 
     /// <summary>Zależy tylko od zakresu nut, więc wpisywanie i następne pytania nie zmieniają położenia pięciolinii.</summary>
-    public double Height => _topLine - _bottomLine + (_row.Staff == SheetGrandStaff.Upper ? 0 : GapBeforeCaption + CaptionHeight);
+    public double Height => _topLine - _bottomLine + (_row.Staff == SheetGrandStaff.Upper || !_row.HasCaptions ? 0 : GapBeforeCaption + CaptionHeight);
 
     /// <summary>Odległość od górnego brzegu wiersza do górnej linii pięciolinii.</summary>
     public double StaffTop => _topLine - StaffTopLine;

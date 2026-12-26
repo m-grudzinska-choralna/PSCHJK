@@ -35,6 +35,11 @@ public partial class DictationViewModel
 
     public bool AreDoubleSignsVisible => _task?.HasDoubleSigns == true;
 
+    /// <summary>Nad zapisem ucznia stoi melodia do przepisania, więc pięciolinie są mniejsze.</summary>
+    public bool IsTransposition => Kind.Kind == DictationKind.Transposition;
+
+    public bool IsWrittenSequence => Kind.Kind == DictationKind.WriteSequence;
+
     /// <summary>Uczeń podpisuje akordy funkcjami, a nie pisze nut.</summary>
     public bool HasSymbols => _task is { Symbols.Count: > 0 };
 
@@ -52,6 +57,7 @@ public partial class DictationViewModel
     {
         var task = ((BuildExercise)_exercise!).Create(CreateRequest(topics));
         ShowTask(task, new BuildAnswer(task));
+        Fragments = CreateFragments(task.Parts);
     }
 
     private void ShowTask(BuildTask task, BuildAnswer work)
@@ -149,7 +155,7 @@ public partial class DictationViewModel
             Record(task.CreateResults(check).ToArray());
         }
 
-        Fragments = CreateFragments(task.Aids);
+        Fragments = CreateFragments(task.Parts.Concat(task.Aids));
         if (check.IsRight)
         {
             var isFirst = _checks == 1;
@@ -180,7 +186,7 @@ public partial class DictationViewModel
 
         var (end, stars) = CloseQuestion(isCorrect: false);
         SolutionRows = task.CreateSolution();
-        Fragments = CreateFragments(task.Aids);
+        Fragments = CreateFragments(task.Parts.Concat(task.Aids));
         ShowWork();
         Mood = MascotMood.Comforting;
         Comment = $"{task.Explanation}{end}{AddStars(stars)}";

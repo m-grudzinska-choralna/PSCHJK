@@ -49,8 +49,8 @@ public sealed record SheetChordsRow(Tonality Tonality, IReadOnlyList<SheetChord>
 public sealed record SheetChord(MusicNote Bass, IReadOnlyList<MusicNote> Upper, string Caption);
 
 /// <summary>
-/// Pięciolinia z miejscami o stałej szerokości. W każdym stoi nuta albo kilka nut jedna nad drugą, zawsze w całych nutach,
-/// więc wpisywanie nut i znaków niczego nie przesuwa.
+/// Pięciolinia z miejscami o stałej szerokości. W każdym stoi nuta albo kilka nut jedna nad drugą, więc wpisywanie nut i znaków
+/// niczego nie przesuwa.
 /// </summary>
 /// <param name="Range">Najniższa i najwyższa nuta, na którą zostaje miejsce. Zależy od nich wysokość pięciolinii.</param>
 public sealed record SheetSlotsRow(Tonality Tonality, bool Bass, IReadOnlyList<SheetSlot> Slots, (int From, int To) Range) : SheetRow
@@ -62,6 +62,12 @@ public sealed record SheetSlotsRow(Tonality Tonality, bool Bass, IReadOnlyList<S
     /// Za kluczem jest miejsce na tyle znaków, choćby stało ich mniej: uczeń dopiero je dopisze albo następne pytanie ma inną tonację.
     /// </summary>
     public int KeySignSpace { get; init; }
+
+    /// <summary>Metrum za znakami przykluczowymi; null, gdy zapis nie jest podzielony na takty.</summary>
+    public Metre? Metre { get; init; }
+
+    /// <summary>Pod pięciolinią jest miejsce na podpisy.</summary>
+    public bool HasCaptions { get; init; } = true;
 
     /// <summary>Miejsce w systemie z dwiema pięcioliniami. Zaraz za górną musi być dolna.</summary>
     public SheetGrandStaff Staff { get; init; }
@@ -90,6 +96,9 @@ public sealed record SheetSlot(IReadOnlyList<SheetNote> Notes, double Width, str
 
     /// <summary>Szerokość, pod której środkiem stoi podpis, gdy obejmuje on też następne miejsca. Null oznacza samo to miejsce.</summary>
     public double? CaptionWidth { get; init; }
+
+    /// <summary>Wartość nuty, najkrótsza to ćwierćnuta. Akordy i nuty bez rytmu są całe.</summary>
+    public int Duration { get; init; } = RhythmicValue.Whole;
 
     public SheetBarLine EndLine { get; init; }
 }

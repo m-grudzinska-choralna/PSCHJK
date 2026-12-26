@@ -25,7 +25,7 @@ wszystkie punkty, w kolejności opisanej w części
 | 9 | [Koło kwintowe](#9-koło-kwintowe) | 4–6 | zrobione | | |
 | 10 | [Znaki i określenia](#10-znaki-i-określenia) | 1–6 | zrobione | | |
 | 11 | [Porządek w takcie](#11-porządek-w-takcie) | 2–6 | zrobione | | |
-| 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zostało | średni | 5 |
+| 12 | [Transpozycja i progresja](#12-transpozycja-i-progresja) | 4–6 | zrobione | | |
 | 13 | [Dokończ melodię](#13-dokończ-melodię) | 4–6 | zrobione | | |
 | 14 | [Triola, przedtakt i łuk](#14-triola-przedtakt-i-łuk) | 2–6 | zrobione | | |
 | 15 | [Bogatsze melodie](#15-bogatsze-melodie) | 4–6 | zrobione | | |
@@ -64,8 +64,6 @@ to zawsze „Próbny test CEA”.
 
 | Punkt | Nakład | Dlaczego w tym miejscu |
 |---|---|---|
-| **Etap 5. Reszta materiału do testu** | | |
-| [12. Transpozycja i progresja](#12-transpozycja-i-progresja) | średni | Transpozycja jest w podstawie, ale w przykładowych testach jej nie było. |
 | **Etap 6. Poza pisemnym testem** | | |
 | [18a. Czytanie nut głosem, bez mikrofonu](#18-czytanie-nut-głosem) | mały | Nie zależy od innych punktów. Można go wstawić wcześniej, gdy przyda się coś krótkiego. |
 | [17. Wystukiwanie rytmu](#17-wystukiwanie-rytmu) | duży | Potrzebuje nowego sposobu odtwarzania dźwięku, który przyda się też w 18b. |
@@ -73,9 +71,8 @@ to zawsze „Próbny test CEA”.
 | [23e. Instrumenty ludowe](#23-wiedza-o-muzyce) | średni | Obecnej klasy 6 nie dotyczą. Potrzebne są nagrania. |
 | [18b. Czytanie nut głosem, z mikrofonem](#18-czytanie-nut-głosem) | duży | Najbardziej ryzykowny punkt na liście. |
 
-Próbny test (19) jest gotowy. Punkt 12 ma dołożyć do niego swoje zadanie, tak jak
-zrobiły to punkty 24, 9, 11 i 13. Najlepiej zrobić go do połowy kwietnia 2027 r.,
-żeby został czas na ćwiczenie.
+Materiał do pisemnego testu CEA jest gotowy. Próbny test (19) ma już zadania
+z punktów 24, 9, 11, 13 i 12.
 
 ### Kiedy punkt jest gotowy
 
@@ -451,6 +448,39 @@ i [Musicnotes](https://www.musicnotes.com/blog/note-beaming-and-grouping-in-musi
 i 6/8). W zbiorze z Konina: „postaw kreski taktowe, ugrupuj prawidłowo wartości
 rytmiczne, dopisz brakujące kropki”.
 
+### 12. Transpozycja i progresja
+
+Trzy ćwiczenia w „Teorii”.
+
+**Transpozycja** (od klasy 4). Melodia z siedmiu nut stoi na górnej pięciolinii,
+a uczeń przepisuje ją niżej, nuta pod nutą. Rytm jest gotowy.
+
+- Klasa 4: do podanej tonacji, o oktawę i o sekundę wielką; klasa 5 także
+  o sekundę małą, a klasa 6 o tercję wielką i małą.
+- W klasie 4 znaki nowej tonacji stoją już przy kluczu. Od klasy 5 uczeń sam
+  znajduje tonację i dopisuje jej znaki, najwyżej cztery. Można to zmienić
+  w opcjach.
+- Melodii można posłuchać od początku, a potem porównać z nią swój zapis.
+- Osobno liczy się każdy takt i znaki przy kluczu. Do podanej tonacji oktawa jest
+  dowolna, byle jedna dla całej melodii.
+- Po pomyłce sowa mówi, czy cała melodia jest w złym miejscu, czy jedna nuta,
+  i przypomina, jak policzyć interwał.
+
+**Dopisz progresję** (klasa 6). Dwa ogniwa są podane, a dwa następne pisze uczeń.
+Motyw przesuwa się o sekundę albo o tercję, w górę albo w dół, zawsze w dur.
+
+**Progresja w zapisie** (klasa 6). Uczeń patrzy na nuty i odpowiada, dokąd idzie
+motyw, o jaki interwał się przesuwa albo w których taktach jest progresja. Po
+odpowiedzi każde powtórzenie motywu ma swój kolor.
+
+Transpozycja i „Progresja w zapisie” są też w próbnym teście, a wszystkie trzy
+w zestawach dla uczniów. Przy okazji poprawiono progresję w „Cechach melodii”:
+grała trzy razy za szybko.
+
+**Wymagania:** podstawa, s. 214: „dostrzega w zapisie i w słuchanej melodii
+progresje” oraz „dokonuje pisemnie transpozycji”. Podział na klasy według
+programów szkół.
+
 ### 13. Dokończ melodię
 
 Klasy 4–6. W „Teorii”, w części „Zbuduj i zapisz”. Uczeń widzi i może usłyszeć
@@ -602,8 +632,8 @@ Test ma 14 zadań, 50 punktów i trwa 45 minut:
 | 6 | uzupełnianka albo dyktando melodyczno-rytmiczne | 4 |
 | 7 | znajdź błędy | 4 |
 | 8 i 9 | instrumenty albo głosy; formy, tańce albo epoki ze słuchu | 3 i 3 |
-| 10 | zbuduj interwał, trójdźwięk, akordy, gamę albo rozwiązanie | 6 |
-| 11 | trójdźwięki, gamy, funkcje albo tonacje w zapisie | 3 |
+| 10 | zbuduj interwał, trójdźwięk, akordy, gamę albo rozwiązanie; dopisz następnik; przetransponuj melodię | 6 |
+| 11 | trójdźwięki, gamy, funkcje, tonacje albo progresja w zapisie | 3 |
 | 12–14 | określenia albo znaki; elementy i formy; epoki | 2, 3 i 3 |
 
 - Każdy przykład ze słuchu brzmi dwa razy, kolejność pięć razy, a dyktanda sześć
@@ -762,7 +792,7 @@ Jak to działa:
 
 ### Testy
 
-- Projekt `Core.Tests` ma 3095 testów, pogrupowane według punktów. Wszystkie
+- Projekt `Core.Tests` ma 3222 testy, pogrupowane według punktów. Wszystkie
   przechodzą.
 - Najszybciej uruchamia je polecenie `py narzedzia/testy.py`: około 8 minut,
   w sześciu oknach Chrome naraz. W VS Code można na liście obok F5 wybrać „Testy
@@ -791,30 +821,6 @@ Przy każdym punkcie jest opis, materiał według klas, to, co program już ma, 
 co trzeba dodać. Punkt 22 nie wynika wprost z podstawy: pomaga
 w nauce i w pracy nauczyciela. Dokładniejsze wymagania, przykładowe zadania
 i tropy nagrań są w pliku `Materiał do punktów.md`.
-
-### 12. Transpozycja i progresja
-
-Klasy 4–6, nakład średni. Po punkcie 7.
-
-- **Transpozycja:** uczeń przepisuje krótką melodię o podany interwał albo do
-  podanej tonacji. Program sprawdza nuty i znaki.
-- **Progresja:** uczeń wskazuje w nutach motyw i jego powtórzenia, określa
-  kierunek i dopisuje następne ogniwo.
-
-Materiał według klas:
-
-- **4**: pojęcie transpozycji i proste przykłady: o podany interwał i do podanej
-  tonacji;
-- **5**: transpozycja o sekundę wielką i małą;
-- **6**: transpozycja o tercję wielką i małą, progresja.
-
-**Program ma już:** progresję ze słuchu w „Cechach melodii” i wpisywanie nut
-w dyktandach.
-
-**Trzeba dodać:** zadania z transpozycją i wskazywanie motywu w nutach.
-
-**Wymagania:** podstawa, s. 214: „dostrzega w zapisie i w słuchanej melodii
-progresje” oraz „dokonuje pisemnie transpozycji”.
 
 ### 17. Wystukiwanie rytmu
 
@@ -1034,9 +1040,7 @@ zespoły i zapisywanie kadencji. Ta lista była niepełna. Pełna wygląda tak:
 
 - instrumenty ludowe (23e).
 
-**Teoria i zapis**
-
-- transpozycja i progresja w zapisie (12).
+W teorii i zapisie nie brakuje już żadnego tematu z podstawy.
 
 Podstawa wymaga też śpiewania z nut i wykonywania rytmów (18 i 17), ale test
 pisemny tego nie sprawdza.
@@ -1065,7 +1069,7 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | trójdźwięki i D7 | „Zbuduj trójdźwięk”, „Akordy w tonacji”, „Trójdźwięki w zapisie” | – |
 | skale do 3 znaków | podgląd w „Materiałach”, „Zapisz gamę”, „Gamy w zapisie”, „Jaka to tonacja?” | – |
 | pokrewieństwo tonacji | „Koło kwintowe” | – |
-| triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii”; triada w „Akordach w tonacji” i „Funkcjach w zapisie” | progresja i transpozycja w zapisie (12) |
+| triada, progresja, transpozycja | ze słuchu: „Funkcje harmoniczne” i „Cechy melodii”; triada w „Akordach w tonacji” i „Funkcjach w zapisie”, a poza tym „Transpozycja” i „Progresja w zapisie” | – |
 | wartości, grupy rytmiczne, triola, grupowanie | wartości i grupy w dyktandach, z triolą; „Porządek w takcie” | – |
 | **Rozpoznawanie ze słuchu, s. 213** | | |
 | interwały | „Interwały”, „Łańcuszek interwałów”, „Początek i koniec”, „Porównaj i policz” | – |
@@ -1089,8 +1093,8 @@ W ostatniej kolumnie są numery punktów, które uzupełnią brak.
 | zapis, uzupełnianie i poprawianie melodii i rytmów | „Rytmiczne”, „Melodyczne”, „Melodyczno-rytmiczne”, „Uzupełnianka”, „Znajdź błędy”, „Powtarzany rytm” | – |
 | kadencje | rozpoznawanie w „Kadencjach”, zapis w „Zapisz kadencję” | |
 | zapis z pamięci | „Pamięciowe”, „Znana piosenka” | – |
-| progresje w słuchaniu i w zapisie | „Cechy melodii” | w zapisie (12) |
-| transpozycja pisemna | – | 12 |
+| progresje w słuchaniu i w zapisie | „Cechy melodii”, „Progresja w zapisie”, „Dopisz progresję” | – |
+| transpozycja pisemna | „Transpozycja” | – |
 | improwizacja głosem | na piśmie: „Dokończ melodię” | – |
 
 Z wiedzy o muzyce (s. 217–219) program ma instrumenty, dynamikę, artykulację,
@@ -1114,7 +1118,7 @@ zbiór zadań dla nauczycieli z 2017 r.
 | Ustal kolejność usłyszanych motywów | Odolanów 9 | „Układanka” |
 | Zapisz łańcuszek interwałów ze strzałkami | Konin | „Łańcuszek interwałów” |
 | Wskaż właściwy zapis rytmu | Konin | „Która melodia?” z opcją „Sam rytm” |
-| Na jakim zjawisku oparty jest fragment? (progresja) | Konin | „Cechy melodii” |
+| Na jakim zjawisku oparty jest fragment? (progresja) | Konin | „Cechy melodii”, w nutach „Progresja w zapisie” |
 | Podpisz funkcje akordów | Konin | „Funkcje harmoniczne”, po jednym akordzie |
 | Nazwij oktawę, w której leży melodia | Konin | „Rozpoznawanie nut” z pełnymi nazwami |
 | Rozpoznaj instrument i jego grupę | Konin | „Jaki to instrument?” |

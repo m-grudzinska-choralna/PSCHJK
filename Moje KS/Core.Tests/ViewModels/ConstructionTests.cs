@@ -75,7 +75,9 @@ public sealed class ConstructionTests
         var explanation = screen.Comment;
         Assert.Equal(task.Explain(screen.Work!.Check()), explanation);
         Assert.NotEqual(task.Hint, explanation);
-        Assert.All(GetAnswers(student), answer => Assert.Equal(0, answer.Right));
+
+        // Znaki przy kluczu są dobre, a w transpozycji liczą się osobno
+        Assert.All(GetAnswers(student).Where(answer => answer.Asked != "znaki nowej tonacji"), answer => Assert.Equal(0, answer.Right));
         var recorded = GetAnswers(student).Count;
         Assert.Equal(task.CreateResults(screen.Work.Check()).Count, recorded);
         Assert.False(screen.NextCommand.CanExecute(null));

@@ -1,6 +1,6 @@
 # Stan prac
 
-Notatka dla następnej sesji. Stan na 25 grudnia 2026 r., po punkcie 13.
+Notatka dla następnej sesji. Stan na 26 grudnia 2026 r., po punkcie 12.
 Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 1. Gdzie co jest
@@ -15,12 +15,11 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 
 ## 2. Gdzie jesteśmy
 
-- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–11, 13–16, 19, 20,
+- Zrobione i zapisane w repozytorium na gałęzi „Dzwiek”: 1–16, 19, 20,
   21, 23a, 23b, 23c, 23d, 24 i 25.
-- Następny w kolejce: **12. Transpozycja i progresja**. Żaden punkt nie jest zaczęty ani
-  przerwany w połowie.
-- Użytkownik napisał STOP w czasie punktu 13, więc praca zatrzymała się po nim.
-  Polecenie na początek następnej sesji: „Kontynuuj pracę z planu”.
+- Następny w kolejce: **18a. Czytanie nut głosem, bez mikrofonu**.
+- Polecenie na początek nowej sesji: „Kontynuuj pracę z planu”. Czy jakiś punkt jest
+  zaczęty, pokaże `git status`.
 - Ostatnich commitów nie wysłano na GitHub. Robi to użytkownik.
 
 ## 3. Decyzje i ich powody
@@ -71,6 +70,13 @@ Uaktualniać po każdym punkcie: zmieniać wpisy, a nie dopisywać dziennika.
 | Trudny skok, krótka nuta na końcu i inny początek dają tylko radę, a nie błąd | to sprawa gustu, a nie poprawności |
 | Przykładowe zakończenie pokazuje sam następnik | osiem taktów nie mieściło się na ekranie |
 | W próbnym teście zadanie z następnikiem jest bez dźwięku, za 6 punktów | to część teoretyczna; na kartce też nie da się posłuchać |
+| W „Transpozycji” rytm jest gotowy, a melodia ma zawsze siedem nut | ćwiczy się przesuwanie nut, a nie przepisywanie rytmu; tyle nut mieści się w małym oknie |
+| Transpozycja w klasie 4 bez podwyższonego VII stopnia i tylko do tonacji z klasy | szkoły mają tam „proste przykłady”; od klasy 5 nowa tonacja ma najwyżej cztery znaki, bo inaczej o sekundę małą prawie nie byłoby dokąd |
+| Progresje do pisania i czytania tylko w dur | w moll trzeba by jeszcze wybrać odmianę gamy |
+| Pytanie o odległość brzmi „z taktu na takt”, a o długość motywu nie ma pytania | motyw półtaktowy o sekundę to zarazem jednotaktowy o tercję, więc byłyby dwie odpowiedzi |
+| „Dopisz progresję” jest bez ósemek | pięciolinia z miejscami na nuty nie rysuje belek |
+| Ćwiczenia z progresją nie mają kart w „Nauce z sową” | każda melodia jest inna, nie ma czego zapamiętać |
+| Wersja losowania zestawów zostaje 1, choć zmieniła się progresja w „Cechach melodii” | zestawów (21) nie wdrożono, więc żaden uczeń nie ma starego linku |
 | Testy w Chrome, nie w Edge | decyzja użytkownika |
 | Testy działają w przeglądarce | Smart App Control blokuje świeżo zbudowane biblioteki i zostaje włączone |
 | Bez Node i Playwrighta | nie przyspieszyłyby testów, bo czas zabiera sam program; resztę robią skrypty w Pythonie |
@@ -144,11 +150,6 @@ publiczna, od klasycyzmu do późnego romantyzmu),
 
 ## 7. Otwarte problemy i rzeczy niesprawdzone
 
-- **Błąd do poprawienia w punkcie 12:** progresja w „Cechach melodii” (klasy 5 i 6) gra trzy
-  razy za szybko, a w rozwiązaniu motyw jest zapisany jako triole. `Motifs`
-  w `MelodyFeatureExercise.cs` ma długości sprzed punktu 14a (ósemka 8, ćwierćnuta 16),
-  a teraz ćwierćnuta to 48. Trzeba pomnożyć je przez 3 i dodać test, że takty są pełne.
-  Poprawka może zmienić wzorzec w `WorksheetTests`. W innych plikach takich liczb nie ma.
 - Linków do zestawów nie wysyłano prawdziwym komunikatorem ani dziennikiem
   elektronicznym. Niektóre mogą skrócić adres albo obciąć część po #; program pisze
   wtedy, że link jest niepełny. Kopiowania nie sprawdzono na telefonie ani tablecie.
@@ -167,16 +168,16 @@ publiczna, od klasycyzmu do późnego romantyzmu),
   w `ExamPlan.DefaultMinutes`.
 - W „Dokończ melodię” w oknie 1280×593 i przy trzech znakach obszar nut ma tylko
   90 pikseli wysokości, więc przewija się do miejsca pisania. Tak samo jest w dyktandach.
+- W „Transpozycji” i „Dopisz progresję” odstęp między liniami w niskich oknach to około
+  10 pikseli. Klikania palcem na tablecie nie sprawdzono; są też klawiatura i strzałki.
 - W „Dokończ melodię” nie ma podpisywania, jaki instrument gra poprzednik, a jaki
   następnik, ani układania zakończenia tańca. Takie zadania są w zbiorze z Konina.
-- Do próbnego testu trzeba dołożyć zadanie z punktu 12, gdy będzie gotowe
-  (`ExamPlan.Create`).
 - **Brzmienia nikt jeszcze nie ocenił słuchem.** Fragmenty nagrań wybrano
   z wykresów dźwięku. Stare płyty z lat 1904–1924 szumią.
 - **Program sprawdzono tylko w przeglądarkach Chrome i Edge na Windowsie.**
   Firefoksa ani Safari na iPadzie i iPhonie nie sprawdzano, a tam dźwięk może
   działać inaczej.
-- Wersji z punktami 9, 11, 13, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
+- Wersji z punktami 9, 11, 12, 13, 19, 21, 23a, 23d i 24 nie wdrożono jeszcze na Cloudflare.
 - Nie ma nagrania kwintetu fortepianowego ani utworów Moniuszki i Wieniawskiego.
 - Nie wiadomo, jakiego podziału instrumentów na grupy uczy szkoła. Pytanie jest
   w planie, przy punkcie 6.

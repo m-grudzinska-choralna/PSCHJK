@@ -38,6 +38,8 @@ public partial class DictationView : UserControl
         Written.PropertyChanged += OnWrittenPropertyChanged;
     }
 
+    private int _writtenBar;
+
     // W małym oknie długie dyktando nie mieści się w całości, więc przewija się razem z pisaniem
     private void OnWrittenPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
     {
@@ -46,8 +48,14 @@ public partial class DictationView : UserControl
             // Miejsca taktów są znane dopiero po narysowaniu
             Dispatcher.UIThread.Post(() =>
             {
-                if (Work.Extent.Height > Work.Viewport.Height && (DataContext as DictationViewModel)?.ActiveBar is { } bar
-                    && Written.FindBarArea(bar) is { } area)
+                if (DataContext is not DictationViewModel { IsPaletteVisible: true } screen)
+                {
+                    return;
+                }
+
+                // Ostatnia nuta też może zmienić wysokość zapisu, a pustego taktu już wtedy nie ma
+                _writtenBar = screen.ActiveBar ?? _writtenBar;
+                if (Work.Extent.Height > Work.Viewport.Height && Written.FindBarArea(_writtenBar) is { } area)
                 {
                     // Gdy takt się nie mieści, ucina się numer nad nim, a nie nuty
                     var height = Math.Min(area.Height, Work.Viewport.Height);

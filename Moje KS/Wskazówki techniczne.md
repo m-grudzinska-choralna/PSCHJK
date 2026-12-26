@@ -57,12 +57,15 @@ Najdłuższe pliki, do czytania częściami: `SheetCanvas.cs`, `DictationViewMod
 | pokrewieństwa tonacji i rysunek koła | `CircleOfFifths`, `CircleDiagram`, `CircleCanvas`; pytanie z kołem to `EarQuestion.Circle` |
 | pisanie na pięciolinii i sprawdzanie | `BuildAnswer`, `BuildSlot`; dyktanda `DictationAnswer` |
 | pisanie tego, co słychać, na jednej albo dwóch pięcioliniach, z podpisami | `BuildTask` z `Heard`, `Symbols` i `BuildSlot.Bass`, wzór w `WriteCadenceExercise` |
+| melodia do przepisania nad zapisem ucznia, metrum i wartości nut | `BuildTask` z `Pattern`, `Metre`, `Parts` i `BuildSlot.Duration`, wzór w `TranspositionExercise`; `NoteStack` rysuje najkrótszą ćwierćnutę, bez belek |
+| motyw i jego przesunięcia | `MelodyMotif` i `SequenceAnswers` w `MelodySequence.cs` |
+| numery taktów nad melodią | `SheetBar.Number` |
 | nuty na ekranie | `SheetCanvas`, dwie pięciolinie `GrandStaff`, pola do wpisywania `SlotStaff` (dwie pięciolinie: `SheetSlotsRow.Staff`) |
 | nagranie z pliku | `Recording`, `SoundClips`, `NoteSound.ScoreTone.CreateClip` |
 | odmiana słów | `PolishText` |
 
 **Ekran ćwiczenia** to siatka `Exercise` w `DictationView.axaml`. Jej klasy `ear`,
-`theory`, `knowledge`, `comparing`, `chords`, `low` i `narrow` decydują o wielkości
+`theory`, `knowledge`, `comparing`, `chords`, `transposition`, `sequence`, `low` i `narrow` decydują o wielkości
 kart, nut i czcionek. Układanie kart w kolejności jest w `DictationViewModel.Order.cs`.
 
 **Próbny test** pokazuje przykłady na ekranie zwykłych ćwiczeń. `ExamViewModel` ma
@@ -119,16 +122,16 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
 | Test | Co zmienić |
 |---|---|
 | `StudyExerciseTests` | spis kodów |
-| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 37, 44, 55, 63, 63) |
+| `ResultsViewModelTests` | liczba ćwiczeń w klasach 1–6 (teraz 21, 37, 44, 56, 64, 66) |
 | `EarExerciseTests` | lista `Exercises`, a pytania zadawane z listy także w `IsListOfQuestions` |
 | `DictationViewTests` | spis kafelków „Rozpoznaj ze słuchu” z klasami |
 | `ConstructionViewTests` | kafelki „Teorii” i liczba kafelków w „Dyktandach” (teraz 33) |
-| `ReadingTests` | początek nazw kart sowy w `GetPrefix` |
+| `ReadingTests` | początek nazw kart sowy w `GetPrefix`; czytanie nut bez kart pominąć w `OwlKinds`, a w `ReadingViewTests` w `Kinds` |
 | `WorksTests` | liczba pojęć w „Elementach i formach” i ich grupy |
 | `BuildTaskTests`, `OwnLevelExercisesTests` | lista ćwiczeń z pisaniem i z własnym zakresem |
 | `EarPictureTests` | ćwiczenia z rysunkami |
 | `OwnLevelExercisesTests` | nowy rodzaj zadania na ekranie (warunek z `Assignment: null`) i skąd bierze materiał w `CheckMaterial` |
-| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 43) i wzorzec przykładów |
+| `WorksheetTests` | liczba ćwiczeń w zestawach (teraz 46) i wzorzec przykładów |
 
 ## 3. Błędy w ćwiczeniach, które już się zdarzyły
 
@@ -143,6 +146,14 @@ i elementy dzieła”, „23c. Tańce narodowe” i „23d. Epoki i kompozytorzy
   w przeglądarce kod działa wolno. Od razu wykrywać, że zadania nie da się ułożyć
   (`NoMaterialException`), i mierzyć najgorszy przypadek: własny zakres z jedną
   wartością, jedną tonacją i wąskim zakresem nut.
+- `new MusicNote(numer, znak)` gubi wartość nuty i daje całą. Przesuniętą nutę z rytmem
+  tworzyć przez `DictationNote.Create(numer, znak, długość)`.
+- Długości nut zapisywać jako `RhythmicValue.Parse("8 8 4")`, a nie liczbami. Liczby
+  sprzed zmiany jednostki dały progresję trzy razy za szybką i zapisaną triolami. Test
+  ma sprawdzać, że takty są pełne.
+- Dopisana na końcu tonika może wyjść poza zakres, w którym ułożono resztę melodii.
+- Ta sama liczba stopni może oznaczać różną liczbę półtonów, np. Es-dur i E-dur dzieli zero
+  stopni i jeden półton.
 - Zadanie ułożone poprawnie może być za łatwe: takty 3/8 rozdzielały same belki,
   a w belkach bywała jedna pomyłka. Test ma liczyć, ile jest do zrobienia.
 - Zmieniony wariant („Znajdź błędy”, „Prawda czy fałsz?”) musi dać się usłyszeć.
@@ -214,6 +225,8 @@ i bez żargonu.
 - Mieszczenie się w oknie zależy od wylosowanych nut: triole mają cyfrę nad belką,
   a zła odpowiedź dodaje znaki. Test ma wstawiać najwyższy i najszerszy przypadek, a pięciolinii
   dać `ViewportHeight` w `FitSheets`.
+- Po ostatniej nucie `ActiveBar` jest puste, a wysokość zapisu może się jeszcze zmienić.
+  Dlatego `DictationView` sam pamięta takt, w którym uczeń pisał (`_writtenBar`).
 - Nuty w dyktandach przewijają się same po każdej wpisanej nucie i po nowym pytaniu.
   Test widoku ma więc odczekać (`Settle`) po każdej nucie, a nie dopiero na końcu.
 - Klasa `low` to niskie okno, a `narrow` wąskie. Okno 1024×700 jest tylko `narrow`,
@@ -221,10 +234,12 @@ i bez żargonu.
 - Rzecz, która musi być duża, np. rysunek, w oknie 1280×593 nie zmieści się obok kart
   w `Work` (zostaje ok. 190 pikseli). Koło stoi w drugiej kolumnie siatki `Exercise`
   i ma całą wysokość pod dymkiem.
+- Przycisk „Nauka z sową” widać tylko wtedy, gdy ćwiczenie ma karty (`ReviewKind`), a nie
+  w każdym czytaniu nut.
 
 ## 5. Testy
 
-- Cały zestaw to 3095 testów, około 8–12 minut. Co trwa najdłużej:
+- Cały zestaw to 3222 testy, około 13 minut. Co trwa najdłużej:
   `py narzedzia/postep.py najwolniejsze`. Limit to 20 minut. „Nie skończyły okna”
   bez błędów znaczy zwykle, że jakiś nowy test jest bardzo wolny.
 - `SheetCanvas.GetPlace` jest wolne: szukać miejsc co 10 pikseli, a co piksel tylko tam,
@@ -242,13 +257,13 @@ i bez żargonu.
 - Celowy błąd znaleziony tylko przez niezwiązany albo niestabilny test nie jest
   dowodem. Zawieszenie się testów liczy się jako wykrycie, ale tylko przy wąskim
   filtrze: `mutacje.py` ma 420 s i jedno okno na błąd, więc szeroki filtr nie zdąży.
-  Gdy zmiany nic nie   wykrywa, bo niczego nie zmienia, ten kod jest zbędny i trzeba go usunąć.
+  Gdy zmiany nic nie wykrywa, bo niczego nie zmienia, ten kod jest zbędny i trzeba go usunąć.
 - Nie uruchamiać dwóch zestawów naraz: mają te same porty i foldery.
-- Gdy w folderze są już zmiany następnego punktu, sprawdzić sam stan dodany do commita.
 - `sprawdz_zmiany.py | tail && git commit` robi commit także mimo problemów, bo liczy
   się wynik ostatniego polecenia. Pisać `if py … > plik; then git commit …; fi`.
 - W całym programie jest jeden przycisk „OK” (okno powitalne). Testy ekranu szukają
   go po napisie, więc w nowych okienkach dawać inny napis.
+- Gdy w folderze są już zmiany następnego punktu, sprawdzić sam stan dodany do commita.
   Kopię robi się z folderu nadrzędnego, a pierwsze budowanie trwa około 3 minut:
 
   ```bash
@@ -288,7 +303,7 @@ kafelka się przesuwają, więc zawsze obejrzeć zrzut, zanim uzna się coś za 
 | „Zapisz, co słyszysz”, rzędy | y = 361, 468, 574 |
 | po `e.kolko(800, 700, 900)`: „Rozpoznaj ze słuchu” | y = 331, 437, 543 |
 | po tym samym przewinięciu: „Porównaj i policz” | y = 692, 798 |
-| „Teoria”, rzędy | y = 380, 487; 635; 785 (czwarty w ostatnim: „Epoki i kompozytorzy”) |
+| „Teoria”, rzędy | y = 387, 493, 599 („Transpozycja”, „Dopisz progresję”); 748, 828 („Progresja w zapisie”, przycięty dołem okna); dalej trzeba przewinąć |
 | „Porządek w takcie”: kafelek; „Pokaż rozwiązanie”, „Dalej” | 970,487; 632,829; 760,829 |
 | „Porządek w takcie”: kreski taktowe, belki, brak nuty, brak pauzy | 83,427; 194,427; 83,461; 194,461 |
 | „Dokończ melodię”: kafelek; „Poprzednik”, „Pokaż przykład” | 1230,493; 385,304; 742,831 |

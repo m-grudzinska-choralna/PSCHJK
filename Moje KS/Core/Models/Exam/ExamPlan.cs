@@ -79,13 +79,15 @@ public sealed record ExamPlan(int Minutes, IReadOnlyList<ExamTask> Tasks, bool I
                 new ExamTask(DictationKind.WriteScale, 3, 2),
                 new ExamTask(DictationKind.ResolvedIntervals, 3, 2),
                 new ExamTask(DictationKind.BarOrder, 3, 2),
-                new ExamTask(DictationKind.FinishMelody, 1, 6)),
+                new ExamTask(DictationKind.FinishMelody, 1, 6),
+                new ExamTask(DictationKind.Transposition, 1, 6)),
             Pick(
                 new ExamTask(DictationKind.ReadKeys, 3, 1),
                 new ExamTask(DictationKind.CircleOfFifths, 3, 1),
                 new ExamTask(DictationKind.ReadChords, 3, 1),
                 new ExamTask(DictationKind.ReadFunctions, 3, 1),
-                new ExamTask(DictationKind.ReadScales, 3, 1)),
+                new ExamTask(DictationKind.ReadScales, 3, 1),
+                new ExamTask(DictationKind.ReadSequences, 3, 1)),
             Pick(new ExamTask(DictationKind.Terms, 2, 1), new ExamTask(DictationKind.Signs, 2, 1)),
             new ExamTask(DictationKind.WorkElements, 3, 1),
             new ExamTask(DictationKind.Epochs, 3, 1)

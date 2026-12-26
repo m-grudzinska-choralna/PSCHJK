@@ -47,6 +47,11 @@ public enum BuildPlayback
 /// <param name="Text">Oznaczenie, np. „°S” albo „D7”.</param>
 public sealed record BuildSymbol(string Text, string Name);
 
+/// <summary>Melodia nad pięciolinią ucznia, nuta nad nutą. Rytm ma taki sam jak zapis ucznia.</summary>
+/// <param name="Tonality">Tonacja, której znaki stoją przy kluczu.</param>
+/// <param name="Notes">Po jednej nucie na miejsce.</param>
+public sealed record BuildPattern(Tonality Tonality, IReadOnlyList<MusicNote> Notes);
+
 /// <summary>Miejsce na pięciolinii: jedna nuta albo kilka nut stojących jedna nad drugą.</summary>
 /// <param name="Notes">Dobry zapis razem z nutami podanymi, od najniższej.</param>
 /// <param name="Caption">Podpis pod miejscem, np. „T” albo „e¹”.</param>
@@ -62,6 +67,9 @@ public sealed record BuildSlot(IReadOnlyList<MusicNote> Notes, string Caption = 
     public string? SolutionCaption { get; init; }
 
     public SheetBarLine EndLine { get; init; }
+
+    /// <summary>Wartość nuty, gdy zapis ma rytm. Uczeń jej nie wybiera.</summary>
+    public int Duration { get; init; } = RhythmicValue.Whole;
 
     /// <summary>Dolna pięciolinia w zadaniu na dwóch pięcioliniach; null, gdy zadanie ma jedną.</summary>
     public bool? Bass { get; init; }
@@ -117,6 +125,17 @@ public sealed record BuildTask(string Text, string Hint, string Explanation, Ton
     /// <summary>Kierunek, w którym buduje się od podanej nuty: 1 w górę, -1 w dół. W tę stronę idą też nuty wpisywane literami.</summary>
     public int Direction { get; init; }
 
+    // ---- Melodie ----
+
+    /// <summary>Metrum, gdy zapisem jest melodia z rytmem.</summary>
+    public Metre? Metre { get; init; }
+
+    /// <summary>Melodia, którą uczeń przepisuje w innym miejscu; null, gdy nie ma czego przepisywać.</summary>
+    public BuildPattern? Pattern { get; init; }
+
+    /// <summary>To, czego można posłuchać od początku.</summary>
+    public IReadOnlyList<EarPart> Parts { get; init; } = Array.Empty<EarPart>();
+
     // ---- Zadania ze słuchu ----
 
     /// <summary>To, co uczeń ma zapisać; null, gdy zadanie jest tylko z teorii.</summary>
@@ -165,15 +184,21 @@ public sealed record BuildTask(string Text, string Hint, string Explanation, Ton
     public static (int From, int To) GetRange(bool bass) => bass ? BassRange : TrebleRange;
 
     /// <summary>Zapis rozwiązania.</summary>
-    public IReadOnlyList<SheetRow> CreateSolution() => Whole ?? CreateRows(
+    public IReadOnlyList<SheetRow> CreateSolution() => Whole ?? CreateStaves(
         SolutionKey, Slots.Select(slot => new SheetSlot(
             slot.Notes.Concat(slot.Optional.Where(IsReadable)).OrderBy(note => note.Number).Select(note => new SheetNote(note)).ToList(),
-            SlotWidth, slot.SolutionCaption ?? slot.Caption) { EndLine = slot.EndLine }).ToList());
+            SlotWidth, slot.SolutionCaption ?? slot.Caption) { EndLine = slot.EndLine, Duration = slot.Duration }).ToList());
 
     /// <summary>Dźwięki zapisu.</summary>
     /// <param name="slots">Nuty kolejnych miejsc.</param>
     public IReadOnlyList<NoteSound.ScoreTone> CreateScore(IEnumerable<IReadOnlyList<MusicNote>> slots)
     {
+        if (Metre is not null)
+        {
+            // Puste miejsca nie brzmią, więc zaczęty zapis słychać bez przerw
+            return CreateMelody(slots.Zip(Slots).Where(item => item.First.Count > 0).Select(item => (item.First[0], item.Second.Duration)));
+        }
+
         var written = slots.Where(notes => notes.Count > 0).ToList();
         if (Playback == BuildPlayback.Harmony)
         {
@@ -187,18 +212,54 @@ public sealed record BuildTask(string Text, string Hint, string Explanation, Ton
             .ToList();
     }
 
+    /// <summary>Melodia z rytmem, bez odliczania.</summary>
+    internal static IReadOnlyList<NoteSound.ScoreTone> CreateMelody(IEnumerable<(MusicNote Note, int Duration)> notes)
+    {
+        const double quarter = 0.55;
+        var tones = new List<NoteSound.ScoreTone>();
+        var start = 0;
+        foreach (var (note, duration) in notes)
+        {
+            tones.Add(new NoteSound.ScoreTone(start * quarter / RhythmicValue.Quarter, note.MidiKey, duration * quarter / RhythmicValue.Quarter, 0.85));
+            start += duration;
+        }
+
+        return tones;
+    }
+
     public IReadOnlyList<NoteSound.ScoreTone> CreateScore() => Heard ?? CreateScore(Slots.Select(slot => slot.Notes));
 
-    internal IReadOnlyList<SheetRow> CreateRows(Tonality key, IReadOnlyList<SheetSlot> slots, string? keySignColor = null) => IsGrandStaff
+    /// <summary>Zapis ucznia, a nad nim melodia do przepisania.</summary>
+    internal IReadOnlyList<SheetRow> CreateRows(Tonality key, IReadOnlyList<SheetSlot> slots, string? keySignColor = null)
+    {
+        var staves = CreateStaves(key, slots, keySignColor);
+        return Pattern is not { } pattern ? staves : staves
+            .Prepend(CreateStaff(pattern.Tonality, slots.Zip(pattern.Notes, (slot, note) => new SheetSlot(new[] { new SheetNote(note) }, slot.Width)
+            {
+                EndLine = slot.EndLine,
+                Duration = slot.Duration
+            }).ToList()))
+            .ToList();
+    }
+
+    private SheetSlotsRow CreateStaff(Tonality key, IReadOnlyList<SheetSlot> slots, string? keySignColor = null) => new(key, Bass, slots, Range)
+    {
+        KeySignColor = keySignColor,
+        // Nuty obu melodii stoją jedna pod drugą, choć znaków przy kluczu jest różnie
+        KeySignSpace = Signs == BuildSigns.AtClef ? Tonality.MaxKeySigns
+            : Pattern is null ? 0
+            : Math.Max(Pattern.Tonality.KeySignLetters.Count, Tonality.KeySignLetters.Count),
+        Metre = Metre,
+        HasCaptions = Metre is null
+    };
+
+    private IReadOnlyList<SheetRow> CreateStaves(Tonality key, IReadOnlyList<SheetSlot> slots, string? keySignColor = null) => IsGrandStaff
         ? new SheetRow[]
         {
             new SheetSlotsRow(key, Bass: false, slots.Where((_, index) => index % 2 == 0).ToList(), UpperStaffRange) { Staff = SheetGrandStaff.Upper },
             new SheetSlotsRow(key, Bass: true, slots.Where((_, index) => index % 2 == 1).ToList(), LowerStaffRange) { Staff = SheetGrandStaff.Lower }
         }
-        : new SheetRow[]
-        {
-            new SheetSlotsRow(key, Bass, slots, Range) { KeySignColor = keySignColor, KeySignSpace = Signs == BuildSigns.AtClef ? Tonality.MaxKeySigns : 0 }
-        };
+        : new SheetRow[] { CreateStaff(key, slots, keySignColor) };
 
     // Bardzo niski dźwięk, którego nie trzeba pisać, tylko utrudniałby czytanie
     private bool IsReadable(MusicNote note) => note.Number >= (Bass ? 9 : 21);
